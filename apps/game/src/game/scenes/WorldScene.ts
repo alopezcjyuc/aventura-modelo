@@ -52,6 +52,9 @@ interface Interactable {
 
 type Facing = 'down' | 'up' | 'left' | 'right';
 
+// Muestra la pista de controles solo la primera vez por perfil y sesión.
+const hintShownFor = new Set<string>();
+
 export class WorldScene extends Phaser.Scene {
   private profile!: PlayerProfile;
   private zone!: ZoneId;
@@ -157,6 +160,13 @@ export class WorldScene extends Phaser.Scene {
       this.time.delayedCall(1300, () =>
         this.showToast('Habla con la maestra Vale para tu prueba divertida'),
       );
+    } else if (!hintShownFor.has(this.profile.id)) {
+      hintShownFor.add(this.profile.id);
+      this.time.delayedCall(2400, () => {
+        if (this.scene.isActive()) {
+          this.showToast('Muévete con las flechas o el joystick · E para interactuar');
+        }
+      });
     }
 
     this.events.on('resume', this.handleResume);
@@ -503,22 +513,17 @@ export class WorldScene extends Phaser.Scene {
       void this.openJournal();
     });
     this.makeRoundButton(726, 48, 'icon-home', () => this.openMenu());
+
+    const toolbar = this.add.graphics();
+    toolbar.fillStyle(0xffffff, 0.55);
+    toolbar.fillRoundedRect(704, 20, 248, 56, 28);
+    hud.add(toolbar);
     soundBtn.setScrollFactor(0);
     mapBtn.setScrollFactor(0);
     journalBtn.setScrollFactor(0);
 
     this.buildJoystick(hud);
     this.buildInteractButton();
-
-    const hint = this.add
-      .text(480, 524, 'Flechas o WASD para moverte · E para interactuar', {
-        fontFamily: FONT,
-        fontSize: '13px',
-        color: '#16334f',
-      })
-      .setOrigin(0.5)
-      .setAlpha(0.7);
-    hud.add(hint);
   }
 
   private makeRoundButton(
@@ -1030,7 +1035,10 @@ export class WorldScene extends Phaser.Scene {
 
   private openMenu(): void {
     if (this.modal.isOpen) return;
-    this.modal.openModal('Menú', '¿Quieres seguir explorando, cambiar tu personaje o volver al inicio?', [
+    this.modal.openModal(
+      'Menú',
+      '¿Quieres seguir explorando, cambiar tu personaje o volver al inicio?\n\nControles: flechas/WASD o joystick · E o botón para interactuar.',
+      [
       {
         label: 'Seguir jugando',
         icon: '▶',
