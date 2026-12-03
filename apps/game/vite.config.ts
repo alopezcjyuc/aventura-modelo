@@ -1,8 +1,21 @@
+import { readdirSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Plugin } from 'vite';
 
 const r = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+// El paquete de assets se pide con `?v=<n>` y lo cachea el service worker en
+// tiempo de ejecución; precargarlo aquí duplicaría 6 MB y la consulta no coincidiría.
+const RUNTIME_ONLY = new Set(['assets/manifest.json']);
+
+function publicFiles(dir: string, prefix = ''): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) return publicFiles(r(`./public/${relative}`), relative);
+    return RUNTIME_ONLY.has(relative) ? [] : [relative];
+  });
+}
 
 function offlinePrecacheManifest(): Plugin {
   return {
@@ -16,6 +29,7 @@ function offlinePrecacheManifest(): Plugin {
         'icons/icon.svg',
         'icons/icon-192.png',
         'icons/icon-512.png',
+        ...publicFiles(r('./public')),
       ]);
       for (const fileName of Object.keys(bundle)) {
         if (!fileName.endsWith('.map')) files.add(fileName);

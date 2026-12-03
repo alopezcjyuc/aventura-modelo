@@ -1,4 +1,4 @@
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CORE_CACHE = `aventura-core-${VERSION}`;
 const RUNTIME_CACHE = `aventura-runtime-${VERSION}`;
 const CORE_ASSETS = [
