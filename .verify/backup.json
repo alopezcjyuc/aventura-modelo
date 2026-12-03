@@ -1,10 +1,10 @@
 {
   "app": "aventura-modelo",
   "version": 1,
-  "exportedAt": 1796335184629,
+  "exportedAt": 1796338251569,
   "profiles": [
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "nickname": "Lúa",
       "characterId": "lua",
       "customization": {
@@ -16,10 +16,10 @@
         "topStyle": "blusa",
         "bottomStyle": "falda"
       },
-      "stars": 13,
-      "playSeconds": 91,
-      "createdAt": 1796335034638,
-      "updatedAt": 1796335086449,
+      "stars": 11,
+      "playSeconds": 63,
+      "createdAt": 1796338150928,
+      "updatedAt": 1796338189179,
       "flags": {
         "evaluationCompleted": true
       }
@@ -27,34 +27,9 @@
   ],
   "skillProgress": [
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:ing-animales",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:ing-animales",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "skillId": "ing-animales",
-      "status": "practica",
-      "difficulty": 1,
-      "masteryScore": 0,
-      "attempts": 1,
-      "correct": 0,
-      "hints": 0,
-      "streak": 0,
-      "lastPracticedAt": 1796335073006,
-      "nextReviewAt": 1796421473006,
-      "sessionDates": [
-        "2026-12-03"
-      ],
-      "recentAttempts": [
-        {
-          "correct": false,
-          "hintsUsed": 0,
-          "difficulty": 1,
-          "at": 1796335073006
-        }
-      ]
-    },
-    {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:ing-colores",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
-      "skillId": "ing-colores",
       "status": "practica",
       "difficulty": 1,
       "masteryScore": 1,
@@ -62,8 +37,8 @@
       "correct": 1,
       "hints": 0,
       "streak": 1,
-      "lastPracticedAt": 1796335059296,
-      "nextReviewAt": 1796421459296,
+      "lastPracticedAt": 1796338179754,
+      "nextReviewAt": 1796424579754,
       "sessionDates": [
         "2026-12-03"
       ],
@@ -72,14 +47,14 @@
           "correct": true,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335059296
+          "at": 1796338179754
         }
       ]
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:ing-numeros",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
-      "skillId": "ing-numeros",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:ing-colores",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
+      "skillId": "ing-colores",
       "status": "practica",
       "difficulty": 1,
       "masteryScore": 0,
@@ -87,8 +62,8 @@
       "correct": 0,
       "hints": 0,
       "streak": 0,
-      "lastPracticedAt": 1796335073006,
-      "nextReviewAt": 1796421473006,
+      "lastPracticedAt": 1796338169031,
+      "nextReviewAt": 1796424569031,
       "sessionDates": [
         "2026-12-03"
       ],
@@ -97,23 +72,23 @@
           "correct": false,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335073006
+          "at": 1796338169031
         }
       ]
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:ing-vocabulario",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
-      "skillId": "ing-vocabulario",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:ing-numeros",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
+      "skillId": "ing-numeros",
       "status": "practica",
-      "difficulty": 2,
+      "difficulty": 1,
       "masteryScore": 1,
-      "attempts": 2,
-      "correct": 2,
+      "attempts": 1,
+      "correct": 1,
       "hints": 0,
-      "streak": 2,
-      "lastPracticedAt": 1796335084151,
-      "nextReviewAt": 1796421484151,
+      "streak": 1,
+      "lastPracticedAt": 1796338179754,
+      "nextReviewAt": 1796424579754,
       "sessionDates": [
         "2026-12-03"
       ],
@@ -122,44 +97,69 @@
           "correct": true,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335059296
+          "at": 1796338179754
+        }
+      ]
+    },
+    {
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:ing-vocabulario",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
+      "skillId": "ing-vocabulario",
+      "status": "practica",
+      "difficulty": 1,
+      "masteryScore": 0.5,
+      "attempts": 2,
+      "correct": 1,
+      "hints": 0,
+      "streak": 1,
+      "lastPracticedAt": 1796338187346,
+      "nextReviewAt": 1796424587346,
+      "sessionDates": [
+        "2026-12-03"
+      ],
+      "recentAttempts": [
+        {
+          "correct": false,
+          "hintsUsed": 0,
+          "difficulty": 1,
+          "at": 1796338169031
         },
         {
           "correct": true,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335084151
+          "at": 1796338187346
         }
       ]
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:lec-imagenes",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:lec-imagenes",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "skillId": "lec-imagenes",
       "status": "practica",
       "difficulty": 1,
-      "masteryScore": 1,
+      "masteryScore": 0,
       "attempts": 1,
-      "correct": 1,
+      "correct": 0,
       "hints": 0,
-      "streak": 1,
-      "lastPracticedAt": 1796335065029,
-      "nextReviewAt": 1796421465029,
+      "streak": 0,
+      "lastPracticedAt": 1796338173731,
+      "nextReviewAt": 1796424573731,
       "sessionDates": [
         "2026-12-03"
       ],
       "recentAttempts": [
         {
-          "correct": true,
+          "correct": false,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335065029
+          "at": 1796338173731
         }
       ]
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:lec-letras",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:lec-letras",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "skillId": "lec-letras",
       "status": "practica",
       "difficulty": 1,
@@ -167,56 +167,31 @@
       "attempts": 2,
       "correct": 1,
       "hints": 0,
-      "streak": 0,
-      "lastPracticedAt": 1796335054276,
-      "nextReviewAt": 1796421454276,
+      "streak": 1,
+      "lastPracticedAt": 1796338164323,
+      "nextReviewAt": 1796424564323,
       "sessionDates": [
         "2026-12-03"
       ],
       "recentAttempts": [
-        {
-          "correct": true,
-          "hintsUsed": 0,
-          "difficulty": 1,
-          "at": 1796335039760
-        },
         {
           "correct": false,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335054276
-        }
-      ]
-    },
-    {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:lec-palabras",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
-      "skillId": "lec-palabras",
-      "status": "practica",
-      "difficulty": 1,
-      "masteryScore": 1,
-      "attempts": 1,
-      "correct": 1,
-      "hints": 0,
-      "streak": 1,
-      "lastPracticedAt": 1796335065029,
-      "nextReviewAt": 1796421465029,
-      "sessionDates": [
-        "2026-12-03"
-      ],
-      "recentAttempts": [
+          "at": 1796338155129
+        },
         {
           "correct": true,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335065029
+          "at": 1796338164323
         }
       ]
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:lec-sonidos",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
-      "skillId": "lec-sonidos",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:lec-palabras",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
+      "skillId": "lec-palabras",
       "status": "practica",
       "difficulty": 1,
       "masteryScore": 0,
@@ -224,8 +199,8 @@
       "correct": 0,
       "hints": 0,
       "streak": 0,
-      "lastPracticedAt": 1796335054276,
-      "nextReviewAt": 1796421454276,
+      "lastPracticedAt": 1796338173731,
+      "nextReviewAt": 1796424573731,
       "sessionDates": [
         "2026-12-03"
       ],
@@ -234,14 +209,14 @@
           "correct": false,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335054276
+          "at": 1796338173731
         }
       ]
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:lec-vocales",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
-      "skillId": "lec-vocales",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:lec-sonidos",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
+      "skillId": "lec-sonidos",
       "status": "practica",
       "difficulty": 1,
       "masteryScore": 1,
@@ -249,8 +224,8 @@
       "correct": 1,
       "hints": 0,
       "streak": 1,
-      "lastPracticedAt": 1796335039760,
-      "nextReviewAt": 1796421439760,
+      "lastPracticedAt": 1796338164323,
+      "nextReviewAt": 1796424564323,
       "sessionDates": [
         "2026-12-03"
       ],
@@ -259,69 +234,94 @@
           "correct": true,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335039760
+          "at": 1796338164323
         }
       ]
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:mat-cantidad",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:lec-vocales",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
+      "skillId": "lec-vocales",
+      "status": "practica",
+      "difficulty": 1,
+      "masteryScore": 0,
+      "attempts": 1,
+      "correct": 0,
+      "hints": 0,
+      "streak": 0,
+      "lastPracticedAt": 1796338155129,
+      "nextReviewAt": 1796424555129,
+      "sessionDates": [
+        "2026-12-03"
+      ],
+      "recentAttempts": [
+        {
+          "correct": false,
+          "hintsUsed": 0,
+          "difficulty": 1,
+          "at": 1796338155129
+        }
+      ]
+    },
+    {
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:mat-cantidad",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "skillId": "mat-cantidad",
       "status": "practica",
       "difficulty": 1,
-      "masteryScore": 0.5,
+      "masteryScore": 0,
       "attempts": 2,
-      "correct": 1,
+      "correct": 0,
       "hints": 0,
       "streak": 0,
-      "lastPracticedAt": 1796335080027,
-      "nextReviewAt": 1796421480027,
+      "lastPracticedAt": 1796338184294,
+      "nextReviewAt": 1796424584294,
       "sessionDates": [
         "2026-12-03"
       ],
       "recentAttempts": [
         {
-          "correct": true,
+          "correct": false,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335051035
+          "at": 1796338161238
         },
         {
           "correct": false,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335080027
+          "at": 1796338184294
         }
       ]
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:mat-conteo",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:mat-conteo",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "skillId": "mat-conteo",
       "status": "practica",
       "difficulty": 1,
-      "masteryScore": 0.5,
+      "masteryScore": 0,
       "attempts": 2,
-      "correct": 1,
+      "correct": 0,
       "hints": 0,
       "streak": 0,
-      "lastPracticedAt": 1796335080027,
-      "nextReviewAt": 1796421480027,
+      "lastPracticedAt": 1796338184294,
+      "nextReviewAt": 1796424584294,
       "sessionDates": [
         "2026-12-03"
       ],
       "recentAttempts": [
         {
-          "correct": true,
+          "correct": false,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335051035
+          "at": 1796338161238
         },
         {
           "correct": false,
           "hintsUsed": 0,
           "difficulty": 1,
-          "at": 1796335080027
+          "at": 1796338184294
         }
       ]
     }
@@ -329,7 +329,7 @@
   "attempts": [
     {
       "id": 1,
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "activityId": "lectura-vocales",
       "questionKind": "find-letter",
       "area": "lectura",
@@ -338,15 +338,15 @@
         "lec-vocales"
       ],
       "difficulty": 1,
-      "correct": true,
+      "correct": false,
       "hintsUsed": 0,
-      "durationMs": 3998,
+      "durationMs": 3424,
       "isEvaluation": true,
-      "completedAt": 1796335039760
+      "completedAt": 1796338155129
     },
     {
       "id": 2,
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "activityId": "mate-conteo",
       "questionKind": "count-objects",
       "area": "matematicas",
@@ -355,15 +355,15 @@
         "mat-cantidad"
       ],
       "difficulty": 1,
-      "correct": true,
+      "correct": false,
       "hintsUsed": 0,
-      "durationMs": 8784,
+      "durationMs": 3448,
       "isEvaluation": true,
-      "completedAt": 1796335051035
+      "completedAt": 1796338161238
     },
     {
       "id": 3,
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "activityId": "lectura-sonidos",
       "questionKind": "initial-sound",
       "area": "lectura",
@@ -372,15 +372,15 @@
         "lec-letras"
       ],
       "difficulty": 1,
-      "correct": false,
+      "correct": true,
       "hintsUsed": 0,
-      "durationMs": 1024,
+      "durationMs": 547,
       "isEvaluation": true,
-      "completedAt": 1796335054276
+      "completedAt": 1796338164323
     },
     {
       "id": 4,
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "activityId": "ingles-colores",
       "questionKind": "find-color",
       "area": "ingles",
@@ -389,15 +389,15 @@
         "ing-vocabulario"
       ],
       "difficulty": 1,
-      "correct": true,
+      "correct": false,
       "hintsUsed": 0,
-      "durationMs": 2077,
+      "durationMs": 2789,
       "isEvaluation": true,
-      "completedAt": 1796335059296
+      "completedAt": 1796338169031
     },
     {
       "id": 5,
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "activityId": "lectura-imagenes",
       "questionKind": "image-word",
       "area": "lectura",
@@ -406,15 +406,15 @@
         "lec-palabras"
       ],
       "difficulty": 1,
-      "correct": true,
+      "correct": false,
       "hintsUsed": 0,
-      "durationMs": 3551,
+      "durationMs": 1990,
       "isEvaluation": true,
-      "completedAt": 1796335065029
+      "completedAt": 1796338173731
     },
     {
       "id": 6,
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "activityId": "ingles-animales",
       "questionKind": "count-animals",
       "area": "ingles",
@@ -423,15 +423,15 @@
         "ing-numeros"
       ],
       "difficulty": 1,
-      "correct": false,
+      "correct": true,
       "hintsUsed": 0,
-      "durationMs": 5697,
+      "durationMs": 3376,
       "isEvaluation": true,
-      "completedAt": 1796335073006
+      "completedAt": 1796338179754
     },
     {
       "id": 7,
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "activityId": "mate-cantidad",
       "questionKind": "number-quantity",
       "area": "matematicas",
@@ -442,13 +442,13 @@
       "difficulty": 1,
       "correct": false,
       "hintsUsed": 0,
-      "durationMs": 4122,
+      "durationMs": 2703,
       "isEvaluation": true,
-      "completedAt": 1796335080027
+      "completedAt": 1796338184294
     },
     {
       "id": 8,
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "activityId": "ingles-objetos",
       "questionKind": "match-word",
       "area": "ingles",
@@ -458,31 +458,31 @@
       "difficulty": 1,
       "correct": true,
       "hintsUsed": 0,
-      "durationMs": 1043,
+      "durationMs": 470,
       "isEvaluation": true,
-      "completedAt": 1796335084151
+      "completedAt": 1796338187346
     }
   ],
   "playerMissions": [
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:m-bienvenida",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:m-bienvenida",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "missionId": "m-bienvenida",
       "status": "active",
       "progress": 0,
       "completedAt": null
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:m-english",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:m-english",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "missionId": "m-english",
       "status": "active",
       "progress": 0,
       "completedAt": null
     },
     {
-      "id": "1cfda54a-035a-4ade-ab71-1d7395eaf32b:m-jardin",
-      "playerId": "1cfda54a-035a-4ade-ab71-1d7395eaf32b",
+      "id": "48b0a66d-2b19-4968-a5cb-84919384206f:m-jardin",
+      "playerId": "48b0a66d-2b19-4968-a5cb-84919384206f",
       "missionId": "m-jardin",
       "status": "active",
       "progress": 0,
