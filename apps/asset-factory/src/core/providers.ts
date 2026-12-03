@@ -55,14 +55,41 @@ function numberFor(asset: AssetRecord, min: number, max: number): number {
 
 function characterContent(asset: AssetRecord): string {
   const palette = paletteFor(asset);
-  const hair = asset.id.includes('teo') ? '#2b2323' : '#6b4226';
+  // El uniforme solo admite azul o blanco: Lúa viste blusa blanca y Teo playera azul.
+  const isTeo = asset.id.includes('teo');
+  const hair = isTeo ? '#2b2323' : '#6b4226';
+  const shirt = isTeo ? '#1d6fd1' : '#ffffff';
+  const collar = isTeo ? '#ffffff' : '#1d6fd1';
+  const bottom = isTeo
+    ? `
+      <rect x="98" y="182" width="30" height="34" rx="10" fill="#1d6fd1"/>
+      <rect x="132" y="182" width="30" height="34" rx="10" fill="#1d6fd1"/>
+      <rect x="98" y="204" width="30" height="12" rx="6" fill="#15579f"/>
+      <rect x="132" y="204" width="30" height="12" rx="6" fill="#15579f"/>`
+    : `
+      <path d="M94 180h68l12 30q-46 10-92 0Z" fill="#1d6fd1"/>
+      <path d="M94 180h68l3 8q-37 6-74 0Z" fill="#15579f"/>`;
+  const bow = isTeo
+    ? ''
+    : `
+      <path d="M128 154q-12-8-14 0 2 8 14 0Z" fill="${collar}"/>
+      <path d="M128 154q12-8 14 0-2 8-14 0Z" fill="${collar}"/>
+      <circle cx="128" cy="154" r="3" fill="#15579f"/>`;
   return `
     <ellipse cx="128" cy="226" rx="70" ry="16" fill="rgba(13,36,64,0.12)"/>
-    <rect x="82" y="132" width="92" height="84" rx="34" fill="${palette.main}"/>
-    <rect x="92" y="196" width="26" height="46" rx="12" fill="${palette.dark}"/>
-    <rect x="138" y="196" width="26" height="46" rx="12" fill="${palette.dark}"/>
-    <circle cx="86" cy="158" r="16" fill="${palette.light}"/>
-    <circle cx="170" cy="158" r="16" fill="${palette.light}"/>
+    <rect x="104" y="196" width="20" height="34" rx="9" fill="#f8c99b"/>
+    <rect x="132" y="196" width="20" height="34" rx="9" fill="#f8c99b"/>
+    <rect x="103" y="218" width="22" height="14" rx="6" fill="#fffdf6"/>
+    <rect x="131" y="218" width="22" height="14" rx="6" fill="#fffdf6"/>
+    <rect x="98" y="228" width="30" height="12" rx="6" fill="#e05b5b"/>
+    <rect x="128" y="228" width="30" height="12" rx="6" fill="#e05b5b"/>
+    ${bottom}
+    <rect x="82" y="132" width="92" height="64" rx="30" fill="${shirt}"/>
+    <rect x="82" y="132" width="92" height="64" rx="30" fill="none" stroke="${isTeo ? '#15579f' : '#dbeafc'}" stroke-width="4"/>
+    <circle cx="86" cy="158" r="16" fill="${shirt}"/>
+    <circle cx="170" cy="158" r="16" fill="${shirt}"/>
+    <path d="M108 134q20-8 40 0l2 8q-12 2-18 10l-4 4-4-4q-6-8-18-10Z" fill="${collar}"/>
+    ${bow}
     <circle cx="128" cy="92" r="50" fill="#e8b48a"/>
     <path d="M78 88a50 50 0 0 1 100 0c-14-18-34-26-50-26S92 70 78 88Z" fill="${hair}"/>
     <circle cx="111" cy="94" r="6" fill="#24364b"/>
@@ -70,7 +97,7 @@ function characterContent(asset: AssetRecord): string {
     <path d="M112 116q16 12 32 0" stroke="#8b5736" stroke-width="4" fill="none" stroke-linecap="round"/>
     <circle cx="92" cy="108" r="7" fill="#f5a3a3" opacity="0.55"/>
     <circle cx="164" cy="108" r="7" fill="#f5a3a3" opacity="0.55"/>
-    <circle cx="170" cy="62" r="12" fill="${palette.accent}"/>
+    ${isTeo ? '' : `<circle cx="170" cy="62" r="12" fill="${palette.accent}"/>`}
   `;
 }
 
@@ -203,20 +230,28 @@ function objectContent(asset: AssetRecord): string {
   `;
 }
 
-function animationContent(asset: AssetRecord): string {
-  const palette = paletteFor(asset);
+function animationContent(): string {
+  const hair = '#6b4226';
   const frames = [0, 1, 2].map((index) => {
     const x = 24 + index * 76;
     const lift = index === 1 ? -10 : 0;
     return `
-      <rect x="${x}" y="${94 + lift}" width="60" height="96" rx="24" fill="${palette.main}" opacity="${index === 1 ? 1 : 0.75}"/>
+      <rect x="${x + 10}" y="${180 + lift}" width="14" height="30" rx="6" fill="#f8c99b"/>
+      <rect x="${x + 34}" y="${180 + lift}" width="14" height="30" rx="6" fill="#f8c99b"/>
+      <rect x="${x + 8}" y="${196 + lift}" width="18" height="10" rx="4" fill="#fffdf6"/>
+      <rect x="${x + 32}" y="${196 + lift}" width="18" height="10" rx="4" fill="#fffdf6"/>
+      <rect x="${x + 6}" y="${204 + lift}" width="24" height="8" rx="4" fill="#e05b5b"/>
+      <rect x="${x + 30}" y="${204 + lift}" width="24" height="8" rx="4" fill="#e05b5b"/>
+      <path d="M${x + 8} ${166 + lift}h44l6 22q-28 6-56 0Z" fill="#1d6fd1"/>
+      <rect x="${x + 8}" y="${94 + lift}" width="60" height="76" rx="24" fill="#ffffff"/>
+      <path d="M${x + 20} ${100 + lift}q14-6 28 0l1 6q-8 2-12 7l-3 3-3-3q-4-5-12-7Z" fill="#1d6fd1"/>
       <circle cx="${x + 30}" cy="${72 + lift}" r="28" fill="#e8b48a"/>
-      <path d="M${x + 4} ${68 + lift}a28 28 0 0 1 52 0c-8-10-18-14-26-14s-18 4-26 14Z" fill="#6b4226"/>
-      <rect x="${x + 10}" y="${186 + lift}" width="16" height="34" rx="8" fill="${palette.dark}"/>
-      <rect x="${x + 34}" y="${186 + lift}" width="16" height="34" rx="8" fill="${palette.dark}"/>
+      <path d="M${x + 4} ${68 + lift}a28 28 0 0 1 52 0c-8-10-18-14-26-14s-18 4-26 14Z" fill="${hair}"/>
+      <circle cx="${x + 22}" cy="${74 + lift}" r="4" fill="#24364b"/>
+      <circle cx="${x + 38}" cy="${74 + lift}" r="4" fill="#24364b"/>
     `;
   });
-  return frames.join('') + `<path d="M236 60h28M236 76h20M236 92h24" stroke="${palette.dark}" stroke-width="5" stroke-linecap="round" opacity="0.6"/>`;
+  return frames.join('') + `<path d="M236 60h28M236 76h20M236 92h24" stroke="#1d6fd1" stroke-width="5" stroke-linecap="round" opacity="0.6"/>`;
 }
 
 function interiorContent(asset: AssetRecord): string {
@@ -249,7 +284,7 @@ function svgForAsset(asset: AssetRecord): { svg: string; width: number; height: 
   switch (asset.kind) {
     case 'personaje':
     case 'animacion':
-      content = asset.kind === 'animacion' ? animationContent(asset) : characterContent(asset);
+      content = asset.kind === 'animacion' ? animationContent() : characterContent(asset);
       break;
     case 'edificio':
       content = buildingContent(asset);
