@@ -17,6 +17,14 @@ function hex(value: string): number {
   return parseInt(value.replace('#', ''), 16);
 }
 
+/** Oscurece un color para usarlo como contorno del mismo tono (nunca negro puro). */
+function darken(color: number, factor = 0.72): number {
+  const r = Math.round(((color >> 16) & 0xff) * factor);
+  const g = Math.round(((color >> 8) & 0xff) * factor);
+  const b = Math.round((color & 0xff) * factor);
+  return (r << 16) | (g << 8) | b;
+}
+
 function hashLook(look: CharacterLook): string {
   const raw = JSON.stringify(look);
   let hash = 0;
@@ -42,6 +50,8 @@ function drawCharacter(
   const uniform = hex(SHIRT_COLORS.azul.dark);
   const uniformLight = hex(SHIRT_COLORS.azul.hex);
   const trim = look.customization.shirtColor === 'blanco' ? uniformLight : 0xffffff;
+  const shirtOutline = darken(shirt);
+  const uniformDark = darken(uniform);
   const shoes = 0x28323d;
   const eye = 0x24303c;
   const bob = frame === 1 ? -1 : 0;
@@ -52,8 +62,11 @@ function drawCharacter(
 
   const g = scene.add.graphics();
 
-  g.fillStyle(0x000000, 0.16);
-  g.fillEllipse(32, 84, 32, 8);
+  // Sombra suave proyectada (luz desde arriba-izquierda).
+  g.fillStyle(0x16334f, 0.1);
+  g.fillEllipse(34, 84, 36, 9);
+  g.fillStyle(0x16334f, 0.14);
+  g.fillEllipse(32, 84, 26, 6);
 
   if (direction === 'side') {
     g.fillStyle(skin, 1);
@@ -63,10 +76,16 @@ function drawCharacter(
       g.fillStyle(uniform, 1);
       g.fillRoundedRect(26 + swing, 58, 10, 22, 3);
       g.fillRoundedRect(32 - swing, 58, 10, 22, 3);
+      g.lineStyle(2, uniformDark, 0.9);
+      g.strokeRoundedRect(26 + swing, 58, 10, 22, 3);
+      g.strokeRoundedRect(32 - swing, 58, 10, 22, 3);
     } else if (!skirt && !dress) {
       g.fillStyle(uniform, 1);
       g.fillRoundedRect(26 + swing, 58, 10, 10, 3);
       g.fillRoundedRect(32 - swing, 58, 10, 10, 3);
+      g.lineStyle(2, uniformDark, 0.9);
+      g.strokeRoundedRect(26 + swing, 58, 10, 10, 3);
+      g.strokeRoundedRect(32 - swing, 58, 10, 10, 3);
     }
     g.fillStyle(shoes, 1);
     g.fillEllipse(30 + swing, 80, 13, 6);
@@ -79,10 +98,16 @@ function drawCharacter(
       g.fillStyle(uniform, 1);
       g.fillRoundedRect(20, 58, 11, 22, 3);
       g.fillRoundedRect(33, 58, 11, 22, 3);
+      g.lineStyle(2, uniformDark, 0.9);
+      g.strokeRoundedRect(20, 58, 11, 22, 3);
+      g.strokeRoundedRect(33, 58, 11, 22, 3);
     } else if (!skirt && !dress) {
       g.fillStyle(uniform, 1);
       g.fillRoundedRect(20, 58, 11, 10, 3);
       g.fillRoundedRect(33, 58, 11, 10, 3);
+      g.lineStyle(2, uniformDark, 0.9);
+      g.strokeRoundedRect(20, 58, 11, 10, 3);
+      g.strokeRoundedRect(33, 58, 11, 10, 3);
     }
     g.fillStyle(shoes, 1);
     g.fillEllipse(25.5, 80 + (frame === 1 ? -1 : 1), 13, 6);
@@ -92,7 +117,7 @@ function drawCharacter(
   if (direction === 'side') {
     g.fillStyle(shirt, 1);
     g.fillRoundedRect(20, 35 + bob, 24, 26, 8);
-    g.lineStyle(1.2, look.customization.shirtColor === 'blanco' ? 0xa9bccd : uniform, 0.65);
+    g.lineStyle(2.2, shirtOutline, 0.95);
     g.strokeRoundedRect(20, 35 + bob, 24, 26, 8);
     if (look.customization.topStyle === 'blusa') {
       g.fillStyle(trim, 1);
@@ -106,7 +131,7 @@ function drawCharacter(
   } else {
     g.fillStyle(shirt, 1);
     g.fillRoundedRect(19, 35 + bob, 26, 26, 8);
-    g.lineStyle(1.2, look.customization.shirtColor === 'blanco' ? 0xa9bccd : uniform, 0.65);
+    g.lineStyle(2.2, shirtOutline, 0.95);
     g.strokeRoundedRect(19, 35 + bob, 26, 26, 8);
     if (look.customization.topStyle === 'blusa') {
       g.fillStyle(trim, 1);
@@ -123,39 +148,46 @@ function drawCharacter(
   if (direction === 'side') {
     g.fillStyle(skin, 1);
     g.fillRoundedRect(41, 37 + bob, 6, 17, 3);
+    g.lineStyle(1.8, skinDark, 0.85);
+    g.strokeRoundedRect(41, 37 + bob, 6, 17, 3);
   } else {
     g.fillStyle(skin, 1);
     g.fillRoundedRect(12, 37 + bob, 6, 16, 3);
     g.fillRoundedRect(46, 37 + bob, 6, 16, 3);
+    g.lineStyle(1.8, skinDark, 0.85);
+    g.strokeRoundedRect(12, 37 + bob, 6, 16, 3);
+    g.strokeRoundedRect(46, 37 + bob, 6, 16, 3);
   }
 
   g.fillStyle(skin, 1);
   g.fillRect(29, 32 + bob, 6, 7);
 
   if (skirt || dress) {
-    g.fillStyle(dress ? shirt : uniform, 1);
+    const outline = dress ? shirtOutline : uniformDark;
     if (direction === 'side') {
-      g.fillPoints(
-        [
-          new Phaser.Math.Vector2(21, 50 + bob),
-          new Phaser.Math.Vector2(43, 50 + bob),
-          new Phaser.Math.Vector2(49, 68 + bob),
-          new Phaser.Math.Vector2(15, 68 + bob),
-        ],
-        true,
-      );
+      const hem = [
+        new Phaser.Math.Vector2(21, 50 + bob),
+        new Phaser.Math.Vector2(43, 50 + bob),
+        new Phaser.Math.Vector2(49, 68 + bob),
+        new Phaser.Math.Vector2(15, 68 + bob),
+      ];
+      g.fillStyle(dress ? shirt : uniform, 1);
+      g.fillPoints(hem, true);
+      g.lineStyle(2.2, outline, 0.9);
+      g.strokePoints(hem, true);
       g.fillStyle(uniform, 1);
       g.fillRect(15, 65 + bob, 34, 4);
     } else {
-      g.fillPoints(
-        [
-          new Phaser.Math.Vector2(20, 50 + bob),
-          new Phaser.Math.Vector2(44, 50 + bob),
-          new Phaser.Math.Vector2(49, 68 + bob),
-          new Phaser.Math.Vector2(15, 68 + bob),
-        ],
-        true,
-      );
+      const hem = [
+        new Phaser.Math.Vector2(20, 50 + bob),
+        new Phaser.Math.Vector2(44, 50 + bob),
+        new Phaser.Math.Vector2(49, 68 + bob),
+        new Phaser.Math.Vector2(15, 68 + bob),
+      ];
+      g.fillStyle(dress ? shirt : uniform, 1);
+      g.fillPoints(hem, true);
+      g.lineStyle(2.2, outline, 0.9);
+      g.strokePoints(hem, true);
       g.fillStyle(uniform, 1);
       g.fillRect(15, 65 + bob, 34, 4);
       g.fillStyle(0xffffff, dress ? 0.25 : 0.18);
@@ -192,23 +224,34 @@ function drawCharacter(
   g.fillCircle(46, 29 + bob, 3);
   g.fillStyle(skin, 1);
   g.fillCircle(32, 27 + bob, 14.5);
+  g.lineStyle(2.2, skinDark, 0.9);
+  g.strokeCircle(32, 27 + bob, 14.5);
 
   if (direction === 'up') {
     g.fillStyle(hair, 1);
     g.fillCircle(32, 26 + bob, 15.5);
+    g.lineStyle(2, hairDark, 0.9);
+    g.strokeCircle(32, 26 + bob, 15.5);
     g.fillStyle(hairDark, 1);
     g.fillCircle(27, 21 + bob, 5);
     g.fillCircle(37, 30 + bob, 4);
   } else {
     g.fillStyle(hair, 1);
     g.fillEllipse(32, 17 + bob, 31, 17);
+    g.lineStyle(2, hairDark, 0.9);
+    g.strokeEllipse(32, 17 + bob, 31, 17);
     if (look.customization.hairStyle === 'corto') {
       g.fillStyle(hair, 1);
       g.fillRoundedRect(17, 20 + bob, 5, 12, 2);
       g.fillRoundedRect(42, 20 + bob, 5, 12, 2);
+      g.lineStyle(2, hairDark, 0.85);
+      g.strokeRoundedRect(17, 20 + bob, 5, 12, 2);
+      g.strokeRoundedRect(42, 20 + bob, 5, 12, 2);
     } else if (look.customization.hairStyle === 'fleco') {
       g.fillStyle(hair, 1);
       g.fillRoundedRect(19, 15 + bob, 26, 11, 4);
+      g.lineStyle(2, hairDark, 0.85);
+      g.strokeRoundedRect(19, 15 + bob, 26, 11, 4);
       g.fillStyle(hairDark, 0.5);
       g.fillRect(24, 20 + bob, 16, 2);
     } else if (look.customization.hairStyle === 'coleta') {
