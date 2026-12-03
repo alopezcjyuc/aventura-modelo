@@ -1,4 +1,4 @@
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CORE_CACHE = `aventura-core-${VERSION}`;
 const RUNTIME_CACHE = `aventura-runtime-${VERSION}`;
 const CORE_ASSETS = [
@@ -8,6 +8,8 @@ const CORE_ASSETS = [
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './fonts/fredoka-latin.woff2',
+  './fonts/nunito-latin.woff2',
 ];
 
 async function precache() {

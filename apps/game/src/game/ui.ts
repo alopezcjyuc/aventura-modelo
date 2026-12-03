@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { audio } from './audio';
 
-export const FONT = '"Trebuchet MS", Verdana, sans-serif';
+export const FONT = '"Fredoka", "Trebuchet MS", Verdana, sans-serif';
+export const BODY_FONT = '"Nunito", "Trebuchet MS", Verdana, sans-serif';
 
 export const UI = {
   ink: '#14324e',
@@ -224,7 +225,7 @@ export class DialogueBox {
       .setOrigin(0.5);
     const lineText = scene.add
       .text(-402, -48, '', {
-        fontFamily: FONT,
+        fontFamily: BODY_FONT,
         fontSize: '24px',
         color: '#1f3a52',
         wordWrap: { width: 720, useAdvancedWrap: true },
@@ -324,7 +325,7 @@ export class Modal {
     const titleText = addText(scene, 480, 104, '', 30, UI.ink);
     const bodyText = scene.add
       .text(200, 146, '', {
-        fontFamily: FONT,
+        fontFamily: BODY_FONT,
         fontSize: '20px',
         color: '#26445e',
         wordWrap: { width: 560, useAdvancedWrap: true },

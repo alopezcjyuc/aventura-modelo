@@ -10,7 +10,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: #0d2440;
-  font-family: 'Trebuchet MS', Verdana, sans-serif;
+  font-family: 'Nunito', 'Trebuchet MS', Verdana, sans-serif;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }

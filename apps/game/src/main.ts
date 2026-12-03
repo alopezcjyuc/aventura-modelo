@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import './fonts.css';
 import './styles.css';
 import { BootScene } from './game/scenes/BootScene';
 import { TitleScene } from './game/scenes/TitleScene';
@@ -35,10 +36,26 @@ const config: Phaser.Types.Core.GameConfig = {
   scene: [BootScene, TitleScene, ProfileScene, CustomizeScene, WorldScene, ActivityScene],
 };
 
-const game = new Phaser.Game(config);
+function startGame(): void {
+  const game = new Phaser.Game(config);
 
-if (import.meta.env.DEV) {
-  (window as unknown as { __aventuraGame?: Phaser.Game }).__aventuraGame = game;
+  if (import.meta.env.DEV) {
+    (window as unknown as { __aventuraGame?: Phaser.Game }).__aventuraGame = game;
+  }
+}
+
+// Phaser renderiza texto en el primer frame: esperamos a las fuentes para que
+// no aparezca antes la fuente de respaldo. Si falla, el juego arranca igual.
+if (document.fonts?.load) {
+  Promise.all([
+    document.fonts.load('700 24px Fredoka'),
+    document.fonts.load('700 24px Nunito'),
+    document.fonts.load('400 16px Nunito'),
+  ])
+    .then(startGame)
+    .catch(startGame);
+} else {
+  startGame();
 }
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

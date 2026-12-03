@@ -13,7 +13,7 @@
 
   margin: 0;
   min-height: 100vh;
-  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
   color: var(--ink);
   background:
     radial-gradient(circle at 8% 0%, rgba(210, 231, 250, 0.9) 0, transparent 42%),
@@ -33,6 +33,13 @@
 .parent-page h3,
 .parent-page p {
   margin: 0;
+}
+
+.parent-page h1,
+.parent-page h2,
+.parent-page h3 {
+  font-family: 'Fredoka', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 600;
 }
 
 .parent-page a {
