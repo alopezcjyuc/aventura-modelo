@@ -1,19 +1,19 @@
 .parent-page {
-  --ink: #14324e;
-  --ink-soft: #55708a;
-  --paper: #fffdf8;
-  --cream: #f4efe3;
+  --ink: var(--am-ink);
+  --ink-soft: var(--am-ink-muted);
+  --paper: var(--am-paper);
+  --cream: var(--am-cream-deep);
   --line: rgba(20, 50, 78, 0.12);
-  --blue: #1d6fd1;
-  --blue-dark: #0d2440;
-  --gold: #f2c14e;
-  --green: #2f8f63;
-  --danger: #b93e36;
-  --shadow: 0 14px 34px rgba(13, 36, 64, 0.09);
+  --blue: var(--am-blue);
+  --blue-dark: var(--am-navy);
+  --gold: var(--am-gold);
+  --green: var(--am-green-accessible);
+  --danger: var(--am-danger);
+  --shadow: var(--am-shadow-panel);
 
   margin: 0;
   min-height: 100vh;
-  font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--am-font-body);
   color: var(--ink);
   background:
     radial-gradient(circle at 8% 0%, rgba(210, 231, 250, 0.9) 0, transparent 42%),
@@ -38,8 +38,8 @@
 .parent-page h1,
 .parent-page h2,
 .parent-page h3 {
-  font-family: 'Fredoka', 'Segoe UI', system-ui, sans-serif;
-  font-weight: 600;
+  font-family: var(--am-font-display);
+  font-weight: var(--am-weight-semibold);
 }
 
 .parent-page a {

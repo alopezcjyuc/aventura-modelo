@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import '@aventura/design-tokens/tokens.css';
 import './fonts.css';
 import './styles.css';
 import { BootScene } from './game/scenes/BootScene';
