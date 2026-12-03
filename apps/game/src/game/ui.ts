@@ -41,6 +41,7 @@ export interface ButtonOptions {
   fontSize?: number;
   radius?: number;
   icon?: string;
+  iconTexture?: string;
   stroke?: number;
   onClick?: () => void;
   silent?: boolean;
@@ -50,6 +51,7 @@ export interface UiButton {
   container: Phaser.GameObjects.Container;
   setLabel: (label: string) => void;
   setEnabled: (enabled: boolean) => void;
+  setIconTexture: (key: string) => void;
 }
 
 export function uiButton(
@@ -98,7 +100,27 @@ export function uiButton(
     })
     .setOrigin(0.5);
 
-  container.add([bg, label]);
+  const iconImage = options.iconTexture
+    ? scene.add.image(0, 1, options.iconTexture).setDisplaySize(28, 28)
+    : null;
+
+  const layoutContent = () => {
+    if (!iconImage) return;
+    if (!label.text) {
+      iconImage.setX(0);
+      label.setX(0);
+      return;
+    }
+    const gap = 10;
+    const iconWidth = iconImage.displayWidth;
+    const textWidth = label.width;
+    const total = iconWidth + gap + textWidth;
+    iconImage.setX(-total / 2 + iconWidth / 2);
+    label.setX(-total / 2 + iconWidth + gap + textWidth / 2);
+  };
+
+  layoutContent();
+  container.add(iconImage ? [bg, label, iconImage] : [bg, label]);
   container.setSize(width, height);
   container.setInteractive(
     new Phaser.Geom.Rectangle(0, 0, width, height),
@@ -128,15 +150,23 @@ export function uiButton(
 
   const setLabel = (value: string) => {
     label.setText(options.icon ? `${options.icon} ${value}` : value);
+    layoutContent();
   };
 
   const setEnabled = (value: boolean) => {
     enabled = value;
     label.setAlpha(value ? 1 : 0.6);
+    if (iconImage) iconImage.setAlpha(value ? 1 : 0.6);
     paint(false, false);
   };
 
-  return { container, setLabel, setEnabled };
+  const setIconTexture = (key: string) => {
+    if (!iconImage) return;
+    iconImage.setTexture(key).setDisplaySize(28, 28);
+    layoutContent();
+  };
+
+  return { container, setLabel, setEnabled, setIconTexture };
 }
 
 export function addPanel(

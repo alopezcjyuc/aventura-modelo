@@ -9,6 +9,23 @@ export class BootScene extends Phaser.Scene {
     super('Boot');
   }
 
+  preload(): void {
+    const icons: Record<string, string> = {
+      'icon-sound': 'sound',
+      'icon-muted': 'muted',
+      'icon-map': 'map',
+      'icon-journal': 'journal',
+      'icon-home': 'home',
+      'icon-hand': 'hand',
+      'icon-play': 'play',
+      'icon-family': 'family',
+    };
+    Object.entries(icons).forEach(([key, file]) => {
+      const url = new URL(`icons/ui/${file}.svg`, document.baseURI).toString();
+      this.load.svg(key, url, { width: 32, height: 32 });
+    });
+  }
+
   create(): void {
     this.cameras.main.setBackgroundColor(UI.navy);
     buildWorldTextures(this);

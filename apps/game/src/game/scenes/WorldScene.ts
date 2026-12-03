@@ -87,7 +87,7 @@ export class WorldScene extends Phaser.Scene {
 
   private starText!: Phaser.GameObjects.Text;
   private missionText!: Phaser.GameObjects.Text;
-  private soundIcon!: Phaser.GameObjects.Text;
+  private soundIcon!: Phaser.GameObjects.Image;
   private settings: Settings | null = null;
 
   private transitioning = false;
@@ -491,20 +491,18 @@ export class WorldScene extends Phaser.Scene {
       .setOrigin(0.5);
     hud.add([missionPanel, this.missionText]);
 
-    this.soundIcon = this.add
-      .text(924, 48, '🔊', { fontFamily: FONT, fontSize: '24px' })
-      .setOrigin(0.5);
-    const soundBtn = this.makeRoundButton(924, 48, this.soundIcon, () => {
+    const soundBtn = this.makeRoundButton(924, 48, 'icon-sound', () => {
       void this.toggleMute();
     });
-    const mapIcon = this.add.text(0, 0, '🗺️', { fontFamily: FONT, fontSize: '23px' }).setOrigin(0.5);
-    const mapBtn = this.makeRoundButton(858, 48, mapIcon, () => this.openMap());
-    const journalIcon = this.add.text(0, 0, '📖', { fontFamily: FONT, fontSize: '23px' }).setOrigin(0.5);
-    const journalBtn = this.makeRoundButton(792, 48, journalIcon, () => {
+    this.soundIcon = soundBtn.list.find(
+      (child): child is Phaser.GameObjects.Image =>
+        child instanceof Phaser.GameObjects.Image,
+    ) as Phaser.GameObjects.Image;
+    const mapBtn = this.makeRoundButton(858, 48, 'icon-map', () => this.openMap());
+    const journalBtn = this.makeRoundButton(792, 48, 'icon-journal', () => {
       void this.openJournal();
     });
-    const homeIcon = this.add.text(0, 0, '🏠', { fontFamily: FONT, fontSize: '23px' }).setOrigin(0.5);
-    this.makeRoundButton(726, 48, homeIcon, () => this.openMenu());
+    this.makeRoundButton(726, 48, 'icon-home', () => this.openMenu());
     soundBtn.setScrollFactor(0);
     mapBtn.setScrollFactor(0);
     journalBtn.setScrollFactor(0);
@@ -526,7 +524,7 @@ export class WorldScene extends Phaser.Scene {
   private makeRoundButton(
     x: number,
     y: number,
-    icon: Phaser.GameObjects.Text,
+    iconKey: string,
     onClick: () => void,
   ): Phaser.GameObjects.Container {
     const container = this.add.container(x, y).setScrollFactor(0).setDepth(10001);
@@ -535,7 +533,7 @@ export class WorldScene extends Phaser.Scene {
     bg.fillCircle(0, 0, 25);
     bg.lineStyle(3, 0xf2c14e, 0.9);
     bg.strokeCircle(0, 0, 25);
-    icon.setPosition(0, 0);
+    const icon = this.add.image(0, 0, iconKey).setDisplaySize(28, 28);
     container.add([bg, icon]);
     container.setSize(56, 56);
     container.setInteractive(new Phaser.Geom.Circle(28, 28, 28), Phaser.Geom.Circle.Contains);
@@ -627,9 +625,7 @@ export class WorldScene extends Phaser.Scene {
     bg.strokeCircle(0, 0, 43);
     bg.fillStyle(0xffffff, 0.22);
     bg.fillCircle(-8, -10, 14);
-    const icon = this.add
-      .text(0, -2, '✋', { fontFamily: FONT, fontSize: '30px' })
-      .setOrigin(0.5);
+    const icon = this.add.image(0, -2, 'icon-hand').setDisplaySize(34, 34);
     const label = this.add
       .text(0, 60, 'Interactuar', { fontFamily: FONT, fontSize: '13px', color: '#eaf6ff' })
       .setOrigin(0.5)
@@ -699,7 +695,7 @@ export class WorldScene extends Phaser.Scene {
 
   private refreshSoundIcon(): void {
     if (!this.soundIcon) return;
-    this.soundIcon.setText(this.settings?.muted ? '🔇' : '🔊');
+    this.soundIcon.setTexture(this.settings?.muted ? 'icon-muted' : 'icon-sound');
   }
 
   private showZoneName(): void {

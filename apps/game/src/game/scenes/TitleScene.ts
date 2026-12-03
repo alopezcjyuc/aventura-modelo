@@ -151,7 +151,7 @@ export class TitleScene extends Phaser.Scene {
       width: 330,
       height: 84,
       label: 'Jugar',
-      icon: '▶',
+      iconTexture: 'icon-play',
       fill: 0xffd15c,
       textColor: UI.ink,
       fontSize: 34,
@@ -171,7 +171,7 @@ export class TitleScene extends Phaser.Scene {
       width: 290,
       height: 50,
       label: 'Panel de adultos',
-      icon: '👨‍👩‍👧',
+      iconTexture: 'icon-family',
       fill: 0xffffff,
       textColor: UI.ink,
       fontSize: 18,
@@ -189,6 +189,7 @@ export class TitleScene extends Phaser.Scene {
       width: 60,
       height: 60,
       label: '',
+      iconTexture: 'icon-sound',
       fill: 0xffffff,
       textColor: UI.ink,
       fontSize: 26,
@@ -203,7 +204,7 @@ export class TitleScene extends Phaser.Scene {
 
   private refreshSoundButton(): void {
     const muted = this.settings?.muted ?? false;
-    this.soundButton.setLabel(muted ? '🔇' : '🔊');
+    this.soundButton.setIconTexture(muted ? 'icon-muted' : 'icon-sound');
   }
 
   private async toggleMute(): Promise<void> {
