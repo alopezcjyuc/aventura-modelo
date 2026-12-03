@@ -138,7 +138,7 @@ export const NPCS: Record<string, NpcDefinition> = {
   vale: {
     id: 'vale',
     name: 'Maestra Vale',
-    role: 'Guía de aventuras',
+    role: 'Maestra de 2.º de kínder',
     emoji: '👩‍🏫',
     look: {
       outfit: 'dress',
@@ -154,7 +154,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       },
     },
     baseLines: [
-      '¡Hola! Soy la maestra Vale.',
+      '¡Hola! Soy la maestra Vale. ¡Vamos a jugar!',
       'Explora el patio y visita los salones. Cada rincón guarda una aventura.',
       'Si necesitas ayuda, toca el botón de pista dentro de las actividades.',
     ],
@@ -162,7 +162,7 @@ export const NPCS: Record<string, NpcDefinition> = {
   wendy: {
     id: 'wendy',
     name: 'Maestra Wendy',
-    role: 'Maestra de 1.º de kínder',
+    role: 'Maestra de 2.º de kínder',
     emoji: '👩‍🏫',
     look: {
       outfit: 'dress',
@@ -178,15 +178,15 @@ export const NPCS: Record<string, NpcDefinition> = {
       },
     },
     baseLines: [
-      '¡Bienvenido al salón de 1.º de kínder!',
+      '¡Hola! Soy la maestra Wendy. Bienvenido al salón de segundo de kínder.',
       'Aquí practicamos las letras y los sonidos con cuentos.',
       'Toca la estrella del rincón de lectura cuando quieras jugar.',
     ],
   },
   ceci: {
     id: 'ceci',
-    name: 'Maestra Ceci',
-    role: 'Maestra de 2.º de kínder',
+    name: 'Directora Ceci',
+    role: 'Directora',
     emoji: '👩‍🏫',
     look: {
       outfit: 'dress',
@@ -202,9 +202,9 @@ export const NPCS: Record<string, NpcDefinition> = {
       },
     },
     baseLines: [
-      '¡Hola! Soy la maestra Ceci.',
-      'En 2.º de kínder contamos, comparamos y descubrimos números.',
-      'Sube al primer piso y visita nuestro salón.',
+      '¡Hola! Soy la directora Ceci.',
+      'Me alegra recibirte en la Escuela Modelo. Explora, juega y aprende a tu ritmo.',
+      'Si necesitas ayuda, habla conmigo o con tus maestras.',
     ],
   },
   'miss-nat': {
@@ -231,6 +231,54 @@ export const NPCS: Record<string, NpcDefinition> = {
       'Listen carefully and tap the answer you think is right.',
     ],
   },
+  aranza: {
+    id: 'aranza',
+    name: 'Maestra Aranza',
+    role: 'Maestra de arte',
+    emoji: '👩‍🏫',
+    look: {
+      outfit: 'dress',
+      adult: true,
+      customization: {
+        hairStyle: 'coleta',
+        hairColor: 'castano',
+        shirtColor: 'blanco',
+        skinTone: 'clara',
+        accessory: 'ninguno',
+        topStyle: 'blusa',
+        bottomStyle: 'falda',
+      },
+    },
+    baseLines: [
+      '¡Hola! Soy la maestra Aranza.',
+      'En el salón de artes pintamos, recortamos y creamos con muchos colores.',
+      'Toca el mural para descubrir lo que hacemos aquí.',
+    ],
+  },
+  julia: {
+    id: 'julia',
+    name: 'Maestra Julia',
+    role: 'Maestra de arte',
+    emoji: '👩‍🏫',
+    look: {
+      outfit: 'dress',
+      adult: true,
+      customization: {
+        hairStyle: 'fleco',
+        hairColor: 'negro',
+        shirtColor: 'blanco',
+        skinTone: 'media',
+        accessory: 'ninguno',
+        topStyle: 'blusa',
+        bottomStyle: 'falda',
+      },
+    },
+    baseLines: [
+      '¡Hola! Soy la maestra Julia.',
+      'Me encanta pintar y hacer manualidades con ustedes.',
+      'El arte nos ayuda a imaginar y a expresar lo que sentimos.',
+    ],
+  },
   juanito: {
     id: 'juanito',
     name: 'Juanito',
@@ -250,9 +298,9 @@ export const NPCS: Record<string, NpcDefinition> = {
       },
     },
     baseLines: [
-      '¡Bienvenido a la Escuela Modelo!',
-      'Muévete con las flechas o WASD. En tablet usa el joystick.',
-      'Acércate a las personas y objetos brillantes. Toca el botón de interacción o la tecla E.',
+      '¡Bienvenido a la Escuela Modelo! Muévete con las flechas y acércate a las estrellas brillantes.',
+      'Muévete con las flechas o con las teclas W, A, S y D. En tablet usa el joystick.',
+      'Acércate a las personas y a las estrellas brillantes. Toca el botón de interacción o la tecla E.',
     ],
   },
   'alumno-1': {

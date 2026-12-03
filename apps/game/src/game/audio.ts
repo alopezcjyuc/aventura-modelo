@@ -1,12 +1,7 @@
 import type { Settings } from '@aventura/shared-types';
-import { findPackAudio } from './assetPack';
+import { findPackAudio, findPackAudioForText } from './assetPack';
 
 type SfxName = 'click' | 'correct' | 'wrong' | 'star' | 'door' | 'celebrate' | 'open';
-
-interface SpeechPart {
-  text: string;
-  lang: 'es-MX' | 'en-US';
-}
 
 class AudioService {
   private ctx: AudioContext | null = null;
@@ -157,9 +152,6 @@ class AudioService {
   private cancelSpeech(): void {
     this.voiceToken += 1;
     this.stopClip();
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
   }
 
   private playClip(url: string): Promise<boolean> {
@@ -193,6 +185,13 @@ class AudioService {
     return this.playClip(url);
   }
 
+  private async playTextClip(text: string): Promise<boolean> {
+    if (this.muted || !this.speechEnabled || !text.trim()) return false;
+    const url = await findPackAudioForText(text);
+    if (!url || this.muted || !this.speechEnabled) return false;
+    return this.playClip(url);
+  }
+
   speakAsset(
     id: string | null,
     text: string,
@@ -207,7 +206,7 @@ class AudioService {
     void (async () => {
       const played = await this.playManifestClip(id);
       if (token !== this.voiceToken || played) return;
-      this.speak(text, lang);
+      await this.playTextClip(text);
     })();
   }
 
@@ -221,33 +220,42 @@ class AudioService {
     void (async () => {
       await this.playManifestClip(id);
       if (token !== this.voiceToken || this.muted || !this.speechEnabled) return;
-      this.speak(text, lang);
+      await this.playTextClip(text);
+    })();
+  }
+
+  // Reproduce un clip grabado que coincide con el texto; si no existe, usa un
+  // recurso de respaldo (por ejemplo, la instrucción de la actividad).
+  speakWithFallback(
+    text: string,
+    fallbackIds: string | readonly string[] | null,
+    lang: 'es-MX' | 'en-US' = 'es-MX',
+  ): void {
+    this.cancelSpeech();
+    const token = this.voiceToken;
+    const fallbacks = fallbackIds
+      ? Array.isArray(fallbackIds)
+        ? fallbackIds
+        : [fallbackIds as string]
+      : [];
+    void (async () => {
+      const played = await this.playTextClip(text);
+      if (token !== this.voiceToken || played) return;
+      for (const id of fallbacks) {
+        const fallback = await this.playManifestClip(id);
+        if (token !== this.voiceToken || fallback) return;
+      }
     })();
   }
 
   speak(text: string, lang: 'es-MX' | 'en-US' = 'es-MX'): void {
-    this.speakSequence([{ text, lang }]);
-  }
-
-  speakSequence(parts: SpeechPart[]): void {
-    if (this.muted || !this.speechEnabled) return;
-    if (parts.length === 0) return;
+    void lang;
     this.cancelSpeech();
-    if (!('speechSynthesis' in window)) return;
-    const synth = window.speechSynthesis;
-    const voices = synth.getVoices();
-    for (const part of parts) {
-      if (!part.text.trim()) continue;
-      const utterance = new SpeechSynthesisUtterance(part.text);
-      utterance.lang = part.lang;
-      utterance.volume = Math.max(0, Math.min(1, this.volume));
-      utterance.rate = part.lang.startsWith('en') ? 0.82 : 0.95;
-      utterance.pitch = 1.05;
-      const wanted = part.lang.replace('_', '-').slice(0, 2).toLowerCase();
-      const voice = voices.find((v) => v.lang.toLowerCase().startsWith(wanted));
-      if (voice) utterance.voice = voice;
-      synth.speak(utterance);
-    }
+    const token = this.voiceToken;
+    void (async () => {
+      await this.playTextClip(text);
+      if (token !== this.voiceToken) return;
+    })();
   }
 
   cancelVoice(): void {

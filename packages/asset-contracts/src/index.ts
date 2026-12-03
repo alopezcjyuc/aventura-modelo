@@ -301,6 +301,8 @@ export const AssetPackageEntrySchema = z.object({
   media: MediaTypeSchema,
   file: z.string().min(1),
   gameLocation: z.string().min(1),
+  // Texto exacto que pronuncia el clip; permite que el juego lo busque sin voz del navegador.
+  text: z.string().min(1).optional(),
   version: z.number().int().positive(),
   license: z.string().min(1),
   provenance: z.string().min(1),
@@ -713,6 +715,7 @@ export function buildManifest(
       media: asset.media,
       file: asset.fileProcessed!,
       gameLocation: asset.gameLocation,
+      text: asset.media === 'audio' ? asset.description.trim() || undefined : undefined,
       version: asset.version,
       license: asset.license,
       provenance: asset.provenance,

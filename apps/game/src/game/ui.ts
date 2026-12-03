@@ -256,18 +256,18 @@ export class DialogueBox {
     const lineText = scene.add
       .text(-402, -48, '', {
         fontFamily: BODY_FONT,
-        fontSize: '24px',
+        fontSize: '22px',
         color: '#1f3a52',
-        wordWrap: { width: 720, useAdvancedWrap: true },
-        lineSpacing: 4,
+        wordWrap: { width: 600, useAdvancedWrap: true },
+        lineSpacing: 2,
       })
       .setOrigin(0, 0);
-    const continueButton = uiButton(scene, 330, 42, {
-      width: 180,
-      height: 52,
+    const continueButton = uiButton(scene, 330, 58, {
+      width: 170,
+      height: 46,
       label: 'Continuar',
       fill: 0x1d6fd1,
-      fontSize: 22,
+      fontSize: 20,
       onClick: () => this.advance(),
     });
     container.add([panel, badge, nameText, lineText, continueButton.container]);
@@ -362,11 +362,14 @@ export class Modal {
         lineSpacing: 7,
       })
       .setOrigin(0, 0);
-    const close = uiButton(scene, 480, 440, {
-      width: 230,
-      height: 56,
-      label: 'Cerrar',
-      fill: 0x1d6fd1,
+    const close = uiButton(scene, 772, 96, {
+      width: 44,
+      height: 44,
+      label: '✕',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 20,
+      radius: 22,
       onClick: () => this.close(),
     });
     container.add([shade, panel, titleText, bodyText, close.container]);
@@ -387,7 +390,8 @@ export class Modal {
     this.open = true;
     this.titleText.setText(title);
     this.bodyText.setText(body);
-    this.closeButton.container.setVisible(actions.length === 0);
+    this.bodyText.setFontSize(body.length > 320 ? 17 : 20);
+    this.closeButton.container.setVisible(true);
     if (actions.length > 0) {
       const horizontalStep = actions.length > 1 ? 290 : 0;
       actions.forEach((action, index) => {

@@ -10,13 +10,13 @@ import {
 import {
   ACTIVITIES,
   ACTIVITY_BY_ID,
-  ACTIVITY_INSTRUCTION_AUDIO,
   FEEDBACK_AUDIO,
   MAPS,
   MISSION_BY_ID,
   MISSIONS,
   generateEvaluationQuestions,
   generateQuestions,
+  instructionAudioFor,
 } from '@aventura/game-data';
 import type { ActivityDefinition, ActivityKind, MissionDefinition, Area, Question, QuestionOption } from '@aventura/shared-types';
 import type { ZoneId } from '@aventura/game-data';
@@ -35,10 +35,10 @@ interface ActivitySceneData {
 interface OptionCard {
   optionId: string;
   container: Phaser.GameObjects.Container;
-  draw: (state: 'normal' | 'selected' | 'hint' | 'correct' | 'wrong') => void;
+  draw: (state: 'normal' | 'selected' | 'hint' | 'eliminated' | 'correct' | 'wrong') => void;
 }
 
-type DrawState = 'normal' | 'selected' | 'hint' | 'correct' | 'wrong';
+type DrawState = 'normal' | 'selected' | 'hint' | 'eliminated' | 'correct' | 'wrong';
 
 const CONFIRM_KINDS: ActivityKind[] = ['count-objects', 'number-quantity', 'count-animals'];
 
@@ -64,6 +64,8 @@ export class ActivityScene extends Phaser.Scene {
   private optionCards: OptionCard[] = [];
   private pendingMissions: MissionDefinition[] = [];
   private selectedOptionId: string | null = null;
+  private eliminatedOptionId: string | null = null;
+  private lastOptionTapAt = 0;
   private confirmButton: ReturnType<typeof uiButton> | null = null;
 
   private bg!: Phaser.GameObjects.Graphics;
@@ -99,6 +101,8 @@ export class ActivityScene extends Phaser.Scene {
     this.hintButton = null;
     this.speechTimer = null;
     this.selectedOptionId = null;
+    this.eliminatedOptionId = null;
+    this.lastOptionTapAt = 0;
     this.confirmButton = null;
     this.introAudioPending = false;
   }
@@ -178,6 +182,7 @@ export class ActivityScene extends Phaser.Scene {
     this.optionCards = [];
     this.hintButton = null;
     this.selectedOptionId = null;
+    this.eliminatedOptionId = null;
     this.confirmButton = null;
   }
 
@@ -222,6 +227,9 @@ export class ActivityScene extends Phaser.Scene {
     const prompt = englishOnly
       ? 'Choose the activity you want to play.'
       : 'Elige la actividad que quieras jugar.';
+    const pickerAudio = englishOnly
+      ? 'instruccion-elegir-actividad-en'
+      : 'instruccion-elegir-actividad';
     const speaker = uiButton(this, 866, 500, {
       width: 150,
       height: 42,
@@ -230,10 +238,19 @@ export class ActivityScene extends Phaser.Scene {
       fill: 0xffffff,
       textColor: UI.ink,
       fontSize: 15,
-      onClick: () => audio.speak(prompt, englishOnly ? 'en-US' : 'es-MX'),
+      onClick: () =>
+        audio.speakWithFallback(
+          prompt,
+          englishOnly ? [pickerAudio] : [pickerAudio, 'instruccion-practica'],
+          englishOnly ? 'en-US' : 'es-MX',
+        ),
     });
     this.screen.add(speaker.container);
-    audio.speak(prompt, englishOnly ? 'en-US' : 'es-MX');
+    audio.speakWithFallback(
+      prompt,
+      englishOnly ? [pickerAudio] : [pickerAudio, 'instruccion-practica'],
+      englishOnly ? 'en-US' : 'es-MX',
+    );
   }
 
   private buildPickerCard(activity: ActivityDefinition, cx: number): void {
@@ -496,9 +513,7 @@ export class ActivityScene extends Phaser.Scene {
 
     if (display.type === 'compare') {
       this.screen.add(this.add.text(480, 200, '⚖️', { fontFamily: FONT, fontSize: '54px' }).setOrigin(0.5));
-      this.screen.add(
-        addText(this, 480, 252, 'Compara los dos grupos de abajo', 20, UI.muted),
-      );
+      this.screen.add(addText(this, 480, 252, question.instruction, 20, UI.muted));
       return;
     }
 
@@ -579,9 +594,11 @@ export class ActivityScene extends Phaser.Scene {
           ? 0xe6f7ec
           : state === 'wrong'
             ? 0xfde9e9
-            : state === 'selected'
-              ? 0xeaf3ff
-              : 0xffffff;
+            : state === 'eliminated'
+              ? 0xe4e9ee
+              : state === 'selected'
+                ? 0xeaf3ff
+                : 0xffffff;
       bg.fillStyle(fill, 1);
       bg.fillRoundedRect(-width / 2, -height / 2, width, height, radius);
       const stroke =
@@ -589,11 +606,13 @@ export class ActivityScene extends Phaser.Scene {
           ? 0x3fa66a
           : state === 'wrong'
             ? 0xe05b5b
-            : state === 'hint'
-              ? 0xffc93c
-              : state === 'selected'
-                ? 0x1d6fd1
-                : 0xd9e4ee;
+            : state === 'eliminated'
+              ? 0xaab7c3
+              : state === 'hint'
+                ? 0xffc93c
+                : state === 'selected'
+                  ? 0x1d6fd1
+                  : 0xd9e4ee;
       bg.lineStyle(state === 'normal' ? 3 : 5, stroke, 1);
       bg.strokeRoundedRect(-width / 2, -height / 2, width, height, radius);
     };
@@ -616,17 +635,19 @@ export class ActivityScene extends Phaser.Scene {
       if (this.selectedOptionId !== option.id) container.setScale(1);
     });
     container.on('pointerdown', () => {
-      if (this.answered) return;
+      if (this.answered || this.eliminatedOptionId === option.id) return;
+      const now = performance.now();
+      if (now - this.lastOptionTapAt < 320) return;
+      this.lastOptionTapAt = now;
       if (this.requiresConfirm(question)) {
-        if (this.selectedOptionId === option.id) {
-          audio.playSfx('click');
-          this.confirmSelection();
-          return;
-        }
         this.selectedOptionId = option.id;
         audio.playSfx('click');
         container.setScale(1);
         this.optionCards.forEach((card) => {
+          if (card.optionId === this.eliminatedOptionId) {
+            card.draw('eliminated');
+            return;
+          }
           card.draw(card.optionId === option.id ? 'selected' : 'normal');
         });
         this.confirmButton?.setEnabled(true);
@@ -790,12 +811,13 @@ export class ActivityScene extends Phaser.Scene {
       ? question.speechEn ?? question.instruction
       : question.speechEs ?? question.instruction;
     const lang = english ? 'en-US' : 'es-MX';
+    const instructionAudio = instructionAudioFor(question);
     if (this.introAudioPending) {
       this.introAudioPending = false;
-      audio.speakAfterAsset(ACTIVITY_INSTRUCTION_AUDIO[question.kind], text, lang);
+      audio.speakAfterAsset(instructionAudio, text, lang);
       return;
     }
-    audio.speak(text, lang);
+    audio.speakWithFallback(text, [instructionAudio], lang);
   }
 
   private useHint(): void {
@@ -807,8 +829,20 @@ export class ActivityScene extends Phaser.Scene {
     const english = this.mode === 'practice' && this.isEnglishQuestion(question);
     this.hintButton?.setLabel(english ? 'Hint used' : 'Pista usada');
     this.hintButton?.setEnabled(false);
-    const card = this.optionCards.find((entry) => entry.optionId === question.correctOptionId);
-    card?.draw('hint');
+    const wrongCards = this.optionCards.filter(
+      (entry) => entry.optionId !== question.correctOptionId && entry.optionId !== this.eliminatedOptionId,
+    );
+    const victim = wrongCards[Math.floor(Math.random() * wrongCards.length)];
+    if (victim) {
+      this.eliminatedOptionId = victim.optionId;
+      victim.draw('eliminated');
+      victim.container.setAlpha(0.35);
+      victim.container.disableInteractive();
+      if (this.selectedOptionId === victim.optionId) {
+        this.selectedOptionId = null;
+        this.confirmButton?.setEnabled(false);
+      }
+    }
     audio.playSfx('star');
     this.speakQuestion();
   }
@@ -1089,7 +1123,11 @@ export class ActivityScene extends Phaser.Scene {
     audio.playSfx('celebrate');
     if (evaluation) {
       this.time.delayedCall(500, () =>
-        audio.speak('¡Muy bien! Ya te conozco un poco mejor. Ahora exploremos juntos la escuela.', 'es-MX'),
+        audio.speakWithFallback(
+          '¡Muy bien! Ya te conozco un poco mejor. Ahora exploremos juntos la escuela.',
+          ['reaccion-evaluacion-fin', FEEDBACK_AUDIO.complete],
+          'es-MX',
+        ),
       );
     } else {
       this.time.delayedCall(500, () =>

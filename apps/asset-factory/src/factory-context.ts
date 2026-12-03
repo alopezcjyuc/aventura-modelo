@@ -32,6 +32,7 @@ export interface FactoryApi {
   generate: (assetId: string, providerId: string) => Promise<void>;
   validate: (assetId: string) => Promise<void>;
   move: (assetId: string, target: AssetState) => Promise<void>;
+  deleteAsset: (assetId: string) => Promise<void>;
   saveMeta: (assetId: string, patch: AssetMetaPatch) => Promise<void>;
   exportManifest: () => Promise<void>;
   resetDemo: () => Promise<void>;

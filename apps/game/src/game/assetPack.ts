@@ -6,6 +6,9 @@ export interface AssetPackEntry {
   name?: string;
   gameLocation?: string;
   file?: string;
+  text?: string;
+  description?: string;
+  spec?: { language?: string };
 }
 
 interface AssetPack {
@@ -16,10 +19,21 @@ interface AssetPack {
 // Sube este sufijo al reemplazar el paquete para que un service worker viejo no sirva el manifest anterior.
 const PACK_URL = (() => {
   const url = new URL('assets/manifest.json', document.baseURI);
-  url.searchParams.set('v', '3');
+  url.searchParams.set('v', '4');
   return url.toString();
 })();
 let packPromise: Promise<AssetPack | null> | null = null;
+let audioTextPromise: Promise<Map<string, string>> | null = null;
+
+function normalizeSpokenText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[«»“”"'’`.,!?¡¿:;()\-–—]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 export function loadAssetPack(): Promise<AssetPack | null> {
   if (!packPromise) {
@@ -39,6 +53,30 @@ export async function findPackAudio(id: string): Promise<string | null> {
   const entry = await findPackEntry(id);
   if (!entry?.file?.startsWith('data:audio/')) return null;
   return entry.file;
+}
+
+function audioTextIndex(): Promise<Map<string, string>> {
+  if (!audioTextPromise) {
+    audioTextPromise = loadAssetPack().then((pack) => {
+      const index = new Map<string, string>();
+      for (const entry of pack?.entries ?? []) {
+        if (!entry.file?.startsWith('data:audio/')) continue;
+        const text = (entry.text ?? entry.description ?? '').trim();
+        if (!text) continue;
+        const key = normalizeSpokenText(text);
+        if (key && !index.has(key)) index.set(key, entry.file);
+      }
+      return index;
+    });
+  }
+  return audioTextPromise;
+}
+
+export async function findPackAudioForText(text: string): Promise<string | null> {
+  const key = normalizeSpokenText(text);
+  if (!key) return null;
+  const index = await audioTextIndex();
+  return index.get(key) ?? null;
 }
 
 export async function addPackTexture(

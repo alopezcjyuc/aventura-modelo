@@ -146,6 +146,16 @@ const stored = await page.evaluate(() => {
 
 await page.locator('.nav-item', { hasText: 'Catálogo' }).click();
 await page.waitForTimeout(500);
+const ceciCardCount = await page.locator('.asset-card', { hasText: 'Directora Ceci · saludo' }).count();
+const ceciEvaluationCardCount = await page
+  .locator('.asset-card', { hasText: 'Directora Ceci · prueba divertida' })
+  .count();
+const questionCardCount = await page.locator('.asset-card', { hasText: 'Pregunta · letra A' }).count();
+await page.locator('.asset-card', { hasText: 'Pregunta · letra A' }).first().click();
+await page.waitForTimeout(400);
+const letterACardText = await page.locator('.drawer').innerText().catch(() => '');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
 await page.locator('.asset-card', { hasText: 'Maestra Vale · saludo' }).first().click();
 await page.waitForTimeout(500);
 const selectedProvider = await page
@@ -208,6 +218,100 @@ const pollinationsAfterClear = await statusTag('Pollinations');
 const cloudflareAfterClear = await statusTag('Cloudflare Workers AI');
 await page.screenshot({ path: `${ARTIFACTS}/06-providers-cleared.png` });
 
+await page.locator('.nav-item', { hasText: 'Catálogo' }).click();
+await page.waitForTimeout(400);
+const seedBeforeDelete = await page
+  .locator('.asset-card', { hasText: 'Pregunta · letra A' })
+  .count();
+await page.locator('.asset-card', { hasText: 'Pregunta · letra A' }).first().click();
+await page.waitForTimeout(300);
+page.once('dialog', (dialog) => void dialog.accept());
+await page.locator('.drawer').getByRole('button', { name: 'Eliminar del catálogo' }).click();
+await page.waitForTimeout(700);
+const seedAfterDelete = await page
+  .locator('.asset-card', { hasText: 'Pregunta · letra A' })
+  .count();
+
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForSelector('.sidebar');
+await page.locator('.nav-item', { hasText: 'Catálogo' }).click();
+await page.waitForTimeout(400);
+const seedAfterReload = await page
+  .locator('.asset-card', { hasText: 'Pregunta · letra A' })
+  .count();
+
+await page.locator('.nav-item', { hasText: 'Resumen' }).click();
+await page.waitForTimeout(300);
+page.once('dialog', (dialog) => void dialog.accept());
+await page.getByRole('button', { name: 'Restaurar catálogo' }).click();
+await page.waitForTimeout(900);
+await page.locator('.nav-item', { hasText: 'Catálogo' }).click();
+await page.waitForTimeout(400);
+const seedRestored = await page
+  .locator('.asset-card', { hasText: 'Pregunta · letra A' })
+  .count();
+await page.screenshot({ path: `${ARTIFACTS}/07-catalog-after-delete.png` });
+
+await page.evaluate(
+  () =>
+    new Promise((resolve, reject) => {
+      const req = indexedDB.open('aventura-asset-factory');
+      req.onsuccess = () => {
+        const database = req.result;
+        const tx = database.transaction('assets', 'readwrite');
+        const store = tx.objectStore('assets');
+        const get = store.get('voz-vale-saludo');
+        get.onsuccess = () => {
+          store.put({ ...get.result, state: 'publicado', updatedAt: new Date().toISOString() });
+        };
+        tx.oncomplete = () => {
+          database.close();
+          resolve(true);
+        };
+        tx.onerror = () => reject(tx.error);
+      };
+      req.onerror = () => reject(req.error);
+    }),
+);
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForSelector('.sidebar');
+await page.locator('.nav-item', { hasText: 'Catálogo' }).click();
+await page.waitForTimeout(400);
+await page.locator('.asset-card', { hasText: 'Maestra Vale · saludo' }).first().click();
+await page.waitForTimeout(300);
+const publishedBadge = await page.locator('.drawer .badge-row').innerText();
+const valeCard = page.locator('.drawer');
+await valeCard
+  .locator('label:has-text("Proveedor") select')
+  .selectOption({ label: 'Sintetizador local (sin costo)' });
+await valeCard
+  .getByRole('button', { name: /Revisar y generar|Regenerar nueva versión/ })
+  .first()
+  .click();
+await page.waitForTimeout(300);
+await valeCard.getByRole('button', { name: 'Confirmar generación' }).click();
+const regeneratedBadge = await page
+  .locator('.drawer .badge-row')
+  .filter({ hasText: 'Generado' })
+  .innerText({ timeout: 20000 })
+  .catch(() => 'no actualizó');
+const regeneratedNotice = await page.locator('.notice').innerText().catch(() => '');
+await page.screenshot({ path: `${ARTIFACTS}/08-published-regenerated.png` });
+
+page.once('dialog', (dialog) => void dialog.accept());
+await page.locator('.drawer').getByRole('button', { name: 'Eliminar del catálogo' }).click();
+await page.waitForTimeout(700);
+const valeAfterDelete = await page
+  .locator('.asset-card', { hasText: 'Maestra Vale · saludo' })
+  .count();
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForSelector('.sidebar');
+await page.locator('.nav-item', { hasText: 'Catálogo' }).click();
+await page.waitForTimeout(400);
+const valeAfterDeleteReload = await page
+  .locator('.asset-card', { hasText: 'Maestra Vale · saludo' })
+  .count();
+
 const summary = {
   title: await page.title(),
   elevenLabsEmpty,
@@ -232,6 +336,19 @@ const summary = {
   cloudflareStatus,
   testButtons,
   stored,
+  ceciCardCount,
+  ceciEvaluationCardCount,
+  questionCardCount,
+  letterACardText,
+  seedBeforeDelete,
+  seedAfterDelete,
+  seedAfterReload,
+  seedRestored,
+  publishedBadge,
+  regeneratedBadge,
+  regeneratedNotice,
+  valeAfterDelete,
+  valeAfterDeleteReload,
   selectedProvider,
   voiceProviderOptions,
   imageProviderOptions,
@@ -283,6 +400,31 @@ if (!summary.stored?.pixellab) failures.push('PixelLab token was not stored loca
 if (!summary.stored?.scenario) failures.push('Scenario credentials were not stored locally');
 if (!summary.stored?.pollinations) failures.push('Pollinations key was not stored locally');
 if (!summary.stored?.cloudflare) failures.push('Cloudflare Worker URL was not stored locally');
+if (summary.ceciCardCount < 1) failures.push('factory has no Directora Ceci greeting seed');
+if (summary.ceciEvaluationCardCount < 1) failures.push('factory has no Ceci evaluation seed');
+if (summary.questionCardCount < 1) failures.push('factory has no question speech seeds');
+if (!summary.letterACardText.includes('Encuentra la letra A')) {
+  failures.push('letter A question seed does not carry its spoken text');
+}
+if (summary.seedBeforeDelete < 1) failures.push('question seed was missing before deletion');
+if (summary.seedAfterDelete !== 0) failures.push('question seed was not deleted');
+if (summary.seedAfterReload !== 0) failures.push('deleted seed returned after reload');
+if (summary.seedRestored < 1) failures.push('restored seed did not reappear');
+if (!summary.publishedBadge.includes('Publicado')) {
+  failures.push(`published seed badge was ${JSON.stringify(summary.publishedBadge)}`);
+}
+if (!summary.regeneratedBadge.includes('Generado')) {
+  failures.push(`regenerated asset badge did not update without reload: ${summary.regeneratedBadge}`);
+}
+if (!summary.regeneratedNotice.includes('generación y validación completadas')) {
+  failures.push(`regeneration notice missing: ${JSON.stringify(summary.regeneratedNotice)}`);
+}
+if (summary.valeAfterDelete !== 0) {
+  failures.push('previously published asset was not deleted');
+}
+if (summary.valeAfterDeleteReload !== 0) {
+  failures.push('deleted published asset returned after reload');
+}
 if (summary.selectedProvider !== 'elevenlabs') failures.push(`voice asset provider was ${summary.selectedProvider}`);
 if (!summary.voiceProviderOptions.some((text) => text.includes('ElevenLabs'))) {
   failures.push('voice provider list does not include ElevenLabs');

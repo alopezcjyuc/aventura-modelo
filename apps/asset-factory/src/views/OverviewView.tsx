@@ -224,8 +224,8 @@ export default function OverviewView({ onNavigate }: { onNavigate: (tab: Destina
         <div>
           <h3>Datos de demostración</h3>
           <p className="muted">
-            Restaura el catálogo inicial de 20 recursos y borra trabajos, validaciones y versiones
-            generadas en este navegador.
+            Restaura el catálogo inicial de recursos y borra trabajos, validaciones, versiones
+            generadas y recursos eliminados en este navegador.
           </p>
         </div>
         <button

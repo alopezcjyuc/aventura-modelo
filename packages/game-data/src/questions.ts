@@ -171,6 +171,49 @@ const ENGLISH_OBJECTS: EnglishObject[] = [
   { en: 'star', es: 'estrella', emoji: '⭐' },
 ];
 
+export interface QuestionSpeechLine {
+  id: string;
+  text: string;
+  lang: 'es-MX' | 'en-US';
+}
+
+function speechSlug(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+// Todas las preguntas que el juego puede pronunciar, para grabarlas en el factory.
+export function questionSpeechLines(): QuestionSpeechLine[] {
+  const lines: QuestionSpeechLine[] = [];
+  const seen = new Set<string>();
+  const add = (prefix: string, text: string, lang: 'es-MX' | 'en-US' = 'es-MX') => {
+    const id = `pregunta-${prefix}-${speechSlug(text)}`;
+    if (seen.has(id)) return;
+    seen.add(id);
+    lines.push({ id, text, lang });
+  };
+
+  for (const letter of ALL_LETTERS) add('letra', `Encuentra la letra ${letter}`);
+  for (const entry of SOUND_WORDS) add('sonido', `¿Con qué letra empieza ${entry.word}?`);
+  for (const entry of IMAGE_WORDS) add('imagen', `Toca la imagen de ${entry.word}`);
+  add('conteo', '¿Cuántos hay?');
+  for (const toy of TOYS) add('conteo', `¿Cuántos ${toy.name} hay?`);
+  for (let target = 2; target <= 15; target += 1) {
+    add('cantidad', `Toca el grupo que tiene ${target} objetos`);
+  }
+  add('comparar', '¿Cuál grupo tiene más?');
+  add('comparar', '¿Cuál grupo tiene menos?');
+  for (const color of COLORS) add('color', `Find the color ${color.en}.`, 'en-US');
+  for (const animal of ANIMALS) add('animales', `How many ${animal.enPlural} do you see?`, 'en-US');
+  for (const object of ENGLISH_OBJECTS) add('objetos', `Find the ${object.en}.`, 'en-US');
+
+  return lines;
+}
+
 function numericOptions(rng: Rng, correct: number, max: number, count: number): number[] {
   const values = new Set<number>([correct]);
   let guard = 0;
@@ -362,6 +405,7 @@ function generateOne(
         options: values.map((value) => ({
           id: `n-${value}`,
           label: NUMBER_WORDS[value - 1] ?? `${value}`,
+          sublabel: `${value}`,
         })),
         correctOptionId: `n-${count}`,
       };

@@ -29,6 +29,9 @@ importers:
       '@aventura/asset-contracts':
         specifier: workspace:*
         version: link:../../packages/asset-contracts
+      '@aventura/game-data':
+        specifier: workspace:*
+        version: link:../../packages/game-data
       '@diffusionstudio/vits-web':
         specifier: 1.0.3
         version: 1.0.3

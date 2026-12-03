@@ -910,7 +910,7 @@ async function synthesizeElevenLabs(
   return `data:audio/wav;base64,${toBase64(wav)}`;
 }
 
-export const VOICE_SAMPLE_TEXT = '¡Hola! Soy la maestra Vale. ¡Vamos a jugar!';
+export const VOICE_SAMPLE_TEXT = '¡Hola! Soy la directora Ceci. ¡Bienvenido a la Escuela Modelo!';
 
 export async function testElevenLabsVoice(
   text = VOICE_SAMPLE_TEXT,

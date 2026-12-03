@@ -287,6 +287,7 @@ export default function App() {
             createdAt: finishedAt,
           });
         });
+        await refresh();
         setNotice({
           kind: report.ok ? 'ok' : 'info',
           text: report.ok
@@ -317,10 +318,10 @@ export default function App() {
           outcome: 'error',
           createdAt: finishedAt,
         });
+        await refresh();
         setNotice({ kind: 'error', text: `Error al generar ${asset.name}: ${message}` });
       } finally {
         setBusyIds((previous) => previous.filter((id) => id !== assetId));
-        await refresh();
       }
     },
     [refresh],
@@ -393,6 +394,40 @@ export default function App() {
           target === 'publicado'
             ? `${asset.name} publicado. Ya puede incluirse en el paquete del juego.`
             : `${asset.name}: estado actualizado.`,
+      });
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const deleteAsset = useCallback(
+    async (assetId: string) => {
+      const asset = await db.assets.get(assetId);
+      if (!asset) return;
+      const jobs = await db.jobs.where('assetId').equals(assetId).toArray();
+      const jobIds = new Set(jobs.map((job) => job.id));
+      const costs = await db.costs.toArray();
+      const costIds = costs
+        .filter((cost) => jobIds.has(cost.jobId))
+        .map((cost) => cost.id);
+      await db.transaction(
+        'rw',
+        db.assets,
+        db.jobs,
+        db.costs,
+        db.reports,
+        db.removals,
+        async () => {
+          await db.removals.put({ id: assetId });
+          await db.assets.delete(assetId);
+          await db.reports.delete(assetId);
+          await db.jobs.bulkDelete([...jobIds]);
+          await db.costs.bulkDelete(costIds);
+        },
+      );
+      setNotice({
+        kind: 'info',
+        text: `${asset.name} eliminado. Vuelve a exportar el manifiesto para actualizar el juego.`,
       });
       await refresh();
     },
@@ -481,6 +516,7 @@ export default function App() {
       generate,
       validate,
       move,
+      deleteAsset,
       saveMeta,
       exportManifest,
       resetDemo,
@@ -500,6 +536,7 @@ export default function App() {
       generate,
       validate,
       move,
+      deleteAsset,
       saveMeta,
       exportManifest,
       resetDemo,

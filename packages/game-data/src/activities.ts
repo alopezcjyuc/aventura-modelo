@@ -1,4 +1,4 @@
-import type { ActivityDefinition, ActivityKind } from '@aventura/shared-types';
+import type { ActivityDefinition, ActivityKind, Question } from '@aventura/shared-types';
 
 export const ACTIVITIES: ActivityDefinition[] = [
   {
@@ -105,6 +105,13 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string> = {
   'count-animals': 'instruccion-ingles-animales',
   'match-word': 'instruccion-ingles-objetos',
 };
+
+export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string {
+  if (question.kind === 'compare-groups') {
+    return question.instruction.includes('menos') ? 'instruccion-mate-menos' : 'instruccion-mate-mas';
+  }
+  return ACTIVITY_INSTRUCTION_AUDIO[question.kind];
+}
 
 export const FEEDBACK_AUDIO = {
   correctEs: 'reaccion-correcto',

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@aventura/asset-contracts": "workspace:*",
+    "@aventura/game-data": "workspace:*",
     "@diffusionstudio/vits-web": "1.0.3",
     "dexie": "^4.4.7",
     "react": "^19.3.1",

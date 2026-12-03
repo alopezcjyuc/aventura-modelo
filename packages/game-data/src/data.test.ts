@@ -4,6 +4,7 @@ import type { ZoneId } from './maps';
 import { ACTIVITY_BY_ID, ACTIVITIES, STATION_ACTIVITIES } from './activities';
 import { MISSIONS, ITEM_BY_ID } from './content';
 import { SKILLS } from './skills';
+import { NPCS } from './visual';
 
 describe('mapas', () => {
   it('tiene filas con el ancho correcto', () => {
@@ -54,6 +55,29 @@ describe('mapas', () => {
       ),
     );
     expect(areas).toEqual(new Set(['lectura', 'matematicas', 'ingles']));
+  });
+
+  it('ubica el salón de lectura en el primer piso con su rótulo 2.º C', () => {
+    const patioDoors = MAPS.patio.points.filter(
+      (point) => point.kind === 'door' && point.targetZone === 'salon1',
+    );
+    expect(patioDoors).toHaveLength(0);
+    const pisoDoors = MAPS.piso1.points.filter(
+      (point) => point.kind === 'door' && point.targetZone === 'salon1',
+    );
+    expect(pisoDoors).toHaveLength(1);
+    expect(MAPS.salon1.name).toContain('2.º C');
+    expect(MAPS.salon2.name).toContain('2.º B');
+  });
+
+  it('incluye a las maestras Aranza y Julia en el salón de artes', () => {
+    const ids = MAPS.artes.npcs.map((npc) => npc.npcId);
+    expect(ids).toContain('aranza');
+    expect(ids).toContain('julia');
+    expect(NPCS.aranza.look.customization.skinTone).toBe('clara');
+    expect(NPCS.julia.look.customization.skinTone).toBe('media');
+    expect(NPCS.aranza.look.customization.accessory).toBe('ninguno');
+    expect(NPCS.julia.look.customization.accessory).toBe('ninguno');
   });
 });
 

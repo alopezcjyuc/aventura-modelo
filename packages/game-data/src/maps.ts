@@ -182,7 +182,6 @@ function buildPatio(): GameMap {
   builder.set(14, 2, 'd');
   builder.set(13, 16, 'd');
   builder.set(14, 16, 'd');
-  builder.set(0, 5, 'd');
   builder.set(0, 10, 'd');
   builder.set(27, 8, 'd');
   builder.fillRect(1, 3, 2, 13, '.');
@@ -205,7 +204,7 @@ function buildPatio(): GameMap {
       { kind: 'stairs', x: 14, y: 3.2 },
     ],
     npcs: [
-      { npcId: 'vale', x: 14.5, y: 7.5 },
+      { npcId: 'ceci', x: 14.5, y: 7.5 },
       { npcId: 'alumno-1', x: 20.5, y: 11.5 },
       { npcId: 'alumno-2', x: 6.5, y: 13.5 },
     ],
@@ -227,15 +226,6 @@ function buildPatio(): GameMap {
         label: 'Salir al jardín',
         targetZone: 'exterior',
         targetSpawn: { x: 13, y: 3.5 },
-      },
-      {
-        id: 'patio-door-salon1',
-        kind: 'door',
-        x: 0.4,
-        y: 5.5,
-        label: 'Entrar a 1.º de kínder',
-        targetZone: 'salon1',
-        targetSpawn: { x: 9.5, y: 9.5 },
       },
       {
         id: 'patio-door-artes',
@@ -270,7 +260,7 @@ function buildPatio(): GameMap {
         x: 17.5,
         y: 4.5,
         label: 'Leer el letrero',
-        message: 'Planta baja: patio de juegos, 1.º de kínder, salón de artes y huerto.',
+        message: 'Planta baja: patio de juegos, salón de artes y huerto.',
         icon: '🪧',
       },
     ],
@@ -282,6 +272,7 @@ function buildPiso1(): GameMap {
   builder.border('#');
   builder.set(13, 12, 'd');
   builder.set(14, 12, 'd');
+  builder.set(0, 1, 'd');
   builder.set(0, 4, 'd');
   builder.set(0, 8, 'd');
   builder.set(27, 6, 'd');
@@ -311,11 +302,20 @@ function buildPiso1(): GameMap {
         targetSpawn: { x: 14.5, y: 3.5 },
       },
       {
+        id: 'piso1-door-salon1',
+        kind: 'door',
+        x: 0.4,
+        y: 1.5,
+        label: 'Entrar al salón 2.º C · lectura',
+        targetZone: 'salon1',
+        targetSpawn: { x: 9.5, y: 9.5 },
+      },
+      {
         id: 'piso1-door-salon2',
         kind: 'door',
         x: 0.4,
         y: 4.5,
-        label: 'Entrar a 2.º de kínder',
+        label: 'Entrar al salón 2.º B · números',
         targetZone: 'salon2',
         targetSpawn: { x: 9.5, y: 9.5 },
       },
@@ -343,7 +343,7 @@ function buildPiso1(): GameMap {
         x: 18.5,
         y: 2.5,
         label: 'Leer el letrero',
-        message: 'Primer piso: salones de 2.º y 3.º de kínder, English corner y escaleras a la planta baja.',
+        message: 'Primer piso: salón 2.º C de lectura, salón 2.º B de números, salón de 3.º de kínder, English corner y escaleras a la planta baja.',
         icon: '🪧',
       },
     ],
@@ -358,7 +358,7 @@ function buildSalon1(): GameMap {
 
   return builder.finish({
     id: 'salon1',
-    name: 'Salón de 1.º de kínder',
+    name: 'Salón 2.º C · lectura',
     spawn: { x: 9.5, y: 9.5 },
     props: [
       { kind: 'bookshelf', x: 3.5, y: 2.5, solid: true },
@@ -389,13 +389,13 @@ function buildSalon1(): GameMap {
         icon: '📚',
       },
       {
-        id: 'salon1-door-patio',
+        id: 'salon1-door-piso1',
         kind: 'door',
         x: 9.5,
         y: 11.2,
-        label: 'Salir al patio',
-        targetZone: 'patio',
-        targetSpawn: { x: 2.5, y: 5.5 },
+        label: 'Salir al pasillo',
+        targetZone: 'piso1',
+        targetSpawn: { x: 1.5, y: 1.5 },
       },
     ],
   });
@@ -409,7 +409,7 @@ function buildSalon2(): GameMap {
 
   return builder.finish({
     id: 'salon2',
-    name: 'Salón de 2.º de kínder',
+    name: 'Salón 2.º B · números',
     spawn: { x: 9.5, y: 9.5 },
     props: [
       { kind: 'bookshelf', x: 3.5, y: 2.5, solid: true },
@@ -424,7 +424,7 @@ function buildSalon2(): GameMap {
       { kind: 'planter', x: 17.5, y: 10.5, solid: true },
     ],
     npcs: [
-      { npcId: 'ceci', x: 14.5, y: 5.5 },
+      { npcId: 'vale', x: 14.5, y: 5.5 },
       { npcId: 'alumno-5', x: 6.5, y: 5.5 },
     ],
     points: [
@@ -515,7 +515,11 @@ function buildArtes(): GameMap {
       { kind: 'planter', x: 2.5, y: 10.5, solid: true },
       { kind: 'planter', x: 17.5, y: 10.5, solid: true },
     ],
-    npcs: [{ npcId: 'alumno-1', x: 14.5, y: 8.5 }],
+    npcs: [
+      { npcId: 'aranza', x: 7.5, y: 5.0 },
+      { npcId: 'julia', x: 13.5, y: 5.0 },
+      { npcId: 'alumno-1', x: 14.5, y: 8.5 },
+    ],
     points: [
       {
         id: 'artes-mural',

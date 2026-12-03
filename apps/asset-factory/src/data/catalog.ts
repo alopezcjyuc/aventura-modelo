@@ -1,5 +1,6 @@
 import { DEFAULT_SPECS, mediaForKind } from '@aventura/asset-contracts';
 import type { AssetKind, AssetRecord, AssetSpec } from '@aventura/asset-contracts';
+import { questionSpeechLines } from '@aventura/game-data';
 
 const seededAt = new Date().toISOString();
 
@@ -96,10 +97,10 @@ export const SEED_ASSETS: AssetRecord[] = [
   }),
   seed({
     id: 'interior-salon1',
-    name: 'Interior del salón de 1.º',
+    name: 'Interior del salón de lectura',
     kind: 'interior',
     description:
-      'Tileset de piso, muros, pizarrón y rincones para el salón de primero de kínder.',
+      'Tileset de piso, muros, pizarrón y rincones para el salón 2.º C de lectura.',
     gameLocation: 'assets/interiors/salon1/tileset.png',
   }),
   seed({
@@ -161,6 +162,55 @@ export const SEED_ASSETS: AssetRecord[] = [
     gameLocation: 'assets/audio/voices/vale/greeting.wav',
   }),
   seed({
+    id: 'voz-aranza-saludo',
+    name: 'Maestra Aranza · saludo',
+    kind: 'voz',
+    description: '¡Hola! Soy la maestra Aranza.',
+    gameLocation: 'assets/audio/voices/aranza/greeting.wav',
+    spec: { durationSeconds: 3 },
+  }),
+  seed({
+    id: 'dialogo-aranza-artes',
+    name: 'Maestra Aranza · salón de artes',
+    kind: 'dialogo',
+    description:
+      'En el salón de artes pintamos, recortamos y creamos con muchos colores.',
+    gameLocation: 'assets/audio/voices/aranza/art-room.wav',
+    spec: { durationSeconds: 5 },
+  }),
+  seed({
+    id: 'dialogo-aranza-mural',
+    name: 'Maestra Aranza · el mural',
+    kind: 'dialogo',
+    description: 'Toca el mural para descubrir lo que hacemos aquí.',
+    gameLocation: 'assets/audio/voices/aranza/mural.wav',
+    spec: { durationSeconds: 4 },
+  }),
+  seed({
+    id: 'voz-julia-saludo',
+    name: 'Maestra Julia · saludo',
+    kind: 'voz',
+    description: '¡Hola! Soy la maestra Julia.',
+    gameLocation: 'assets/audio/voices/julia/greeting.wav',
+    spec: { durationSeconds: 3 },
+  }),
+  seed({
+    id: 'dialogo-julia-manualidades',
+    name: 'Maestra Julia · manualidades',
+    kind: 'dialogo',
+    description: 'Me encanta pintar y hacer manualidades con ustedes.',
+    gameLocation: 'assets/audio/voices/julia/crafts.wav',
+    spec: { durationSeconds: 4 },
+  }),
+  seed({
+    id: 'dialogo-julia-imaginar',
+    name: 'Maestra Julia · imaginar',
+    kind: 'dialogo',
+    description: 'El arte nos ayuda a imaginar y a expresar lo que sentimos.',
+    gameLocation: 'assets/audio/voices/julia/imagination.wav',
+    spec: { durationSeconds: 5 },
+  }),
+  seed({
     id: 'dialogo-juanito-bienvenida',
     name: 'Juanito · bienvenida',
     kind: 'dialogo',
@@ -190,18 +240,17 @@ export const SEED_ASSETS: AssetRecord[] = [
     name: 'Maestra Wendy · saludo',
     kind: 'voz',
     description:
-      '¡Hola! Soy la maestra Wendy. Bienvenido al salón de primero de kínder.',
+      '¡Hola! Soy la maestra Wendy. Bienvenido al salón de segundo de kínder.',
     gameLocation: 'assets/audio/voices/wendy/greeting.wav',
     spec: { durationSeconds: 4 },
   }),
   seed({
     id: 'voz-ceci-saludo',
-    name: 'Maestra Ceci · saludo',
+    name: 'Directora Ceci · saludo',
     kind: 'voz',
-    description:
-      '¡Hola! Soy la maestra Ceci. Vamos a contar y descubrir números juntos.',
+    description: '¡Hola! Soy la directora Ceci.',
     gameLocation: 'assets/audio/voices/ceci/greeting.wav',
-    spec: { durationSeconds: 4 },
+    spec: { durationSeconds: 3 },
   }),
   seed({
     id: 'dialogo-juanito-controles',
@@ -241,12 +290,107 @@ export const SEED_ASSETS: AssetRecord[] = [
   }),
   seed({
     id: 'dialogo-ceci-salon',
-    name: 'Maestra Ceci · salón de números',
+    name: 'Directora Ceci · bienvenida',
     kind: 'dialogo',
     description:
-      'En segundo de kínder contamos, comparamos y descubrimos números.',
-    gameLocation: 'assets/audio/voices/ceci/math.wav',
+      'Me alegra recibirte en la Escuela Modelo. Explora, juega y aprende a tu ritmo.',
+    gameLocation: 'assets/audio/voices/ceci/welcome.wav',
     spec: { durationSeconds: 5 },
+  }),
+  seed({
+    id: 'dialogo-vale-pista',
+    name: 'Maestra Vale · pista',
+    kind: 'dialogo',
+    description:
+      'Si necesitas ayuda, toca el botón de pista dentro de las actividades.',
+    gameLocation: 'assets/audio/voices/vale/hint.wav',
+    spec: { durationSeconds: 4 },
+  }),
+  seed({
+    id: 'dialogo-wendy-estrella',
+    name: 'Maestra Wendy · estrella de lectura',
+    kind: 'dialogo',
+    description:
+      'Toca la estrella del rincón de lectura cuando quieras jugar.',
+    gameLocation: 'assets/audio/voices/wendy/star.wav',
+    spec: { durationSeconds: 4 },
+  }),
+  seed({
+    id: 'dialogo-ceci-ayuda',
+    name: 'Directora Ceci · pedir ayuda',
+    kind: 'dialogo',
+    description:
+      'Si necesitas ayuda, habla conmigo o con tus maestras.',
+    gameLocation: 'assets/audio/voices/ceci/help.wav',
+    spec: { durationSeconds: 4 },
+  }),
+  seed({
+    id: 'dialogo-ceci-prueba',
+    name: 'Directora Ceci · prueba divertida',
+    kind: 'dialogo',
+    description:
+      'Antes de explorar, hagamos una prueba divertida para conocer lo que ya sabes.',
+    gameLocation: 'assets/audio/voices/ceci/evaluation-intro.wav',
+    spec: { durationSeconds: 5 },
+  }),
+  seed({
+    id: 'dialogo-ceci-sin-respuestas-malas',
+    name: 'Directora Ceci · sin respuestas malas',
+    kind: 'dialogo',
+    description:
+      'No hay respuestas malas: solo quiero saber qué te gusta y qué podemos aprender juntos.',
+    gameLocation: 'assets/audio/voices/ceci/no-wrong-answers.wav',
+    spec: { durationSeconds: 6 },
+  }),
+  seed({
+    id: 'dialogo-ceci-recuerda',
+    name: 'Directora Ceci · rincones de la escuela',
+    kind: 'dialogo',
+    description:
+      'Recuerda: puedes visitar el Jardín Matemático, el rincón de lectura y el English corner.',
+    gameLocation: 'assets/audio/voices/ceci/reminder.wav',
+    spec: { durationSeconds: 6 },
+  }),
+  seed({
+    id: 'dialogo-missnat-saludo',
+    name: 'Miss Nat · saludo',
+    kind: 'dialogo',
+    description: 'Hello! I am Miss Nat.',
+    gameLocation: 'assets/audio/voices/miss-nat/greeting.wav',
+    spec: { durationSeconds: 2, language: 'en-US' },
+  }),
+  seed({
+    id: 'dialogo-missnat-escuchar',
+    name: 'Miss Nat · escuchar con atención',
+    kind: 'dialogo',
+    description:
+      'Listen carefully and tap the answer you think is right.',
+    gameLocation: 'assets/audio/voices/miss-nat/listen.wav',
+    spec: { durationSeconds: 4, language: 'en-US' },
+  }),
+  seed({
+    id: 'dialogo-alumno-hola',
+    name: 'Alumno · saludo',
+    kind: 'dialogo',
+    description: '¡Hola! Estoy jugando con mis amigos.',
+    gameLocation: 'assets/audio/voices/students/hello.wav',
+    spec: { durationSeconds: 3 },
+  }),
+  seed({
+    id: 'dialogo-alumno-artes',
+    name: 'Alumno · salón de artes',
+    kind: 'dialogo',
+    description: '¿Ya conoces el salón de artes? Tiene muchos colores.',
+    gameLocation: 'assets/audio/voices/students/art-room.wav',
+    spec: { durationSeconds: 4 },
+  }),
+  seed({
+    id: 'dialogo-alumno-explorar',
+    name: 'Alumno · explorar juntos',
+    kind: 'dialogo',
+    description: 'Me gusta explorar la escuela contigo.',
+    gameLocation: 'assets/audio/voices/students/explore.wav',
+    spec: { durationSeconds: 3 },
   }),
   seed({
     id: 'dialogo-missnat-ingles',
@@ -303,6 +447,22 @@ export const SEED_ASSETS: AssetRecord[] = [
     spec: { durationSeconds: 4 },
   }),
   seed({
+    id: 'instruccion-mate-mas',
+    name: 'Instrucción · elegir el grupo con más',
+    kind: 'instruccion',
+    description: 'Toca el grupo que tiene más objetos.',
+    gameLocation: 'assets/audio/instructions/math-more.wav',
+    spec: { durationSeconds: 3 },
+  }),
+  seed({
+    id: 'instruccion-mate-menos',
+    name: 'Instrucción · elegir el grupo con menos',
+    kind: 'instruccion',
+    description: 'Toca el grupo que tiene menos objetos.',
+    gameLocation: 'assets/audio/instructions/math-less.wav',
+    spec: { durationSeconds: 3 },
+  }),
+  seed({
     id: 'instruccion-confirmar',
     name: 'Instrucción · confirmar respuesta',
     kind: 'instruccion',
@@ -346,6 +506,22 @@ export const SEED_ASSETS: AssetRecord[] = [
       'Toca una respuesta. Si necesitas ayuda, usa la pista.',
     gameLocation: 'assets/audio/instructions/practice.wav',
     spec: { durationSeconds: 4 },
+  }),
+  seed({
+    id: 'instruccion-elegir-actividad',
+    name: 'Instrucción · elegir actividad',
+    kind: 'instruccion',
+    description: 'Elige la actividad que quieras jugar.',
+    gameLocation: 'assets/audio/instructions/choose-activity.wav',
+    spec: { durationSeconds: 3 },
+  }),
+  seed({
+    id: 'instruccion-elegir-actividad-en',
+    name: 'Instruction · choose activity',
+    kind: 'instruccion',
+    description: 'Choose the activity you want to play.',
+    gameLocation: 'assets/audio/instructions/choose-activity-en.wav',
+    spec: { durationSeconds: 3, language: 'en-US' },
   }),
   seed({
     id: 'instruccion-ingles-colores',
@@ -433,6 +609,15 @@ export const SEED_ASSETS: AssetRecord[] = [
     spec: { durationSeconds: 3 },
   }),
   seed({
+    id: 'reaccion-evaluacion-fin',
+    name: 'Reacción · fin de la evaluación',
+    kind: 'reaccion',
+    description:
+      '¡Muy bien! Ya te conozco un poco mejor. Ahora exploremos juntos la escuela.',
+    gameLocation: 'assets/audio/reactions/evaluation-complete.wav',
+    spec: { durationSeconds: 5 },
+  }),
+  seed({
     id: 'reaccion-nueva-actividad',
     name: 'Reacción · nueva actividad',
     kind: 'reaccion',
@@ -472,7 +657,22 @@ export const SEED_ASSETS: AssetRecord[] = [
     gameLocation: 'assets/audio/music/school-theme.wav',
     spec: { durationSeconds: 12, loop: true },
   }),
+  ...questionSpeechSeeds(),
 ];
+
+function questionSpeechSeeds(): AssetRecord[] {
+  return questionSpeechLines().map((line) => {
+    const letter = /^Encuentra la letra (.+)$/.exec(line.text)?.[1];
+    return seed({
+      id: line.id,
+      name: letter ? `Pregunta · letra ${letter}` : `Pregunta · ${line.text}`,
+      kind: 'dialogo',
+      description: line.text,
+      gameLocation: `assets/audio/questions/${line.id}.wav`,
+      spec: { durationSeconds: 4, language: line.lang },
+    });
+  });
+}
 
 export const CATALOG_BY_ID: Record<string, AssetRecord> = Object.fromEntries(
   SEED_ASSETS.map((asset) => [asset.id, asset]),

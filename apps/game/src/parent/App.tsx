@@ -1180,7 +1180,7 @@ export function App() {
           <label className="switch-row">
             <span>
               <strong>Voz de las instrucciones</strong>
-              <small>Lee las indicaciones en español e inglés.</small>
+              <small>Reproduce las voces grabadas en español e inglés.</small>
             </span>
             <input
               type="checkbox"

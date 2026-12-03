@@ -246,6 +246,40 @@ await parent.waitForTimeout(1200);
 const unlockedHeading = await parent.locator('.panel-intro h2').innerText().catch(() => '');
 await parent.screenshot({ path: `${ARTIFACTS}/13-parent-relocked.png` });
 
+// Regresión: doble toque no confirma y la pista elimina una opción incorrecta.
+await game.evaluate(() => {
+  window.__aventuraGame.scene.start('Activity', {
+    mode: 'practice',
+    activityIds: ['mate-conteo'],
+  });
+});
+await game.waitForTimeout(1200);
+await clickScene(480, 314, 1600);
+const firstOption = await game.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Activity');
+  const card = scene.optionCards[0];
+  return { x: card.container.x, y: card.container.y };
+});
+await clickScene(firstOption.x, firstOption.y, 60);
+await clickScene(firstOption.x, firstOption.y, 900);
+const activityDoubleTap = await game.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Activity');
+  return { answered: scene.answered, selected: scene.selectedOptionId };
+});
+await clickScene(764, 40, 900);
+const activityHint = await game.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Activity');
+  const question = scene.questions[scene.index];
+  const eliminated = scene.eliminatedOptionId;
+  return {
+    answered: scene.answered,
+    eliminated,
+    isCorrectOption: question ? eliminated === question.correctOptionId : null,
+    dimmed: scene.optionCards.filter((card) => card.container.alpha < 1).length,
+  };
+});
+await gameShot('15-activity-hint');
+
 const audioEvents = await game.evaluate(() => window.__aventuraAudio ?? null);
 
 const summary = {
@@ -262,6 +296,8 @@ const summary = {
   afterMenuScenes,
   profileEditScenes,
   afterProfileEditScenes,
+  activityDoubleTap,
+  activityHint,
   restoreNotice,
   pinNotice,
   unlockedHeading,
@@ -279,7 +315,9 @@ if (summary.canvas !== 1) failures.push(`expected 1 canvas, found ${summary.canv
 if (!summary.audioEvents?.clips?.some((src) => src.startsWith('data:audio/'))) {
   failures.push('game did not attempt to play manifest audio');
 }
-if (!(summary.audioEvents?.speaks > 0)) failures.push('game did not speak any fallback text');
+if ((summary.audioEvents?.speaks ?? 0) !== 0) {
+  failures.push(`game used browser speech ${summary.audioEvents?.speaks} times`);
+}
 if (!summary.restoreNotice.includes('Respaldo restaurado')) failures.push('backup restore did not report success');
 if (!summary.pinNotice.includes('PIN actualizado')) failures.push('PIN change did not report success');
 if (summary.unlockedHeading !== 'Hola, familia') failures.push('panel did not unlock with the new PIN');
@@ -293,6 +331,10 @@ if (!summary.afterEditScenes?.includes('World')) failures.push('customizer back 
 if (!summary.afterMenuScenes?.includes('Title')) failures.push('menu did not return to the title scene');
 if (!summary.profileEditScenes?.includes('Customize')) failures.push('profile card edit did not open the customizer');
 if (!summary.afterProfileEditScenes?.includes('Profiles')) failures.push('profile edit back did not return to profile list');
+if (summary.activityDoubleTap?.answered !== false) failures.push('double tap confirmed the answer');
+if (!summary.activityHint?.eliminated) failures.push('hint did not eliminate an option');
+if (summary.activityHint?.isCorrectOption !== false) failures.push('hint eliminated the correct option');
+if (summary.activityHint?.dimmed !== 1) failures.push(`hint dimmed ${summary.activityHint?.dimmed} options instead of 1`);
 
 if (failures.length > 0) {
   console.error('\nVerification failed:');

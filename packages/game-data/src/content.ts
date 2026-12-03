@@ -32,10 +32,10 @@ export const MISSIONS: MissionDefinition[] = [
   {
     id: 'm-bienvenida',
     name: 'Bienvenida a la escuela',
-    description: 'Habla con la maestra Vale y completa una actividad de lectura.',
+    description: 'Habla con la directora Ceci y completa una actividad de lectura.',
     icon: '🏫',
     objectives: [
-      { kind: 'talk', npcId: 'vale', count: 1 },
+      { kind: 'talk', npcId: 'ceci', count: 1 },
       { kind: 'complete-activities', area: 'lectura', count: 1 },
     ],
     rewards: { stars: 5, itemId: 'badge-explorador' },

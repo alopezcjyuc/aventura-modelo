@@ -86,7 +86,7 @@ export default function ProvidersView() {
   const [geminiKey, setGeminiKey] = useState(storedGemini.apiKey);
   const [geminiModel, setGeminiModel] = useState(storedGemini.modelId);
   const [geminiPrompt, setGeminiPrompt] = useState(
-    'Maestra Vale, maestra amable de preescolar saludando, estilo pixel art suave, fondo plano.',
+    'Directora Ceci, directora amable de preescolar saludando, estilo pixel art suave, fondo plano.',
   );
   const [geminiStatus, setGeminiStatus] = useState<Status>(null);
   const [geminiBusy, setGeminiBusy] = useState(false);
@@ -95,7 +95,7 @@ export default function ProvidersView() {
   const [pixelLabToken, setPixelLabToken] = useState(storedPixelLab.apiToken);
   const [pixelLabStyle, setPixelLabStyle] = useState(storedPixelLab.style);
   const [pixelLabPrompt, setPixelLabPrompt] = useState(
-    'cute preschool teacher sprite like Maestra Vale, warm smile, pixel art',
+    'cute preschool principal sprite like Directora Ceci, warm smile, pixel art',
   );
   const [pixelLabStatus, setPixelLabStatus] = useState<Status>(null);
   const [pixelLabBusy, setPixelLabBusy] = useState(false);
@@ -106,7 +106,7 @@ export default function ProvidersView() {
   const [scenarioSecret, setScenarioSecret] = useState(storedScenario.apiSecret);
   const [scenarioModel, setScenarioModel] = useState(storedScenario.modelId);
   const [scenarioPrompt, setScenarioPrompt] = useState(
-    'A friendly preschool teacher like Maestra Vale waving, soft 2D game art, flat colors, plain background.',
+    'A friendly preschool principal like Directora Ceci waving, soft 2D game art, flat colors, plain background.',
   );
   const [scenarioStatus, setScenarioStatus] = useState<Status>(null);
   const [scenarioBusy, setScenarioBusy] = useState(false);

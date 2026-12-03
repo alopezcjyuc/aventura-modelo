@@ -158,7 +158,7 @@ export class WorldScene extends Phaser.Scene {
 
     if (!this.profile.flags.evaluationCompleted) {
       this.time.delayedCall(1300, () =>
-        this.showToast('Habla con la maestra Vale para tu prueba divertida'),
+        this.showToast('Habla con la directora Ceci para tu prueba divertida'),
       );
     } else if (!hintShownFor.has(this.profile.id)) {
       hintShownFor.add(this.profile.id);
@@ -395,7 +395,7 @@ export class WorldScene extends Phaser.Scene {
         npcId: npc.id,
       });
 
-      if (npc.id === 'vale' && !this.profile.flags.evaluationCompleted) {
+      if (npc.id === 'ceci' && !this.profile.flags.evaluationCompleted) {
         const marker = this.add.container(px + 30, py - 118).setDepth(py + 5);
         const bubble = this.add.graphics();
         bubble.fillStyle(0xffd15c, 1);
@@ -1001,11 +1001,11 @@ export class WorldScene extends Phaser.Scene {
     const npc = NPCS[npcId];
     if (!npc) return;
     const evaluationPending = !this.profile.flags.evaluationCompleted;
-    const guide = npcId === 'vale';
+    const guide = npcId === 'ceci';
 
     if (guide && evaluationPending) {
       this.dialogue.openDialogue(npc.name, npc.emoji, [
-        '¡Hola! Soy la maestra Vale.',
+        '¡Hola! Soy la directora Ceci.',
         'Antes de explorar, hagamos una prueba divertida para conocer lo que ya sabes.',
         'No hay respuestas malas: solo quiero saber qué te gusta y qué podemos aprender juntos.',
       ], () => {

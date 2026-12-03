@@ -142,7 +142,7 @@ export default function CatalogView() {
 }
 
 function DetailPanel({ asset, onClose }: { asset: AssetRecord; onClose: () => void }) {
-  const { reports, busyIds, generate, validate, move, saveMeta } = useFactory();
+  const { reports, busyIds, generate, validate, move, deleteAsset, saveMeta } = useFactory();
   const busy = busyIds.includes(asset.id);
   const report = reports[asset.id];
   const mediaProviders = providersForAsset(asset);
@@ -163,7 +163,7 @@ function DetailPanel({ asset, onClose }: { asset: AssetRecord; onClose: () => vo
   const adapter = providerById(providerId);
   const estimate = adapter ? adapter.estimate(asset) : null;
   const prompt = asset.prompt || promptForAsset(asset);
-  const canGenerate = !!adapter?.available && !busy && asset.state !== 'publicado';
+  const canGenerate = !!adapter?.available && !busy;
   const targets = nextStates(asset.state).filter((target) => target !== 'en-generacion');
 
   useEffect(() => {
@@ -322,6 +322,12 @@ function DetailPanel({ asset, onClose }: { asset: AssetRecord; onClose: () => vo
               El WAV vive como data URL en IndexedDB y viaja embebido en el manifest. «Descargar
               archivo» lo guarda como{' '}
               <code>{asset.gameLocation.split('/').pop() || 'audio.wav'}</code>.
+            </p>
+          )}
+          {asset.state === 'publicado' && (
+            <p className="muted">
+              Este recurso está publicado. Puedes regenerarlo con otro proveedor o voz: la nueva
+              versión vuelve a revisión y debe aprobarse antes de exportarse.
             </p>
           )}
           {confirming && (
@@ -491,6 +497,31 @@ function DetailPanel({ asset, onClose }: { asset: AssetRecord; onClose: () => vo
           <div className="actions">
             <button type="button" className="btn" onClick={saveInformation}>
               Guardar metadatos
+            </button>
+          </div>
+        </section>
+
+        <section className="section">
+          <h3>Zona de riesgo</h3>
+          <p className="muted">
+            Eliminar el recurso borra su archivo, versiones, validaciones y trabajos de este
+            navegador. No se puede deshacer; si era un recurso de ejemplo, puedes recuperarlo con
+            «Restaurar catálogo de ejemplo» en Resumen.
+          </p>
+          <div className="actions">
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => {
+                const confirmed = window.confirm(
+                  `¿Eliminar «${asset.name}»? Esta acción no se puede deshacer.`,
+                );
+                if (!confirmed) return;
+                onClose();
+                void deleteAsset(asset.id);
+              }}
+            >
+              Eliminar del catálogo
             </button>
           </div>
         </section>
