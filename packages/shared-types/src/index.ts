@@ -36,7 +36,7 @@ export type HairStyle = z.infer<typeof HairStyleSchema>;
 export const HairColorIdSchema = z.enum(['castano', 'negro', 'rubio', 'rojo', 'azul']);
 export type HairColorId = z.infer<typeof HairColorIdSchema>;
 
-export const ShirtColorIdSchema = z.enum(['blanco', 'azul']);
+export const ShirtColorIdSchema = z.enum(['blanco', 'azul', 'amarillo']);
 export type ShirtColorId = z.infer<typeof ShirtColorIdSchema>;
 
 export const TopStyleSchema = z.enum(['blusa', 'playera']);
