@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
 import { getSettings, updateSettings } from '@aventura/data-store';
 import type { Settings } from '@aventura/shared-types';
 import { addPackTexture, findPackEntry } from '../assetPack';
@@ -43,18 +44,18 @@ export class TitleScene extends Phaser.Scene {
     const sun = this.add.graphics();
     sun.fillStyle(0xffe08a, 0.28);
     sun.fillCircle(820, 86, 62);
-    sun.fillStyle(0xffd15c, 1);
+    sun.fillStyle(COLOR_HEX.yellow, 1);
     sun.fillCircle(820, 86, 36);
 
     const cloudA = this.add.graphics();
-    cloudA.fillStyle(0xffffff, 0.92);
+    cloudA.fillStyle(COLOR_HEX.white, 0.92);
     cloudA.fillCircle(140, 92, 26);
     cloudA.fillCircle(176, 82, 34);
     cloudA.fillCircle(214, 94, 24);
     cloudA.fillRoundedRect(116, 90, 120, 26, 13);
 
     const cloudB = this.add.graphics();
-    cloudB.fillStyle(0xffffff, 0.8);
+    cloudB.fillStyle(COLOR_HEX.white, 0.8);
     cloudB.fillCircle(640, 62, 18);
     cloudB.fillCircle(668, 54, 26);
     cloudB.fillCircle(700, 64, 18);
@@ -70,7 +71,7 @@ export class TitleScene extends Phaser.Scene {
     ground.fillRect(0, 500, 960, 40);
 
     const building = this.add.graphics();
-    building.fillStyle(0xffffff, 1);
+    building.fillStyle(COLOR_HEX.white, 1);
     building.fillRoundedRect(28, 288, 904, 190, 26);
     building.fillStyle(0xeef2f6, 1);
     building.fillRoundedRect(52, 306, 856, 160, 20);
@@ -89,17 +90,17 @@ export class TitleScene extends Phaser.Scene {
       building.fillStyle(0xdc143c, 1);
     }
 
-    building.fillStyle(0xffd15c, 1);
+    building.fillStyle(COLOR_HEX.yellow, 1);
     for (let i = 0; i < 5; i += 1) {
       building.fillRoundedRect(76 + i * 44, 390, 30, 34, 4);
       building.fillRoundedRect(748 + i * 44, 390, 30, 34, 4);
     }
 
-    building.fillStyle(0x1d6fd1, 1);
+    building.fillStyle(COLOR_HEX.blue, 1);
     building.fillRoundedRect(446, 336, 68, 142, 12);
-    building.fillStyle(0x15579f, 1);
+    building.fillStyle(COLOR_HEX.blueDark, 1);
     building.fillRoundedRect(456, 348, 48, 118, 8);
-    building.fillStyle(0xffd15c, 1);
+    building.fillStyle(COLOR_HEX.yellow, 1);
     building.fillCircle(494, 406, 4);
     building.fillStyle(0x9fd8ff, 0.9);
     building.fillRoundedRect(320, 236, 120, 26, 8);
@@ -142,8 +143,8 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private buildTitle(): void {
-    addText(this, 480, 132, 'Aventura Modelo', 64, '#15579f', { stroke: '#fff8ec', strokeThickness: 8 });
-    addText(this, 480, 192, 'Explora, juega y aprende', 24, '#123a5c');
+    addText(this, 480, 132, 'Aventura Modelo', 64, COLOR.blueDark, { stroke: COLOR.page, strokeThickness: 8 });
+    addText(this, 480, 192, 'Explora, juega y aprende', 24, COLOR.blueDeep);
   }
 
   private buildButtons(): void {
@@ -152,10 +153,10 @@ export class TitleScene extends Phaser.Scene {
       height: 84,
       label: 'Jugar',
       iconTexture: 'icon-play',
-      fill: 0xffd15c,
+      fill: COLOR_HEX.yellow,
       textColor: UI.ink,
       fontSize: 34,
-      stroke: 0xfff3c4,
+      stroke: COLOR_HEX.yellowSoft,
       onClick: () => this.startGame(),
     });
     this.tweens.add({
@@ -172,7 +173,7 @@ export class TitleScene extends Phaser.Scene {
       height: 50,
       label: 'Panel de adultos',
       iconTexture: 'icon-family',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 18,
       onClick: () => {
@@ -181,7 +182,7 @@ export class TitleScene extends Phaser.Scene {
       },
     });
 
-    addText(this, 480, 518, 'Escuela Modelo · Mérida, Yucatán', 14, '#16334f');
+    addText(this, 480, 518, 'Escuela Modelo · Mérida, Yucatán', 14, COLOR.inkDeep);
   }
 
   private buildSoundToggle(): void {
@@ -190,7 +191,7 @@ export class TitleScene extends Phaser.Scene {
       height: 60,
       label: '',
       iconTexture: 'icon-sound',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 26,
       radius: 30,

@@ -63,6 +63,9 @@ importers:
       '@aventura/data-store':
         specifier: workspace:*
         version: link:../../packages/data-store
+      '@aventura/design-tokens':
+        specifier: workspace:*
+        version: link:../../packages/design-tokens
       '@aventura/educational-engine':
         specifier: workspace:*
         version: link:../../packages/educational-engine
@@ -121,6 +124,8 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/design-tokens: {}
 
   packages/educational-engine:
     dependencies:

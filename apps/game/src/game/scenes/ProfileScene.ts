@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
 import { listProfiles } from '@aventura/data-store';
 import type { PlayerProfile } from '@aventura/shared-types';
 import { characterById } from '@aventura/game-data';
@@ -21,15 +22,15 @@ export class ProfileScene extends Phaser.Scene {
     this.selecting = false;
     this.cameras.main.fadeIn(220, 13, 36, 64);
     this.drawBackground();
-    addText(this, 480, 74, '¿Quién va a jugar?', 46, '#16334f', { stroke: '#fff8ec', strokeThickness: 6 });
-    addText(this, 480, 118, 'Elige tu nombre para continuar', 20, '#31506d');
+    addText(this, 480, 74, '¿Quién va a jugar?', 46, COLOR.inkDeep, { stroke: COLOR.page, strokeThickness: 6 });
+    addText(this, 480, 118, 'Elige tu nombre para continuar', 20, COLOR.inkSoft);
 
     uiButton(this, 96, 48, {
       width: 120,
       height: 46,
       label: 'Volver',
       icon: '◀',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 18,
       onClick: () => this.scene.start('Title'),
@@ -45,12 +46,12 @@ export class ProfileScene extends Phaser.Scene {
 
   private drawBackground(): void {
     const bg = this.add.graphics();
-    bg.fillGradientStyle(0xbfe6ff, 0xbfe6ff, 0xfff8ec, 0xfff8ec, 1);
+    bg.fillGradientStyle(COLOR_HEX.skySoft, COLOR_HEX.skySoft, COLOR_HEX.page, COLOR_HEX.page, 1);
     bg.fillRect(0, 0, 960, 540);
-    bg.fillStyle(0xffd15c, 0.08);
+    bg.fillStyle(COLOR_HEX.yellow, 0.08);
     bg.fillCircle(120, 430, 160);
     bg.fillCircle(850, 120, 140);
-    bg.fillStyle(0xffffff, 0.1);
+    bg.fillStyle(COLOR_HEX.white, 0.1);
     for (let i = 0; i < 14; i += 1) {
       bg.fillCircle((i * 89 + 40) % 940, (i * 151 + 60) % 500, 2 + (i % 3));
     }
@@ -64,7 +65,7 @@ export class ProfileScene extends Phaser.Scene {
       this.renderProfiles(profiles);
     } catch (error) {
       console.error(error);
-      addText(this, 480, 300, 'No se pudieron cargar los perfiles.', 22, '#b93e36');
+      addText(this, 480, 300, 'No se pudieron cargar los perfiles.', 22, COLOR.danger);
     }
   }
 
@@ -84,7 +85,7 @@ export class ProfileScene extends Phaser.Scene {
       }
     }
 
-    addText(this, 480, 512, 'Los perfiles se guardan solo en este dispositivo.', 15, '#5a7590');
+    addText(this, 480, 512, 'Los perfiles se guardan solo en este dispositivo.', 15, COLOR.mutedSoft);
   }
 
   private renderProfileCard(layer: Phaser.GameObjects.Container, profile: PlayerProfile, cx: number): void {
@@ -93,7 +94,7 @@ export class ProfileScene extends Phaser.Scene {
     const height = 324;
     const panel = addPanel(this, cx - width / 2, top, width, height, {
       fill: UI_HEX.cream,
-      stroke: 0xffd15c,
+      stroke: COLOR_HEX.yellow,
       radius: 28,
     });
 
@@ -115,14 +116,14 @@ export class ProfileScene extends Phaser.Scene {
         color: UI.ink,
       })
       .setOrigin(0.5);
-    const characterTag = addText(this, cx, top + 260, `${character.name} · ${profile.stars} ⭐`, 17, '#61788c');
+    const characterTag = addText(this, cx, top + 260, `${character.name} · ${profile.stars} ⭐`, 17, COLOR.muted);
 
     const play = uiButton(this, cx, top + 292, {
       width: 210,
       height: 48,
       label: 'Jugar',
       icon: '▶',
-      fill: 0x1d6fd1,
+      fill: COLOR_HEX.blue,
       fontSize: 20,
       onClick: () => this.selectProfile(profile),
     });
@@ -132,7 +133,7 @@ export class ProfileScene extends Phaser.Scene {
       height: 38,
       label: 'Editar',
       icon: '✏️',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 14,
       onClick: () => this.editProfile(profile),
@@ -163,20 +164,20 @@ export class ProfileScene extends Phaser.Scene {
     const width = 300;
     const height = 324;
     const graphics = this.add.graphics();
-    graphics.fillStyle(0x1d6fd1, 0.08);
+    graphics.fillStyle(COLOR_HEX.blue, 0.08);
     graphics.fillRoundedRect(cx - width / 2, top, width, height, 28);
-    graphics.lineStyle(3, 0xf2c14e, 0.9);
+    graphics.lineStyle(3, COLOR_HEX.gold, 0.9);
     graphics.strokeRoundedRect(cx - width / 2, top, width, height, 28);
 
-    const plus = addText(this, cx, top + 120, '+', 86, '#16334f');
-    const label = addText(this, cx, top + 206, 'Nuevo jugador', 24, '#16334f');
-    const sub = addText(this, cx, top + 238, 'Crea tu personaje', 16, '#5a7590');
+    const plus = addText(this, cx, top + 120, '+', 86, COLOR.inkDeep);
+    const label = addText(this, cx, top + 206, 'Nuevo jugador', 24, COLOR.inkDeep);
+    const sub = addText(this, cx, top + 238, 'Crea tu personaje', 16, COLOR.mutedSoft);
     const button = uiButton(this, cx, top + 292, {
       width: 210,
       height: 48,
       label: 'Crear',
       icon: '✨',
-      fill: 0xffd15c,
+      fill: COLOR_HEX.yellow,
       textColor: UI.ink,
       fontSize: 20,
       onClick: () => this.openCustomizer(),

@@ -1,36 +1,14 @@
 import Phaser from 'phaser';
+import { COLOR, COLOR_HEX, RADIUS, SHADOW, TYPE } from '@aventura/design-tokens';
 import { audio } from './audio';
 
-export const FONT = '"Fredoka", "Trebuchet MS", Verdana, sans-serif';
-export const BODY_FONT = '"Nunito", "Trebuchet MS", Verdana, sans-serif';
+export const FONT = TYPE.family.display;
+export const BODY_FONT = TYPE.family.body;
 
-export const UI = {
-  ink: '#14324e',
-  cream: '#fff9ec',
-  navy: '#0d2440',
-  blue: '#1d6fd1',
-  blueDark: '#15579f',
-  yellow: '#ffd15c',
-  green: '#3fa66a',
-  greenDark: '#2f8453',
-  red: '#e05b5b',
-  purple: '#9b6ad6',
-  muted: '#61788c',
-  white: '#ffffff',
-} as const;
-
-export const UI_HEX = {
-  cream: 0xfff9ec,
-  white: 0xffffff,
-  navy: 0x0d2440,
-  blue: 0x1d6fd1,
-  yellow: 0xffd15c,
-  green: 0x3fa66a,
-  red: 0xe05b5b,
-  purple: 0x9b6ad6,
-  ink: 0x14324e,
-  shadow: 0x071a2e,
-} as const;
+// Alias de compatibilidad: el resto del juego importa UI/UI_HEX desde aquí.
+export const UI = COLOR;
+export const UI_HEX = COLOR_HEX;
+export { RADIUS, SHADOW, TYPE };
 
 export interface ButtonOptions {
   width: number;
@@ -62,10 +40,10 @@ export function uiButton(
 ): UiButton {
   const width = options.width;
   const height = options.height;
-  const radius = options.radius ?? Math.min(20, height / 2);
-  const fill = options.fill ?? 0x1d6fd1;
+  const radius = options.radius ?? Math.min(RADIUS.xxl, height / 2);
+  const fill = options.fill ?? COLOR_HEX.blue;
   const textColor = options.textColor ?? UI.white;
-  const fontSize = options.fontSize ?? 24;
+  const fontSize = options.fontSize ?? TYPE.size.xxl;
   const container = scene.add.container(x, y);
   const bg = scene.add.graphics();
   let enabled = true;
@@ -82,7 +60,7 @@ export function uiButton(
       bg.strokeRoundedRect((-width / 2) * scale, (-height / 2) * scale, width * scale, height * scale, radius);
     }
     if (hover && enabled) {
-      bg.fillStyle(0xffffff, 0.12);
+      bg.fillStyle(COLOR_HEX.white, 0.12);
       bg.fillRoundedRect((-width / 2) * scale, (-height / 2) * scale, width * scale, height * scale, radius);
     }
   };
@@ -94,7 +72,7 @@ export function uiButton(
       fontFamily: FONT,
       fontSize: `${fontSize}px`,
       fontStyle: 'bold',
-      color: enabled ? textColor : '#f0f0f0',
+      color: enabled ? textColor : COLOR.disabled,
       align: 'center',
       wordWrap: { width: width - 24 },
     })
@@ -178,7 +156,7 @@ export function addPanel(
   options: { fill?: number; alpha?: number; radius?: number; stroke?: number; shadow?: boolean } = {},
 ): Phaser.GameObjects.Graphics {
   const graphics = scene.add.graphics({ x, y });
-  const radius = options.radius ?? 22;
+  const radius = options.radius ?? RADIUS.panel;
   if (options.shadow !== false) {
     graphics.fillStyle(UI_HEX.shadow, 0.18);
     graphics.fillRoundedRect(0, 6, width, height, radius);
@@ -215,9 +193,9 @@ export function addText(
 }
 
 export function areaColor(area: 'lectura' | 'matematicas' | 'ingles'): number {
-  if (area === 'lectura') return 0x9b6ad6;
-  if (area === 'matematicas') return 0x3fa66a;
-  return 0xe9933b;
+  if (area === 'lectura') return COLOR_HEX.purple;
+  if (area === 'matematicas') return COLOR_HEX.green;
+  return COLOR_HEX.orange;
 }
 
 export function formatSeconds(total: number): string {
@@ -241,14 +219,14 @@ export class DialogueBox {
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     const container = scene.add.container(480, 452).setScrollFactor(0).setDepth(11000).setVisible(false);
-    const panel = addPanel(scene, -430, -85, 860, 170, { fill: UI_HEX.cream, alpha: 0.98, stroke: 0xf2c14e });
+    const panel = addPanel(scene, -430, -85, 860, 170, { fill: UI_HEX.cream, alpha: 0.98, stroke: COLOR_HEX.gold });
     const badge = scene.add.graphics();
-    badge.fillStyle(0xf2c14e, 1);
+    badge.fillStyle(COLOR_HEX.gold, 1);
     badge.fillRoundedRect(-414, -112, 300, 40, 20);
     const nameText = scene.add
       .text(-264, -92, '', {
         fontFamily: FONT,
-        fontSize: '20px',
+        fontSize: `${TYPE.size.lg}px`,
         fontStyle: 'bold',
         color: UI.ink,
       })
@@ -256,8 +234,8 @@ export class DialogueBox {
     const lineText = scene.add
       .text(-402, -48, '', {
         fontFamily: BODY_FONT,
-        fontSize: '22px',
-        color: '#1f3a52',
+        fontSize: `${TYPE.size.xl}px`,
+        color: COLOR.inkBody,
         wordWrap: { width: 600, useAdvancedWrap: true },
         lineSpacing: 2,
       })
@@ -266,8 +244,8 @@ export class DialogueBox {
       width: 170,
       height: 46,
       label: 'Continuar',
-      fill: 0x1d6fd1,
-      fontSize: 20,
+      fill: COLOR_HEX.blue,
+      fontSize: TYPE.size.lg,
       onClick: () => this.advance(),
     });
     container.add([panel, badge, nameText, lineText, continueButton.container]);
@@ -346,18 +324,18 @@ export class Modal {
     this.scene = scene;
     const container = scene.add.container(0, 0).setScrollFactor(0).setDepth(12000).setVisible(false);
     const shade = scene.add
-      .rectangle(480, 270, 960, 540, 0x071a2e, 0.55)
+      .rectangle(480, 270, 960, 540, COLOR_HEX.shadow, 0.55)
       .setScrollFactor(0)
       .setDepth(12000)
       .setInteractive({ useHandCursor: false });
     shade.on('pointerdown', () => this.close());
-    const panel = addPanel(scene, 150, 60, 660, 420, { fill: UI_HEX.cream, alpha: 0.99, stroke: 0xf2c14e });
-    const titleText = addText(scene, 480, 104, '', 30, UI.ink);
+    const panel = addPanel(scene, 150, 60, 660, 420, { fill: UI_HEX.cream, alpha: 0.99, stroke: COLOR_HEX.gold });
+    const titleText = addText(scene, 480, 104, '', TYPE.size.title, UI.ink);
     const bodyText = scene.add
       .text(200, 146, '', {
         fontFamily: BODY_FONT,
-        fontSize: '20px',
-        color: '#26445e',
+        fontSize: `${TYPE.size.lg}px`,
+        color: COLOR.inkModal,
         wordWrap: { width: 560, useAdvancedWrap: true },
         lineSpacing: 7,
       })
@@ -366,10 +344,10 @@ export class Modal {
       width: 44,
       height: 44,
       label: '✕',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
-      fontSize: 20,
-      radius: 22,
+      fontSize: TYPE.size.lg,
+      radius: RADIUS.panel,
       onClick: () => this.close(),
     });
     container.add([shade, panel, titleText, bodyText, close.container]);
@@ -390,7 +368,7 @@ export class Modal {
     this.open = true;
     this.titleText.setText(title);
     this.bodyText.setText(body);
-    this.bodyText.setFontSize(body.length > 320 ? 17 : 20);
+    this.bodyText.setFontSize(body.length > 320 ? TYPE.size.md : TYPE.size.lg);
     this.closeButton.container.setVisible(true);
     if (actions.length > 0) {
       const horizontalStep = actions.length > 1 ? 290 : 0;
@@ -404,9 +382,9 @@ export class Modal {
             height: 54,
             label: action.label,
             icon: action.icon,
-            fill: action.fill ?? 0x1d6fd1,
+            fill: action.fill ?? COLOR_HEX.blue,
             textColor: action.textColor ?? UI.white,
-            fontSize: 20,
+            fontSize: TYPE.size.lg,
             onClick: action.onClick,
           },
         );

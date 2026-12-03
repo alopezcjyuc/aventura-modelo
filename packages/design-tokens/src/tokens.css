@@ -1,0 +1,93 @@
+/*
+ * Design tokens de Aventura Modelo (variables CSS).
+ * Mantener en sincronía con `src/index.ts`; `tokens.test.ts` lo verifica.
+ */
+:root {
+  --am-ink: #14324e;
+  --am-ink-deep: #16334f;
+  --am-ink-soft: #31506d;
+  --am-ink-muted: #55708a;
+  --am-ink-body: #1f3a52;
+  --am-ink-modal: #26445e;
+  --am-ink-form: #143452;
+  --am-muted: #61788c;
+  --am-muted-soft: #5a7590;
+
+  --am-cream: #fff9ec;
+  --am-page: #fff8ec;
+  --am-paper: #fffdf8;
+  --am-cream-deep: #f4efe3;
+  --am-paper-warm: #fff8ea;
+  --am-cream-light: #fff5e1;
+
+  --am-navy: #0d2440;
+  --am-blue: #1d6fd1;
+  --am-blue-dark: #15579f;
+  --am-blue-deep: #123a5c;
+  --am-sky: #cfe6fb;
+  --am-sky-soft: #bfe6ff;
+
+  --am-yellow: #ffd15c;
+  --am-gold: #f2c14e;
+  --am-yellow-deep: #a8781b;
+  --am-yellow-soft: #fff3c4;
+  --am-yellow-pale: #ffe9a8;
+
+  --am-green: #3fa66a;
+  --am-green-dark: #2f8453;
+  --am-green-accessible: #2f8f63;
+  --am-red: #e05b5b;
+  --am-danger: #b93e36;
+  --am-red-pale: #ffb3b3;
+  --am-purple: #9b6ad6;
+  --am-orange: #e9933b;
+
+  --am-white: #ffffff;
+  --am-shadow: #071a2e;
+  --am-line: #b9d0e6;
+  --am-disabled: #f0f0f0;
+
+  --am-radius-xs: 8px;
+  --am-radius-sm: 10px;
+  --am-radius-md: 12px;
+  --am-radius-lg: 16px;
+  --am-radius-xl: 18px;
+  --am-radius-xxl: 20px;
+  --am-radius-panel: 22px;
+  --am-radius-pill: 999px;
+
+  --am-space-xxs: 4px;
+  --am-space-xs: 8px;
+  --am-space-sm: 12px;
+  --am-space-md: 16px;
+  --am-space-lg: 24px;
+  --am-space-xl: 32px;
+  --am-space-xxl: 48px;
+
+  --am-shadow-soft: 0 4px 12px rgba(7, 26, 46, 0.18);
+  --am-shadow-panel: 0 14px 34px rgba(13, 36, 64, 0.09);
+  --am-shadow-canvas: 0 18px 44px rgba(13, 36, 64, 0.16);
+  --am-shadow-button: 0 4px 0 rgba(7, 26, 46, 0.18);
+
+  --am-font-display: "Fredoka", "Trebuchet MS", Verdana, sans-serif;
+  --am-font-body: "Nunito", "Trebuchet MS", Verdana, sans-serif;
+
+  --am-text-xs: 13px;
+  --am-text-sm: 14px;
+  --am-text-base: 15px;
+  --am-text-md: 17px;
+  --am-text-lg: 20px;
+  --am-text-xl: 22px;
+  --am-text-xxl: 24px;
+  --am-text-title: 30px;
+  --am-text-display: 46px;
+  --am-text-hero: 64px;
+
+  --am-weight-regular: 400;
+  --am-weight-semibold: 600;
+  --am-weight-bold: 700;
+
+  --am-leading-tight: 1.1;
+  --am-leading-normal: 1.35;
+  --am-leading-relaxed: 1.5;
+}

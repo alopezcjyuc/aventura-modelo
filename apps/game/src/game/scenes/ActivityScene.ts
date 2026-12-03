@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
 import {
   addPlaytime,
   completeActivityForMissions,
@@ -124,21 +125,21 @@ export class ActivityScene extends Phaser.Scene {
       height: 44,
       label: 'Salir',
       icon: '✕',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 17,
       onClick: () => this.exitToWorld(),
     }).container.setDepth(5000);
 
     const dotsBg = this.add.graphics().setDepth(5000);
-    dotsBg.fillStyle(0xffffff, 0.9);
+    dotsBg.fillStyle(COLOR_HEX.white, 0.9);
     dotsBg.fillRoundedRect(146, 22, 98, 36, 18);
     this.starsPillText = this.add
       .text(195, 40, '⭐ 0', {
         fontFamily: FONT,
         fontSize: '17px',
         fontStyle: 'bold',
-        color: '#a8781b',
+        color: COLOR.yellowDeep,
       })
       .setOrigin(0.5)
       .setDepth(5001);
@@ -159,7 +160,7 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   private drawBackground(area: Area | null): void {
-    const accent = area ? areaColor(area) : 0x1d6fd1;
+    const accent = area ? areaColor(area) : COLOR_HEX.blue;
     this.bg.clear();
     this.bg.fillStyle(0xfff6e6, 1);
     this.bg.fillRect(0, 0, 960, 540);
@@ -168,7 +169,7 @@ export class ActivityScene extends Phaser.Scene {
     this.bg.fillStyle(accent, 0.08);
     this.bg.fillCircle(900, 120, 150);
     this.bg.fillCircle(50, 470, 130);
-    this.bg.fillStyle(0xffffff, 0.32);
+    this.bg.fillStyle(COLOR_HEX.white, 0.32);
     for (let i = 0; i < 16; i += 1) {
       this.bg.fillCircle((i * 83 + 30) % 940, (i * 137 + 90) % 500, 2 + (i % 3));
     }
@@ -235,7 +236,7 @@ export class ActivityScene extends Phaser.Scene {
       height: 42,
       label: englishOnly ? 'Listen' : 'Escuchar',
       icon: '🔊',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 15,
       onClick: () =>
@@ -298,7 +299,7 @@ export class ActivityScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '16px',
         fontStyle: 'bold',
-        color: '#ffffff',
+        color: COLOR.white,
       })
       .setOrigin(0.5);
 
@@ -394,7 +395,7 @@ export class ActivityScene extends Phaser.Scene {
     const dotTotal = total;
     const startX = 480 - ((dotTotal - 1) * 18) / 2;
     for (let i = 0; i < dotTotal; i += 1) {
-      dots.fillStyle(i < this.index ? 0x3fa66a : i === this.index ? areaColor(area) : 0xdbe4ec, 1);
+      dots.fillStyle(i < this.index ? COLOR_HEX.green : i === this.index ? areaColor(area) : 0xdbe4ec, 1);
       dots.fillCircle(startX + i * 18, 64, i === this.index ? 5.5 : 4);
     }
     this.screen.add(dots);
@@ -427,7 +428,7 @@ export class ActivityScene extends Phaser.Scene {
       width: 56,
       height: 56,
       label: '🔊',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 22,
       radius: 28,
@@ -441,7 +442,7 @@ export class ActivityScene extends Phaser.Scene {
       height: 46,
       label: english ? 'Hint' : 'Pista',
       icon: '💡',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 16,
       onClick: () => this.useHint(),
@@ -455,7 +456,7 @@ export class ActivityScene extends Phaser.Scene {
 
   private renderDisplay(question: Question): void {
     const panel = addPanel(this, 180, 146, 600, 142, {
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       alpha: 0.94,
       radius: 24,
       shadow: true,
@@ -520,7 +521,7 @@ export class ActivityScene extends Phaser.Scene {
     const color = this.add.graphics();
     color.fillStyle(parseInt(display.color.replace('#', ''), 16), 1);
     color.fillCircle(480, 206, 40);
-    color.lineStyle(3, 0xffffff, 0.9);
+    color.lineStyle(3, COLOR_HEX.white, 0.9);
     color.strokeCircle(480, 206, 40);
     this.screen.add(color);
     if (display.caption) {
@@ -558,7 +559,7 @@ export class ActivityScene extends Phaser.Scene {
         height: 48,
         label: english ? 'Confirm' : 'Confirmar',
         icon: '✅',
-        fill: 0x3fa66a,
+        fill: COLOR_HEX.green,
         fontSize: 20,
         onClick: () => this.confirmSelection(),
       });
@@ -587,7 +588,7 @@ export class ActivityScene extends Phaser.Scene {
     const radius = 22;
     const draw = (state: DrawState) => {
       bg.clear();
-      bg.fillStyle(0x0d2440, 0.14);
+      bg.fillStyle(COLOR_HEX.navy, 0.14);
       bg.fillRoundedRect(-width / 2, -height / 2 + 5, width, height, radius);
       const fill =
         state === 'correct'
@@ -598,20 +599,20 @@ export class ActivityScene extends Phaser.Scene {
               ? 0xe4e9ee
               : state === 'selected'
                 ? 0xeaf3ff
-                : 0xffffff;
+                : COLOR_HEX.white;
       bg.fillStyle(fill, 1);
       bg.fillRoundedRect(-width / 2, -height / 2, width, height, radius);
       const stroke =
         state === 'correct'
-          ? 0x3fa66a
+          ? COLOR_HEX.green
           : state === 'wrong'
-            ? 0xe05b5b
+            ? COLOR_HEX.red
             : state === 'eliminated'
               ? 0xaab7c3
               : state === 'hint'
                 ? 0xffc93c
                 : state === 'selected'
-                  ? 0x1d6fd1
+                  ? COLOR_HEX.blue
                   : 0xd9e4ee;
       bg.lineStyle(state === 'normal' ? 3 : 5, stroke, 1);
       bg.strokeRoundedRect(-width / 2, -height / 2, width, height, radius);
@@ -705,7 +706,7 @@ export class ActivityScene extends Phaser.Scene {
       const color = this.add.graphics();
       color.fillStyle(parseInt(option.color.replace('#', ''), 16), 1);
       color.fillCircle(0, -12, 32);
-      color.lineStyle(3, 0xffffff, 0.9);
+      color.lineStyle(3, COLOR_HEX.white, 0.9);
       color.strokeCircle(0, -12, 32);
       children.push(color);
       children.push(
@@ -871,7 +872,7 @@ export class ActivityScene extends Phaser.Scene {
       this.floatStars(this.optionCards.find((card) => card.optionId === optionId)?.container.x ?? 480, 330);
       this.showFeedback(
         english ? 'Great job!' : '¡Muy bien!',
-        0x3fa66a,
+        COLOR_HEX.green,
       );
       audio.speakAsset(
         english ? FEEDBACK_AUDIO.correctEn : FEEDBACK_AUDIO.correctEs,
@@ -1044,7 +1045,7 @@ export class ActivityScene extends Phaser.Scene {
     const starsPanel = addPanel(this, 340, 256, 280, 64, {
       fill: UI_HEX.cream,
       radius: 32,
-      stroke: 0xffd15c,
+      stroke: COLOR_HEX.yellow,
     });
     this.screen.add(starsPanel);
     this.screen.add(
@@ -1053,16 +1054,16 @@ export class ActivityScene extends Phaser.Scene {
           fontFamily: FONT,
           fontSize: '26px',
           fontStyle: 'bold',
-          color: '#a8781b',
+          color: COLOR.yellowDeep,
         })
         .setOrigin(0.5),
     );
 
     if (!evaluation && this.pendingMissions.length > 0) {
       const panel = addPanel(this, 240, 338, 480, 74, {
-        fill: 0xffffff,
+        fill: COLOR_HEX.white,
         radius: 20,
-        stroke: 0x3fa66a,
+        stroke: COLOR_HEX.green,
       });
       this.screen.add(panel);
       this.screen.add(
@@ -1075,7 +1076,7 @@ export class ActivityScene extends Phaser.Scene {
               fontFamily: FONT,
               fontSize: '17px',
               fontStyle: 'bold',
-              color: '#2f8453',
+              color: COLOR.greenDark,
               align: 'center',
               wordWrap: { width: 440 },
             },
@@ -1100,7 +1101,7 @@ export class ActivityScene extends Phaser.Scene {
       height: 58,
       label: evaluation ? 'Ir a la escuela' : english ? 'Keep exploring' : 'Seguir explorando',
       icon: evaluation ? '🏫' : '▶',
-      fill: 0x1d6fd1,
+      fill: COLOR_HEX.blue,
       fontSize: 22,
       onClick: () => this.exitToWorld(),
     });
@@ -1112,7 +1113,7 @@ export class ActivityScene extends Phaser.Scene {
         height: 42,
         label: english ? 'Another activity' : 'Otra actividad',
         icon: '🔁',
-        fill: 0xffffff,
+        fill: COLOR_HEX.white,
         textColor: UI.ink,
         fontSize: 16,
         onClick: () => this.renderPicker(),

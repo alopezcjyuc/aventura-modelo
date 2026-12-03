@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
 import { initStorage } from '@aventura/data-store';
 import { buildWorldTextures } from '../art/textures';
 import { audio } from '../audio';
@@ -27,13 +28,13 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(0xfff8ec);
+    this.cameras.main.setBackgroundColor(COLOR_HEX.page);
     buildWorldTextures(this);
 
     const glow = this.add.graphics();
-    glow.fillStyle(0xffd15c, 0.12);
+    glow.fillStyle(COLOR_HEX.yellow, 0.12);
     glow.fillCircle(480, 220, 130);
-    glow.fillStyle(0xffd15c, 0.08);
+    glow.fillStyle(COLOR_HEX.yellow, 0.08);
     glow.fillCircle(480, 220, 190);
 
     this.add
@@ -41,7 +42,7 @@ export class BootScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '58px',
         fontStyle: 'bold',
-        color: '#16334f',
+        color: COLOR.inkDeep,
       })
       .setOrigin(0.5);
     this.add
@@ -49,17 +50,17 @@ export class BootScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '46px',
         fontStyle: 'bold',
-        color: '#1d6fd1',
+        color: COLOR.blue,
       })
       .setOrigin(0.5);
 
-    const status = addText(this, 480, 340, 'Preparando la aventura…', 20, '#5a7590');
+    const status = addText(this, 480, 340, 'Preparando la aventura…', 20, COLOR.mutedSoft);
 
     const barBg = this.add.graphics();
-    barBg.fillStyle(0x1d6fd1, 0.15);
+    barBg.fillStyle(COLOR_HEX.blue, 0.15);
     barBg.fillRoundedRect(330, 380, 300, 16, 8);
     const bar = this.add.graphics();
-    bar.fillStyle(0xffd15c, 1);
+    bar.fillStyle(COLOR_HEX.yellow, 1);
     bar.fillRoundedRect(330, 380, 140, 16, 8);
 
     this.tweens.add({
@@ -86,12 +87,12 @@ export class BootScene extends Phaser.Scene {
       .catch((error: unknown) => {
         console.error(error);
         status.setText('No se pudo abrir el almacenamiento local del dispositivo.');
-        status.setColor('#b93e36');
+        status.setColor(COLOR.danger);
         this.add
           .text(480, 430, 'Cierra otras pestañas del juego y vuelve a intentar.', {
             fontFamily: FONT,
             fontSize: '16px',
-            color: '#16334f',
+            color: COLOR.inkDeep,
           })
           .setOrigin(0.5);
       });

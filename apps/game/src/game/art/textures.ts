@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { COLOR_HEX } from '@aventura/design-tokens';
 
 type DrawFn = (g: Phaser.GameObjects.Graphics) => void;
 
@@ -99,7 +100,7 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.lineStyle(1, 0xdfe7f0, 0.9);
     g.lineBetween(24, 4, 24, 40);
     g.lineBetween(0, 22, 48, 22);
-    g.fillStyle(0xffffff, 0.8);
+    g.fillStyle(COLOR_HEX.white, 0.8);
     g.fillRect(4, 7, 12, 2);
   });
 
@@ -118,15 +119,15 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillRoundedRect(2, 2, 52, 76, 8);
     g.fillStyle(0x1f6fd1, 1);
     g.fillRoundedRect(8, 8, 40, 68, 6);
-    g.fillStyle(0xffd15c, 1);
+    g.fillStyle(COLOR_HEX.yellow, 1);
     g.fillRoundedRect(15, 16, 26, 18, 4);
     g.fillStyle(0xfff2c8, 0.9);
     g.fillRect(18, 19, 8, 5);
     g.fillStyle(0x15579f, 1);
     g.fillRoundedRect(15, 44, 26, 24, 4);
-    g.fillStyle(0xffd15c, 1);
+    g.fillStyle(COLOR_HEX.yellow, 1);
     g.fillCircle(42, 50, 3.5);
-    g.fillStyle(0x0d2440, 0.35);
+    g.fillStyle(COLOR_HEX.navy, 0.35);
     g.fillRect(6, 74, 44, 3);
   });
 
@@ -192,9 +193,9 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillCircle(24, 15, 7);
     g.fillStyle(0xf26a8d, 1);
     g.fillCircle(16, 14, 4);
-    g.fillStyle(0xffd15c, 1);
+    g.fillStyle(COLOR_HEX.yellow, 1);
     g.fillCircle(31, 12, 4);
-    g.fillStyle(0xffffff, 0.8);
+    g.fillStyle(COLOR_HEX.white, 0.8);
     g.fillCircle(16, 12, 1.5);
     g.fillCircle(31, 10, 1.5);
   });
@@ -218,7 +219,7 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillRect(46, 30, 7, 78);
     g.fillStyle(0xd7dee7, 1);
     g.fillRect(12, 30, 44, 6);
-    g.fillStyle(0xe05b5b, 1);
+    g.fillStyle(COLOR_HEX.red, 1);
     g.fillRoundedRect(12, 22, 46, 10, 4);
     g.lineStyle(5, 0x7c8a99, 1);
     g.lineBetween(22, 40, 22, 100);
@@ -229,7 +230,7 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.lineBetween(56, 50, 88, 94);
     g.lineStyle(12, 0x2c948f, 1);
     g.lineBetween(88, 94, 96, 104);
-    g.fillStyle(0xffd15c, 1);
+    g.fillStyle(COLOR_HEX.yellow, 1);
     g.fillCircle(18, 26, 4);
     g.fillEllipse(50, 108, 70, 7);
   });
@@ -249,7 +250,7 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.lineBetween(92, 20, 92, 56);
     g.fillStyle(0xe9933b, 1);
     g.fillRoundedRect(42, 62, 26, 9, 4);
-    g.fillStyle(0x9b6ad6, 1);
+    g.fillStyle(COLOR_HEX.purple, 1);
     g.fillRoundedRect(74, 56, 26, 9, 4);
     g.fillStyle(0x000000, 0.12);
     g.fillEllipse(60, 108, 100, 8);
@@ -263,7 +264,7 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillStyle(0x6d4728, 1);
     g.fillRect(10, 33, 64, 5);
     g.fillRect(10, 58, 64, 5);
-    const bookColors = [0xe05b5b, 0x1d6fd1, 0x3fa66a, 0xffd15c, 0x9b6ad6, 0xe9933b];
+    const bookColors = [COLOR_HEX.red, 0x1d6fd1, 0x3fa66a, COLOR_HEX.yellow, COLOR_HEX.purple, 0xe9933b];
     for (let row = 0; row < 2; row += 1) {
       const baseY = row === 0 ? 14 : 40;
       for (let i = 0; i < 6; i += 1) {
@@ -273,7 +274,7 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     }
     g.fillStyle(0x3fa66a, 0.5);
     g.fillRoundedRect(18, 66, 46, 10, 3);
-    g.fillStyle(0xffd15c, 1);
+    g.fillStyle(COLOR_HEX.yellow, 1);
     g.fillCircle(28, 71, 3);
   });
 
@@ -285,21 +286,21 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillStyle(0x6d4728, 1);
     g.fillRect(12, 20, 6, 32);
     g.fillRect(54, 20, 6, 32);
-    g.fillStyle(0xffffff, 1);
+    g.fillStyle(COLOR_HEX.white, 1);
     g.fillRect(22, 6, 24, 12);
     g.fillStyle(0x1d6fd1, 0.5);
     g.fillRect(25, 9, 8, 2);
     g.fillRect(25, 12, 12, 2);
-    g.fillStyle(0xe05b5b, 1);
+    g.fillStyle(COLOR_HEX.red, 1);
     g.fillCircle(55, 8, 3);
   });
 
   generate(scene, 'prop-rug', 96, 64, (g) => {
-    g.fillStyle(0x9b6ad6, 1);
+    g.fillStyle(COLOR_HEX.purple, 1);
     g.fillRoundedRect(4, 4, 88, 56, 14);
     g.fillStyle(0xb78bea, 1);
     g.fillRoundedRect(10, 10, 76, 44, 10);
-    g.lineStyle(3, 0xffd15c, 0.9);
+    g.lineStyle(3, COLOR_HEX.yellow, 0.9);
     g.strokeRoundedRect(16, 15, 64, 34, 8);
     g.fillStyle(0xfff9ec, 0.8);
     g.fillCircle(30, 32, 3);
@@ -317,7 +318,7 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillStyle(0x31506d, 1);
     g.fillRect(14, 16, 28, 3);
     g.fillRect(18, 23, 20, 3);
-    g.fillStyle(0xe05b5b, 1);
+    g.fillStyle(COLOR_HEX.red, 1);
     g.fillCircle(35, 30, 3);
     g.fillEllipse(28, 69, 22, 5);
   });
@@ -336,7 +337,7 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillEllipse(50, 30, 38, 14);
     g.fillStyle(0x77c8ec, 1);
     g.fillEllipse(50, 28, 30, 9);
-    g.fillStyle(0xe05b5b, 1);
+    g.fillStyle(COLOR_HEX.red, 1);
     g.fillCircle(50, 18, 4);
     g.fillStyle(0xf5a3a3, 1);
     g.fillCircle(50, 14, 2);
@@ -349,19 +350,19 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillCircle(32, 32, 30);
     g.fillStyle(0xffc93c, 1);
     g.fillPoints(starPoints(32, 32, 24, 11), true);
-    g.fillStyle(0xfff3c4, 1);
+    g.fillStyle(COLOR_HEX.yellowSoft, 1);
     g.fillPoints(starPoints(32, 31, 17, 8), true);
   });
 
   generate(scene, 'icon-star', 24, 24, (g) => {
     g.fillStyle(0xffc93c, 1);
     g.fillPoints(starPoints(12, 12, 10, 4.5), true);
-    g.fillStyle(0xfff3c4, 0.9);
+    g.fillStyle(COLOR_HEX.yellowSoft, 0.9);
     g.fillPoints(starPoints(12, 11, 6.5, 3), true);
   });
 
   generate(scene, 'soft-shadow', 64, 24, (g) => {
-    g.fillStyle(0x0d2440, 0.18);
+    g.fillStyle(COLOR_HEX.navy, 0.18);
     g.fillEllipse(32, 12, 60, 20);
   });
 }

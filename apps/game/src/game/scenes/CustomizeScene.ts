@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
 import { createProfile, updateProfile } from '@aventura/data-store';
 import {
   ACCESSORIES,
@@ -100,7 +101,7 @@ export class CustomizeScene extends Phaser.Scene {
         ? 'Cambia la prenda, el peinado o el color'
         : 'Elige cómo quieres lucir hoy',
       18,
-      '#cfe6fb',
+      COLOR.sky,
     );
 
     uiButton(this, 96, 46, {
@@ -108,7 +109,7 @@ export class CustomizeScene extends Phaser.Scene {
       height: 44,
       label: 'Volver',
       icon: '◀',
-      fill: 0xffffff,
+      fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 17,
       onClick: () => {
@@ -147,9 +148,9 @@ export class CustomizeScene extends Phaser.Scene {
     const bg = this.add.graphics();
     bg.fillGradientStyle(0x123a5f, 0x123a5f, 0x1c5d8c, 0x1c5d8c, 1);
     bg.fillRect(0, 0, 960, 540);
-    bg.fillStyle(0xffd15c, 0.09);
+    bg.fillStyle(COLOR_HEX.yellow, 0.09);
     bg.fillCircle(445, 320, 190);
-    bg.fillStyle(0xffffff, 0.07);
+    bg.fillStyle(COLOR_HEX.white, 0.07);
     bg.fillCircle(120, 470, 130);
     bg.fillCircle(880, 150, 110);
   }
@@ -163,7 +164,7 @@ export class CustomizeScene extends Phaser.Scene {
       const panel = addPanel(this, 26, y - 54, 214, 108, {
         fill: UI_HEX.cream,
         radius: 20,
-        stroke: 0xffd15c,
+        stroke: COLOR_HEX.yellow,
       });
       const look = {
         customization: character.defaultCustomization,
@@ -184,7 +185,7 @@ export class CustomizeScene extends Phaser.Scene {
         .text(122, y + 10, character.tagline, {
           fontFamily: FONT,
           fontSize: '14px',
-          color: '#61788c',
+          color: COLOR.muted,
           wordWrap: { width: 104 },
         })
         .setOrigin(0, 0.5);
@@ -235,7 +236,7 @@ export class CustomizeScene extends Phaser.Scene {
       .image(470, 370, idleTexture(set, 'down'))
       .setOrigin(0.5, 0.9)
       .setScale(2.2);
-    this.previewName = addText(this, 470, 452, '', 20, '#ffe9a8');
+    this.previewName = addText(this, 470, 452, '', 20, COLOR.yellowPale);
     this.refreshPreview();
   }
 
@@ -266,7 +267,7 @@ export class CustomizeScene extends Phaser.Scene {
       height: 56,
       label: this.editing ? 'Guardar cambios' : '¡Listo, a jugar!',
       icon: this.editing ? '✅' : '✨',
-      fill: 0xffd15c,
+      fill: COLOR_HEX.yellow,
       textColor: UI.ink,
       fontSize: 23,
       onClick: () => {
@@ -361,7 +362,7 @@ export class CustomizeScene extends Phaser.Scene {
       .text(left + 14, top + 8, spec.label, {
         fontFamily: FONT,
         fontSize: '12px',
-        color: '#61788c',
+        color: COLOR.muted,
         fontStyle: 'bold',
       })
       .setOrigin(0, 0.5);
@@ -371,7 +372,7 @@ export class CustomizeScene extends Phaser.Scene {
     if (swatchHex) {
       swatch.fillStyle(parseInt(swatchHex.replace('#', ''), 16), 1);
       swatch.fillCircle(left + 21, top + 29, 6);
-      swatch.lineStyle(2, 0xffffff, 0.9);
+      swatch.lineStyle(2, COLOR_HEX.white, 0.9);
       swatch.strokeCircle(left + 21, top + 29, 6);
     }
 
@@ -388,7 +389,7 @@ export class CustomizeScene extends Phaser.Scene {
       width: 28,
       height: 28,
       label: '‹',
-      fill: 0x1d6fd1,
+      fill: COLOR_HEX.blue,
       fontSize: 20,
       onClick: spec.prev,
     });
@@ -396,7 +397,7 @@ export class CustomizeScene extends Phaser.Scene {
       width: 28,
       height: 28,
       label: '›',
-      fill: 0x1d6fd1,
+      fill: COLOR_HEX.blue,
       fontSize: 20,
       onClick: spec.next,
     });
@@ -507,7 +508,7 @@ export class CustomizeScene extends Phaser.Scene {
       this.saving = false;
       this.confirmButton.setEnabled(true);
       this.confirmButton.setLabel(this.editing ? 'Guardar cambios' : '¡Listo, a jugar!');
-      addText(this, 480, 470, 'No se pudo guardar. Intenta de nuevo.', 18, '#ffb3b3');
+      addText(this, 480, 470, 'No se pudo guardar. Intenta de nuevo.', 18, COLOR.redPale);
     }
   }
 }

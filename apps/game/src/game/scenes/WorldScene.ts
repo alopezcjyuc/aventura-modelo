@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
 import {
   addPlaytime,
   getInventory,
@@ -283,7 +284,7 @@ export class WorldScene extends Phaser.Scene {
         });
 
         const bubble = this.add.graphics();
-        bubble.fillStyle(0xffffff, 0.95);
+        bubble.fillStyle(COLOR_HEX.white, 0.95);
         bubble.fillCircle(px, py - 58, 27);
         bubble.lineStyle(3, color, 0.9);
         bubble.strokeCircle(px, py - 58, 27);
@@ -300,7 +301,7 @@ export class WorldScene extends Phaser.Scene {
             fontSize: '14px',
             fontStyle: 'bold',
             color: UI.ink,
-            backgroundColor: '#fff9ec',
+            backgroundColor: COLOR.cream,
             padding: { x: 9, y: 4 },
           })
           .setOrigin(0.5)
@@ -317,7 +318,7 @@ export class WorldScene extends Phaser.Scene {
         });
       } else {
         const bubble = this.add.graphics();
-        bubble.fillStyle(0xffffff, 0.92);
+        bubble.fillStyle(COLOR_HEX.white, 0.92);
         bubble.fillCircle(px, py - 26, 20);
         bubble.setDepth(py + 1);
         const icon = this.add
@@ -375,7 +376,7 @@ export class WorldScene extends Phaser.Scene {
             fontSize: '14px',
             fontStyle: 'bold',
             color: UI.ink,
-            backgroundColor: '#fff9ec',
+            backgroundColor: COLOR.cream,
             padding: { x: 8, y: 3 },
           })
           .setOrigin(0.5)
@@ -398,9 +399,9 @@ export class WorldScene extends Phaser.Scene {
       if (npc.id === 'ceci' && !this.profile.flags.evaluationCompleted) {
         const marker = this.add.container(px + 30, py - 118).setDepth(py + 5);
         const bubble = this.add.graphics();
-        bubble.fillStyle(0xffd15c, 1);
+        bubble.fillStyle(COLOR_HEX.yellow, 1);
         bubble.fillCircle(0, 0, 15);
-        bubble.lineStyle(2, 0xffffff, 0.9);
+        bubble.lineStyle(2, COLOR_HEX.white, 0.9);
         bubble.strokeCircle(0, 0, 15);
         const bang = this.add
           .text(0, -1, '!', {
@@ -463,7 +464,7 @@ export class WorldScene extends Phaser.Scene {
       fill: UI_HEX.cream,
       alpha: 0.97,
       radius: 20,
-      stroke: 0xf2c14e,
+      stroke: COLOR_HEX.gold,
     });
     const avatar = this.add.image(54, 50, idleTexture(this.characterSet, 'down')).setScale(0.62);
     const nameText = this.add
@@ -479,7 +480,7 @@ export class WorldScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '15px',
         fontStyle: 'bold',
-        color: '#a8781b',
+        color: COLOR.yellowDeep,
       })
       .setOrigin(0, 0.5);
     hud.add([profilePanel, avatar, nameText, this.starText]);
@@ -494,7 +495,7 @@ export class WorldScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '15px',
         fontStyle: 'bold',
-        color: '#31506d',
+        color: COLOR.inkSoft,
         align: 'center',
         wordWrap: { width: 286 },
       })
@@ -515,7 +516,7 @@ export class WorldScene extends Phaser.Scene {
     this.makeRoundButton(726, 48, 'icon-home', () => this.openMenu());
 
     const toolbar = this.add.graphics();
-    toolbar.fillStyle(0xffffff, 0.55);
+    toolbar.fillStyle(COLOR_HEX.white, 0.55);
     toolbar.fillRoundedRect(704, 20, 248, 56, 28);
     hud.add(toolbar);
     soundBtn.setScrollFactor(0);
@@ -534,9 +535,9 @@ export class WorldScene extends Phaser.Scene {
   ): Phaser.GameObjects.Container {
     const container = this.add.container(x, y).setScrollFactor(0).setDepth(10001);
     const bg = this.add.graphics();
-    bg.fillStyle(0xffffff, 0.94);
+    bg.fillStyle(COLOR_HEX.white, 0.94);
     bg.fillCircle(0, 0, 25);
-    bg.lineStyle(3, 0xf2c14e, 0.9);
+    bg.lineStyle(3, COLOR_HEX.gold, 0.9);
     bg.strokeCircle(0, 0, 25);
     const icon = this.add.image(0, 0, iconKey).setDisplaySize(28, 28);
     container.add([bg, icon]);
@@ -554,19 +555,19 @@ export class WorldScene extends Phaser.Scene {
 
   private buildJoystick(hud: Phaser.GameObjects.Container): void {
     const base = this.add.graphics();
-    base.fillStyle(0xffffff, 0.14);
+    base.fillStyle(COLOR_HEX.white, 0.14);
     base.fillCircle(0, 0, 52);
-    base.lineStyle(3, 0xffffff, 0.45);
+    base.lineStyle(3, COLOR_HEX.white, 0.45);
     base.strokeCircle(0, 0, 52);
-    base.fillStyle(0xffffff, 0.08);
+    base.fillStyle(COLOR_HEX.white, 0.08);
     base.fillCircle(0, 0, 34);
     this.joystickThumb = this.add.graphics();
-    this.joystickThumb.fillStyle(0xffd15c, 0.95);
+    this.joystickThumb.fillStyle(COLOR_HEX.yellow, 0.95);
     this.joystickThumb.fillCircle(0, 0, 23);
-    this.joystickThumb.lineStyle(3, 0xffffff, 0.8);
+    this.joystickThumb.lineStyle(3, COLOR_HEX.white, 0.8);
     this.joystickThumb.strokeCircle(0, 0, 23);
     const label = this.add
-      .text(0, 66, 'Mover', { fontFamily: FONT, fontSize: '13px', color: '#16334f' })
+      .text(0, 66, 'Mover', { fontFamily: FONT, fontSize: '13px', color: COLOR.inkDeep })
       .setOrigin(0.5)
       .setAlpha(0.8);
 
@@ -624,15 +625,15 @@ export class WorldScene extends Phaser.Scene {
   private buildInteractButton(): void {
     const container = this.add.container(862, 466);
     const bg = this.add.graphics();
-    bg.fillStyle(0xffd15c, 1);
+    bg.fillStyle(COLOR_HEX.yellow, 1);
     bg.fillCircle(0, 0, 43);
-    bg.lineStyle(4, 0xffffff, 0.85);
+    bg.lineStyle(4, COLOR_HEX.white, 0.85);
     bg.strokeCircle(0, 0, 43);
-    bg.fillStyle(0xffffff, 0.22);
+    bg.fillStyle(COLOR_HEX.white, 0.22);
     bg.fillCircle(-8, -10, 14);
     const icon = this.add.image(0, -2, 'icon-hand').setDisplaySize(34, 34);
     const label = this.add
-      .text(0, 60, 'Interactuar', { fontFamily: FONT, fontSize: '13px', color: '#16334f' })
+      .text(0, 60, 'Interactuar', { fontFamily: FONT, fontSize: '13px', color: COLOR.inkDeep })
       .setOrigin(0.5)
       .setAlpha(0.85);
     container.add([bg, icon, label]);
@@ -652,12 +653,12 @@ export class WorldScene extends Phaser.Scene {
   private buildPrompt(): void {
     const container = this.add.container(0, 0).setDepth(9000).setVisible(false);
     const bg = this.add.graphics();
-    bg.fillStyle(0x0d2440, 0.92);
+    bg.fillStyle(COLOR_HEX.navy, 0.92);
     bg.fillRoundedRect(-150, -22, 300, 44, 22);
-    bg.lineStyle(2, 0xffd15c, 0.9);
+    bg.lineStyle(2, COLOR_HEX.yellow, 0.9);
     bg.strokeRoundedRect(-150, -22, 300, 44, 22);
     const badge = this.add.graphics();
-    badge.fillStyle(0xffd15c, 1);
+    badge.fillStyle(COLOR_HEX.yellow, 1);
     badge.fillCircle(-124, 0, 14);
     const key = this.add
       .text(-124, 0, 'E', { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: UI.ink })
@@ -667,7 +668,7 @@ export class WorldScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '16px',
         fontStyle: 'bold',
-        color: '#fff9ec',
+        color: COLOR.cream,
         align: 'center',
         wordWrap: { width: 236 },
       })
@@ -709,8 +710,8 @@ export class WorldScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '34px',
         fontStyle: 'bold',
-        color: '#fff9ec',
-        stroke: '#0d2440',
+        color: COLOR.cream,
+        stroke: COLOR.navy,
         strokeThickness: 7,
       })
       .setOrigin(0.5)
@@ -741,16 +742,16 @@ export class WorldScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '16px',
         fontStyle: 'bold',
-        color: '#fff9ec',
+        color: COLOR.cream,
         align: 'center',
         wordWrap: { width: 540 },
       })
       .setOrigin(0.5);
     const width = Math.min(600, text.width + 44);
     const bg = this.add.graphics();
-    bg.fillStyle(0x0d2440, 0.92);
+    bg.fillStyle(COLOR_HEX.navy, 0.92);
     bg.fillRoundedRect(-width / 2, -24, width, 48, 24);
-    bg.lineStyle(2, 0xffd15c, 0.8);
+    bg.lineStyle(2, COLOR_HEX.yellow, 0.8);
     bg.strokeRoundedRect(-width / 2, -24, width, 48, 24);
     container.add([bg, text]);
     this.tweens.add({ targets: container, alpha: 1, duration: 200 });
@@ -1042,13 +1043,13 @@ export class WorldScene extends Phaser.Scene {
       {
         label: 'Seguir jugando',
         icon: '▶',
-        fill: 0x1d6fd1,
+        fill: COLOR_HEX.blue,
         onClick: () => this.modal.close(),
       },
       {
         label: 'Editar personaje',
         icon: '🎨',
-        fill: 0xffffff,
+        fill: COLOR_HEX.white,
         textColor: UI.ink,
         onClick: () => {
           this.modal.close();
@@ -1067,7 +1068,7 @@ export class WorldScene extends Phaser.Scene {
       {
         label: 'Ir al menú',
         icon: '🏠',
-        fill: 0xffffff,
+        fill: COLOR_HEX.white,
         textColor: UI.ink,
         onClick: () => this.exitToTitle(),
       },

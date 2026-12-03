@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { COLOR_HEX } from '@aventura/design-tokens';
 import { HAIR_COLORS, SHIRT_COLORS, SKIN_TONES } from '@aventura/game-data';
 import type { CharacterLook } from '@aventura/game-data';
 
@@ -49,7 +50,7 @@ function drawCharacter(
   const shirt = hex(SHIRT_COLORS[look.customization.shirtColor].hex);
   const uniform = hex(SHIRT_COLORS.azul.dark);
   const uniformLight = hex(SHIRT_COLORS.azul.hex);
-  const trim = look.customization.shirtColor === 'blanco' ? uniformLight : 0xffffff;
+  const trim = look.customization.shirtColor === 'blanco' ? uniformLight : COLOR_HEX.white;
   const shirtOutline = darken(shirt);
   const uniformDark = darken(uniform);
   const shoes = 0x28323d;
@@ -63,9 +64,9 @@ function drawCharacter(
   const g = scene.add.graphics();
 
   // Sombra suave proyectada (luz desde arriba-izquierda).
-  g.fillStyle(0x16334f, 0.1);
+  g.fillStyle(COLOR_HEX.inkDeep, 0.1);
   g.fillEllipse(34, 84, 36, 9);
-  g.fillStyle(0x16334f, 0.14);
+  g.fillStyle(COLOR_HEX.inkDeep, 0.14);
   g.fillEllipse(32, 84, 26, 6);
 
   if (direction === 'side') {
@@ -125,7 +126,7 @@ function drawCharacter(
       g.fillStyle(trim, 0.9);
       g.fillRoundedRect(39, 35 + bob, 5, 4, 2);
     } else {
-      g.fillStyle(0xffffff, 0.22);
+      g.fillStyle(COLOR_HEX.white, 0.22);
       g.fillRoundedRect(23, 39 + bob, 13, 4, 2);
     }
   } else {
@@ -140,7 +141,7 @@ function drawCharacter(
       g.fillCircle(20.5, 40 + bob, 3);
       g.fillCircle(43.5, 40 + bob, 3);
     } else {
-      g.fillStyle(0xffffff, 0.22);
+      g.fillStyle(COLOR_HEX.white, 0.22);
       g.fillRoundedRect(24, 39 + bob, 16, 4, 2);
     }
   }
@@ -190,7 +191,7 @@ function drawCharacter(
       g.strokePoints(hem, true);
       g.fillStyle(uniform, 1);
       g.fillRect(15, 65 + bob, 34, 4);
-      g.fillStyle(0xffffff, dress ? 0.25 : 0.18);
+      g.fillStyle(COLOR_HEX.white, dress ? 0.25 : 0.18);
       g.fillRect(25, 54 + bob, 2, 10);
       g.fillRect(38, 54 + bob, 2, 10);
     }
@@ -201,7 +202,7 @@ function drawCharacter(
     g.fillCircle(49, 25 + bob, 8);
     g.fillStyle(hair, 1);
     g.fillCircle(48, 24 + bob, 6.5);
-    g.fillStyle(0xf2c14e, 1);
+    g.fillStyle(COLOR_HEX.gold, 1);
     g.fillCircle(43, 22 + bob, 2.5);
   }
 
@@ -214,7 +215,7 @@ function drawCharacter(
     g.fillRect(13, 42 + bob, 6, 2);
     g.fillRect(45, 34 + bob, 6, 2);
     g.fillRect(45, 42 + bob, 6, 2);
-    g.fillStyle(0xffd15c, 1);
+    g.fillStyle(COLOR_HEX.yellow, 1);
     g.fillCircle(16, 57 + bob, 3);
     g.fillCircle(48, 57 + bob, 3);
   }
@@ -267,7 +268,7 @@ function drawCharacter(
     g.fillStyle(eye, 1);
     g.fillCircle(27, 29 + bob, 2);
     g.fillCircle(37, 29 + bob, 2);
-    g.fillStyle(0xffffff, 0.7);
+    g.fillStyle(COLOR_HEX.white, 0.7);
     g.fillCircle(27.7, 28.3 + bob, 0.7);
     g.fillCircle(37.7, 28.3 + bob, 0.7);
     g.lineStyle(2, 0x6b4432, 1);
@@ -280,7 +281,7 @@ function drawCharacter(
   } else if (direction === 'side') {
     g.fillStyle(eye, 1);
     g.fillCircle(38, 29 + bob, 2);
-    g.fillStyle(0xffffff, 0.7);
+    g.fillStyle(COLOR_HEX.white, 0.7);
     g.fillCircle(38.7, 28.3 + bob, 0.7);
     g.fillStyle(skinDark, 1);
     g.fillCircle(45, 30 + bob, 2);
@@ -294,7 +295,7 @@ function drawCharacter(
 
   const accessory = look.customization.accessory;
   if (accessory === 'gorra') {
-    g.fillStyle(0xf2c14e, 1);
+    g.fillStyle(COLOR_HEX.gold, 1);
     g.fillEllipse(32, 13 + bob, 31, 15);
     g.fillStyle(0xd9a52f, 1);
     g.fillEllipse(32, 20 + bob, 31, 7);
@@ -314,7 +315,7 @@ function drawCharacter(
       g.strokeCircle(37, 29 + bob, 5);
       g.lineBetween(32, 29 + bob, 32, 29 + bob);
     }
-    g.fillStyle(0xffffff, 0.25);
+    g.fillStyle(COLOR_HEX.white, 0.25);
     g.fillCircle(26, 28 + bob, 1.5);
   } else if (accessory === 'mono') {
     g.fillStyle(0xf26a8d, 1);
@@ -323,11 +324,11 @@ function drawCharacter(
     g.fillStyle(0xffa6bd, 1);
     g.fillCircle(40, 15 + bob, 2.5);
   } else if (accessory === 'corona') {
-    g.fillStyle(0xffd15c, 1);
+    g.fillStyle(COLOR_HEX.yellow, 1);
     g.fillTriangle(23, 12, 27, 3, 31, 12);
     g.fillTriangle(30, 12, 34, 2, 38, 12);
     g.fillTriangle(37, 12, 41, 3, 45, 12);
-    g.fillStyle(0xfff3c4, 1);
+    g.fillStyle(COLOR_HEX.yellowSoft, 1);
     g.fillCircle(27, 11, 1.5);
     g.fillCircle(34, 10, 1.5);
     g.fillCircle(41, 11, 1.5);

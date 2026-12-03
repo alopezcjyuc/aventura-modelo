@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@aventura/data-store": "workspace:*",
+    "@aventura/design-tokens": "workspace:*",
     "@aventura/educational-engine": "workspace:*",
     "@aventura/game-data": "workspace:*",
     "@aventura/shared-types": "workspace:*",
