@@ -24,10 +24,10 @@ export const HAIR_COLORS: Record<HairColorId, Swatch> = {
   azul: { name: 'Azul', hex: '#3a63a8', dark: '#2b4a80' },
 };
 
+// Uniforme escolar: el alumno solo puede vestir azul o blanco.
 export const SHIRT_COLORS: Record<ShirtColorId, Swatch> = {
   blanco: { name: 'Blanco', hex: '#f8fbff', dark: '#d7e4f0' },
   azul: { name: 'Azul', hex: '#3f7edb', dark: '#2f5fa8' },
-  amarillo: { name: 'Amarillo', hex: '#f6c445', dark: '#d9a32e' },
 };
 
 export const SKIN_TONES: Record<SkinTone, Swatch> = {
@@ -76,7 +76,7 @@ export const CHARACTERS: CharacterDefinition[] = [
     defaultCustomization: {
       hairStyle: 'coleta',
       hairColor: 'castano',
-      shirtColor: 'amarillo',
+      shirtColor: 'blanco',
       skinTone: 'media',
       accessory: 'mono',
       topStyle: 'blusa',

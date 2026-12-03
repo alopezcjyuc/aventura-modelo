@@ -4,7 +4,7 @@ import type { ZoneId } from './maps';
 import { ACTIVITY_BY_ID, ACTIVITIES, STATION_ACTIVITIES } from './activities';
 import { MISSIONS, ITEM_BY_ID } from './content';
 import { SKILLS } from './skills';
-import { NPCS } from './visual';
+import { CHARACTERS, NPCS, SHIRT_COLORS } from './visual';
 
 describe('mapas', () => {
   it('tiene filas con el ancho correcto', () => {
@@ -78,6 +78,22 @@ describe('mapas', () => {
     expect(NPCS.julia.look.customization.skinTone).toBe('media');
     expect(NPCS.aranza.look.customization.accessory).toBe('ninguno');
     expect(NPCS.julia.look.customization.accessory).toBe('ninguno');
+  });
+
+  it('restringe el uniforme de los alumnos a azul o blanco', () => {
+    expect(Object.keys(SHIRT_COLORS).sort()).toEqual(['azul', 'blanco']);
+    for (const character of CHARACTERS) {
+      expect(['azul', 'blanco']).toContain(character.defaultCustomization.shirtColor);
+      expect(['blusa', 'playera']).toContain(character.defaultCustomization.topStyle);
+      expect(['falda', 'short']).toContain(character.defaultCustomization.bottomStyle);
+    }
+    const students = Object.values(NPCS).filter((npc) => !npc.look.adult);
+    expect(students.length).toBeGreaterThan(0);
+    for (const student of students) {
+      expect(['azul', 'blanco']).toContain(student.look.customization.shirtColor);
+      expect(['blusa', 'playera']).toContain(student.look.customization.topStyle);
+      expect(['falda', 'short']).toContain(student.look.customization.bottomStyle);
+    }
   });
 });
 
