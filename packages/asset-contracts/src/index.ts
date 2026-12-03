@@ -340,7 +340,7 @@ export const DEFAULT_PROMPT_TEMPLATES: PromptTemplate[] = [
     id: 'visual-personaje',
     scope: 'visual',
     title: 'Personaje infantil',
-    template: `Personaje infantil 2D con perspectiva top-down, cuerpo completo, fondo transparente, contornos consistentes y sombras suaves. ${ART_DIRECTION_ES} Sin texto dentro de la imagen. Nombre: {{name}}. Descripción: {{description}}. Especificación: {{spec}}. Ubicación prevista en el juego: {{gameLocation}}.`,
+    template: `Personaje infantil 2D con perspectiva top-down, cuerpo completo, fondo transparente, contornos consistentes y sombras suaves. Si es alumno, viste únicamente el uniforme escolar: short o falda short azul y blusa o playera azul o blanca; sin otros colores ni prendas. ${ART_DIRECTION_ES} Sin texto dentro de la imagen. Nombre: {{name}}. Descripción: {{description}}. Especificación: {{spec}}. Ubicación prevista en el juego: {{gameLocation}}.`,
     negativePrompt: 'texto, logotipos, marcas de agua, fotorrealismo, violencia, fondos opacos',
   },
   {
@@ -430,6 +430,13 @@ export const DEFAULT_BIBLE_RULES: BibleRule[] = [
     scope: 'visual',
     title: 'Identidad de personajes',
     rule: 'Las animaciones conservan proporciones, colores, vestimenta, rasgos, accesorios y referencias maestras aprobadas.',
+    mandatory: true,
+  },
+  {
+    id: 'vis-uniform',
+    scope: 'visual',
+    title: 'Uniforme escolar',
+    rule: 'Los alumnos solo visten el uniforme de la Escuela Modelo: short o falda short azul; blusa o playera azul o blanca. No se permiten otros colores, vestidos ni prendas en alumnos. Las maestras usan vestido o blusa profesional, no uniforme de alumno.',
     mandatory: true,
   },
   {

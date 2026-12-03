@@ -1,0 +1,176 @@
+# Biblia visual de Aventura Modelo
+
+Documento vivo de la dirección de arte y de las reglas que el código hace cumplir.
+Fuente única de verdad para color, tipografía, radios, espacios y sombras:
+`packages/design-tokens/src/index.ts` (TypeScript) y
+`packages/design-tokens/src/tokens.css` (variables CSS). El test
+`packages/design-tokens/src/tokens.test.ts` falla si ambos se desincronizan.
+
+## 1. Principios
+
+- **Cartoon HD cálido y táctil**: formas redondeadas, contornos del mismo tono
+  (nunca negro puro), sombras suaves y luz desde arriba-izquierda.
+- **Fondos claros, texto oscuro**: crema y cielo para superficies; marino para
+  texto y overlays. El azul marino no se usa como fondo de pantalla completa.
+- **Legible para kínder**: textos grandes, botones amplios, iconos propios.
+- **Offline-first y costo $0 MXN**: fuentes e iconos self-hosted, sin CDN.
+- **Español de México** en toda la interfaz y el contenido.
+
+## 2. Paleta oficial
+
+Los nombres son los tokens; usa `COLOR.nombre` en TypeScript y
+`var(--am-nombre)` en CSS. Para Phaser usa `COLOR_HEX.nombre`.
+
+### Texto y tinta
+
+| Token | HEX | Uso |
+|---|---|---|
+| `ink` | `#14324e` | Texto principal |
+| `inkDeep` | `#16334f` | Títulos y texto sobre fondos claros |
+| `inkSoft` | `#31506d` | Texto secundario |
+| `inkMuted` | `#55708a` | Texto secundario del panel de adultos |
+| `inkBody` | `#1f3a52` | Cuerpo de diálogos |
+| `inkModal` | `#26445e` | Cuerpo de modales |
+| `inkForm` | `#143452` | Texto de campos de formulario |
+| `muted` | `#61788c` | Texto de apoyo |
+| `mutedSoft` | `#5a7590` | Texto de apoyo alterno |
+
+### Superficies
+
+| Token | HEX | Uso |
+|---|---|---|
+| `cream` | `#fff9ec` | Relleno de paneles y diálogos |
+| `page` | `#fff8ec` | Fondo de página y canvas |
+| `paper` | `#fffdf8` | Papel del panel de adultos |
+| `creamDeep` | `#f4efe3` | Fondo cálido del panel |
+| `paperWarm` | `#fff8ea` | Panel de apodo |
+| `creamLight` | `#fff5e1` | Texto sobre fondo marino |
+
+### Azules
+
+| Token | HEX | Uso |
+|---|---|---|
+| `navy` | `#0d2440` | Overlays, toasts, fondo de error |
+| `blue` | `#1d6fd1` | Acción primaria |
+| `blueDark` | `#15579f` | Azul profundo de marca |
+| `blueDeep` | `#123a5c` | Texto azul profundo |
+| `sky` | `#cfe6fb` | Cielo suave / gradientes |
+| `skySoft` | `#bfe6ff` | Cielo claro |
+
+### Amarillos y acentos
+
+| Token | HEX | Uso |
+|---|---|---|
+| `yellow` | `#ffd15c` | Botón principal, estrellas, foco |
+| `gold` | `#f2c14e` | Bordes y insignias |
+| `yellowDeep` | `#a8781b` | Texto sobre amarillo |
+| `yellowSoft` | `#fff3c4` | Borde suave del botón Jugar |
+| `yellowPale` | `#ffe9a8` | Texto del nombre en vista previa |
+| `green` | `#3fa66a` | Correcto / lectura |
+| `greenDark` | `#2f8453` | Correcto oscuro |
+| `greenAccessible` | `#2f8f63` | Verde del panel de adultos |
+| `red` | `#e05b5b` | Error / incorrecto |
+| `danger` | `#b93e36` | Error de formulario |
+| `redPale` | `#ffb3b3` | Mensaje de error suave |
+| `purple` | `#9b6ad6` | Lectura |
+| `orange` | `#e9933b` | Inglés |
+| `white` | `#ffffff` | Superficie blanca |
+| `shadow` | `#071a2e` | Sombra proyectada |
+| `line` | `#b9d0e6` | Bordes de campos |
+| `disabled` | `#f0f0f0` | Texto deshabilitado |
+
+Los colores de arte procedural (césped, madera, piel, cabello, uniformes) viven
+en `apps/game/src/game/art/` y en `packages/game-data/src/visual.ts`; no son
+tokens de interfaz.
+
+## 3. Tipografía
+
+- **Fredoka** (`TYPE.family.display`): títulos, botones y nombres.
+- **Nunito** (`TYPE.family.body`): cuerpo, diálogos y panel de adultos.
+- Escala: `xs 13`, `sm 14`, `base 15`, `md 17`, `lg 20`, `xl 22`, `xxl 24`,
+  `title 30`, `display 46`, `hero 64` px.
+- Pesos: `regular 400`, `semibold 600`, `bold 700`.
+- Interlineado: `tight 1.1`, `normal 1.35`, `relaxed 1.5`.
+
+Las fuentes son self-hosted (`apps/game/public/fonts/`) con licencia OFL.
+
+## 4. Radios, espacios y sombras
+
+- Radios: `xs 8`, `sm 10`, `md 12`, `lg 16`, `xl 18`, `xxl 20`, `panel 22`,
+  `pill 999` px.
+- Espacios: `xxs 4`, `xs 8`, `sm 12`, `md 16`, `lg 24`, `xl 32`, `xxl 48` px.
+- Sombras: `soft`, `panel`, `canvas`, `button` (ver `SHADOW`).
+
+## 5. Componentes
+
+- **Botón**: relleno de acción (`blue`), texto blanco, radio de píldora,
+  sombra inferior de 4 px y hover con blanco al 12 %.
+- **Panel**: relleno `cream`, radio `panel`, sombra `shadow` al 18 %.
+- **Diálogo**: panel crema, insignia `gold`, nombre en `ink`, cuerpo en
+  `inkBody`, botón Continuar azul.
+- **Modal**: fondo `shadow` al 55 %, panel crema, botón de cierre circular
+  blanco arriba a la derecha.
+- **Toast**: fondo `navy` al 92 %, borde `yellow`, texto `cream`.
+
+## 6. Uniforme escolar (regla obligatoria)
+
+Los **alumnos** solo pueden vestir:
+
+- **Parte de abajo**: short azul o falda short azul.
+- **Parte de arriba**: blusa azul, playera azul, blusa blanca o playera blanca.
+- **No se permiten** otros colores, vestidos, suéteres ni prendas ajenas al
+  uniforme.
+
+Las **maestras** usan vestido o blusa profesional; no uniforme de alumno.
+
+Esta regla se hace cumplir en:
+
+- `packages/shared-types/src/index.ts`: `ShirtColorIdSchema` solo acepta
+  `blanco` y `azul`.
+- `packages/game-data/src/visual.ts`: `SHIRT_COLORS` solo tiene blanco y azul;
+  los alumnos usan `studentLook()`.
+- `packages/game-data/src/data.test.ts`: test que recorre personajes y alumnos.
+- `packages/asset-contracts/src/index.ts`: regla `vis-uniform` de la biblia de
+  la Factory y plantilla de prompt de personaje.
+- `packages/asset-contracts/src/bible.test.ts`: test de la regla.
+
+Si un retrato o animación generada no cumple el uniforme, se regenera con la
+plantilla actualizada antes de publicarlo. Los perfiles guardados con colores
+antiguos se reparan a `azul` mediante `repairCustomization()`.
+
+## 7. Cómo usar los tokens
+
+TypeScript / Phaser:
+
+```ts
+import { COLOR, COLOR_HEX, RADIUS, SPACE, TYPE } from '@aventura/design-tokens';
+
+graphics.fillStyle(COLOR_HEX.cream, 1);
+graphics.fillRoundedRect(0, 0, 320, 180, RADIUS.panel);
+text.setColor(COLOR.ink);
+```
+
+CSS:
+
+```css
+.panel {
+  background: var(--am-cream);
+  border-radius: var(--am-radius-panel);
+  box-shadow: var(--am-shadow-panel);
+  color: var(--am-ink);
+  font-family: var(--am-font-body);
+}
+```
+
+## 8. Verificación
+
+```bash
+pnpm typecheck
+pnpm test
+pnpm build
+node scripts/visual-check.mjs
+node scripts/verify-flow.mjs
+```
+
+`pnpm test` incluye la sincronía de tokens, la regla de uniforme y la biblia de
+la Factory.
