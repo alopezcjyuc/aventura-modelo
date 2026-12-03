@@ -133,10 +133,24 @@ Esta regla se hace cumplir en:
 - `packages/asset-contracts/src/index.ts`: regla `vis-uniform` de la biblia de
   la Factory y plantilla de prompt de personaje.
 - `packages/asset-contracts/src/bible.test.ts`: test de la regla.
+- `packages/asset-contracts/src/uniform-assets.test.ts`: decodifica los PNG del
+  paquete publicado y valida el uniforme.
 
 Si un retrato o animación generada no cumple el uniforme, se regenera con la
 plantilla actualizada antes de publicarlo. Los perfiles guardados con colores
 antiguos se reparan a `azul` mediante `repairCustomization()`.
+
+El paquete actual ya se regeneró: `personaje-lua` (blusa blanca, cuello y moño
+azul, falda short azul), `personaje-teo` (playera y short azules) y
+`animacion-lua-caminar` (playera azul). El retrato de Lúa es el que aparece como
+mascota en la pantalla de título. `pnpm assets:uniform` reproduce el proceso de
+forma idempotente y deja vistas previas en `.verify-visual/`.
+
+La Factory también quedó alineada: el simulador local dibuja a los alumnos con
+blusa o playera blanca/azul y short o falda short azul, así que cualquier
+regeneración futura nace cumpliendo la regla. Cada vez que se reemplaza
+`manifest.json` se sube el sufijo `v` de `PACK_URL` en
+`apps/game/src/game/assetPack.ts` para invalidar la caché del service worker.
 
 ## 7. Cómo usar los tokens
 
@@ -170,7 +184,14 @@ pnpm test
 pnpm build
 node scripts/visual-check.mjs
 node scripts/verify-flow.mjs
+node scripts/verify-offline.mjs
+node scripts/verify-factory.mjs
+node scripts/verify-factory-characters.mjs
 ```
 
-`pnpm test` incluye la sincronía de tokens, la regla de uniforme y la biblia de
-la Factory.
+`pnpm test` incluye la sincronía de tokens, la regla de uniforme, la biblia de
+la Factory y la decodificación de los PNG del paquete. Los scripts de
+verificación requieren el dev server (`pnpm dev` en 5173, `pnpm dev:factory` en
+5176) o el preview (`pnpm preview` en 4173); `verify-factory-characters.mjs` usa
+el simulador local para regenerar a Lúa, Teo y la hoja de caminar, y comprueba
+que no aparezcan amarillo ni verde en el torso.
