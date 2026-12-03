@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { initStorage } from '@aventura/data-store';
 import { buildWorldTextures } from '../art/textures';
 import { audio } from '../audio';
-import { addText, FONT, UI } from '../ui';
+import { addText, FONT } from '../ui';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -27,7 +27,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(UI.navy);
+    this.cameras.main.setBackgroundColor(0xfff8ec);
     buildWorldTextures(this);
 
     const glow = this.add.graphics();
@@ -41,7 +41,7 @@ export class BootScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '58px',
         fontStyle: 'bold',
-        color: '#ffd15c',
+        color: '#16334f',
       })
       .setOrigin(0.5);
     this.add
@@ -49,14 +49,14 @@ export class BootScene extends Phaser.Scene {
         fontFamily: FONT,
         fontSize: '46px',
         fontStyle: 'bold',
-        color: '#fff9ec',
+        color: '#1d6fd1',
       })
       .setOrigin(0.5);
 
-    const status = addText(this, 480, 340, 'Preparando la aventura…', 20, '#cfe3f7');
+    const status = addText(this, 480, 340, 'Preparando la aventura…', 20, '#5a7590');
 
     const barBg = this.add.graphics();
-    barBg.fillStyle(0xffffff, 0.15);
+    barBg.fillStyle(0x1d6fd1, 0.15);
     barBg.fillRoundedRect(330, 380, 300, 16, 8);
     const bar = this.add.graphics();
     bar.fillStyle(0xffd15c, 1);
@@ -86,12 +86,12 @@ export class BootScene extends Phaser.Scene {
       .catch((error: unknown) => {
         console.error(error);
         status.setText('No se pudo abrir el almacenamiento local del dispositivo.');
-        status.setColor('#ffb0b0');
+        status.setColor('#b93e36');
         this.add
           .text(480, 430, 'Cierra otras pestañas del juego y vuelve a intentar.', {
             fontFamily: FONT,
             fontSize: '16px',
-            color: '#e8f1f9',
+            color: '#16334f',
           })
           .setOrigin(0.5);
       });

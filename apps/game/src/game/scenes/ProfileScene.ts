@@ -21,8 +21,8 @@ export class ProfileScene extends Phaser.Scene {
     this.selecting = false;
     this.cameras.main.fadeIn(220, 13, 36, 64);
     this.drawBackground();
-    addText(this, 480, 74, '¿Quién va a jugar?', 46, UI.cream);
-    addText(this, 480, 118, 'Elige tu nombre para continuar', 20, '#d5ebff');
+    addText(this, 480, 74, '¿Quién va a jugar?', 46, '#16334f', { stroke: '#fff8ec', strokeThickness: 6 });
+    addText(this, 480, 118, 'Elige tu nombre para continuar', 20, '#31506d');
 
     uiButton(this, 96, 48, {
       width: 120,
@@ -45,7 +45,7 @@ export class ProfileScene extends Phaser.Scene {
 
   private drawBackground(): void {
     const bg = this.add.graphics();
-    bg.fillGradientStyle(0x0d2440, 0x0d2440, 0x1f5b93, 0x1f5b93, 1);
+    bg.fillGradientStyle(0xbfe6ff, 0xbfe6ff, 0xfff8ec, 0xfff8ec, 1);
     bg.fillRect(0, 0, 960, 540);
     bg.fillStyle(0xffd15c, 0.08);
     bg.fillCircle(120, 430, 160);
@@ -64,7 +64,7 @@ export class ProfileScene extends Phaser.Scene {
       this.renderProfiles(profiles);
     } catch (error) {
       console.error(error);
-      addText(this, 480, 300, 'No se pudieron cargar los perfiles.', 22, '#ffb3b3');
+      addText(this, 480, 300, 'No se pudieron cargar los perfiles.', 22, '#b93e36');
     }
   }
 
@@ -84,7 +84,7 @@ export class ProfileScene extends Phaser.Scene {
       }
     }
 
-    addText(this, 480, 512, 'Los perfiles se guardan solo en este dispositivo.', 15, '#bcd6ef');
+    addText(this, 480, 512, 'Los perfiles se guardan solo en este dispositivo.', 15, '#5a7590');
   }
 
   private renderProfileCard(layer: Phaser.GameObjects.Container, profile: PlayerProfile, cx: number): void {
@@ -163,14 +163,14 @@ export class ProfileScene extends Phaser.Scene {
     const width = 300;
     const height = 324;
     const graphics = this.add.graphics();
-    graphics.fillStyle(0xffffff, 0.1);
+    graphics.fillStyle(0x1d6fd1, 0.08);
     graphics.fillRoundedRect(cx - width / 2, top, width, height, 28);
-    graphics.lineStyle(3, 0x9fc6e8, 0.9);
+    graphics.lineStyle(3, 0xf2c14e, 0.9);
     graphics.strokeRoundedRect(cx - width / 2, top, width, height, 28);
 
-    const plus = addText(this, cx, top + 120, '+', 86, '#e7f4ff');
-    const label = addText(this, cx, top + 206, 'Nuevo jugador', 24, '#e7f4ff');
-    const sub = addText(this, cx, top + 238, 'Crea tu personaje', 16, '#bcd6ef');
+    const plus = addText(this, cx, top + 120, '+', 86, '#16334f');
+    const label = addText(this, cx, top + 206, 'Nuevo jugador', 24, '#16334f');
+    const sub = addText(this, cx, top + 238, 'Crea tu personaje', 16, '#5a7590');
     const button = uiButton(this, cx, top + 292, {
       width: 210,
       height: 48,

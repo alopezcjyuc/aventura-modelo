@@ -142,7 +142,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private buildTitle(): void {
-    addText(this, 480, 132, 'Aventura Modelo', 64, UI.cream, { stroke: '#0d2440', strokeThickness: 8 });
+    addText(this, 480, 132, 'Aventura Modelo', 64, '#15579f', { stroke: '#fff8ec', strokeThickness: 8 });
     addText(this, 480, 192, 'Explora, juega y aprende', 24, '#123a5c');
   }
 
@@ -181,7 +181,7 @@ export class TitleScene extends Phaser.Scene {
       },
     });
 
-    addText(this, 480, 518, 'Escuela Modelo · Mérida, Yucatán', 14, '#eaf6ff');
+    addText(this, 480, 518, 'Escuela Modelo · Mérida, Yucatán', 14, '#16334f');
   }
 
   private buildSoundToggle(): void {

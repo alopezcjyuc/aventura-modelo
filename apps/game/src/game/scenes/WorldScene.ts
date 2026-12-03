@@ -514,7 +514,7 @@ export class WorldScene extends Phaser.Scene {
       .text(480, 524, 'Flechas o WASD para moverte · E para interactuar', {
         fontFamily: FONT,
         fontSize: '13px',
-        color: '#eaf6ff',
+        color: '#16334f',
       })
       .setOrigin(0.5)
       .setAlpha(0.7);
@@ -561,7 +561,7 @@ export class WorldScene extends Phaser.Scene {
     this.joystickThumb.lineStyle(3, 0xffffff, 0.8);
     this.joystickThumb.strokeCircle(0, 0, 23);
     const label = this.add
-      .text(0, 66, 'Mover', { fontFamily: FONT, fontSize: '13px', color: '#eaf6ff' })
+      .text(0, 66, 'Mover', { fontFamily: FONT, fontSize: '13px', color: '#16334f' })
       .setOrigin(0.5)
       .setAlpha(0.8);
 
@@ -627,7 +627,7 @@ export class WorldScene extends Phaser.Scene {
     bg.fillCircle(-8, -10, 14);
     const icon = this.add.image(0, -2, 'icon-hand').setDisplaySize(34, 34);
     const label = this.add
-      .text(0, 60, 'Interactuar', { fontFamily: FONT, fontSize: '13px', color: '#eaf6ff' })
+      .text(0, 60, 'Interactuar', { fontFamily: FONT, fontSize: '13px', color: '#16334f' })
       .setOrigin(0.5)
       .setAlpha(0.85);
     container.add([bg, icon, label]);

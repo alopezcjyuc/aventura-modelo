@@ -11,7 +11,7 @@ import { ActivityScene } from './game/scenes/ActivityScene';
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game-root',
-  backgroundColor: '#0d2440',
+  backgroundColor: '#fff8ec',
   width: 960,
   height: 540,
   scale: {
