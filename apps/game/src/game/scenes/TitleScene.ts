@@ -1,0 +1,228 @@
+import Phaser from 'phaser';
+import { getSettings, updateSettings } from '@aventura/data-store';
+import type { Settings } from '@aventura/shared-types';
+import { addPackTexture, findPackEntry } from '../assetPack';
+import { audio } from '../audio';
+import { addPanel, addText, FONT, uiButton, UI, UI_HEX } from '../ui';
+
+export class TitleScene extends Phaser.Scene {
+  private settings: Settings | null = null;
+  private soundButton!: ReturnType<typeof uiButton>;
+
+  constructor() {
+    super('Title');
+  }
+
+  create(): void {
+    this.cameras.main.fadeIn(260, 13, 36, 64);
+    this.drawSchool();
+    this.buildTitle();
+    this.buildButtons();
+    this.buildSoundToggle();
+    void this.buildPackMascot();
+
+    this.input.once('pointerdown', () => {
+      audio.unlock();
+      audio.startMusic();
+    });
+
+    void getSettings().then((settings) => {
+      this.settings = settings;
+      this.refreshSoundButton();
+    });
+  }
+
+  private drawSchool(): void {
+    const sky = this.add.graphics();
+    const bands = [0x8ed0ff, 0x9fd8ff, 0xb2e1ff, 0xc8ebff, 0xdff3ff];
+    bands.forEach((color, index) => {
+      sky.fillStyle(color, 1);
+      sky.fillRect(0, index * 62, 960, 64);
+    });
+
+    const sun = this.add.graphics();
+    sun.fillStyle(0xffe08a, 0.28);
+    sun.fillCircle(820, 86, 62);
+    sun.fillStyle(0xffd15c, 1);
+    sun.fillCircle(820, 86, 36);
+
+    const cloudA = this.add.graphics();
+    cloudA.fillStyle(0xffffff, 0.92);
+    cloudA.fillCircle(140, 92, 26);
+    cloudA.fillCircle(176, 82, 34);
+    cloudA.fillCircle(214, 94, 24);
+    cloudA.fillRoundedRect(116, 90, 120, 26, 13);
+
+    const cloudB = this.add.graphics();
+    cloudB.fillStyle(0xffffff, 0.8);
+    cloudB.fillCircle(640, 62, 18);
+    cloudB.fillCircle(668, 54, 26);
+    cloudB.fillCircle(700, 64, 18);
+    cloudB.fillRoundedRect(622, 60, 96, 22, 11);
+
+    this.tweens.add({ targets: cloudA, x: 28, duration: 8200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: cloudB, x: -22, duration: 11000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+    const ground = this.add.graphics();
+    ground.fillStyle(0x8fc97a, 1);
+    ground.fillRect(0, 452, 960, 88);
+    ground.fillStyle(0x7bb767, 1);
+    ground.fillRect(0, 500, 960, 40);
+
+    const building = this.add.graphics();
+    building.fillStyle(0xffffff, 1);
+    building.fillRoundedRect(28, 288, 904, 190, 26);
+    building.fillStyle(0xeef2f6, 1);
+    building.fillRoundedRect(52, 306, 856, 160, 20);
+
+    building.fillStyle(0xd8dee6, 1);
+    building.fillRect(28, 366, 904, 10);
+    building.fillRect(28, 436, 904, 8);
+
+    building.fillStyle(0xf7f9fb, 1);
+    building.fillRoundedRect(320, 216, 320, 90, 22);
+    building.fillStyle(0xdc143c, 1);
+    for (let i = 0; i < 7; i += 1) {
+      building.fillRect(340 + i * 40, 236, 10, 62);
+      building.fillStyle(0xdc143c, 0.2);
+      building.fillRect(343 + i * 40, 236, 4, 62);
+      building.fillStyle(0xdc143c, 1);
+    }
+
+    building.fillStyle(0xffd15c, 1);
+    for (let i = 0; i < 5; i += 1) {
+      building.fillRoundedRect(76 + i * 44, 390, 30, 34, 4);
+      building.fillRoundedRect(748 + i * 44, 390, 30, 34, 4);
+    }
+
+    building.fillStyle(0x1d6fd1, 1);
+    building.fillRoundedRect(446, 336, 68, 142, 12);
+    building.fillStyle(0x15579f, 1);
+    building.fillRoundedRect(456, 348, 48, 118, 8);
+    building.fillStyle(0xffd15c, 1);
+    building.fillCircle(494, 406, 4);
+    building.fillStyle(0x9fd8ff, 0.9);
+    building.fillRoundedRect(320, 236, 120, 26, 8);
+    building.fillRoundedRect(520, 236, 120, 26, 8);
+
+    const bushes = this.add.graphics();
+    const bushPositions = [46, 124, 214, 714, 814, 910];
+    for (const x of bushPositions) {
+      bushes.fillStyle(0x3d995c, 1);
+      bushes.fillCircle(x, 484, 26);
+      bushes.fillStyle(0x54b274, 1);
+      bushes.fillCircle(x + 12, 476, 18);
+    }
+  }
+
+  private async buildPackMascot(): Promise<void> {
+    const entry = await findPackEntry('personaje-lua');
+    if (!entry) return;
+    let key: string | null = null;
+    try {
+      key = await addPackTexture(this, entry);
+    } catch {
+      key = null;
+    }
+    if (!key || !this.scene.isActive()) return;
+    this.add.ellipse(168, 452, 68, 14, 0x1f3d2a, 0.14);
+    const mascot = this.add
+      .image(168, 452, key)
+      .setOrigin(0.5, 1)
+      .setDepth(5);
+    mascot.setScale(116 / Math.max(1, mascot.height));
+    this.tweens.add({
+      targets: mascot,
+      y: 449,
+      duration: 1600,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
+  private buildTitle(): void {
+    addText(this, 480, 132, 'Aventura Modelo', 64, UI.cream, { stroke: '#0d2440', strokeThickness: 8 });
+    addText(this, 480, 192, 'Explora, juega y aprende', 24, '#123a5c');
+  }
+
+  private buildButtons(): void {
+    const play = uiButton(this, 480, 380, {
+      width: 330,
+      height: 84,
+      label: 'Jugar',
+      icon: '▶',
+      fill: 0xffd15c,
+      textColor: UI.ink,
+      fontSize: 34,
+      stroke: 0xfff3c4,
+      onClick: () => this.startGame(),
+    });
+    this.tweens.add({
+      targets: play.container,
+      y: 374,
+      duration: 900,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
+    uiButton(this, 480, 466, {
+      width: 290,
+      height: 50,
+      label: 'Panel de adultos',
+      icon: '👨‍👩‍👧',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 18,
+      onClick: () => {
+        audio.playSfx('door');
+        window.open(new URL('parent.html', document.baseURI).toString(), '_blank', 'noopener');
+      },
+    });
+
+    addText(this, 480, 518, 'Escuela Modelo · Mérida, Yucatán', 14, '#eaf6ff');
+  }
+
+  private buildSoundToggle(): void {
+    this.soundButton = uiButton(this, 900, 50, {
+      width: 60,
+      height: 60,
+      label: '',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 26,
+      radius: 30,
+      silent: true,
+      onClick: () => {
+        void this.toggleMute();
+      },
+    });
+    this.refreshSoundButton();
+  }
+
+  private refreshSoundButton(): void {
+    const muted = this.settings?.muted ?? false;
+    this.soundButton.setLabel(muted ? '🔇' : '🔊');
+  }
+
+  private async toggleMute(): Promise<void> {
+    const current = this.settings ?? (await getSettings());
+    const next = await updateSettings({ muted: !current.muted });
+    this.settings = next;
+    audio.configure(next);
+    if (!next.muted) {
+      audio.unlock();
+      audio.startMusic();
+      audio.playSfx('star');
+    }
+    this.refreshSoundButton();
+  }
+
+  private startGame(): void {
+    audio.unlock();
+    audio.startMusic();
+    this.cameras.main.fadeOut(200, 13, 36, 64);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Profiles'));
+  }
+}

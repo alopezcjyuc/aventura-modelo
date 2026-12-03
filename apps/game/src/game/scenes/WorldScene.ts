@@ -1,0 +1,1140 @@
+import Phaser from 'phaser';
+import {
+  addPlaytime,
+  getInventory,
+  getMissionViews,
+  getProfile,
+  getSettings,
+  registerTalkForMissions,
+  updateSettings,
+} from '@aventura/data-store';
+import type { MissionView } from '@aventura/data-store';
+import {
+  ACTIVITY_BY_ID,
+  ITEM_BY_ID,
+  MAPS,
+  MISSIONS,
+  NPCS,
+} from '@aventura/game-data';
+import type { GameMap, MapPoint, ZoneId } from '@aventura/game-data';
+import type { PlayerProfile, Settings } from '@aventura/shared-types';
+import { ensureCharacterTextures, idleTexture } from '../art/characters';
+import type { CharacterTextureSet } from '../art/characters';
+import { audio } from '../audio';
+import {
+  appState,
+  loadPosition,
+  requireProfile,
+  savePosition,
+  setCurrentProfile,
+} from '../state';
+import { addPanel, addText, areaColor, DialogueBox, FONT, formatSeconds, Modal, uiButton, UI, UI_HEX } from '../ui';
+
+const TILE = 48;
+
+interface WorldData {
+  zone?: ZoneId;
+  spawn?: { x: number; y: number };
+}
+
+type InteractKind = 'npc' | 'door' | 'activity' | 'info';
+
+interface Interactable {
+  id: string;
+  kind: InteractKind;
+  x: number;
+  y: number;
+  radius: number;
+  label: string;
+  npcId?: string;
+  point?: MapPoint;
+}
+
+type Facing = 'down' | 'up' | 'left' | 'right';
+
+export class WorldScene extends Phaser.Scene {
+  private profile!: PlayerProfile;
+  private zone!: ZoneId;
+  private map!: GameMap;
+  private spawnPoint!: { x: number; y: number };
+
+  private player!: Phaser.Physics.Arcade.Sprite;
+  private characterSet!: CharacterTextureSet;
+  private facing: Facing = 'down';
+  private walls!: Phaser.Physics.Arcade.StaticGroup;
+  private obstacles!: Phaser.Physics.Arcade.StaticGroup;
+  private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
+  private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
+  private actionKey!: Phaser.Input.Keyboard.Key;
+  private mapKey!: Phaser.Input.Keyboard.Key;
+  private journalKey!: Phaser.Input.Keyboard.Key;
+  private escapeKey!: Phaser.Input.Keyboard.Key;
+
+  private interactables: Interactable[] = [];
+  private nearest: Interactable | null = null;
+  private prompt!: Phaser.GameObjects.Container;
+  private promptText!: Phaser.GameObjects.Text;
+  private interactButton!: Phaser.GameObjects.Container;
+  private joystickThumb!: Phaser.GameObjects.Graphics;
+  private joystickPointer: number | null = null;
+  private joystickX = 0;
+  private joystickY = 0;
+
+  private dialogue!: DialogueBox;
+  private modal!: Modal;
+  private toastBox: Phaser.GameObjects.Container | null = null;
+  private toastTimer: Phaser.Time.TimerEvent | null = null;
+
+  private starText!: Phaser.GameObjects.Text;
+  private missionText!: Phaser.GameObjects.Text;
+  private soundIcon!: Phaser.GameObjects.Text;
+  private settings: Settings | null = null;
+
+  private transitioning = false;
+  private playAccum = 0;
+  private saveAccum = 0;
+  private guideMarker: Phaser.GameObjects.Container | null = null;
+
+  constructor() {
+    super('World');
+  }
+
+  init(data: WorldData): void {
+    this.zone = data.zone ?? appState.position.zone;
+    if (!MAPS[this.zone]) this.zone = 'exterior';
+    this.spawnPoint = data.spawn ?? { ...MAPS[this.zone].spawn };
+    this.interactables = [];
+    this.nearest = null;
+    this.transitioning = false;
+    this.playAccum = 0;
+    this.saveAccum = 0;
+    this.joystickPointer = null;
+    this.joystickX = 0;
+    this.joystickY = 0;
+    this.toastBox = null;
+    this.toastTimer = null;
+    this.guideMarker = null;
+  }
+
+  create(): void {
+    try {
+      this.profile = requireProfile();
+    } catch {
+      this.scene.start('Title');
+      return;
+    }
+    this.map = MAPS[this.zone];
+    this.cameras.main.fadeIn(280, 13, 36, 64);
+    this.cameras.main.setBounds(0, 0, this.map.width * TILE, this.map.height * TILE);
+    this.physics.world.setBounds(0, 0, this.map.width * TILE, this.map.height * TILE);
+
+    this.buildTiles();
+    this.buildWalls();
+    this.obstacles = this.physics.add.staticGroup();
+    this.buildProps();
+    this.buildPoints();
+    this.buildNpcs();
+    this.buildPlayer();
+    this.buildInput();
+    this.buildHud();
+    this.dialogue = new DialogueBox(this);
+    this.modal = new Modal(this);
+    this.buildPrompt();
+
+    this.physics.add.collider(this.player, this.walls);
+    this.physics.add.collider(this.player, this.obstacles);
+
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.cameras.main.setDeadzone(150, 90);
+
+    savePosition(this.profile.id, { zone: this.zone, spawn: { ...this.spawnPoint } });
+    void this.refreshHud();
+    void this.loadSettings();
+
+    this.showZoneName();
+
+    if (!this.profile.flags.evaluationCompleted) {
+      this.time.delayedCall(1300, () =>
+        this.showToast('Habla con la maestra Vale para tu prueba divertida'),
+      );
+    }
+
+    this.events.on('resume', this.handleResume);
+    this.events.once('shutdown', this.handleShutdown);
+  }
+
+  private buildTiles(): void {
+    const zoneFloor = this.zone === 'patio' ? 'tile-patio' : this.zone === 'exterior' ? 'tile-grass' : 'tile-floor';
+    for (let row = 0; row < this.map.height; row += 1) {
+      for (let col = 0; col < this.map.width; col += 1) {
+        const tile = this.map.tiles[row][col];
+        let texture: string;
+        if (tile === '#') continue;
+        if (tile === ',') texture = 'tile-pavement';
+        else if (tile === 'b') texture = 'tile-patio';
+        else if (tile === 'f') texture = 'tile-floor';
+        else if (tile === 'd') texture = 'tile-threshold';
+        else if (tile === '.') texture = 'tile-grass';
+        else texture = zoneFloor;
+        const image = this.add.image(col * TILE + TILE / 2, row * TILE + TILE / 2, texture);
+        image.setDepth(0);
+      }
+    }
+  }
+
+  private buildWalls(): void {
+    this.walls = this.physics.add.staticGroup();
+    for (let row = 0; row < this.map.height; row += 1) {
+      for (let col = 0; col < this.map.width; col += 1) {
+        if (this.map.tiles[row][col] !== '#') continue;
+        const wall = this.walls.create(col * TILE + TILE / 2, row * TILE + TILE / 2, 'tile-wall');
+        wall.setDepth(1);
+      }
+    }
+  }
+
+  private buildProps(): void {
+    const textureByKind: Record<string, string> = {
+      tree: 'prop-tree',
+      planter: 'prop-planter',
+      bench: 'prop-bench',
+      slide: 'prop-slide',
+      swings: 'prop-swings',
+      bookshelf: 'prop-bookshelf',
+      desk: 'prop-desk',
+      rug: 'prop-rug',
+      sign: 'prop-sign',
+      fountain: 'prop-fountain',
+      stairs: 'prop-stairs',
+    };
+
+    this.map.props.forEach((prop) => {
+      const px = prop.x * TILE;
+      const py = prop.y * TILE;
+      const texture = textureByKind[prop.kind];
+      if (!texture) return;
+      const image = this.add
+        .image(px, py, texture)
+        .setOrigin(0.5, 0.92)
+        .setDepth(py);
+      if (prop.scale) image.setScale(prop.scale);
+      if (prop.kind === 'rug') image.setAlpha(0.96);
+      if (!prop.solid) return;
+      const width = Math.min(76, Math.max(28, image.displayWidth * 0.55));
+      const height = Math.min(24, Math.max(12, image.displayHeight * 0.2));
+      const blocker = this.add.rectangle(px, py - 6, width, height, 0xff0000, 0);
+      this.obstacles.add(blocker);
+    });
+  }
+
+  private buildPoints(): void {
+    this.map.points.forEach((point) => {
+      const px = point.x * TILE;
+      const py = point.y * TILE;
+      if (point.kind === 'door') {
+        const hasStairs = this.map.props.some(
+          (prop) =>
+            prop.kind === 'stairs' &&
+            Math.abs(prop.x - point.x) < 0.7 &&
+            Math.abs(prop.y - point.y) < 0.7,
+        );
+        if (!hasStairs) {
+          this.add.image(px, py + 6, 'prop-door').setOrigin(0.5, 0.9).setDepth(py + 2);
+        }
+        this.interactables.push({
+          id: point.id,
+          kind: 'door',
+          x: px,
+          y: py,
+          radius: 78,
+          label: point.label,
+          point,
+        });
+      } else if (point.kind === 'activity') {
+        const area = ACTIVITY_BY_ID[point.activityIds?.[0] ?? '']?.area ?? 'lectura';
+        const color = areaColor(area);
+        const pad = this.add.graphics();
+        pad.fillStyle(color, 0.22);
+        pad.fillCircle(px, py + 8, 36);
+        pad.lineStyle(3, color, 0.85);
+        pad.strokeCircle(px, py + 8, 36);
+        pad.setDepth(py - 1);
+
+        const star = this.add.image(px, py - 54, 'marker-star').setDepth(py + 2);
+        this.tweens.add({
+          targets: star,
+          y: py - 64,
+          scale: 1.1,
+          angle: 8,
+          duration: 1100,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+
+        const bubble = this.add.graphics();
+        bubble.fillStyle(0xffffff, 0.95);
+        bubble.fillCircle(px, py - 58, 27);
+        bubble.lineStyle(3, color, 0.9);
+        bubble.strokeCircle(px, py - 58, 27);
+        bubble.setDepth(py + 1);
+
+        this.add
+          .text(px, py - 58, point.icon ?? '⭐', { fontFamily: FONT, fontSize: '30px' })
+          .setOrigin(0.5)
+          .setDepth(py + 3);
+
+        this.add
+          .text(px, py + 34, point.label, {
+            fontFamily: FONT,
+            fontSize: '14px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            backgroundColor: '#fff9ec',
+            padding: { x: 9, y: 4 },
+          })
+          .setOrigin(0.5)
+          .setDepth(py + 3);
+
+        this.interactables.push({
+          id: point.id,
+          kind: 'activity',
+          x: px,
+          y: py,
+          radius: 88,
+          label: point.label,
+          point,
+        });
+      } else {
+        const bubble = this.add.graphics();
+        bubble.fillStyle(0xffffff, 0.92);
+        bubble.fillCircle(px, py - 26, 20);
+        bubble.setDepth(py + 1);
+        const icon = this.add
+          .text(px, py - 26, point.icon ?? '🪧', { fontFamily: FONT, fontSize: '22px' })
+          .setOrigin(0.5)
+          .setDepth(py + 2);
+        this.tweens.add({
+          targets: icon,
+          y: py - 31,
+          duration: 1000,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+        this.interactables.push({
+          id: point.id,
+          kind: 'info',
+          x: px,
+          y: py,
+          radius: 76,
+          label: point.label,
+          point,
+        });
+      }
+    });
+  }
+
+  private buildNpcs(): void {
+    this.map.npcs.forEach((placement) => {
+      const npc = NPCS[placement.npcId];
+      if (!npc) return;
+      const set = ensureCharacterTextures(this, npc.look);
+      const px = placement.x * TILE;
+      const py = placement.y * TILE;
+      const scale = npc.look.adult ? 1.12 : 0.98;
+      const sprite = this.add
+        .image(px, py, idleTexture(set, 'down'))
+        .setOrigin(0.5, 0.9)
+        .setDepth(py)
+        .setScale(scale);
+      sprite.setFlipX(px > this.map.width * TILE * 0.5);
+      this.tweens.add({
+        targets: sprite,
+        y: py - 1.5,
+        duration: 1500 + (placement.x % 3) * 180,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+
+      if (npc.name) {
+        this.add
+          .text(px, py - 108, npc.name, {
+            fontFamily: FONT,
+            fontSize: '14px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            backgroundColor: '#fff9ec',
+            padding: { x: 8, y: 3 },
+          })
+          .setOrigin(0.5)
+          .setDepth(py + 2);
+      }
+
+      const blocker = this.add.rectangle(px, py - 8, 24, 12, 0xff0000, 0);
+      this.obstacles.add(blocker);
+
+      this.interactables.push({
+        id: `npc-${npc.id}`,
+        kind: 'npc',
+        x: px,
+        y: py,
+        radius: 84,
+        label: npc.name ? `Hablar con ${npc.name}` : `Hablar con ${npc.role === 'Alumna' ? 'una alumna' : 'un alumno'}`,
+        npcId: npc.id,
+      });
+
+      if (npc.id === 'vale' && !this.profile.flags.evaluationCompleted) {
+        const marker = this.add.container(px + 30, py - 118).setDepth(py + 5);
+        const bubble = this.add.graphics();
+        bubble.fillStyle(0xffd15c, 1);
+        bubble.fillCircle(0, 0, 15);
+        bubble.lineStyle(2, 0xffffff, 0.9);
+        bubble.strokeCircle(0, 0, 15);
+        const bang = this.add
+          .text(0, -1, '!', {
+            fontFamily: FONT,
+            fontSize: '22px',
+            fontStyle: 'bold',
+            color: UI.ink,
+          })
+          .setOrigin(0.5);
+        marker.add([bubble, bang]);
+        this.tweens.add({
+          targets: marker,
+          y: py - 126,
+          duration: 750,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+        this.guideMarker = marker;
+      }
+    });
+  }
+
+  private buildPlayer(): void {
+    const look = {
+      customization: this.profile.customization,
+      outfit: 'uniform' as const,
+      adult: false,
+    };
+    this.characterSet = ensureCharacterTextures(this, look);
+    const px = this.spawnPoint.x * TILE;
+    const py = this.spawnPoint.y * TILE;
+    this.player = this.physics.add
+      .sprite(px, py, idleTexture(this.characterSet, 'down'))
+      .setOrigin(0.5, 0.9)
+      .setDepth(py);
+    this.player.setCollideWorldBounds(true);
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    body.setSize(22, 16);
+    body.setOffset(21, 68);
+    this.player.setMaxVelocity(240, 240);
+    this.facing = 'down';
+  }
+
+  private buildInput(): void {
+    const keyboard = this.input.keyboard;
+    if (!keyboard) return;
+    this.cursors = keyboard.createCursorKeys();
+    this.wasd = keyboard.addKeys('W,A,S,D') as Record<string, Phaser.Input.Keyboard.Key>;
+    this.actionKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+    this.mapKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
+    this.journalKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.J);
+    this.escapeKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+  }
+
+  private buildHud(): void {
+    const hud = this.add.container(0, 0).setScrollFactor(0).setDepth(10000);
+
+    const profilePanel = addPanel(this, 20, 18, 300, 64, {
+      fill: UI_HEX.cream,
+      alpha: 0.97,
+      radius: 20,
+      stroke: 0xf2c14e,
+    });
+    const avatar = this.add.image(54, 50, idleTexture(this.characterSet, 'down')).setScale(0.62);
+    const nameText = this.add
+      .text(92, 36, this.profile.nickname, {
+        fontFamily: FONT,
+        fontSize: '19px',
+        fontStyle: 'bold',
+        color: UI.ink,
+      })
+      .setOrigin(0, 0.5);
+    this.starText = this.add
+      .text(92, 58, '⭐ 0', {
+        fontFamily: FONT,
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: '#a8781b',
+      })
+      .setOrigin(0, 0.5);
+    hud.add([profilePanel, avatar, nameText, this.starText]);
+
+    const missionPanel = addPanel(this, 334, 24, 308, 46, {
+      fill: UI_HEX.cream,
+      alpha: 0.92,
+      radius: 23,
+    });
+    this.missionText = this.add
+      .text(488, 47, 'Cargando misión…', {
+        fontFamily: FONT,
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: '#31506d',
+        align: 'center',
+        wordWrap: { width: 286 },
+      })
+      .setOrigin(0.5);
+    hud.add([missionPanel, this.missionText]);
+
+    this.soundIcon = this.add
+      .text(924, 48, '🔊', { fontFamily: FONT, fontSize: '24px' })
+      .setOrigin(0.5);
+    const soundBtn = this.makeRoundButton(924, 48, this.soundIcon, () => {
+      void this.toggleMute();
+    });
+    const mapIcon = this.add.text(0, 0, '🗺️', { fontFamily: FONT, fontSize: '23px' }).setOrigin(0.5);
+    const mapBtn = this.makeRoundButton(858, 48, mapIcon, () => this.openMap());
+    const journalIcon = this.add.text(0, 0, '📖', { fontFamily: FONT, fontSize: '23px' }).setOrigin(0.5);
+    const journalBtn = this.makeRoundButton(792, 48, journalIcon, () => {
+      void this.openJournal();
+    });
+    const homeIcon = this.add.text(0, 0, '🏠', { fontFamily: FONT, fontSize: '23px' }).setOrigin(0.5);
+    this.makeRoundButton(726, 48, homeIcon, () => this.openMenu());
+    soundBtn.setScrollFactor(0);
+    mapBtn.setScrollFactor(0);
+    journalBtn.setScrollFactor(0);
+
+    this.buildJoystick(hud);
+    this.buildInteractButton();
+
+    const hint = this.add
+      .text(480, 524, 'Flechas o WASD para moverte · E para interactuar', {
+        fontFamily: FONT,
+        fontSize: '13px',
+        color: '#eaf6ff',
+      })
+      .setOrigin(0.5)
+      .setAlpha(0.7);
+    hud.add(hint);
+  }
+
+  private makeRoundButton(
+    x: number,
+    y: number,
+    icon: Phaser.GameObjects.Text,
+    onClick: () => void,
+  ): Phaser.GameObjects.Container {
+    const container = this.add.container(x, y).setScrollFactor(0).setDepth(10001);
+    const bg = this.add.graphics();
+    bg.fillStyle(0xffffff, 0.94);
+    bg.fillCircle(0, 0, 25);
+    bg.lineStyle(3, 0xf2c14e, 0.9);
+    bg.strokeCircle(0, 0, 25);
+    icon.setPosition(0, 0);
+    container.add([bg, icon]);
+    container.setSize(56, 56);
+    container.setInteractive(new Phaser.Geom.Circle(28, 28, 28), Phaser.Geom.Circle.Contains);
+    if (container.input) container.input.cursor = 'pointer';
+    container.on('pointerover', () => container.setScale(1.06));
+    container.on('pointerout', () => container.setScale(1));
+    container.on('pointerup', () => {
+      audio.playSfx('click');
+      onClick();
+    });
+    return container;
+  }
+
+  private buildJoystick(hud: Phaser.GameObjects.Container): void {
+    const base = this.add.graphics();
+    base.fillStyle(0xffffff, 0.14);
+    base.fillCircle(0, 0, 52);
+    base.lineStyle(3, 0xffffff, 0.45);
+    base.strokeCircle(0, 0, 52);
+    base.fillStyle(0xffffff, 0.08);
+    base.fillCircle(0, 0, 34);
+    this.joystickThumb = this.add.graphics();
+    this.joystickThumb.fillStyle(0xffd15c, 0.95);
+    this.joystickThumb.fillCircle(0, 0, 23);
+    this.joystickThumb.lineStyle(3, 0xffffff, 0.8);
+    this.joystickThumb.strokeCircle(0, 0, 23);
+    const label = this.add
+      .text(0, 66, 'Mover', { fontFamily: FONT, fontSize: '13px', color: '#eaf6ff' })
+      .setOrigin(0.5)
+      .setAlpha(0.8);
+
+    const container = this.add.container(96, 466, [base, this.joystickThumb, label]);
+    hud.add(container);
+
+    const zone = this.add
+      .zone(96, 466, 190, 190)
+      .setScrollFactor(0)
+      .setDepth(10002)
+      .setInteractive();
+    zone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      this.joystickPointer = pointer.id;
+      this.updateJoystick(pointer);
+    });
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (this.joystickPointer !== null && pointer.id === this.joystickPointer) {
+        this.updateJoystick(pointer);
+      }
+    });
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      if (this.joystickPointer !== null && pointer.id === this.joystickPointer) {
+        this.resetJoystick();
+      }
+    });
+    this.input.on('pointerupoutside', (pointer: Phaser.Input.Pointer) => {
+      if (this.joystickPointer !== null && pointer.id === this.joystickPointer) {
+        this.resetJoystick();
+      }
+    });
+  }
+
+  private updateJoystick(pointer: Phaser.Input.Pointer): void {
+    const dx = pointer.x - 96;
+    const dy = pointer.y - 466;
+    const length = Math.hypot(dx, dy);
+    const limit = 44;
+    const scale = length > limit ? limit / length : 1;
+    const x = dx * scale;
+    const y = dy * scale;
+    this.joystickThumb.setPosition(x, y);
+    const nx = x / limit;
+    const ny = y / limit;
+    this.joystickX = Math.abs(nx) < 0.16 ? 0 : nx;
+    this.joystickY = Math.abs(ny) < 0.16 ? 0 : ny;
+  }
+
+  private resetJoystick(): void {
+    this.joystickPointer = null;
+    this.joystickX = 0;
+    this.joystickY = 0;
+    this.joystickThumb.setPosition(0, 0);
+  }
+
+  private buildInteractButton(): void {
+    const container = this.add.container(862, 466);
+    const bg = this.add.graphics();
+    bg.fillStyle(0xffd15c, 1);
+    bg.fillCircle(0, 0, 43);
+    bg.lineStyle(4, 0xffffff, 0.85);
+    bg.strokeCircle(0, 0, 43);
+    bg.fillStyle(0xffffff, 0.22);
+    bg.fillCircle(-8, -10, 14);
+    const icon = this.add
+      .text(0, -2, '✋', { fontFamily: FONT, fontSize: '30px' })
+      .setOrigin(0.5);
+    const label = this.add
+      .text(0, 60, 'Interactuar', { fontFamily: FONT, fontSize: '13px', color: '#eaf6ff' })
+      .setOrigin(0.5)
+      .setAlpha(0.85);
+    container.add([bg, icon, label]);
+    container.setSize(96, 96);
+    container.setInteractive(new Phaser.Geom.Circle(48, 48, 48), Phaser.Geom.Circle.Contains);
+    if (container.input) container.input.cursor = 'pointer';
+    container.on('pointerdown', () => container.setScale(0.94));
+    container.on('pointerup', () => {
+      container.setScale(1);
+      this.doAction();
+    });
+    container.on('pointerout', () => container.setScale(1));
+    this.interactButton = container;
+    container.setScrollFactor(0).setDepth(10002);
+  }
+
+  private buildPrompt(): void {
+    const container = this.add.container(0, 0).setDepth(9000).setVisible(false);
+    const bg = this.add.graphics();
+    bg.fillStyle(0x0d2440, 0.92);
+    bg.fillRoundedRect(-150, -22, 300, 44, 22);
+    bg.lineStyle(2, 0xffd15c, 0.9);
+    bg.strokeRoundedRect(-150, -22, 300, 44, 22);
+    const badge = this.add.graphics();
+    badge.fillStyle(0xffd15c, 1);
+    badge.fillCircle(-124, 0, 14);
+    const key = this.add
+      .text(-124, 0, 'E', { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: UI.ink })
+      .setOrigin(0.5);
+    this.promptText = this.add
+      .text(0, 0, '', {
+        fontFamily: FONT,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: '#fff9ec',
+        align: 'center',
+        wordWrap: { width: 236 },
+      })
+      .setOrigin(0.5);
+    container.add([bg, badge, key, this.promptText]);
+    this.prompt = container;
+  }
+
+  private async loadSettings(): Promise<void> {
+    try {
+      this.settings = await getSettings();
+      this.refreshSoundIcon();
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  private async toggleMute(): Promise<void> {
+    const current = this.settings ?? (await getSettings());
+    const next = await updateSettings({ muted: !current.muted });
+    this.settings = next;
+    audio.configure(next);
+    if (!next.muted) {
+      audio.unlock();
+      audio.startMusic();
+      audio.playSfx('star');
+    }
+    this.refreshSoundIcon();
+  }
+
+  private refreshSoundIcon(): void {
+    if (!this.soundIcon) return;
+    this.soundIcon.setText(this.settings?.muted ? '🔇' : '🔊');
+  }
+
+  private showZoneName(): void {
+    const banner = this.add
+      .text(480, 132, this.map.name, {
+        fontFamily: FONT,
+        fontSize: '34px',
+        fontStyle: 'bold',
+        color: '#fff9ec',
+        stroke: '#0d2440',
+        strokeThickness: 7,
+      })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(9900);
+    this.tweens.add({
+      targets: banner,
+      alpha: 0,
+      y: 108,
+      delay: 1500,
+      duration: 700,
+      onComplete: () => banner.destroy(),
+    });
+  }
+
+  private showToast(message: string): void {
+    if (this.toastBox) {
+      this.toastBox.destroy();
+      this.toastBox = null;
+    }
+    if (this.toastTimer) {
+      this.toastTimer.remove(false);
+      this.toastTimer = null;
+    }
+    const container = this.add.container(480, 410).setScrollFactor(0).setDepth(10010).setAlpha(0);
+    const text = this.add
+      .text(0, 0, message, {
+        fontFamily: FONT,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: '#fff9ec',
+        align: 'center',
+        wordWrap: { width: 540 },
+      })
+      .setOrigin(0.5);
+    const width = Math.min(600, text.width + 44);
+    const bg = this.add.graphics();
+    bg.fillStyle(0x0d2440, 0.92);
+    bg.fillRoundedRect(-width / 2, -24, width, 48, 24);
+    bg.lineStyle(2, 0xffd15c, 0.8);
+    bg.strokeRoundedRect(-width / 2, -24, width, 48, 24);
+    container.add([bg, text]);
+    this.tweens.add({ targets: container, alpha: 1, duration: 200 });
+    this.toastBox = container;
+    this.toastTimer = this.time.delayedCall(3200, () => {
+      if (!container.active) return;
+      this.tweens.add({
+        targets: container,
+        alpha: 0,
+        duration: 300,
+        onComplete: () => {
+          container.destroy();
+          if (this.toastBox === container) this.toastBox = null;
+        },
+      });
+    });
+  }
+
+  private async refreshHud(): Promise<void> {
+    try {
+      const fresh = await getProfile(this.profile.id);
+      if (fresh) {
+        this.profile = fresh;
+        setCurrentProfile(fresh);
+      }
+      const views = await getMissionViews(this.profile.id, MISSIONS);
+      if (!this.scene.isActive()) return;
+      if (this.starText) this.starText.setText(`⭐ ${this.profile.stars}`);
+      const active = views.find((view) => view.status === 'active');
+      if (this.missionText) {
+        this.missionText.setText(
+          active
+            ? `${active.definition.icon} ${active.definition.name} · ${active.progress}/${active.target}`
+            : '🌟 ¡Misiones completadas!',
+        );
+      }
+      if (this.profile.flags.evaluationCompleted && this.guideMarker) {
+        this.guideMarker.destroy();
+        this.guideMarker = null;
+      }
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  private handleResume = (): void => {
+    this.transitioning = false;
+    if (this.joystickPointer !== null) this.resetJoystick();
+    this.player?.setVelocity(0, 0);
+    void this.refreshHud();
+    this.showToast('¡Seguimos explorando!');
+  };
+
+  private handleShutdown = (): void => {
+    this.events.off('resume', this.handleResume);
+    void addPlaytime(this.profile.id, this.playAccum);
+    this.playAccum = 0;
+    audio.cancelVoice();
+    this.input.removeAllListeners('pointermove');
+    this.input.removeAllListeners('pointerup');
+    this.input.removeAllListeners('pointerupoutside');
+  };
+
+  private refreshNearest(): void {
+    const px = this.player.x;
+    const py = this.player.y;
+    let best: Interactable | null = null;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    for (const interactable of this.interactables) {
+      const distance = Math.hypot(interactable.x - px, interactable.y - py);
+      if (distance <= interactable.radius && distance < bestDistance) {
+        best = interactable;
+        bestDistance = distance;
+      }
+    }
+    this.nearest = best;
+    if (best) {
+      this.prompt.setVisible(true);
+      this.promptText.setText(best.label);
+      this.prompt.setPosition(
+        Phaser.Math.Clamp(px, 170, this.map.width * TILE - 170),
+        Math.max(60, py - 112),
+      );
+    } else {
+      this.prompt.setVisible(false);
+    }
+  }
+
+  private isBusy(): boolean {
+    return this.transitioning || this.dialogue.isOpen || this.modal.isOpen;
+  }
+
+  update(_time: number, delta: number): void {
+    if (!this.player || !this.dialogue) return;
+
+    if (this.actionKey && Phaser.Input.Keyboard.JustDown(this.actionKey)) {
+      this.doAction();
+    }
+    if (this.mapKey && Phaser.Input.Keyboard.JustDown(this.mapKey)) {
+      this.openMap();
+    }
+    if (this.journalKey && Phaser.Input.Keyboard.JustDown(this.journalKey)) {
+      void this.openJournal();
+    }
+    if (this.escapeKey && Phaser.Input.Keyboard.JustDown(this.escapeKey)) {
+      if (this.modal.isOpen) this.modal.close();
+      else if (this.dialogue.isOpen) this.dialogue.closeDialogue();
+      else this.openMenu();
+    }
+
+    const busy = this.isBusy();
+    if (busy) {
+      this.player.setVelocity(0, 0);
+      this.player.anims.stop();
+      this.prompt.setVisible(false);
+    } else {
+      this.playAccum += delta / 1000;
+      this.saveAccum += delta;
+      if (this.playAccum >= 20) {
+        void addPlaytime(this.profile.id, this.playAccum);
+        this.playAccum = 0;
+      }
+      if (this.saveAccum >= 4000) {
+        savePosition(this.profile.id, {
+          zone: this.zone,
+          spawn: { x: this.player.x / TILE, y: this.player.y / TILE },
+        });
+        this.saveAccum = 0;
+      }
+      this.handleMovement();
+      this.refreshNearest();
+    }
+
+    this.player.setDepth(this.player.y);
+    if (this.nearest && !busy) {
+      this.interactButton.setScale(
+        1 + Math.sin(this.time.now / 260) * 0.03,
+      );
+    } else {
+      this.interactButton.setScale(1);
+    }
+  }
+
+  private handleMovement(): void {
+    const left =
+      this.cursors?.left.isDown || this.wasd?.A?.isDown || this.joystickX < -0.16;
+    const right =
+      this.cursors?.right.isDown || this.wasd?.D?.isDown || this.joystickX > 0.16;
+    const up = this.cursors?.up.isDown || this.wasd?.W?.isDown || this.joystickY < -0.16;
+    const down =
+      this.cursors?.down.isDown || this.wasd?.S?.isDown || this.joystickY > 0.16;
+
+    let vx = (right ? 1 : 0) - (left ? 1 : 0);
+    let vy = (down ? 1 : 0) - (up ? 1 : 0);
+    if (this.joystickX !== 0 || this.joystickY !== 0) {
+      vx = this.joystickX;
+      vy = this.joystickY;
+    }
+    const length = Math.hypot(vx, vy);
+    if (length > 0) {
+      vx /= length;
+      vy /= length;
+    }
+    const speed = 185;
+    this.player.setVelocity(vx * speed, vy * speed);
+
+    if (length > 0) {
+      if (Math.abs(vy) >= Math.abs(vx)) {
+        this.facing = vy < 0 ? 'up' : 'down';
+      } else {
+        this.facing = vx < 0 ? 'left' : 'right';
+      }
+      this.player.setFlipX(this.facing === 'left');
+      const directionKey =
+        this.facing === 'up' ? 'up' : this.facing === 'down' ? 'down' : 'side';
+      this.player.anims.play(`${this.characterSet.key}-walk-${directionKey}`, true);
+    } else {
+      this.player.anims.stop();
+      this.player.setTexture(idleTexture(this.characterSet, this.facing));
+      this.player.setFlipX(this.facing === 'left');
+    }
+  }
+
+  private doAction(): void {
+    if (this.modal.isOpen) {
+      this.modal.close();
+      return;
+    }
+    if (this.dialogue.isOpen) {
+      this.dialogue.advance();
+      return;
+    }
+    if (this.transitioning) return;
+    const target = this.nearest;
+    if (!target) return;
+
+    if (target.kind === 'npc' && target.npcId) {
+      this.talkToNpc(target.npcId);
+      return;
+    }
+    if (target.kind === 'door' && target.point) {
+      const point = target.point;
+      if (!point.targetZone) return;
+      this.transitionTo(point.targetZone, point.targetSpawn ?? MAPS[point.targetZone].spawn);
+      return;
+    }
+    if (target.kind === 'activity' && target.point) {
+      const ids = target.point.activityIds ?? [];
+      if (ids.length === 0) {
+        this.showToast('Esta estación estará disponible pronto.');
+        return;
+      }
+      this.scene.pause();
+      this.scene.launch('Activity', {
+        mode: 'practice',
+        activityIds: ids,
+        fromWorld: true,
+        returnZone: this.zone,
+        returnSpawn: { x: this.player.x / TILE, y: this.player.y / TILE },
+      });
+      return;
+    }
+    if (target.kind === 'info' && target.point) {
+      this.dialogue.openDialogue(
+        'Letrero',
+        target.point.icon ?? '🪧',
+        [target.point.message ?? 'Este lugar guarda una sorpresa.'],
+      );
+    }
+  }
+
+  private transitionTo(zone: ZoneId, spawn: { x: number; y: number }): void {
+    if (this.transitioning) return;
+    this.transitioning = true;
+    this.player.setVelocity(0, 0);
+    this.prompt.setVisible(false);
+    this.interactButton.setScale(1);
+    savePosition(this.profile.id, { zone, spawn });
+    audio.playSfx('door');
+    audio.cancelVoice();
+    this.cameras.main.fadeOut(240, 13, 36, 64);
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      this.scene.restart({ zone, spawn } satisfies WorldData);
+    });
+  }
+
+  private talkToNpc(npcId: string): void {
+    const npc = NPCS[npcId];
+    if (!npc) return;
+    const evaluationPending = !this.profile.flags.evaluationCompleted;
+    const guide = npcId === 'vale';
+
+    if (guide && evaluationPending) {
+      this.dialogue.openDialogue(npc.name, npc.emoji, [
+        '¡Hola! Soy la maestra Vale.',
+        'Antes de explorar, hagamos una prueba divertida para conocer lo que ya sabes.',
+        'No hay respuestas malas: solo quiero saber qué te gusta y qué podemos aprender juntos.',
+      ], () => {
+        this.scene.pause();
+        this.scene.launch('Activity', { mode: 'evaluation', fromWorld: true });
+      });
+      return;
+    }
+
+    const lines = [...npc.baseLines];
+    if (guide) {
+      lines.push('Recuerda: puedes visitar el Jardín Matemático, el rincón de lectura y el English corner.');
+    }
+    this.dialogue.openDialogue(npc.name || npc.role, npc.emoji, lines, () => {
+      void registerTalkForMissions(this.profile.id, npcId, MISSIONS).then((result) => {
+        if (result.completed.length > 0) {
+          const mission = MISSIONS.find((entry) => entry.id === result.completed[0]);
+          if (mission) {
+            audio.playSfx('celebrate');
+            this.showToast(`¡Misión completada! ${mission.icon} ${mission.name}`);
+          }
+        }
+        void this.refreshHud();
+      });
+    });
+  }
+
+  private openMenu(): void {
+    if (this.modal.isOpen) return;
+    this.modal.openModal('Menú', '¿Quieres seguir explorando, cambiar tu personaje o volver al inicio?', [
+      {
+        label: 'Seguir jugando',
+        icon: '▶',
+        fill: 0x1d6fd1,
+        onClick: () => this.modal.close(),
+      },
+      {
+        label: 'Editar personaje',
+        icon: '🎨',
+        fill: 0xffffff,
+        textColor: UI.ink,
+        onClick: () => {
+          this.modal.close();
+          savePosition(this.profile.id, {
+            zone: this.zone,
+            spawn: { x: this.player.x / TILE, y: this.player.y / TILE },
+          });
+          audio.cancelVoice();
+          this.scene.start('Customize', {
+            editing: true,
+            returnZone: this.zone,
+            returnSpawn: { x: this.player.x / TILE, y: this.player.y / TILE },
+          });
+        },
+      },
+      {
+        label: 'Ir al menú',
+        icon: '🏠',
+        fill: 0xffffff,
+        textColor: UI.ink,
+        onClick: () => this.exitToTitle(),
+      },
+    ]);
+  }
+
+  private exitToTitle(): void {
+    audio.cancelVoice();
+    savePosition(this.profile.id, {
+      zone: this.zone,
+      spawn: { x: this.player.x / TILE, y: this.player.y / TILE },
+    });
+    this.scene.start('Title');
+  }
+
+  private openMap(): void {
+    if (this.isBusy()) return;
+    const lines = MAPS ? Object.values(MAPS).map((map) => {
+      const current = map.id === this.zone ? '📍' : '•';
+      const icons: Record<ZoneId, string> = {
+        exterior: '🌳',
+        patio: '🏫',
+        salon1: '📚',
+        salon2: '🔢',
+        salon3: '📖',
+        artes: '🎨',
+        huerto: '🌱',
+        piso1: '🏢',
+        'salon-ingles': '🌎',
+      };
+      return `${current} ${icons[map.id]} ${map.name}`;
+    }) : [];
+    this.modal.openModal(
+      'Mapa de la escuela',
+      `${lines.join('\n')}\n\nLa escuela tiene planta baja y primer piso. Toca las puertas para moverte y las estrellas brillantes para jugar.`,
+    );
+  }
+
+  private async openJournal(): Promise<void> {
+    if (this.isBusy()) return;
+    try {
+      const views = await getMissionViews(this.profile.id, MISSIONS);
+      const inventory = await getInventory(this.profile.id);
+      const missionLines = views.map(
+        (view: MissionView) =>
+          `${view.status === 'completed' ? '✅' : '⬜'} ${view.definition.icon} ${view.definition.name} (${view.progress}/${view.target})`,
+      );
+      const badgeLines = inventory
+        .map((entry) => ITEM_BY_ID[entry.itemId])
+        .filter(Boolean)
+        .map((item) => `${item.icon} ${item.name}`);
+      const fresh = await getProfile(this.profile.id);
+      if (fresh) {
+        this.profile = fresh;
+        setCurrentProfile(fresh);
+      }
+      const body = [
+        `⭐ Estrellas: ${this.profile.stars} · ⏱️ Tiempo: ${formatSeconds(this.profile.playSeconds)}`,
+        '',
+        'MISIONES',
+        ...missionLines,
+        '',
+        'INSIGNIAS',
+        ...(badgeLines.length > 0
+          ? badgeLines
+          : ['Aún no tienes insignias. ¡Explora y completa misiones!']),
+      ].join('\n');
+      this.modal.openModal('Mi diario de aventuras', body);
+    } catch (error) {
+      console.warn(error);
+      this.showToast('No se pudo abrir el diario.');
+    }
+  }
+}

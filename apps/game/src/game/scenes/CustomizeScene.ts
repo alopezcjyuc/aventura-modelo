@@ -1,0 +1,513 @@
+import Phaser from 'phaser';
+import { createProfile, updateProfile } from '@aventura/data-store';
+import {
+  ACCESSORIES,
+  BOTTOM_STYLES,
+  CHARACTERS,
+  HAIR_COLORS,
+  HAIR_STYLES,
+  MISSIONS,
+  SHIRT_COLORS,
+  SKIN_TONES,
+  TOP_STYLES,
+  characterById,
+} from '@aventura/game-data';
+import type { ZoneId } from '@aventura/game-data';
+import type {
+  Accessory,
+  BottomStyle,
+  CharacterId,
+  Customization,
+  HairColorId,
+  HairStyle,
+  ShirtColorId,
+  SkinTone,
+  TopStyle,
+} from '@aventura/shared-types';
+import { ensureCharacterTextures, idleTexture } from '../art/characters';
+import { audio } from '../audio';
+import { appState, savePosition, setCurrentProfile } from '../state';
+import { addPanel, addText, createNameInput, FONT, uiButton, UI, UI_HEX } from '../ui';
+
+interface CustomizeData {
+  editing?: boolean;
+  returnToProfiles?: boolean;
+  returnZone?: ZoneId;
+  returnSpawn?: { x: number; y: number };
+}
+
+interface OptionRowSpec {
+  label: string;
+  value: () => string;
+  swatch: () => string | undefined;
+  prev: () => void;
+  next: () => void;
+}
+
+export class CustomizeScene extends Phaser.Scene {
+  private editing = false;
+  private returnToProfiles = false;
+  private returnZone: ZoneId = 'exterior';
+  private returnSpawn: { x: number; y: number } = { x: 12.5, y: 12.5 };
+  private characterId: CharacterId = 'lua';
+  private customization!: Customization;
+  private preview!: Phaser.GameObjects.Image;
+  private previewName!: Phaser.GameObjects.Text;
+  private rowsContainer!: Phaser.GameObjects.Container;
+  private characterCards!: Phaser.GameObjects.Container;
+  private characterPanels: Phaser.GameObjects.Graphics[] = [];
+  private nameInput: ReturnType<typeof createNameInput> | null = null;
+  private lastDefaultName = 'Lúa';
+  private saving = false;
+  private confirmButton!: ReturnType<typeof uiButton>;
+
+  constructor() {
+    super('Customize');
+  }
+
+  init(data?: CustomizeData): void {
+    this.editing = data?.editing === true;
+    this.returnToProfiles = data?.returnToProfiles === true;
+    this.returnZone = data?.returnZone ?? appState.position.zone;
+    this.returnSpawn = data?.returnSpawn
+      ? { ...data.returnSpawn }
+      : { ...appState.position.spawn };
+  }
+
+  create(): void {
+    this.saving = false;
+    const profile = this.editing ? appState.profile : null;
+    if (profile) {
+      this.characterId = profile.characterId;
+      this.customization = { ...profile.customization };
+      this.lastDefaultName = profile.nickname;
+    } else {
+      this.editing = false;
+      this.characterId = 'lua';
+      this.customization = { ...characterById('lua').defaultCustomization };
+      this.lastDefaultName = 'Lúa';
+    }
+
+    this.cameras.main.fadeIn(220, 13, 36, 64);
+    this.drawBackground();
+
+    addText(this, 480, 50, this.editing ? 'Edita tu personaje' : 'Crea tu personaje', 40, UI.cream);
+    addText(
+      this,
+      480,
+      88,
+      this.editing
+        ? 'Cambia la prenda, el peinado o el color'
+        : 'Elige cómo quieres lucir hoy',
+      18,
+      '#cfe6fb',
+    );
+
+    uiButton(this, 96, 46, {
+      width: 120,
+      height: 44,
+      label: 'Volver',
+      icon: '◀',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 17,
+      onClick: () => {
+        this.nameInput?.destroy();
+        if (this.editing) {
+          if (this.returnToProfiles) {
+            this.scene.start('Profiles');
+          } else {
+            this.scene.start('World', { zone: this.returnZone, spawn: this.returnSpawn });
+          }
+        } else {
+          this.scene.start('Profiles');
+        }
+      },
+    });
+
+    this.buildCharacterCards();
+    this.buildPreview();
+    this.rowsContainer = this.add.container(0, 0);
+    this.buildOptionRows();
+    this.buildConfirm();
+
+    this.nameInput = createNameInput(this.lastDefaultName);
+    this.events.once('shutdown', () => {
+      this.nameInput?.destroy();
+      this.nameInput = null;
+    });
+
+    this.input.once('pointerdown', () => {
+      audio.unlock();
+      audio.startMusic();
+    });
+  }
+
+  private drawBackground(): void {
+    const bg = this.add.graphics();
+    bg.fillGradientStyle(0x123a5f, 0x123a5f, 0x1c5d8c, 0x1c5d8c, 1);
+    bg.fillRect(0, 0, 960, 540);
+    bg.fillStyle(0xffd15c, 0.09);
+    bg.fillCircle(445, 320, 190);
+    bg.fillStyle(0xffffff, 0.07);
+    bg.fillCircle(120, 470, 130);
+    bg.fillCircle(880, 150, 110);
+  }
+
+  private buildCharacterCards(): void {
+    this.characterCards = this.add.container(0, 0);
+    this.characterPanels = [];
+    const positions = [180, 372];
+    CHARACTERS.forEach((character, index) => {
+      const y = positions[index];
+      const panel = addPanel(this, 26, y - 54, 214, 108, {
+        fill: UI_HEX.cream,
+        radius: 20,
+        stroke: 0xffd15c,
+      });
+      const look = {
+        customization: character.defaultCustomization,
+        outfit: 'uniform' as const,
+        adult: false,
+      };
+      const set = ensureCharacterTextures(this, look);
+      const avatar = this.add.image(78, y + 10, set.down[0]).setScale(0.9);
+      const name = this.add
+        .text(122, y - 18, character.name, {
+          fontFamily: FONT,
+          fontSize: '24px',
+          fontStyle: 'bold',
+          color: UI.ink,
+        })
+        .setOrigin(0, 0.5);
+      const tagline = this.add
+        .text(122, y + 10, character.tagline, {
+          fontFamily: FONT,
+          fontSize: '14px',
+          color: '#61788c',
+          wordWrap: { width: 104 },
+        })
+        .setOrigin(0, 0.5);
+      const zone = this.add
+        .zone(133, y, 214, 108)
+        .setInteractive({ useHandCursor: true });
+      zone.on('pointerup', () => this.chooseCharacter(character.id));
+      this.characterCards.add([panel, avatar, name, tagline, zone]);
+      this.characterPanels.push(panel);
+    });
+    this.refreshCharacterCards();
+  }
+
+  private refreshCharacterCards(): void {
+    const index = CHARACTERS.findIndex((character) => character.id === this.characterId);
+    this.characterPanels.forEach((panel, panelIndex) => {
+      panel.setAlpha(panelIndex === index ? 1 : 0.72);
+    });
+  }
+
+  private chooseCharacter(id: CharacterId): void {
+    if (id === this.characterId) return;
+    audio.playSfx('click');
+    const character = characterById(id);
+    this.characterId = id;
+    this.customization = { ...character.defaultCustomization };
+    if (this.nameInput) {
+      const current = this.nameInput.getValue();
+      if (!current || (!this.editing && current === this.lastDefaultName)) {
+        this.nameInput.setValue(character.name);
+      }
+    }
+    if (!this.editing) this.lastDefaultName = character.name;
+    this.refreshCharacterCards();
+    this.buildOptionRows();
+    this.refreshPreview();
+  }
+
+  private buildPreview(): void {
+    const floor = this.add.image(470, 470, 'soft-shadow').setScale(4.4, 2.2);
+    floor.setAlpha(0.55);
+    const set = ensureCharacterTextures(this, {
+      customization: this.customization,
+      outfit: 'uniform',
+      adult: false,
+    });
+    this.preview = this.add
+      .image(470, 370, idleTexture(set, 'down'))
+      .setOrigin(0.5, 0.9)
+      .setScale(2.2);
+    this.previewName = addText(this, 470, 452, '', 20, '#ffe9a8');
+    this.refreshPreview();
+  }
+
+  private refreshPreview(): void {
+    const look = {
+      customization: this.customization,
+      outfit: 'uniform' as const,
+      adult: false,
+    };
+    const set = ensureCharacterTextures(this, look);
+    this.preview.setTexture(idleTexture(set, 'down'));
+    this.previewName.setText(characterById(this.characterId).name);
+    this.tweens.killTweensOf(this.preview);
+    this.preview.setY(370);
+    this.tweens.add({
+      targets: this.preview,
+      y: 362,
+      duration: 1300,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
+  private buildConfirm(): void {
+    this.confirmButton = uiButton(this, 480, 505, {
+      width: 290,
+      height: 56,
+      label: this.editing ? 'Guardar cambios' : '¡Listo, a jugar!',
+      icon: this.editing ? '✅' : '✨',
+      fill: 0xffd15c,
+      textColor: UI.ink,
+      fontSize: 23,
+      onClick: () => {
+        void this.confirm();
+      },
+    });
+    this.confirmButton.container.setDepth(50);
+  }
+
+  private buildOptionRows(): void {
+    this.rowsContainer.removeAll(true);
+
+    const hairStyleIds = HAIR_STYLES.map((style) => style.id);
+    const hairColorIds = Object.keys(HAIR_COLORS) as HairColorId[];
+    const topStyleIds = TOP_STYLES.map((style) => style.id);
+    const shirtColorIds = Object.keys(SHIRT_COLORS) as ShirtColorId[];
+    const bottomStyleIds = BOTTOM_STYLES.map((style) => style.id);
+    const skinToneIds = Object.keys(SKIN_TONES) as SkinTone[];
+    const accessoryIds = ACCESSORIES.map((accessory) => accessory.id);
+    const accessoryNames = new Map(ACCESSORIES.map((accessory) => [accessory.id, accessory.name]));
+
+    const specs: OptionRowSpec[] = [
+      {
+        label: 'Peinado',
+        value: () => HAIR_STYLES.find((style) => style.id === this.customization.hairStyle)?.name ?? '',
+        swatch: () => HAIR_COLORS[this.customization.hairColor].hex,
+        prev: () => this.cycleHairStyle(hairStyleIds, -1),
+        next: () => this.cycleHairStyle(hairStyleIds, 1),
+      },
+      {
+        label: 'Color de cabello',
+        value: () => HAIR_COLORS[this.customization.hairColor].name,
+        swatch: () => HAIR_COLORS[this.customization.hairColor].hex,
+        prev: () => this.cycleHairColor(hairColorIds, -1),
+        next: () => this.cycleHairColor(hairColorIds, 1),
+      },
+      {
+        label: 'Prenda',
+        value: () => TOP_STYLES.find((style) => style.id === this.customization.topStyle)?.name ?? '',
+        swatch: () => undefined,
+        prev: () => this.cycleTopStyle(topStyleIds, -1),
+        next: () => this.cycleTopStyle(topStyleIds, 1),
+      },
+      {
+        label: 'Color de ropa',
+        value: () => SHIRT_COLORS[this.customization.shirtColor].name,
+        swatch: () => SHIRT_COLORS[this.customization.shirtColor].hex,
+        prev: () => this.cycleShirt(shirtColorIds, -1),
+        next: () => this.cycleShirt(shirtColorIds, 1),
+      },
+      {
+        label: 'Parte de abajo',
+        value: () => BOTTOM_STYLES.find((style) => style.id === this.customization.bottomStyle)?.name ?? '',
+        swatch: () => SHIRT_COLORS.azul.dark,
+        prev: () => this.cycleBottomStyle(bottomStyleIds, -1),
+        next: () => this.cycleBottomStyle(bottomStyleIds, 1),
+      },
+      {
+        label: 'Tono de piel',
+        value: () => SKIN_TONES[this.customization.skinTone].name,
+        swatch: () => SKIN_TONES[this.customization.skinTone].hex,
+        prev: () => this.cycleSkin(skinToneIds, -1),
+        next: () => this.cycleSkin(skinToneIds, 1),
+      },
+      {
+        label: 'Accesorio',
+        value: () => accessoryNames.get(this.customization.accessory) ?? 'Ninguno',
+        swatch: () => undefined,
+        prev: () => this.cycleAccessory(accessoryIds, -1),
+        next: () => this.cycleAccessory(accessoryIds, 1),
+      },
+    ];
+
+    const startY = 108;
+    specs.forEach((spec, index) => {
+      const y = startY + index * 54;
+      this.rowsContainer.add(this.buildOptionRow(spec, y));
+    });
+  }
+
+  private buildOptionRow(spec: OptionRowSpec, top: number): Phaser.GameObjects.GameObject[] {
+    const left = 696;
+    const width = 250;
+    const height = 44;
+    const panel = addPanel(this, left, top, width, height, {
+      fill: UI_HEX.cream,
+      radius: 14,
+      shadow: true,
+    });
+
+    const label = this.add
+      .text(left + 14, top + 8, spec.label, {
+        fontFamily: FONT,
+        fontSize: '12px',
+        color: '#61788c',
+        fontStyle: 'bold',
+      })
+      .setOrigin(0, 0.5);
+
+    const swatch = this.add.graphics();
+    const swatchHex = spec.swatch();
+    if (swatchHex) {
+      swatch.fillStyle(parseInt(swatchHex.replace('#', ''), 16), 1);
+      swatch.fillCircle(left + 21, top + 29, 6);
+      swatch.lineStyle(2, 0xffffff, 0.9);
+      swatch.strokeCircle(left + 21, top + 29, 6);
+    }
+
+    const value = this.add
+      .text(left + 32, top + 29, spec.value(), {
+        fontFamily: FONT,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: UI.ink,
+      })
+      .setOrigin(0, 0.5);
+
+    const prev = uiButton(this, left + 202, top + 23, {
+      width: 28,
+      height: 28,
+      label: '‹',
+      fill: 0x1d6fd1,
+      fontSize: 20,
+      onClick: spec.prev,
+    });
+    const next = uiButton(this, left + 234, top + 23, {
+      width: 28,
+      height: 28,
+      label: '›',
+      fill: 0x1d6fd1,
+      fontSize: 20,
+      onClick: spec.next,
+    });
+
+    return [panel, label, swatch, value, prev.container, next.container];
+  }
+
+  private cycleHairStyle(ids: HairStyle[], delta: number): void {
+    const index = ids.indexOf(this.customization.hairStyle);
+    this.customization.hairStyle = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleHairColor(ids: HairColorId[], delta: number): void {
+    const index = ids.indexOf(this.customization.hairColor);
+    this.customization.hairColor = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleTopStyle(ids: TopStyle[], delta: number): void {
+    const index = ids.indexOf(this.customization.topStyle);
+    this.customization.topStyle = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleShirt(ids: ShirtColorId[], delta: number): void {
+    const index = ids.indexOf(this.customization.shirtColor);
+    this.customization.shirtColor = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleBottomStyle(ids: BottomStyle[], delta: number): void {
+    const index = ids.indexOf(this.customization.bottomStyle);
+    this.customization.bottomStyle = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleSkin(ids: SkinTone[], delta: number): void {
+    const index = ids.indexOf(this.customization.skinTone);
+    this.customization.skinTone = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleAccessory(ids: Accessory[], delta: number): void {
+    const index = ids.indexOf(this.customization.accessory);
+    this.customization.accessory = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private afterOptionChange(): void {
+    this.refreshPreview();
+    this.buildOptionRows();
+  }
+
+  private async confirm(): Promise<void> {
+    if (this.saving) return;
+    this.saving = true;
+    this.confirmButton.setEnabled(false);
+    this.confirmButton.setLabel('Guardando…');
+
+    const nickname = this.nameInput?.getValue() || characterById(this.characterId).name;
+    try {
+      if (this.editing && appState.profile) {
+        const updated = await updateProfile(appState.profile.id, {
+          nickname,
+          characterId: this.characterId,
+          customization: this.customization,
+        });
+        setCurrentProfile(updated);
+        this.nameInput?.destroy();
+        this.nameInput = null;
+        audio.playSfx('celebrate');
+        this.cameras.main.fadeOut(220, 13, 36, 64);
+        this.cameras.main.once('camerafadeoutcomplete', () => {
+          if (this.returnToProfiles) {
+            this.scene.start('Profiles');
+          } else {
+            this.scene.start('World', { zone: this.returnZone, spawn: this.returnSpawn });
+          }
+        });
+        return;
+      }
+
+      const profile = await createProfile(
+        {
+          nickname,
+          characterId: this.characterId,
+          customization: this.customization,
+        },
+        MISSIONS,
+      );
+      setCurrentProfile(profile);
+      savePosition(profile.id, { zone: 'exterior', spawn: { x: 12.5, y: 12.5 } });
+      this.nameInput?.destroy();
+      this.nameInput = null;
+      audio.playSfx('celebrate');
+      this.cameras.main.fadeOut(260, 13, 36, 64);
+      this.cameras.main.once('camerafadeoutcomplete', () => {
+        this.scene.start('Activity', {
+          mode: 'evaluation',
+          fromWorld: false,
+          returnZone: 'exterior',
+          returnSpawn: { x: 12.5, y: 12.5 },
+        });
+      });
+    } catch (error) {
+      console.error(error);
+      this.saving = false;
+      this.confirmButton.setEnabled(true);
+      this.confirmButton.setLabel(this.editing ? 'Guardar cambios' : '¡Listo, a jugar!');
+      addText(this, 480, 470, 'No se pudo guardar. Intenta de nuevo.', 18, '#ffb3b3');
+    }
+  }
+}

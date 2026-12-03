@@ -1,0 +1,234 @@
+import Phaser from 'phaser';
+import { listProfiles } from '@aventura/data-store';
+import type { PlayerProfile } from '@aventura/shared-types';
+import { characterById } from '@aventura/game-data';
+import { ensureCharacterTextures } from '../art/characters';
+import { audio } from '../audio';
+import { loadPosition, savePosition, setCurrentProfile } from '../state';
+import { addPanel, addText, FONT, uiButton, UI, UI_HEX } from '../ui';
+
+const MAX_PROFILES = 2;
+
+export class ProfileScene extends Phaser.Scene {
+  private loading = true;
+  private selecting = false;
+
+  constructor() {
+    super('Profiles');
+  }
+
+  create(): void {
+    this.selecting = false;
+    this.cameras.main.fadeIn(220, 13, 36, 64);
+    this.drawBackground();
+    addText(this, 480, 74, '¿Quién va a jugar?', 46, UI.cream);
+    addText(this, 480, 118, 'Elige tu nombre para continuar', 20, '#d5ebff');
+
+    uiButton(this, 96, 48, {
+      width: 120,
+      height: 46,
+      label: 'Volver',
+      icon: '◀',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 18,
+      onClick: () => this.scene.start('Title'),
+    });
+
+    this.input.once('pointerdown', () => {
+      audio.unlock();
+      audio.startMusic();
+    });
+
+    void this.loadProfiles();
+  }
+
+  private drawBackground(): void {
+    const bg = this.add.graphics();
+    bg.fillGradientStyle(0x0d2440, 0x0d2440, 0x1f5b93, 0x1f5b93, 1);
+    bg.fillRect(0, 0, 960, 540);
+    bg.fillStyle(0xffd15c, 0.08);
+    bg.fillCircle(120, 430, 160);
+    bg.fillCircle(850, 120, 140);
+    bg.fillStyle(0xffffff, 0.1);
+    for (let i = 0; i < 14; i += 1) {
+      bg.fillCircle((i * 89 + 40) % 940, (i * 151 + 60) % 500, 2 + (i % 3));
+    }
+  }
+
+  private async loadProfiles(): Promise<void> {
+    try {
+      const profiles = await listProfiles();
+      if (!this.scene.isActive()) return;
+      this.loading = false;
+      this.renderProfiles(profiles);
+    } catch (error) {
+      console.error(error);
+      addText(this, 480, 300, 'No se pudieron cargar los perfiles.', 22, '#ffb3b3');
+    }
+  }
+
+  private renderProfiles(profiles: PlayerProfile[]): void {
+    const layer = this.add.container(0, 0);
+    profiles.forEach((profile, index) => {
+      const cx = profiles.length === 1 ? 480 : 320 + index * 320;
+      this.renderProfileCard(layer, profile, cx);
+    });
+
+    if (profiles.length < MAX_PROFILES) {
+      const cx = profiles.length === 0 ? 480 : profiles.length === 1 ? 480 : 800;
+      if (profiles.length === 1) {
+        this.renderCreateSlot(layer, 800);
+      } else if (profiles.length === 0) {
+        this.renderCreateSlot(layer, cx);
+      }
+    }
+
+    addText(this, 480, 512, 'Los perfiles se guardan solo en este dispositivo.', 15, '#bcd6ef');
+  }
+
+  private renderProfileCard(layer: Phaser.GameObjects.Container, profile: PlayerProfile, cx: number): void {
+    const top = 158;
+    const width = 300;
+    const height = 324;
+    const panel = addPanel(this, cx - width / 2, top, width, height, {
+      fill: UI_HEX.cream,
+      stroke: 0xffd15c,
+      radius: 28,
+    });
+
+    const look = {
+      customization: profile.customization,
+      outfit: 'uniform' as const,
+      adult: false,
+    };
+    const set = ensureCharacterTextures(this, look);
+    const avatar = this.add.image(cx, top + 132, set.down[0]).setScale(2);
+    const avatarShadow = this.add.image(cx, top + 214, 'soft-shadow').setScale(2.1);
+
+    const character = characterById(profile.characterId);
+    const name = this.add
+      .text(cx, top + 230, profile.nickname, {
+        fontFamily: FONT,
+        fontSize: '30px',
+        fontStyle: 'bold',
+        color: UI.ink,
+      })
+      .setOrigin(0.5);
+    const characterTag = addText(this, cx, top + 260, `${character.name} · ${profile.stars} ⭐`, 17, '#61788c');
+
+    const play = uiButton(this, cx, top + 292, {
+      width: 210,
+      height: 48,
+      label: 'Jugar',
+      icon: '▶',
+      fill: 0x1d6fd1,
+      fontSize: 20,
+      onClick: () => this.selectProfile(profile),
+    });
+
+    const edit = uiButton(this, cx + 92, top + 32, {
+      width: 104,
+      height: 38,
+      label: 'Editar',
+      icon: '✏️',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 14,
+      onClick: () => this.editProfile(profile),
+    });
+
+    const zone = this.add
+      .zone(cx, top + height / 2, width, height)
+      .setInteractive({ useHandCursor: true });
+    zone.on('pointerup', () => this.selectProfile(profile));
+    zone.on('pointerover', () => panel.setAlpha(0.94));
+
+    layer.add([panel, avatarShadow, avatar, name, characterTag, zone, play.container, edit.container]);
+    zone.on('pointerdown', () => {
+      audio.playSfx('click');
+    });
+    this.tweens.add({
+      targets: avatar,
+      y: top + 128,
+      duration: 1400,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+  }
+
+  private renderCreateSlot(layer: Phaser.GameObjects.Container, cx: number): void {
+    const top = 158;
+    const width = 300;
+    const height = 324;
+    const graphics = this.add.graphics();
+    graphics.fillStyle(0xffffff, 0.1);
+    graphics.fillRoundedRect(cx - width / 2, top, width, height, 28);
+    graphics.lineStyle(3, 0x9fc6e8, 0.9);
+    graphics.strokeRoundedRect(cx - width / 2, top, width, height, 28);
+
+    const plus = addText(this, cx, top + 120, '+', 86, '#e7f4ff');
+    const label = addText(this, cx, top + 206, 'Nuevo jugador', 24, '#e7f4ff');
+    const sub = addText(this, cx, top + 238, 'Crea tu personaje', 16, '#bcd6ef');
+    const button = uiButton(this, cx, top + 292, {
+      width: 210,
+      height: 48,
+      label: 'Crear',
+      icon: '✨',
+      fill: 0xffd15c,
+      textColor: UI.ink,
+      fontSize: 20,
+      onClick: () => this.openCustomizer(),
+    });
+
+    const zone = this.add
+      .zone(cx, top + height / 2, width, height)
+      .setInteractive({ useHandCursor: true });
+    zone.on('pointerup', () => this.openCustomizer());
+    layer.add([graphics, plus, label, sub, button.container, zone]);
+    zone.setDepth(0);
+    layer.bringToTop(button.container);
+    layer.bringToTop(zone);
+  }
+
+  private openCustomizer(): void {
+    this.cameras.main.fadeOut(180, 13, 36, 64);
+    this.cameras.main.once('camerafadeoutcomplete', () =>
+      this.scene.start('Customize', { editing: false, returnToProfiles: true }),
+    );
+  }
+
+  private editProfile(profile: PlayerProfile): void {
+    if (this.selecting) return;
+    audio.playSfx('click');
+    setCurrentProfile(profile);
+    this.cameras.main.fadeOut(180, 13, 36, 64);
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      this.scene.start('Customize', { editing: true, returnToProfiles: true });
+    });
+  }
+
+  private selectProfile(profile: PlayerProfile): void {
+    if (this.selecting) return;
+    this.selecting = true;
+    audio.playSfx('star');
+    setCurrentProfile(profile);
+    const position = loadPosition(profile.id);
+    savePosition(profile.id, position);
+
+    this.cameras.main.fadeOut(220, 13, 36, 64);
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      if (!profile.flags.evaluationCompleted) {
+        this.scene.start('Activity', {
+          mode: 'evaluation',
+          fromWorld: false,
+          returnZone: position.zone,
+          returnSpawn: position.spawn,
+        });
+      } else {
+        this.scene.start('World', { zone: position.zone, spawn: position.spawn });
+      }
+    });
+  }
+}

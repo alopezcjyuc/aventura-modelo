@@ -1,0 +1,13 @@
+{
+  "name": "aventura-ai-image",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Proxy de Cloudflare Workers AI para el Asset Factory de Aventura Modelo",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

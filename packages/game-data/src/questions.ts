@@ -1,0 +1,441 @@
+import type {
+  ActivityDefinition,
+  ActivityKind,
+  Question,
+  QuestionOption,
+} from '@aventura/shared-types';
+import { ACTIVITY_BY_ID } from './activities';
+
+export type Rng = () => number;
+
+export function mulberry32(seed: number): Rng {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pick<T>(rng: Rng, items: readonly T[]): T {
+  return items[Math.floor(rng() * items.length)];
+}
+
+function shuffle<T>(rng: Rng, items: readonly T[]): T[] {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(rng() * (index + 1));
+    [copy[index], copy[target]] = [copy[target], copy[index]];
+  }
+  return copy;
+}
+
+function sample<T>(rng: Rng, items: readonly T[], count: number): T[] {
+  return shuffle(rng, items).slice(0, count);
+}
+
+function randomInt(rng: Rng, min: number, max: number): number {
+  return min + Math.floor(rng() * (max - min + 1));
+}
+
+function clampLevel(level: number): number {
+  return Math.max(1, Math.min(4, Math.round(level)));
+}
+
+let questionCounter = 0;
+
+function questionId(kind: ActivityKind, rng: Rng): string {
+  questionCounter += 1;
+  return `${kind}-${questionCounter}-${Math.floor(rng() * 1_000_000).toString(36)}`;
+}
+
+const VOWELS = ['A', 'E', 'I', 'O', 'U'];
+const ALL_LETTERS = [...VOWELS, 'B', 'C', 'D', 'F', 'G', 'L', 'M', 'N', 'P', 'R', 'S', 'T'];
+
+const LETTER_POOLS = [
+  [...VOWELS],
+  [...VOWELS, 'M', 'P', 'S', 'L'],
+  [...VOWELS, 'M', 'P', 'S', 'L', 'C', 'G', 'F', 'B'],
+  ALL_LETTERS,
+];
+
+interface SoundWord {
+  letter: string;
+  word: string;
+  emoji: string;
+}
+
+const SOUND_WORDS: SoundWord[] = [
+  { letter: 'A', word: 'abeja', emoji: '🐝' },
+  { letter: 'E', word: 'estrella', emoji: '⭐' },
+  { letter: 'I', word: 'isla', emoji: '🏝️' },
+  { letter: 'O', word: 'oso', emoji: '🐻' },
+  { letter: 'U', word: 'uva', emoji: '🍇' },
+  { letter: 'M', word: 'manzana', emoji: '🍎' },
+  { letter: 'P', word: 'pato', emoji: '🦆' },
+  { letter: 'S', word: 'sol', emoji: '☀️' },
+  { letter: 'L', word: 'luna', emoji: '🌙' },
+  { letter: 'C', word: 'casa', emoji: '🏠' },
+  { letter: 'G', word: 'gato', emoji: '🐱' },
+  { letter: 'F', word: 'flor', emoji: '🌸' },
+  { letter: 'B', word: 'barco', emoji: '⛵' },
+  { letter: 'T', word: 'taza', emoji: '☕' },
+  { letter: 'R', word: 'ratón', emoji: '🐭' },
+];
+
+interface ImageWord {
+  word: string;
+  emoji: string;
+}
+
+const IMAGE_WORDS: ImageWord[] = [
+  { word: 'sol', emoji: '☀️' },
+  { word: 'luna', emoji: '🌙' },
+  { word: 'casa', emoji: '🏠' },
+  { word: 'gato', emoji: '🐱' },
+  { word: 'pato', emoji: '🦆' },
+  { word: 'flor', emoji: '🌸' },
+  { word: 'pelota', emoji: '⚽' },
+  { word: 'pez', emoji: '🐟' },
+  { word: 'árbol', emoji: '🌳' },
+  { word: 'estrella', emoji: '⭐' },
+  { word: 'manzana', emoji: '🍎' },
+  { word: 'libro', emoji: '📚' },
+];
+
+interface Toy {
+  name: string;
+  emoji: string;
+}
+
+const TOYS: Toy[] = [
+  { name: 'juguetes', emoji: '🧸' },
+  { name: 'carritos', emoji: '🚗' },
+  { name: 'globos', emoji: '🎈' },
+  { name: 'estrellas', emoji: '⭐' },
+  { name: 'manzanas', emoji: '🍎' },
+  { name: 'flores', emoji: '🌸' },
+];
+
+interface ColorWord {
+  id: string;
+  en: string;
+  es: string;
+  hex: string;
+}
+
+const COLORS: ColorWord[] = [
+  { id: 'red', en: 'red', es: 'rojo', hex: '#e63946' },
+  { id: 'blue', en: 'blue', es: 'azul', hex: '#1d6fd1' },
+  { id: 'green', en: 'green', es: 'verde', hex: '#2a9d59' },
+  { id: 'yellow', en: 'yellow', es: 'amarillo', hex: '#f2c14e' },
+  { id: 'orange', en: 'orange', es: 'naranja', hex: '#f28c28' },
+  { id: 'purple', en: 'purple', es: 'morado', hex: '#9b5de5' },
+  { id: 'pink', en: 'pink', es: 'rosa', hex: '#f472b6' },
+  { id: 'brown', en: 'brown', es: 'café', hex: '#8d5524' },
+];
+
+interface Animal {
+  enPlural: string;
+  es: string;
+  emoji: string;
+}
+
+const ANIMALS: Animal[] = [
+  { enPlural: 'cats', es: 'gatos', emoji: '🐱' },
+  { enPlural: 'dogs', es: 'perros', emoji: '🐶' },
+  { enPlural: 'ducks', es: 'patos', emoji: '🦆' },
+  { enPlural: 'fish', es: 'peces', emoji: '🐟' },
+  { enPlural: 'birds', es: 'pájaros', emoji: '🐦' },
+  { enPlural: 'rabbits', es: 'conejos', emoji: '🐰' },
+];
+
+const NUMBER_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+interface EnglishObject {
+  en: string;
+  es: string;
+  emoji: string;
+}
+
+const ENGLISH_OBJECTS: EnglishObject[] = [
+  { en: 'ball', es: 'pelota', emoji: '⚽' },
+  { en: 'cat', es: 'gato', emoji: '🐱' },
+  { en: 'sun', es: 'sol', emoji: '☀️' },
+  { en: 'book', es: 'libro', emoji: '📚' },
+  { en: 'fish', es: 'pez', emoji: '🐟' },
+  { en: 'tree', es: 'árbol', emoji: '🌳' },
+  { en: 'house', es: 'casa', emoji: '🏠' },
+  { en: 'star', es: 'estrella', emoji: '⭐' },
+];
+
+function numericOptions(rng: Rng, correct: number, max: number, count: number): number[] {
+  const values = new Set<number>([correct]);
+  let guard = 0;
+  while (values.size < count && guard < 80) {
+    guard += 1;
+    const delta = randomInt(rng, -3, 3);
+    const candidate = correct + delta;
+    if (candidate >= 1 && candidate <= max) values.add(candidate);
+  }
+  for (let candidate = 1; candidate <= max && values.size < count; candidate += 1) {
+    values.add(candidate);
+  }
+  return shuffle(rng, [...values]);
+}
+
+function soundsForLevel(level: number): SoundWord[] {
+  if (level === 1) return SOUND_WORDS.filter((entry) => VOWELS.includes(entry.letter));
+  if (level === 2) {
+    return SOUND_WORDS.filter((entry) => [...VOWELS, 'M', 'P', 'S', 'L'].includes(entry.letter));
+  }
+  return SOUND_WORDS;
+}
+
+function generateOne(
+  activity: ActivityDefinition,
+  rawLevel: number,
+  rng: Rng,
+  index: number,
+): Question {
+  const level = clampLevel(rawLevel);
+  const base = {
+    id: questionId(activity.kind, rng),
+    kind: activity.kind,
+    skillIds: activity.skills,
+    difficulty: level,
+  };
+
+  switch (activity.kind) {
+    case 'find-letter': {
+      const pool = LETTER_POOLS[level - 1];
+      const target = pick(rng, pool);
+      const optionCount = level === 1 ? 3 : level === 2 ? 4 : level === 3 ? 4 : 5;
+      const distractors = sample(
+        rng,
+        pool.filter((letter) => letter !== target),
+        optionCount - 1,
+      );
+      const letters = shuffle(rng, [target, ...distractors]);
+      return {
+        ...base,
+        instruction: `Encuentra la letra «${target}»`,
+        speechEs: `Encuentra la letra ${target}`,
+        display: { type: 'emoji', emoji: '🔤', caption: 'Toca la letra correcta' },
+        options: letters.map((letter) => ({ id: letter, label: letter })),
+        correctOptionId: target,
+      };
+    }
+
+    case 'initial-sound': {
+      const words = soundsForLevel(level);
+      const entry = pick(rng, words);
+      const pool = LETTER_POOLS[level - 1];
+      const optionCount = level === 1 ? 3 : level === 2 ? 4 : level === 3 ? 4 : 5;
+      const distractors = sample(
+        rng,
+        pool.filter((letter) => letter !== entry.letter),
+        optionCount - 1,
+      );
+      const letters = shuffle(rng, [entry.letter, ...distractors]);
+      return {
+        ...base,
+        instruction: `¿Con qué letra empieza «${entry.word}»?`,
+        speechEs: `¿Con qué letra empieza ${entry.word}?`,
+        display: { type: 'emoji', emoji: entry.emoji, caption: entry.word },
+        options: letters.map((letter) => ({ id: letter, label: letter })),
+        correctOptionId: entry.letter,
+      };
+    }
+
+    case 'image-word': {
+      const words = IMAGE_WORDS.slice(0, level === 1 ? 6 : level === 2 ? 9 : 12);
+      const target = pick(rng, words);
+      const optionCount = level <= 2 ? 3 : 4;
+      const distractors = sample(
+        rng,
+        IMAGE_WORDS.filter((entry) => entry.word !== target.word),
+        optionCount - 1,
+      );
+      const choices = shuffle(rng, [target, ...distractors]);
+      return {
+        ...base,
+        instruction: `Toca la imagen de «${target.word}»`,
+        speechEs: `Toca la imagen de ${target.word}`,
+        display: { type: 'text', text: target.word },
+        options: choices.map((entry) => ({ id: entry.word, emoji: entry.emoji })),
+        correctOptionId: target.word,
+      };
+    }
+
+    case 'count-objects': {
+      const max = [5, 10, 15, 20][level - 1];
+      const count = randomInt(rng, 1, max);
+      const toy = pick(rng, TOYS);
+      const optionCount = level === 1 ? 3 : 4;
+      const values = numericOptions(rng, count, max, optionCount);
+      return {
+        ...base,
+        instruction: count === 1 ? '¿Cuántos hay?' : `¿Cuántos ${toy.name} hay?`,
+        speechEs: count === 1 ? '¿Cuántos hay?' : `¿Cuántos ${toy.name} hay?`,
+        display: { type: 'group', emoji: toy.emoji, count },
+        options: values.map((value) => ({ id: `n-${value}`, label: `${value}` })),
+        correctOptionId: `n-${count}`,
+      };
+    }
+
+    case 'number-quantity': {
+      const max = [5, 10, 12, 15][level - 1];
+      const target = randomInt(rng, 2, max);
+      const emoji = pick(rng, ['⭐', '🍎', '🎈', '🧸']);
+      const values = numericOptions(rng, target, max, 3);
+      return {
+        ...base,
+        instruction: `Toca el grupo que tiene ${target} objetos`,
+        speechEs: `Toca el grupo que tiene ${target} objetos`,
+        display: { type: 'text', text: `${target}` },
+        options: values.map((value) => ({
+          id: `n-${value}`,
+          emoji,
+          count: value,
+        })),
+        correctOptionId: `n-${target}`,
+      };
+    }
+
+    case 'compare-groups': {
+      const max = [5, 8, 10, 12][level - 1];
+      const emoji = pick(rng, ['⭐', '🍎', '🎈', '🧸', '🌼']);
+      const left = randomInt(rng, 1, max);
+      let right = randomInt(rng, 1, max);
+      if (right === left) right = right === max ? Math.max(1, right - 1) : right + 1;
+      const askMore = level <= 2 ? true : rng() < 0.5;
+      const leftWins = askMore ? left > right : left < right;
+      return {
+        ...base,
+        instruction: askMore ? '¿Cuál grupo tiene más?' : '¿Cuál grupo tiene menos?',
+        speechEs: askMore ? '¿Cuál grupo tiene más?' : '¿Cuál grupo tiene menos?',
+        display: { type: 'compare', left: { emoji, count: left }, right: { emoji, count: right } },
+        options: [
+          { id: 'left', label: 'Izquierda' },
+          { id: 'right', label: 'Derecha' },
+        ],
+        correctOptionId: leftWins ? 'left' : 'right',
+      };
+    }
+
+    case 'find-color': {
+      const pool = COLORS.slice(0, [4, 6, 7, 8][level - 1]);
+      const target = pick(rng, pool);
+      const distractors = sample(
+        rng,
+        pool.filter((color) => color.id !== target.id),
+        3,
+      );
+      const choices = shuffle(rng, [target, ...distractors]);
+      return {
+        ...base,
+        instruction: `Find the color ${target.en}.`,
+        speechEn: `Find the color ${target.en}.`,
+        display: { type: 'text', text: 'Listen and choose' },
+        options: choices.map((color) => ({
+          id: color.id,
+          label: color.en,
+          color: color.hex,
+        })),
+        correctOptionId: target.id,
+      };
+    }
+
+    case 'count-animals': {
+      const max = [5, 8, 10, 10][level - 1];
+      const count = randomInt(rng, 1, max);
+      const animal = pick(rng, ANIMALS);
+      const values = numericOptions(rng, count, max, 3);
+      return {
+        ...base,
+        instruction: `How many ${animal.enPlural} do you see?`,
+        speechEn: `How many ${animal.enPlural} do you see?`,
+        display: { type: 'group', emoji: animal.emoji, count },
+        options: values.map((value) => ({
+          id: `n-${value}`,
+          label: NUMBER_WORDS[value - 1] ?? `${value}`,
+        })),
+        correctOptionId: `n-${count}`,
+      };
+    }
+
+    case 'match-word': {
+      const target = pick(rng, ENGLISH_OBJECTS);
+      const optionCount = level <= 2 ? 3 : 4;
+      const distractors = sample(
+        rng,
+        ENGLISH_OBJECTS.filter((entry) => entry.en !== target.en),
+        optionCount - 1,
+      );
+      const choices = shuffle(rng, [target, ...distractors]);
+      return {
+        ...base,
+        instruction: `Tap the picture for “${target.en}”.`,
+        speechEn: `Find the ${target.en}.`,
+        display: { type: 'text', text: target.en },
+        options: choices.map((entry) => ({ id: entry.en, emoji: entry.emoji })),
+        correctOptionId: target.en,
+      };
+    }
+
+    default:
+      return {
+        ...base,
+        instruction: 'Elige una respuesta',
+        display: { type: 'text', text: '?' },
+        options: [{ id: 'a', label: 'A' }],
+        correctOptionId: 'a',
+        id: `fallback-${index}`,
+      };
+  }
+}
+
+function questionSignature(question: Question): string {
+  return `${question.kind}|${question.instruction}|${JSON.stringify(question.display)}|${question.correctOptionId}`;
+}
+
+export function generateQuestions(
+  activity: ActivityDefinition,
+  level: number,
+  count: number,
+  rng: Rng = Math.random,
+): Question[] {
+  const questions: Question[] = [];
+  let previous = '';
+  for (let index = 0; index < count; index += 1) {
+    let question = generateOne(activity, level, rng, index);
+    let attempts = 0;
+    while (previous && questionSignature(question) === previous && attempts < 8) {
+      question = generateOne(activity, level, rng, index);
+      attempts += 1;
+    }
+    previous = questionSignature(question);
+    questions.push(question);
+  }
+  return questions;
+}
+
+const EVALUATION_SEQUENCE = [
+  'lectura-vocales',
+  'mate-conteo',
+  'lectura-sonidos',
+  'ingles-colores',
+  'lectura-imagenes',
+  'ingles-animales',
+  'mate-cantidad',
+  'ingles-objetos',
+];
+
+export function generateEvaluationQuestions(rng: Rng = Math.random): Question[] {
+  return EVALUATION_SEQUENCE.map((id) => ACTIVITY_BY_ID[id]).map((activity, index) =>
+    generateOne(activity, 1, rng, index),
+  );
+}

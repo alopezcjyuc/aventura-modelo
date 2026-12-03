@@ -1,0 +1,1123 @@
+import Phaser from 'phaser';
+import {
+  addPlaytime,
+  completeActivityForMissions,
+  getProfile,
+  getSkillProgress,
+  markEvaluationCompleted,
+  recordAttempt,
+} from '@aventura/data-store';
+import {
+  ACTIVITIES,
+  ACTIVITY_BY_ID,
+  ACTIVITY_INSTRUCTION_AUDIO,
+  FEEDBACK_AUDIO,
+  MAPS,
+  MISSION_BY_ID,
+  MISSIONS,
+  generateEvaluationQuestions,
+  generateQuestions,
+} from '@aventura/game-data';
+import type { ActivityDefinition, ActivityKind, MissionDefinition, Area, Question, QuestionOption } from '@aventura/shared-types';
+import type { ZoneId } from '@aventura/game-data';
+import { audio } from '../audio';
+import { requireProfile, setCurrentProfile } from '../state';
+import { addPanel, addText, areaColor, FONT, uiButton, UI, UI_HEX } from '../ui';
+
+interface ActivitySceneData {
+  mode: 'practice' | 'evaluation';
+  activityIds?: string[];
+  fromWorld?: boolean;
+  returnZone?: ZoneId;
+  returnSpawn?: { x: number; y: number };
+}
+
+interface OptionCard {
+  optionId: string;
+  container: Phaser.GameObjects.Container;
+  draw: (state: 'normal' | 'selected' | 'hint' | 'correct' | 'wrong') => void;
+}
+
+type DrawState = 'normal' | 'selected' | 'hint' | 'correct' | 'wrong';
+
+const CONFIRM_KINDS: ActivityKind[] = ['count-objects', 'number-quantity', 'count-animals'];
+
+export class ActivityScene extends Phaser.Scene {
+  private mode: 'practice' | 'evaluation' = 'practice';
+  private fromWorld = false;
+  private returnZone: ActivitySceneData['returnZone'] = 'exterior';
+  private returnSpawn: { x: number; y: number } = { x: 12.5, y: 12.5 };
+  private activityIds: string[] = [];
+
+  private playerId = '';
+  private questions: Question[] = [];
+  private index = 0;
+  private activity: ActivityDefinition | null = null;
+  private starsTotal = 0;
+  private correctTotal = 0;
+  private hintsUsed = 0;
+  private hintUsed = false;
+  private answered = false;
+  private starting = false;
+  private sessionFinished = false;
+  private questionShownAt = 0;
+  private optionCards: OptionCard[] = [];
+  private pendingMissions: MissionDefinition[] = [];
+  private selectedOptionId: string | null = null;
+  private confirmButton: ReturnType<typeof uiButton> | null = null;
+
+  private bg!: Phaser.GameObjects.Graphics;
+  private screen!: Phaser.GameObjects.Container;
+  private starsPillText!: Phaser.GameObjects.Text;
+  private hintButton: ReturnType<typeof uiButton> | null = null;
+  private speechTimer: Phaser.Time.TimerEvent | null = null;
+  private playAccum = 0;
+  private introAudioPending = false;
+
+  constructor() {
+    super('Activity');
+  }
+
+  init(data: ActivitySceneData): void {
+    this.mode = data.mode ?? 'practice';
+    this.fromWorld = data.fromWorld ?? false;
+    this.returnZone = data.returnZone ?? 'exterior';
+    this.returnSpawn = data.returnSpawn ?? { x: 12.5, y: 12.5 };
+    this.activityIds = data.activityIds ?? [];
+    this.questions = [];
+    this.index = 0;
+    this.activity = null;
+    this.starsTotal = 0;
+    this.correctTotal = 0;
+    this.hintsUsed = 0;
+    this.hintUsed = false;
+    this.answered = false;
+    this.starting = false;
+    this.sessionFinished = false;
+    this.optionCards = [];
+    this.pendingMissions = [];
+    this.hintButton = null;
+    this.speechTimer = null;
+    this.selectedOptionId = null;
+    this.confirmButton = null;
+    this.introAudioPending = false;
+  }
+
+  create(): void {
+    try {
+      this.playerId = requireProfile().id;
+    } catch {
+      this.scene.start('Title');
+      return;
+    }
+
+    this.cameras.main.fadeIn(220, 13, 36, 64);
+    this.bg = this.add.graphics().setDepth(0);
+    this.drawBackground(null);
+
+    uiButton(this, 78, 40, {
+      width: 124,
+      height: 44,
+      label: 'Salir',
+      icon: '✕',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 17,
+      onClick: () => this.exitToWorld(),
+    }).container.setDepth(5000);
+
+    const dotsBg = this.add.graphics().setDepth(5000);
+    dotsBg.fillStyle(0xffffff, 0.9);
+    dotsBg.fillRoundedRect(146, 22, 98, 36, 18);
+    this.starsPillText = this.add
+      .text(195, 40, '⭐ 0', {
+        fontFamily: FONT,
+        fontSize: '17px',
+        fontStyle: 'bold',
+        color: '#a8781b',
+      })
+      .setOrigin(0.5)
+      .setDepth(5001);
+
+    this.events.once('shutdown', () => {
+      this.speechTimer?.remove(false);
+      this.speechTimer = null;
+      void addPlaytime(this.playerId, this.playAccum);
+      this.playAccum = 0;
+      audio.cancelVoice();
+    });
+
+    if (this.mode === 'evaluation') {
+      this.startEvaluation();
+    } else {
+      this.renderPicker();
+    }
+  }
+
+  private drawBackground(area: Area | null): void {
+    const accent = area ? areaColor(area) : 0x1d6fd1;
+    this.bg.clear();
+    this.bg.fillStyle(0xfff6e6, 1);
+    this.bg.fillRect(0, 0, 960, 540);
+    this.bg.fillStyle(accent, 0.16);
+    this.bg.fillRect(0, 0, 960, 76);
+    this.bg.fillStyle(accent, 0.08);
+    this.bg.fillCircle(900, 120, 150);
+    this.bg.fillCircle(50, 470, 130);
+    this.bg.fillStyle(0xffffff, 0.32);
+    for (let i = 0; i < 16; i += 1) {
+      this.bg.fillCircle((i * 83 + 30) % 940, (i * 137 + 90) % 500, 2 + (i % 3));
+    }
+  }
+
+  private clearScreen(): void {
+    this.speechTimer?.remove(false);
+    this.speechTimer = null;
+    if (this.screen) this.screen.destroy(true);
+    this.screen = this.add.container(0, 0).setDepth(20);
+    this.optionCards = [];
+    this.hintButton = null;
+    this.selectedOptionId = null;
+    this.confirmButton = null;
+  }
+
+  private renderPicker(): void {
+    this.sessionFinished = false;
+    this.questions = [];
+    this.index = 0;
+    this.activity = null;
+    this.starsTotal = 0;
+    this.correctTotal = 0;
+    this.starting = false;
+    this.refreshStarsPill();
+    this.drawBackground(null);
+    this.clearScreen();
+
+    const ids = this.activityIds.length > 0
+      ? this.activityIds
+      : ['lectura-vocales', 'mate-conteo', 'ingles-colores'];
+    const cards = ids.map((id) => ACTIVITY_BY_ID[id]).filter(Boolean);
+    const englishOnly = cards.length > 0 && cards.every((activity) => activity.area === 'ingles');
+
+    this.screen.add(
+      addText(this, 480, 102, englishOnly ? 'Choose an activity' : 'Elige una actividad', 38, UI.ink),
+    );
+    this.screen.add(
+      addText(
+        this,
+        480,
+        140,
+        englishOnly
+          ? 'You can practice as many times as you want'
+          : 'Puedes practicar todas las veces que quieras',
+        17,
+        UI.muted,
+      ),
+    );
+
+    cards.forEach((activity, index) => {
+      this.buildPickerCard(activity, 480 + (index - (cards.length - 1) / 2) * 290);
+    });
+
+    const prompt = englishOnly
+      ? 'Choose the activity you want to play.'
+      : 'Elige la actividad que quieras jugar.';
+    const speaker = uiButton(this, 866, 500, {
+      width: 150,
+      height: 42,
+      label: englishOnly ? 'Listen' : 'Escuchar',
+      icon: '🔊',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 15,
+      onClick: () => audio.speak(prompt, englishOnly ? 'en-US' : 'es-MX'),
+    });
+    this.screen.add(speaker.container);
+    audio.speak(prompt, englishOnly ? 'en-US' : 'es-MX');
+  }
+
+  private buildPickerCard(activity: ActivityDefinition, cx: number): void {
+    const top = 168;
+    const width = 260;
+    const height = 292;
+    const color = areaColor(activity.area);
+    const panel = addPanel(this, cx - width / 2, top, width, height, {
+      fill: UI_HEX.cream,
+      radius: 26,
+      stroke: color,
+    });
+    const circle = this.add.graphics();
+    circle.fillStyle(color, 0.16);
+    circle.fillCircle(cx, top + 74, 43);
+    circle.lineStyle(3, color, 0.7);
+    circle.strokeCircle(cx, top + 74, 43);
+    const icon = this.add
+      .text(cx, top + 74, activity.icon, { fontFamily: FONT, fontSize: '40px' })
+      .setOrigin(0.5);
+    const name = this.add
+      .text(cx, top + 138, activity.name, {
+        fontFamily: FONT,
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: UI.ink,
+        align: 'center',
+        wordWrap: { width: width - 30 },
+      })
+      .setOrigin(0.5);
+    const description = this.add
+      .text(cx, top + 196, activity.description, {
+        fontFamily: FONT,
+        fontSize: '14px',
+        color: UI.muted,
+        align: 'center',
+        wordWrap: { width: width - 44 },
+      })
+      .setOrigin(0.5, 0);
+    const playPill = this.add.graphics();
+    playPill.fillStyle(color, 1);
+    playPill.fillRoundedRect(cx - 70, top + 250, 140, 32, 16);
+    const playText = this.add
+      .text(cx, top + 266, activity.area === 'ingles' ? '▶ Play' : '▶ Jugar', {
+        fontFamily: FONT,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+      })
+      .setOrigin(0.5);
+
+    const zone = this.add
+      .zone(cx, top + height / 2, width, height)
+      .setInteractive({ useHandCursor: true });
+    zone.on('pointerover', () => {
+      this.tweens.add({ targets: panel, alpha: 0.92, duration: 120 });
+    });
+    zone.on('pointerout', () => {
+      this.tweens.add({ targets: panel, alpha: 1, duration: 120 });
+    });
+    zone.on('pointerup', () => {
+      if (this.starting) return;
+      this.starting = true;
+      audio.playSfx('click');
+      void this.startSession(activity);
+    });
+
+    this.screen.add([panel, circle, icon, name, description, playPill, playText, zone]);
+  }
+
+  private async startSession(activity: ActivityDefinition): Promise<void> {
+    this.activity = activity;
+    this.mode = 'practice';
+    this.sessionFinished = false;
+    this.starsTotal = 0;
+    this.correctTotal = 0;
+    this.answered = false;
+    this.hintUsed = false;
+    this.hintsUsed = 0;
+    this.refreshStarsPill();
+    this.starting = false;
+
+    let level = 1;
+    try {
+      const progress = await getSkillProgress(this.playerId);
+      const relevant = progress.filter((entry) => activity.skills.includes(entry.skillId));
+      level = relevant.reduce((max, entry) => Math.max(max, entry.difficulty), 1);
+    } catch (error) {
+      console.warn(error);
+    }
+    if (!this.scene.isActive()) return;
+    this.questions = generateQuestions(activity, level, 5);
+    this.index = 0;
+    this.introAudioPending = true;
+    this.drawBackground(activity.area);
+    this.renderQuestion();
+  }
+
+  private startEvaluation(): void {
+    this.questions = generateEvaluationQuestions();
+    this.index = 0;
+    this.starsTotal = 0;
+    this.correctTotal = 0;
+    this.introAudioPending = true;
+    this.drawBackground(null);
+    this.renderQuestion();
+  }
+
+  private renderQuestion(): void {
+    this.clearScreen();
+    if (this.index >= this.questions.length) {
+      void this.finishSession();
+      return;
+    }
+    const question = this.questions[this.index];
+    const area = this.areaFor(question);
+    const english = this.mode === 'practice' && this.isEnglishQuestion(question);
+    const confirm = this.requiresConfirm(question);
+    this.drawBackground(area);
+    this.answered = false;
+    this.hintUsed = false;
+    this.hintsUsed = 0;
+    this.questionShownAt = performance.now();
+
+    const total = this.questions.length;
+    this.screen.add(
+      addText(this, 480, 26, this.mode === 'evaluation' ? 'Prueba divertida' : this.activity?.name ?? 'Práctica', 15, UI.muted),
+    );
+    this.screen.add(
+      addText(
+        this,
+        480,
+        46,
+        english ? `Question ${this.index + 1} of ${total}` : `Pregunta ${this.index + 1} de ${total}`,
+        14,
+        '#7d93a6',
+      ),
+    );
+
+    const dots = this.add.graphics();
+    const dotTotal = total;
+    const startX = 480 - ((dotTotal - 1) * 18) / 2;
+    for (let i = 0; i < dotTotal; i += 1) {
+      dots.fillStyle(i < this.index ? 0x3fa66a : i === this.index ? areaColor(area) : 0xdbe4ec, 1);
+      dots.fillCircle(startX + i * 18, 64, i === this.index ? 5.5 : 4);
+    }
+    this.screen.add(dots);
+
+    const instruction = this.add
+      .text(480, 106, question.instruction, {
+        fontFamily: FONT,
+        fontSize: '26px',
+        fontStyle: 'bold',
+        color: UI.ink,
+        align: 'center',
+        wordWrap: { width: 740, useAdvancedWrap: true },
+      })
+      .setOrigin(0.5);
+    this.screen.add(instruction);
+
+    this.renderDisplay(question);
+    const helper = confirm
+      ? english
+        ? 'Tap an answer, then press Confirm'
+        : 'Toca una respuesta y luego confirma'
+      : english
+        ? 'Tap the answer you think is correct'
+        : 'Toca la respuesta que creas correcta';
+    this.screen.add(
+      addText(this, 480, confirm ? 526 : 512, helper, 14, UI.muted).setAlpha(0.85),
+    );
+
+    const speaker = uiButton(this, 860, 40, {
+      width: 56,
+      height: 56,
+      label: '🔊',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 22,
+      radius: 28,
+      silent: true,
+      onClick: () => this.speakQuestion(),
+    });
+    this.screen.add(speaker.container);
+
+    this.hintButton = uiButton(this, 764, 40, {
+      width: 128,
+      height: 46,
+      label: english ? 'Hint' : 'Pista',
+      icon: '💡',
+      fill: 0xffffff,
+      textColor: UI.ink,
+      fontSize: 16,
+      onClick: () => this.useHint(),
+    });
+    this.screen.add(this.hintButton.container);
+
+    this.buildOptions(question);
+
+    this.speechTimer = this.time.delayedCall(420, () => this.speakQuestion());
+  }
+
+  private renderDisplay(question: Question): void {
+    const panel = addPanel(this, 180, 146, 600, 142, {
+      fill: 0xffffff,
+      alpha: 0.94,
+      radius: 24,
+      shadow: true,
+    });
+    this.screen.add(panel);
+    const display = question.display;
+
+    if (display.type === 'text') {
+      const text = this.add
+        .text(480, display.subtext ? 194 : 213, display.text, {
+          fontFamily: FONT,
+          fontSize: display.text.length > 12 ? '32px' : '52px',
+          fontStyle: 'bold',
+          color: UI.ink,
+          align: 'center',
+          wordWrap: { width: 520 },
+        })
+        .setOrigin(0.5);
+      this.screen.add(text);
+      if (display.subtext) {
+        this.screen.add(addText(this, 480, 250, display.subtext, 22, UI.muted));
+      }
+      return;
+    }
+
+    if (display.type === 'emoji') {
+      this.screen.add(
+        this.add
+          .text(480, display.caption ? 192 : 213, display.emoji, { fontFamily: FONT, fontSize: '66px' })
+          .setOrigin(0.5),
+      );
+      if (display.caption) {
+        this.screen.add(addText(this, 480, 254, display.caption, 22, UI.muted));
+      }
+      return;
+    }
+
+    if (display.type === 'group') {
+      const count = display.count;
+      const size = count <= 8 ? 42 : count <= 14 ? 32 : 26;
+      const emojis = Array.from({ length: count }, () => display.emoji).join(' ');
+      this.screen.add(
+        this.add
+          .text(480, 213, emojis, {
+            fontFamily: FONT,
+            fontSize: `${size}px`,
+            align: 'center',
+            wordWrap: { width: 540, useAdvancedWrap: true },
+            lineSpacing: 2,
+          })
+          .setOrigin(0.5),
+      );
+      return;
+    }
+
+    if (display.type === 'compare') {
+      this.screen.add(this.add.text(480, 200, '⚖️', { fontFamily: FONT, fontSize: '54px' }).setOrigin(0.5));
+      this.screen.add(
+        addText(this, 480, 252, 'Compara los dos grupos de abajo', 20, UI.muted),
+      );
+      return;
+    }
+
+    const color = this.add.graphics();
+    color.fillStyle(parseInt(display.color.replace('#', ''), 16), 1);
+    color.fillCircle(480, 206, 40);
+    color.lineStyle(3, 0xffffff, 0.9);
+    color.strokeCircle(480, 206, 40);
+    this.screen.add(color);
+    if (display.caption) {
+      this.screen.add(addText(this, 480, 262, display.caption, 20, UI.muted));
+    }
+  }
+
+  private buildOptions(question: Question): void {
+    const count = question.options.length;
+    const compare = question.display.type === 'compare';
+    const confirm = this.requiresConfirm(question);
+    const english = this.mode === 'practice' && this.isEnglishQuestion(question);
+    const gap = 16;
+    const maxWidth = 880;
+    const width = compare ? 340 : Math.min(240, (maxWidth - gap * (count - 1)) / count);
+    const height = compare ? 172 : confirm ? 118 : 150;
+    const rowY = compare ? 406 : confirm ? 372 : 406;
+    const totalWidth = width * count + gap * (count - 1);
+    const startX = 480 - totalWidth / 2 + width / 2;
+    question.options.forEach((option, index) => {
+      const card = this.createOptionCard(
+        startX + index * (width + gap),
+        rowY,
+        width,
+        height,
+        option,
+        question,
+      );
+      this.optionCards.push(card);
+    });
+
+    if (confirm) {
+      this.confirmButton = uiButton(this, 480, 482, {
+        width: 270,
+        height: 48,
+        label: english ? 'Confirm' : 'Confirmar',
+        icon: '✅',
+        fill: 0x3fa66a,
+        fontSize: 20,
+        onClick: () => this.confirmSelection(),
+      });
+      this.confirmButton.setEnabled(false);
+      this.screen.add(this.confirmButton.container);
+    }
+  }
+
+  private confirmSelection(): void {
+    if (this.answered || !this.selectedOptionId) return;
+    const optionId = this.selectedOptionId;
+    this.confirmButton?.setEnabled(false);
+    void this.onAnswer(optionId);
+  }
+
+  private createOptionCard(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    option: QuestionOption,
+    question: Question,
+  ): OptionCard {
+    const container = this.add.container(x, y);
+    const bg = this.add.graphics();
+    const radius = 22;
+    const draw = (state: DrawState) => {
+      bg.clear();
+      bg.fillStyle(0x0d2440, 0.14);
+      bg.fillRoundedRect(-width / 2, -height / 2 + 5, width, height, radius);
+      const fill =
+        state === 'correct'
+          ? 0xe6f7ec
+          : state === 'wrong'
+            ? 0xfde9e9
+            : state === 'selected'
+              ? 0xeaf3ff
+              : 0xffffff;
+      bg.fillStyle(fill, 1);
+      bg.fillRoundedRect(-width / 2, -height / 2, width, height, radius);
+      const stroke =
+        state === 'correct'
+          ? 0x3fa66a
+          : state === 'wrong'
+            ? 0xe05b5b
+            : state === 'hint'
+              ? 0xffc93c
+              : state === 'selected'
+                ? 0x1d6fd1
+                : 0xd9e4ee;
+      bg.lineStyle(state === 'normal' ? 3 : 5, stroke, 1);
+      bg.strokeRoundedRect(-width / 2, -height / 2, width, height, radius);
+    };
+    draw('normal');
+    container.add(bg);
+
+    const content = this.buildOptionContent(option, question, width, height);
+    content.forEach((child) => container.add(child));
+
+    container.setSize(width, height);
+    container.setInteractive(
+      new Phaser.Geom.Rectangle(0, 0, width, height),
+      Phaser.Geom.Rectangle.Contains,
+    );
+    if (container.input) container.input.cursor = 'pointer';
+    container.on('pointerover', () => {
+      if (!this.answered && this.selectedOptionId !== option.id) container.setScale(1.025);
+    });
+    container.on('pointerout', () => {
+      if (this.selectedOptionId !== option.id) container.setScale(1);
+    });
+    container.on('pointerdown', () => {
+      if (this.answered) return;
+      if (this.requiresConfirm(question)) {
+        if (this.selectedOptionId === option.id) {
+          audio.playSfx('click');
+          this.confirmSelection();
+          return;
+        }
+        this.selectedOptionId = option.id;
+        audio.playSfx('click');
+        container.setScale(1);
+        this.optionCards.forEach((card) => {
+          card.draw(card.optionId === option.id ? 'selected' : 'normal');
+        });
+        this.confirmButton?.setEnabled(true);
+        return;
+      }
+      container.setScale(0.97);
+      audio.playSfx('click');
+      void this.onAnswer(option.id);
+    });
+    container.on('pointerup', () => {
+      if (this.selectedOptionId !== option.id) container.setScale(1);
+    });
+
+    this.screen.add(container);
+    return { optionId: option.id, container, draw };
+  }
+
+  private buildOptionContent(
+    option: QuestionOption,
+    question: Question,
+    width: number,
+    height: number,
+  ): Phaser.GameObjects.GameObject[] {
+    const children: Phaser.GameObjects.GameObject[] = [];
+
+    if (question.display.type === 'compare') {
+      const side = option.id === 'left' ? question.display.left : question.display.right;
+      if (!side) return children;
+      const emojis = Array.from({ length: side.count }, () => side.emoji).join(' ');
+      children.push(
+        this.add
+          .text(0, -12, emojis, {
+            fontFamily: FONT,
+            fontSize: '26px',
+            align: 'center',
+            wordWrap: { width: width - 30, useAdvancedWrap: true },
+            lineSpacing: 2,
+          })
+          .setOrigin(0.5),
+      );
+      children.push(
+        this.add
+          .text(0, height / 2 - 26, option.label ?? '', {
+            fontFamily: FONT,
+            fontSize: '18px',
+            fontStyle: 'bold',
+            color: UI.ink,
+          })
+          .setOrigin(0.5),
+      );
+      return children;
+    }
+
+    if (option.color) {
+      const color = this.add.graphics();
+      color.fillStyle(parseInt(option.color.replace('#', ''), 16), 1);
+      color.fillCircle(0, -12, 32);
+      color.lineStyle(3, 0xffffff, 0.9);
+      color.strokeCircle(0, -12, 32);
+      children.push(color);
+      children.push(
+        this.add
+          .text(0, height / 2 - 26, option.label ?? '', {
+            fontFamily: FONT,
+            fontSize: '18px',
+            fontStyle: 'bold',
+            color: UI.ink,
+          })
+          .setOrigin(0.5),
+      );
+      return children;
+    }
+
+    if (option.emoji && option.count !== undefined) {
+      const emojis = Array.from({ length: option.count }, () => option.emoji).join(' ');
+      children.push(
+        this.add
+          .text(0, -14, emojis, {
+            fontFamily: FONT,
+            fontSize: '19px',
+            align: 'center',
+            wordWrap: { width: width - 24, useAdvancedWrap: true },
+            lineSpacing: 1,
+          })
+          .setOrigin(0.5),
+      );
+      children.push(
+        this.add
+          .text(0, height / 2 - 24, option.label ?? '', {
+            fontFamily: FONT,
+            fontSize: '20px',
+            fontStyle: 'bold',
+            color: UI.ink,
+          })
+          .setOrigin(0.5),
+      );
+      return children;
+    }
+
+    if (option.emoji) {
+      children.push(
+        this.add.text(0, option.label ? -8 : 0, option.emoji, { fontFamily: FONT, fontSize: '54px' }).setOrigin(0.5),
+      );
+      if (option.label) {
+        children.push(
+          this.add
+            .text(0, height / 2 - 26, option.label, {
+              fontFamily: FONT,
+              fontSize: '18px',
+              fontStyle: 'bold',
+              color: UI.ink,
+            })
+            .setOrigin(0.5),
+        );
+      }
+      return children;
+    }
+
+    const label = option.label ?? '';
+    const fontSize = label.length <= 2 ? 48 : label.length <= 8 ? 32 : 26;
+    children.push(
+      this.add
+        .text(0, option.sublabel ? -10 : 0, label, {
+          fontFamily: FONT,
+          fontSize: `${fontSize}px`,
+          fontStyle: 'bold',
+          color: UI.ink,
+          align: 'center',
+          wordWrap: { width: width - 24 },
+        })
+        .setOrigin(0.5),
+    );
+    if (option.sublabel) {
+      children.push(
+        this.add
+          .text(0, height / 2 - 28, option.sublabel, {
+            fontFamily: FONT,
+            fontSize: '18px',
+            fontStyle: 'bold',
+            color: UI.muted,
+          })
+          .setOrigin(0.5),
+      );
+    }
+    return children;
+  }
+
+  private isEnglishQuestion(question: Question): boolean {
+    return this.areaFor(question) === 'ingles';
+  }
+
+  private requiresConfirm(question: Question): boolean {
+    return CONFIRM_KINDS.includes(question.kind);
+  }
+
+  private speakQuestion(): void {
+    const question = this.questions[this.index];
+    if (!question) return;
+    const english = this.isEnglishQuestion(question);
+    const text = english
+      ? question.speechEn ?? question.instruction
+      : question.speechEs ?? question.instruction;
+    const lang = english ? 'en-US' : 'es-MX';
+    if (this.introAudioPending) {
+      this.introAudioPending = false;
+      audio.speakAfterAsset(ACTIVITY_INSTRUCTION_AUDIO[question.kind], text, lang);
+      return;
+    }
+    audio.speak(text, lang);
+  }
+
+  private useHint(): void {
+    if (this.answered || this.hintUsed) return;
+    this.hintUsed = true;
+    this.hintsUsed = 1;
+    const question = this.questions[this.index];
+    if (!question) return;
+    const english = this.mode === 'practice' && this.isEnglishQuestion(question);
+    this.hintButton?.setLabel(english ? 'Hint used' : 'Pista usada');
+    this.hintButton?.setEnabled(false);
+    const card = this.optionCards.find((entry) => entry.optionId === question.correctOptionId);
+    card?.draw('hint');
+    audio.playSfx('star');
+    this.speakQuestion();
+  }
+
+  private async onAnswer(optionId: string): Promise<void> {
+    if (this.answered) return;
+    this.answered = true;
+    this.hintButton?.setEnabled(false);
+    const question = this.questions[this.index];
+    if (!question) return;
+    const correct = optionId === question.correctOptionId;
+    const duration = performance.now() - this.questionShownAt;
+
+    this.optionCards.forEach((card) => {
+      if (card.optionId === optionId) {
+        card.draw(correct ? 'correct' : 'wrong');
+      } else if (card.optionId === question.correctOptionId) {
+        card.draw('correct');
+      }
+    });
+
+    const english = this.mode === 'practice' && this.isEnglishQuestion(question);
+    if (correct) {
+      this.correctTotal += 1;
+      audio.playSfx('correct');
+      this.floatStars(this.optionCards.find((card) => card.optionId === optionId)?.container.x ?? 480, 330);
+      this.showFeedback(
+        english ? 'Great job!' : '¡Muy bien!',
+        0x3fa66a,
+      );
+      audio.speakAsset(
+        english ? FEEDBACK_AUDIO.correctEn : FEEDBACK_AUDIO.correctEs,
+        english ? 'Great job!' : '¡Muy bien!',
+        english ? 'en-US' : 'es-MX',
+      );
+    } else {
+      audio.playSfx('wrong');
+      this.showFeedback(
+        english ? 'Almost! The correct answer is in green.' : '¡Casi! La respuesta correcta está en verde.',
+        0xd88a2e,
+      );
+      audio.speakAsset(
+        english ? FEEDBACK_AUDIO.almostEn : FEEDBACK_AUDIO.almostEs,
+        english
+          ? 'Almost! Let us look at the correct answer.'
+          : '¡Casi! Vamos a ver la respuesta correcta.',
+        english ? 'en-US' : 'es-MX',
+      );
+    }
+
+    const area = this.areaFor(question);
+    const activityId =
+      this.mode === 'practice'
+        ? this.activity?.id ?? 'practica'
+        : ACTIVITIES.find((entry) => entry.kind === question.kind)?.id ?? 'evaluacion';
+
+    try {
+      const result = await recordAttempt({
+        playerId: this.playerId,
+        activityId,
+        questionKind: question.kind,
+        area,
+        skillIds: question.skillIds,
+        difficulty: question.difficulty,
+        correct,
+        hintsUsed: this.hintsUsed,
+        durationMs: duration,
+        isEvaluation: this.mode === 'evaluation',
+      });
+      this.starsTotal += result.stars;
+      this.refreshStarsPill();
+    } catch (error) {
+      console.warn('No se pudo guardar el intento.', error);
+    }
+
+    const delay = correct ? 1150 : 1900;
+    this.time.delayedCall(delay, () => {
+      this.index += 1;
+      if (this.index >= this.questions.length) {
+        void this.finishSession();
+      } else {
+        this.renderQuestion();
+      }
+    });
+  }
+
+  private showFeedback(message: string, color: number): void {
+    const hex = `#${color.toString(16).padStart(6, '0')}`;
+    this.screen.add(
+      addText(this, 480, 310, message, 16, hex, { bold: false }).setDepth(40),
+    );
+  }
+
+  private floatStars(x: number, y: number): void {
+    for (let i = 0; i < 3; i += 1) {
+      const star = this.add
+        .image(x + (i - 1) * 22, y, 'icon-star')
+        .setScale(1.4)
+        .setDepth(60);
+      this.tweens.add({
+        targets: star,
+        y: y - 60 - i * 12,
+        alpha: 0,
+        duration: 850,
+        delay: i * 80,
+        onComplete: () => star.destroy(),
+      });
+    }
+    const text = this.add
+      .text(x, y - 16, '+2', {
+        fontFamily: FONT,
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: '#e0a51d',
+      })
+      .setOrigin(0.5)
+      .setDepth(60);
+    this.tweens.add({
+      targets: text,
+      y: y - 70,
+      alpha: 0,
+      duration: 900,
+      onComplete: () => text.destroy(),
+    });
+  }
+
+  private refreshStarsPill(): void {
+    if (this.starsPillText) this.starsPillText.setText(`⭐ ${this.starsTotal}`);
+  }
+
+  update(_time: number, delta: number): void {
+    this.playAccum += delta / 1000;
+    if (this.playAccum >= 20) {
+      void addPlaytime(this.playerId, this.playAccum);
+      this.playAccum = 0;
+    }
+  }
+
+  private async finishSession(): Promise<void> {
+    if (this.sessionFinished) return;
+    this.sessionFinished = true;
+    this.clearScreen();
+    this.drawBackground(null);
+
+    try {
+      if (this.mode === 'evaluation') {
+        await markEvaluationCompleted(this.playerId);
+        this.pendingMissions = [];
+      } else if (this.activity) {
+        const result = await completeActivityForMissions(this.playerId, this.activity.area, MISSIONS);
+        this.pendingMissions = result.completed
+          .map((id) => MISSION_BY_ID[id])
+          .filter((mission): mission is MissionDefinition => Boolean(mission));
+      }
+      const fresh = await getProfile(this.playerId);
+      if (fresh) setCurrentProfile(fresh);
+    } catch (error) {
+      console.warn('No se pudo guardar el progreso final.', error);
+    }
+
+    this.renderResults();
+  }
+
+  private renderResults(): void {
+    const evaluation = this.mode === 'evaluation';
+    const english = !evaluation && this.activity?.area === 'ingles';
+    this.drawBackground(evaluation ? null : this.activity?.area ?? null);
+
+    this.screen.add(
+      addText(
+        this,
+        480,
+        92,
+        evaluation ? '¡Ya te conozco un poco mejor!' : english ? 'Great job!' : '¡Buen trabajo!',
+        36,
+        UI.ink,
+        { wrap: 820 },
+      ),
+    );
+    this.screen.add(
+      addText(
+        this,
+        480,
+        132,
+        evaluation
+          ? 'Gracias por jugar conmigo. Ahora exploremos la escuela.'
+          : english
+            ? 'Every try helps you learn.'
+            : 'Cada intento te ayuda a aprender.',
+        18,
+        UI.muted,
+      ),
+    );
+
+    this.screen.add(
+      this.add.text(480, 206, evaluation ? '🎉' : '🌟', { fontFamily: FONT, fontSize: '76px' }).setOrigin(0.5),
+    );
+
+    const starsPanel = addPanel(this, 340, 256, 280, 64, {
+      fill: UI_HEX.cream,
+      radius: 32,
+      stroke: 0xffd15c,
+    });
+    this.screen.add(starsPanel);
+    this.screen.add(
+      this.add
+        .text(480, 288, `⭐ ${this.starsTotal} ${english ? 'stars' : 'estrellas'}`, {
+          fontFamily: FONT,
+          fontSize: '26px',
+          fontStyle: 'bold',
+          color: '#a8781b',
+        })
+        .setOrigin(0.5),
+    );
+
+    if (!evaluation && this.pendingMissions.length > 0) {
+      const panel = addPanel(this, 240, 338, 480, 74, {
+        fill: 0xffffff,
+        radius: 20,
+        stroke: 0x3fa66a,
+      });
+      this.screen.add(panel);
+      this.screen.add(
+        this.add
+          .text(
+            480,
+            356,
+            `¡Misión completada! ${this.pendingMissions.map((mission) => `${mission.icon} ${mission.name}`).join(' · ')}`,
+            {
+              fontFamily: FONT,
+              fontSize: '17px',
+              fontStyle: 'bold',
+              color: '#2f8453',
+              align: 'center',
+              wordWrap: { width: 440 },
+            },
+          )
+          .setOrigin(0.5, 0),
+      );
+    } else if (!evaluation) {
+      this.screen.add(
+        addText(
+          this,
+          480,
+          370,
+          english ? 'Keep practicing to complete more missions.' : 'Sigue practicando para completar más misiones.',
+          16,
+          UI.muted,
+        ),
+      );
+    }
+
+    const primary = uiButton(this, 480, 446, {
+      width: 320,
+      height: 58,
+      label: evaluation ? 'Ir a la escuela' : english ? 'Keep exploring' : 'Seguir explorando',
+      icon: evaluation ? '🏫' : '▶',
+      fill: 0x1d6fd1,
+      fontSize: 22,
+      onClick: () => this.exitToWorld(),
+    });
+    this.screen.add(primary.container);
+
+    if (!evaluation) {
+      const again = uiButton(this, 480, 508, {
+        width: 240,
+        height: 42,
+        label: english ? 'Another activity' : 'Otra actividad',
+        icon: '🔁',
+        fill: 0xffffff,
+        textColor: UI.ink,
+        fontSize: 16,
+        onClick: () => this.renderPicker(),
+      });
+      this.screen.add(again.container);
+    }
+
+    audio.playSfx('celebrate');
+    if (evaluation) {
+      this.time.delayedCall(500, () =>
+        audio.speak('¡Muy bien! Ya te conozco un poco mejor. Ahora exploremos juntos la escuela.', 'es-MX'),
+      );
+    } else {
+      this.time.delayedCall(500, () =>
+        audio.speakAsset(
+          FEEDBACK_AUDIO.complete,
+          english ? 'Great job! Every try helps you learn.' : '¡Buen trabajo! Cada intento te ayuda a aprender.',
+          english ? 'en-US' : 'es-MX',
+        ),
+      );
+    }
+  }
+
+  private areaFor(question: Question): Area {
+    const skillId = question.skillIds[0] ?? '';
+    if (skillId.startsWith('lec')) return 'lectura';
+    if (skillId.startsWith('mat')) return 'matematicas';
+    return 'ingles';
+  }
+
+  private exitToWorld(): void {
+    audio.cancelVoice();
+    if (this.fromWorld) {
+      this.scene.resume('World');
+      this.scene.stop();
+      return;
+    }
+    const zone = this.returnZone ?? 'exterior';
+    const spawn = this.returnSpawn ?? MAPS[zone].spawn;
+    this.scene.start('World', { zone, spawn });
+  }
+}

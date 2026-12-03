@@ -1,0 +1,14 @@
+name = "aventura-ai-image"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Workers AI binding: la API key de Cloudflare vive como secreto del Worker,
+# nunca en el navegador ni en el repositorio.
+[ai]
+binding = "AI"
+
+[vars]
+# Deja vacío para aceptar cualquier origen (útil en local); pon el origen de
+# tu Asset Factory en producción, por ejemplo:
+# ALLOWED_ORIGIN = "https://tu-factory.example.com"
+ALLOWED_ORIGIN = ""

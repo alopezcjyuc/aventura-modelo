@@ -1,0 +1,322 @@
+import { z } from 'zod';
+
+export const AreaSchema = z.enum(['lectura', 'matematicas', 'ingles']);
+export type Area = z.infer<typeof AreaSchema>;
+
+export const AREA_LABELS: Record<Area, string> = {
+  lectura: 'Lectura',
+  matematicas: 'Matemáticas',
+  ingles: 'Inglés',
+};
+
+export const SkillStatusSchema = z.enum(['descubrir', 'practica', 'dominada']);
+export type SkillStatus = z.infer<typeof SkillStatusSchema>;
+
+export const SKILL_STATUS_LABELS: Record<SkillStatus, string> = {
+  descubrir: 'Por descubrir',
+  practica: 'En práctica',
+  dominada: 'Dominada',
+};
+
+export const MAX_DIFFICULTY = 4;
+
+export const SkillSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  area: AreaSchema,
+  description: z.string(),
+  icon: z.string(),
+  sortOrder: z.number().int().min(0),
+});
+export type Skill = z.infer<typeof SkillSchema>;
+
+export const HairStyleSchema = z.enum(['corto', 'coleta', 'trenzas', 'fleco']);
+export type HairStyle = z.infer<typeof HairStyleSchema>;
+
+export const HairColorIdSchema = z.enum(['castano', 'negro', 'rubio', 'rojo', 'azul']);
+export type HairColorId = z.infer<typeof HairColorIdSchema>;
+
+export const ShirtColorIdSchema = z.enum(['blanco', 'azul']);
+export type ShirtColorId = z.infer<typeof ShirtColorIdSchema>;
+
+export const TopStyleSchema = z.enum(['blusa', 'playera']);
+export type TopStyle = z.infer<typeof TopStyleSchema>;
+
+export const BottomStyleSchema = z.enum(['falda', 'short']);
+export type BottomStyle = z.infer<typeof BottomStyleSchema>;
+
+export const SkinToneSchema = z.enum(['clara', 'media', 'morena']);
+export type SkinTone = z.infer<typeof SkinToneSchema>;
+
+export const AccessorySchema = z.enum(['ninguno', 'gorra', 'lentes', 'mono', 'corona']);
+export type Accessory = z.infer<typeof AccessorySchema>;
+
+export const CharacterIdSchema = z.enum(['lua', 'teo']);
+export type CharacterId = z.infer<typeof CharacterIdSchema>;
+
+export const CustomizationSchema = z.object({
+  hairStyle: HairStyleSchema,
+  hairColor: HairColorIdSchema,
+  shirtColor: ShirtColorIdSchema,
+  skinTone: SkinToneSchema,
+  accessory: AccessorySchema,
+  topStyle: TopStyleSchema.default('playera'),
+  bottomStyle: BottomStyleSchema.default('short'),
+});
+export type Customization = z.infer<typeof CustomizationSchema>;
+
+// Perfiles guardados con versiones anteriores pueden traer colores u opciones ya inválidas.
+export function repairCustomization(raw: Partial<Customization> | undefined): Customization {
+  const value = raw ?? {};
+  const pick = <T>(schema: z.ZodType<T>, candidate: unknown, fallback: T): T => {
+    const result = schema.safeParse(candidate);
+    return result.success ? result.data : fallback;
+  };
+  return {
+    hairStyle: pick(HairStyleSchema, value.hairStyle, 'corto'),
+    hairColor: pick(HairColorIdSchema, value.hairColor, 'negro'),
+    shirtColor: pick(ShirtColorIdSchema, value.shirtColor, 'azul'),
+    skinTone: pick(SkinToneSchema, value.skinTone, 'media'),
+    accessory: pick(AccessorySchema, value.accessory, 'ninguno'),
+    topStyle: pick(TopStyleSchema, value.topStyle, 'playera'),
+    bottomStyle: pick(BottomStyleSchema, value.bottomStyle, 'short'),
+  };
+}
+
+export const ProfileFlagsSchema = z.object({
+  evaluationCompleted: z.boolean(),
+});
+export type ProfileFlags = z.infer<typeof ProfileFlagsSchema>;
+
+export const PlayerProfileSchema = z.object({
+  id: z.string().min(1),
+  nickname: z.string().min(1).max(14),
+  characterId: CharacterIdSchema,
+  customization: CustomizationSchema,
+  stars: z.number().int().min(0),
+  playSeconds: z.number().int().min(0),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+  flags: ProfileFlagsSchema,
+});
+export type PlayerProfile = z.infer<typeof PlayerProfileSchema>;
+
+export const RecentAttemptSchema = z.object({
+  correct: z.boolean(),
+  hintsUsed: z.number().int().min(0),
+  difficulty: z.number().int().min(1).max(MAX_DIFFICULTY),
+  at: z.number(),
+});
+export type RecentAttempt = z.infer<typeof RecentAttemptSchema>;
+
+export const SkillProgressSchema = z.object({
+  id: z.string(),
+  playerId: z.string(),
+  skillId: z.string(),
+  status: SkillStatusSchema,
+  difficulty: z.number().int().min(1).max(MAX_DIFFICULTY),
+  masteryScore: z.number().min(0).max(1),
+  attempts: z.number().int().min(0),
+  correct: z.number().int().min(0),
+  hints: z.number().int().min(0),
+  streak: z.number().int().min(0),
+  lastPracticedAt: z.number().nullable(),
+  nextReviewAt: z.number().nullable(),
+  sessionDates: z.array(z.string()).max(90),
+  recentAttempts: z.array(RecentAttemptSchema).max(10),
+});
+export type SkillProgress = z.infer<typeof SkillProgressSchema>;
+
+export const ActivityAttemptSchema = z.object({
+  id: z.number().int().optional(),
+  playerId: z.string(),
+  activityId: z.string(),
+  questionKind: z.string(),
+  area: AreaSchema,
+  skillIds: z.array(z.string()),
+  difficulty: z.number().int().min(1).max(MAX_DIFFICULTY),
+  correct: z.boolean(),
+  hintsUsed: z.number().int().min(0),
+  durationMs: z.number().int().min(0),
+  isEvaluation: z.boolean(),
+  completedAt: z.number(),
+});
+export type ActivityAttempt = z.infer<typeof ActivityAttemptSchema>;
+export type ActivityAttemptInput = Omit<ActivityAttempt, 'id'>;
+
+export const MissionObjectiveSchema = z.object({
+  kind: z.enum(['complete-activities', 'talk']),
+  area: AreaSchema.optional(),
+  npcId: z.string().optional(),
+  count: z.number().int().min(1),
+});
+export type MissionObjective = z.infer<typeof MissionObjectiveSchema>;
+
+export const MissionDefinitionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  icon: z.string(),
+  objectives: z.array(MissionObjectiveSchema).min(1),
+  rewards: z.object({
+    stars: z.number().int().min(0),
+    itemId: z.string().optional(),
+  }),
+});
+export type MissionDefinition = z.infer<typeof MissionDefinitionSchema>;
+
+export const PlayerMissionSchema = z.object({
+  id: z.string(),
+  playerId: z.string(),
+  missionId: z.string(),
+  status: z.enum(['active', 'completed']),
+  progress: z.number().int().min(0),
+  completedAt: z.number().nullable(),
+});
+export type PlayerMission = z.infer<typeof PlayerMissionSchema>;
+
+export const ItemDefinitionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  category: z.enum(['badge', 'accessory', 'decor']),
+  icon: z.string(),
+  description: z.string(),
+});
+export type ItemDefinition = z.infer<typeof ItemDefinitionSchema>;
+
+export const PlayerInventorySchema = z.object({
+  id: z.string(),
+  playerId: z.string(),
+  itemId: z.string(),
+  quantity: z.number().int().min(1),
+  unlockedAt: z.number(),
+});
+export type PlayerInventory = z.infer<typeof PlayerInventorySchema>;
+
+export const SettingsSchema = z.object({
+  id: z.literal('global'),
+  volume: z.number().min(0).max(1),
+  musicVolume: z.number().min(0).max(1),
+  muted: z.boolean(),
+  speechEnabled: z.boolean(),
+});
+export type Settings = z.infer<typeof SettingsSchema>;
+
+export const DEFAULT_SETTINGS: Settings = {
+  id: 'global',
+  volume: 0.8,
+  musicVolume: 0.2,
+  muted: false,
+  speechEnabled: true,
+};
+
+export const ParentAuthSchema = z.object({
+  id: z.literal('pin'),
+  salt: z.string(),
+  hash: z.string(),
+  iterations: z.number().int().min(10000),
+  createdAt: z.number(),
+});
+export type ParentAuth = z.infer<typeof ParentAuthSchema>;
+
+export const AssetRecordSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  category: z.string(),
+  filePath: z.string(),
+  provider: z.string(),
+  model: z.string().optional(),
+  prompt: z.string().optional(),
+  license: z.string(),
+  version: z.number().int().min(1),
+  status: z.enum([
+    'pendiente',
+    'en-generacion',
+    'generado',
+    'en-revision',
+    'aprobado',
+    'rechazado',
+    'publicado',
+    'archivado',
+  ]),
+  metadata: z.record(z.string(), z.unknown()),
+  createdAt: z.number(),
+});
+export type AssetRecord = z.infer<typeof AssetRecordSchema>;
+
+export const BackupSchema = z.object({
+  app: z.literal('aventura-modelo'),
+  version: z.literal(1),
+  exportedAt: z.number(),
+  profiles: z.array(PlayerProfileSchema),
+  skillProgress: z.array(SkillProgressSchema),
+  attempts: z.array(ActivityAttemptSchema),
+  playerMissions: z.array(PlayerMissionSchema),
+  playerInventory: z.array(PlayerInventorySchema),
+  settings: z.array(SettingsSchema),
+});
+export type Backup = z.infer<typeof BackupSchema>;
+
+export type RestoreSummary = {
+  profiles: number;
+  skillProgress: number;
+  attempts: number;
+  playerMissions: number;
+  playerInventory: number;
+};
+
+export const ACTIVITY_KINDS = [
+  'find-letter',
+  'initial-sound',
+  'image-word',
+  'count-objects',
+  'number-quantity',
+  'compare-groups',
+  'find-color',
+  'count-animals',
+  'match-word',
+] as const;
+export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
+
+export interface ActivityDefinition {
+  id: string;
+  name: string;
+  area: Area;
+  icon: string;
+  description: string;
+  kind: ActivityKind;
+  skills: string[];
+}
+
+export interface QuestionOption {
+  id: string;
+  label?: string;
+  sublabel?: string;
+  emoji?: string;
+  color?: string;
+  count?: number;
+}
+
+export type QuestionDisplay =
+  | { type: 'text'; text: string; subtext?: string }
+  | { type: 'emoji'; emoji: string; caption?: string }
+  | { type: 'group'; emoji: string; count: number; caption?: string }
+  | { type: 'color'; color: string; caption?: string }
+  | {
+      type: 'compare';
+      left: { emoji: string; count: number };
+      right: { emoji: string; count: number };
+    };
+
+export interface Question {
+  id: string;
+  kind: ActivityKind;
+  instruction: string;
+  speechEs?: string;
+  speechEn?: string;
+  display: QuestionDisplay;
+  options: QuestionOption[];
+  correctOptionId: string;
+  skillIds: string[];
+  difficulty: number;
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Aventura Modelo">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d2440" />
+      <stop offset="0.55" stop-color="#123a63" />
+      <stop offset="1" stop-color="#1d6fd1" />
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3aa06c" />
+      <stop offset="1" stop-color="#24714e" />
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f2c14e" stop-opacity="0.4" />
+      <stop offset="1" stop-color="#f2c14e" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)" />
+  <circle cx="256" cy="150" r="132" fill="url(#halo)" />
+  <circle cx="392" cy="92" r="9" fill="#fff9ec" opacity="0.55" />
+  <circle cx="120" cy="126" r="6" fill="#fff9ec" opacity="0.4" />
+  <circle cx="428" cy="204" r="5" fill="#fff9ec" opacity="0.35" />
+  <path
+    d="M256 76 L273.6 125.7 L326.4 127.1 L284.5 159.3 L299.5 209.9 L256 180 L212.5 209.9 L227.5 159.3 L185.6 127.1 L238.4 125.7 Z"
+    fill="#f2c14e"
+  />
+  <path
+    d="M0 402 C 74 366, 148 414, 236 392 C 322 370, 394 408, 512 384 L512 512 L0 512 Z"
+    fill="url(#ground)"
+  />
+  <path
+    d="M0 442 C 96 418, 180 450, 268 434 C 356 418, 430 446, 512 430 L512 512 L0 512 Z"
+    fill="#1f6344"
+    opacity="0.65"
+  />
+  <text
+    x="256"
+    y="322"
+    text-anchor="middle"
+    font-family="Trebuchet MS, Segoe UI, sans-serif"
+    font-size="150"
+    font-weight="700"
+    fill="#fff9ec"
+  >AM</text>
+</svg>

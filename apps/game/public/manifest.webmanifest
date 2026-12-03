@@ -1,0 +1,48 @@
+{
+  "name": "Aventura Modelo",
+  "short_name": "Aventura",
+  "description": "Videojuego educativo de exploración para kínder: lectura, matemáticas e inglés.",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d2440",
+  "theme_color": "#0d2440",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Panel de adultos",
+      "short_name": "Panel",
+      "description": "Progreso, ajustes y respaldos",
+      "url": "./parent.html"
+    }
+  ]
+}

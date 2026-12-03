@@ -1,0 +1,1448 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import type { ChangeEvent, FormEvent, ReactNode } from 'react';
+import type {
+  ActivityAttempt,
+  Area,
+  PlayerInventory,
+  PlayerProfile,
+  RestoreSummary,
+  Settings,
+  SkillStatus,
+} from '@aventura/shared-types';
+import { AREA_LABELS, DEFAULT_SETTINGS, SKILL_STATUS_LABELS } from '@aventura/shared-types';
+import type { MissionView, SkillProgressView } from '@aventura/data-store';
+import {
+  backupToJson,
+  changePin,
+  clearAllData,
+  deletePlayerData,
+  exportBackup,
+  getInventory,
+  getMissionViews,
+  getRecentAttempts,
+  getSettings,
+  getSkillProgressViews,
+  hasPin,
+  importBackup,
+  initStorage,
+  isValidPin,
+  listProfiles,
+  setPin as storePin,
+  updateProfile,
+  updateSettings,
+  verifyPin,
+} from '@aventura/data-store';
+import {
+  ACTIVITY_BY_ID,
+  HAIR_COLORS,
+  ITEM_BY_ID,
+  MISSIONS,
+  SHIRT_COLORS,
+  SKIN_TONES,
+  SKILLS,
+  characterById,
+} from '@aventura/game-data';
+
+type AuthState = 'loading' | 'setup' | 'locked' | 'unlocked';
+type Tab = 'players' | 'progress' | 'activity' | 'settings';
+type NoticeKind = 'success' | 'error' | 'info';
+
+interface Notice {
+  kind: NoticeKind;
+  text: string;
+}
+
+interface ConfirmState {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  danger?: boolean;
+  action: () => Promise<void> | void;
+}
+
+interface PlayerData {
+  progress: SkillProgressView[];
+  attempts: ActivityAttempt[];
+  missions: MissionView[];
+  inventory: PlayerInventory[];
+}
+
+interface PinStatus {
+  kind: 'error' | 'success';
+  text: string;
+}
+
+const AREAS: Area[] = ['lectura', 'matematicas', 'ingles'];
+
+const TABS: Array<{ id: Tab; label: string }> = [
+  { id: 'players', label: 'Jugadores' },
+  { id: 'progress', label: 'Progreso' },
+  { id: 'activity', label: 'Actividad' },
+  { id: 'settings', label: 'Ajustes y datos' },
+];
+
+const STATUS_CLASS: Record<SkillStatus, string> = {
+  descubrir: 'status-discover',
+  practica: 'status-practice',
+  dominada: 'status-mastered',
+};
+
+const dateTimeFormatter = new Intl.DateTimeFormat('es-MX', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+const dateFormatter = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' });
+
+function formatDateTime(value: number): string {
+  return dateTimeFormatter.format(new Date(value));
+}
+
+function formatDate(value: number | null): string {
+  return value ? dateFormatter.format(new Date(value)) : 'Sin fecha';
+}
+
+function formatPlaytime(totalSeconds: number): string {
+  if (totalSeconds < 60) return `${totalSeconds} s`;
+  const minutes = Math.floor(totalSeconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return 'Ocurrió un error inesperado. Inténtalo de nuevo.';
+}
+
+function summaryText(summary: RestoreSummary): string {
+  return `Respaldo restaurado: ${summary.profiles} perfiles, ${summary.skillProgress} avances y ${summary.attempts} intentos.`;
+}
+
+function Avatar({ profile, size = 64 }: { profile: PlayerProfile; size?: number }) {
+  const { customization } = profile;
+  return (
+    <span
+      className="avatar"
+      style={{
+        width: size,
+        height: size,
+        background: SKIN_TONES[customization.skinTone].hex,
+      }}
+      aria-hidden="true"
+    >
+      <span
+        className="avatar-body"
+        style={{ background: SHIRT_COLORS[customization.shirtColor].hex }}
+      />
+      <span
+        className={`avatar-hair hair-${customization.hairStyle}`}
+        style={{ background: HAIR_COLORS[customization.hairColor].hex }}
+      />
+      <span className="avatar-eye avatar-eye-left" />
+      <span className="avatar-eye avatar-eye-right" />
+      <span className="avatar-mouth" />
+      {customization.accessory !== 'ninguno' && (
+        <span className={`avatar-accessory accessory-${customization.accessory}`} />
+      )}
+    </span>
+  );
+}
+
+function EmptyState({
+  icon,
+  title,
+  children,
+}: {
+  icon: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="empty-state">
+      <span className="empty-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </div>
+  );
+}
+
+function LoadingCard({ label }: { label: string }) {
+  return (
+    <div className="loading-card">
+      <span className="spinner" aria-hidden="true" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function StatCard({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div className="stat-card">
+      <span className="stat-label">{label}</span>
+      <strong className="stat-value">{value}</strong>
+      <span className="stat-note">{note}</span>
+    </div>
+  );
+}
+
+function PinGate({
+  mode,
+  busy,
+  error,
+  onSubmit,
+}: {
+  mode: 'setup' | 'locked';
+  busy: boolean;
+  error: string | null;
+  onSubmit: (pin: string, confirmation?: string) => void | Promise<void>;
+}) {
+  const [pin, setPin] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [localError, setLocalError] = useState('');
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLocalError('');
+    if (!isValidPin(pin)) {
+      setLocalError('Usa entre 4 y 8 dígitos.');
+      return;
+    }
+    if (mode === 'setup' && pin !== confirmation) {
+      setLocalError('Los dos PIN no coinciden.');
+      return;
+    }
+    void onSubmit(pin, mode === 'setup' ? confirmation : undefined);
+  };
+
+  const sanitize = (value: string) => value.replace(/\D/g, '').slice(0, 8);
+
+  return (
+    <div className="gate-wrap">
+      <section className="gate-card">
+        <span className="gate-badge">Acceso para adultos</span>
+        <h2>{mode === 'setup' ? 'Crea tu PIN' : 'Panel protegido'}</h2>
+        <p className="gate-copy">
+          {mode === 'setup'
+            ? 'Elige un PIN de 4 a 8 dígitos para revisar el progreso y cambiar los ajustes del juego.'
+            : 'Ingresa tu PIN para ver el progreso, los ajustes y los respaldos de Aventura Modelo.'}
+        </p>
+        <form className="pin-form" onSubmit={handleSubmit}>
+          <label>
+            <span>{mode === 'setup' ? 'Nuevo PIN' : 'PIN'}</span>
+            <input
+              type="password"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              autoComplete="off"
+              maxLength={8}
+              value={pin}
+              onChange={(event) => setPin(sanitize(event.target.value))}
+              placeholder="4 a 8 dígitos"
+              autoFocus
+            />
+          </label>
+          {mode === 'setup' && (
+            <label>
+              <span>Confirma el PIN</span>
+              <input
+                type="password"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="off"
+                maxLength={8}
+                value={confirmation}
+                onChange={(event) => setConfirmation(sanitize(event.target.value))}
+                placeholder="Repite el PIN"
+              />
+            </label>
+          )}
+          {(localError || error) && (
+            <p className="form-error" role="alert">
+              {localError || error}
+            </p>
+          )}
+          <button className="button primary wide" type="submit" disabled={busy || pin.length < 4}>
+            {busy ? 'Verificando…' : mode === 'setup' ? 'Crear PIN y entrar' : 'Entrar al panel'}
+          </button>
+        </form>
+        <p className="fineprint">
+          El PIN se guarda cifrado en este dispositivo con PBKDF2. No se envía a internet.
+        </p>
+        <a className="button secondary wide" href="./index.html">
+          Volver al juego
+        </a>
+      </section>
+      <aside className="gate-side">
+        <h3>Todo el progreso, en un solo lugar</h3>
+        <ul className="check-list">
+          <li>Revisa estrellas, habilidades y tiempo de juego de cada niño.</li>
+          <li>Ajusta el volumen, la música y la voz.</li>
+          <li>Exporta un respaldo o restaura uno anterior.</li>
+          <li>Los datos viven solo en este navegador. Sin anuncios ni compras.</li>
+        </ul>
+        <div className="gate-note">
+          <strong>Consejo</strong>
+          <p>Usa un PIN que los niños no conozcan, pero que puedas recordar.</p>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export function App() {
+  const [auth, setAuth] = useState<AuthState>('loading');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('players');
+  const [players, setPlayers] = useState<PlayerProfile[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [playerData, setPlayerData] = useState<PlayerData | null>(null);
+  const [dataLoading, setDataLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [settings, setSettings] = useState<Settings>({ ...DEFAULT_SETTINGS });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [pinForm, setPinForm] = useState({ current: '', next: '', confirmation: '' });
+  const [pinStatus, setPinStatus] = useState<PinStatus | null>(null);
+  const [pinBusy, setPinBusy] = useState(false);
+  const [backupBusy, setBackupBusy] = useState(false);
+
+  const settingsTimer = useRef<number | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  const loadPlayers = useCallback(async () => {
+    const list = await listProfiles();
+    setPlayers(list);
+    setSelectedId((previous) =>
+      previous && list.some((profile) => profile.id === previous)
+        ? previous
+        : (list[0]?.id ?? null),
+    );
+  }, []);
+
+  const loadSettings = useCallback(async () => {
+    setSettings(await getSettings());
+  }, []);
+
+  const lockPanel = useCallback(() => {
+    setAuth('locked');
+    setAuthError(null);
+    setNotice(null);
+    setTab('players');
+    setPlayerData(null);
+    setEditingId(null);
+    setEditName('');
+    setPinStatus(null);
+    setPinForm({ current: '', next: '', confirmation: '' });
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        await initStorage();
+        const protectedPanel = await hasPin();
+        if (active) setAuth(protectedPanel ? 'locked' : 'setup');
+      } catch (error) {
+        if (active) {
+          setAuth('setup');
+          setAuthError(errorMessage(error));
+        }
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 7000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    if (!confirm) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !confirmBusy) setConfirm(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirm, confirmBusy]);
+
+  useEffect(() => {
+    return () => {
+      if (settingsTimer.current !== null) window.clearTimeout(settingsTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (auth !== 'unlocked' || !selectedId) {
+      setPlayerData(null);
+      return;
+    }
+    let active = true;
+    setDataLoading(true);
+    Promise.all([
+      getSkillProgressViews(selectedId, SKILLS),
+      getRecentAttempts(selectedId, 80),
+      getMissionViews(selectedId, MISSIONS),
+      getInventory(selectedId),
+    ])
+      .then(([progress, attempts, missions, inventory]) => {
+        if (!active) return;
+        setPlayerData({ progress, attempts, missions, inventory });
+      })
+      .catch((error) => {
+        if (!active) return;
+        setPlayerData(null);
+        setNotice({ kind: 'error', text: errorMessage(error) });
+      })
+      .finally(() => {
+        if (active) setDataLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [auth, selectedId, refreshKey]);
+
+  useEffect(() => {
+    if (auth !== 'unlocked') return;
+    let lastActivity = Date.now();
+    const bump = () => {
+      lastActivity = Date.now();
+    };
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'focus'];
+    events.forEach((event) => window.addEventListener(event, bump));
+    const timer = window.setInterval(() => {
+      if (Date.now() - lastActivity > 10 * 60 * 1000) {
+        lockPanel();
+      }
+    }, 60_000);
+    return () => {
+      events.forEach((event) => window.removeEventListener(event, bump));
+      window.clearInterval(timer);
+    };
+  }, [auth, lockPanel]);
+
+  const selectedProfile = useMemo(
+    () => players.find((profile) => profile.id === selectedId) ?? null,
+    [players, selectedId],
+  );
+
+  const handleSetup = async (pin: string, confirmation?: string) => {
+    setAuthError(null);
+    if (confirmation !== undefined && pin !== confirmation) {
+      setAuthError('Los dos PIN no coinciden.');
+      return;
+    }
+    if (!isValidPin(pin)) {
+      setAuthError('El PIN debe tener entre 4 y 8 dígitos.');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      await storePin(pin);
+      await loadPlayers();
+      await loadSettings();
+      setAuth('unlocked');
+      setNotice({ kind: 'success', text: 'PIN creado. El panel quedó protegido.' });
+    } catch (error) {
+      setAuthError(errorMessage(error));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleUnlock = async (pin: string) => {
+    setAuthError(null);
+    setAuthBusy(true);
+    try {
+      const valid = await verifyPin(pin);
+      if (!valid) {
+        setAuthError('Ese PIN no coincide. Inténtalo de nuevo.');
+        return;
+      }
+      await loadPlayers();
+      await loadSettings();
+      setAuth('unlocked');
+    } catch (error) {
+      setAuthError(errorMessage(error));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const beginRename = (profile: PlayerProfile) => {
+    setEditingId(profile.id);
+    setEditName(profile.nickname);
+  };
+
+  const saveRename = async (event: FormEvent<HTMLFormElement>, profileId: string) => {
+    event.preventDefault();
+    const nickname = editName.trim().slice(0, 14);
+    if (!nickname) {
+      setNotice({ kind: 'error', text: 'El nombre no puede quedar vacío.' });
+      return;
+    }
+    try {
+      await updateProfile(profileId, { nickname });
+      setEditingId(null);
+      setEditName('');
+      await loadPlayers();
+      setRefreshKey((value) => value + 1);
+      setNotice({ kind: 'success', text: 'Nombre actualizado.' });
+    } catch (error) {
+      setNotice({ kind: 'error', text: errorMessage(error) });
+    }
+  };
+
+  const requestDeletePlayer = (profile: PlayerProfile) => {
+    setConfirm({
+      title: `¿Borrar a ${profile.nickname}?`,
+      message:
+        'Se eliminarán sus estrellas, avances, misiones e insignias. Esta acción no se puede deshacer.',
+      confirmLabel: 'Borrar jugador',
+      danger: true,
+      action: async () => {
+        await deletePlayerData(profile.id);
+        await loadPlayers();
+        setRefreshKey((value) => value + 1);
+        setNotice({ kind: 'success', text: `Borramos el perfil de ${profile.nickname}.` });
+      },
+    });
+  };
+
+  const requestClearAll = () => {
+    setConfirm({
+      title: '¿Borrar todos los datos?',
+      message:
+        'Se eliminarán los dos perfiles, todo el progreso, los ajustes y el PIN de este dispositivo. No se puede deshacer. Te recomendamos exportar un respaldo antes.',
+      confirmLabel: 'Borrar todo',
+      danger: true,
+      action: async () => {
+        await clearAllData();
+        setPlayers([]);
+        setSelectedId(null);
+        setPlayerData(null);
+        setSettings({ ...DEFAULT_SETTINGS });
+        setAuth('setup');
+        setAuthError(null);
+        setTab('players');
+        setNotice({
+          kind: 'success',
+          text: 'Todos los datos fueron eliminados. Puedes crear un PIN nuevo cuando quieras.',
+        });
+      },
+    });
+  };
+
+  const runConfirm = async () => {
+    if (!confirm || confirmBusy) return;
+    setConfirmBusy(true);
+    try {
+      await confirm.action();
+      setConfirm(null);
+    } catch (error) {
+      setConfirm(null);
+      setNotice({ kind: 'error', text: errorMessage(error) });
+    } finally {
+      setConfirmBusy(false);
+    }
+  };
+
+  const handleVolume = (key: 'volume' | 'musicVolume', value: number) => {
+    const patch = key === 'volume' ? { volume: value } : { musicVolume: value };
+    setSettings((previous) => ({ ...previous, ...patch }));
+    if (settingsTimer.current !== null) window.clearTimeout(settingsTimer.current);
+    settingsTimer.current = window.setTimeout(() => {
+      void updateSettings(patch).catch((error) => {
+        setNotice({ kind: 'error', text: errorMessage(error) });
+      });
+    }, 250);
+  };
+
+  const handleToggle = (key: 'muted' | 'speechEnabled', value: boolean) => {
+    const patch = key === 'muted' ? { muted: value } : { speechEnabled: value };
+    setSettings((previous) => ({ ...previous, ...patch }));
+    void updateSettings(patch).catch((error) => {
+      setNotice({ kind: 'error', text: errorMessage(error) });
+    });
+  };
+
+  const handleExport = async () => {
+    setBackupBusy(true);
+    try {
+      const backup = await exportBackup();
+      const blob = new Blob([backupToJson(backup)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `aventura-modelo-respaldo-${stamp}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setNotice({ kind: 'success', text: 'Respaldo descargado. Guárdalo en un lugar seguro.' });
+    } catch (error) {
+      setNotice({ kind: 'error', text: errorMessage(error) });
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const raw: unknown = JSON.parse(await file.text());
+      setConfirm({
+        title: 'Restaurar respaldo',
+        message: `Se reemplazarán los datos actuales con el archivo "${file.name}". El PIN actual se conserva.`,
+        confirmLabel: 'Restaurar respaldo',
+        action: async () => {
+          const summary = await importBackup(raw);
+          await loadPlayers();
+          await loadSettings();
+          setRefreshKey((value) => value + 1);
+          setNotice({ kind: 'success', text: summaryText(summary) });
+        },
+      });
+    } catch {
+      setNotice({
+        kind: 'error',
+        text: 'No pudimos leer el archivo. Elige un respaldo .json creado por Aventura Modelo.',
+      });
+    }
+  };
+
+  const handleChangePin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPinStatus(null);
+    if (!isValidPin(pinForm.next)) {
+      setPinStatus({ kind: 'error', text: 'El PIN nuevo debe tener entre 4 y 8 dígitos.' });
+      return;
+    }
+    if (pinForm.next !== pinForm.confirmation) {
+      setPinStatus({ kind: 'error', text: 'El PIN nuevo y su confirmación no coinciden.' });
+      return;
+    }
+    setPinBusy(true);
+    try {
+      const changed = await changePin(pinForm.current, pinForm.next);
+      if (!changed) {
+        setPinStatus({ kind: 'error', text: 'El PIN actual no es correcto.' });
+        return;
+      }
+      setPinForm({ current: '', next: '', confirmation: '' });
+      setPinStatus({ kind: 'success', text: 'PIN actualizado correctamente.' });
+    } catch (error) {
+      setPinStatus({ kind: 'error', text: errorMessage(error) });
+    } finally {
+      setPinBusy(false);
+    }
+  };
+
+  const totalStars = players.reduce((sum, profile) => sum + profile.stars, 0);
+  const totalPlaytime = players.reduce((sum, profile) => sum + profile.playSeconds, 0);
+
+  const progressViews = playerData?.progress ?? [];
+  const attempts = playerData?.attempts ?? [];
+  const missions = playerData?.missions ?? [];
+  const inventory = playerData?.inventory ?? [];
+  const masteredCount = progressViews.filter(
+    (view) => view.progress?.status === 'dominada',
+  ).length;
+  const attemptsCorrect = attempts.filter((attempt) => attempt.correct).length;
+  const accuracy = attempts.length
+    ? Math.round((attemptsCorrect / attempts.length) * 100)
+    : 0;
+
+  const groupedSkills = useMemo(
+    () =>
+      AREAS.map((area) => ({
+        area,
+        entries: progressViews.filter((view) => view.skill.area === area),
+      })),
+    [progressViews],
+  );
+
+  const renderPlayerSwitcher = () => (
+    <label className="player-switcher">
+      <span>Jugador</span>
+      <select
+        value={selectedId ?? ''}
+        onChange={(event) => setSelectedId(event.target.value || null)}
+      >
+        {players.map((profile) => (
+          <option key={profile.id} value={profile.id}>
+            {profile.nickname}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+
+  const renderPlayersTab = () => (
+    <section className="tab-panel">
+      <div className="section-heading">
+        <div>
+          <h2>Jugadores</h2>
+          <p>Dos perfiles independientes, cada uno con su propio progreso.</p>
+        </div>
+        <span className="muted">{players.length} de 2 perfiles</span>
+      </div>
+
+      <div className="stat-grid">
+        <StatCard label="Jugadores" value={`${players.length} / 2`} note="Perfiles locales" />
+        <StatCard label="Estrellas totales" value={`${totalStars}`} note="Ganadas explorando" />
+        <StatCard
+          label="Tiempo de juego"
+          value={formatPlaytime(totalPlaytime)}
+          note="Tiempo acumulado"
+        />
+      </div>
+
+      {players.length === 0 ? (
+        <EmptyState icon="+" title="Todavía no hay jugadores">
+          Abre el juego y toca “Nuevo jugador” en la pantalla de perfiles para crear el primero.
+          Después vuelve aquí para revisar su progreso.
+        </EmptyState>
+      ) : (
+        <div className="player-grid">
+          {players.map((profile) => {
+            const character = characterById(profile.characterId);
+            const isSelected = profile.id === selectedId;
+            const isEditing = editingId === profile.id;
+            return (
+              <article className={`player-card${isSelected ? ' selected' : ''}`} key={profile.id}>
+                <div className="player-main">
+                  <Avatar profile={profile} size={76} />
+                  <div className="player-copy">
+                    {isEditing ? (
+                      <form
+                        className="rename-form"
+                        onSubmit={(event) => void saveRename(event, profile.id)}
+                      >
+                        <label>
+                          <span className="sr-only">Nombre del jugador</span>
+                          <input
+                            value={editName}
+                            maxLength={14}
+                            onChange={(event) => setEditName(event.target.value)}
+                            autoFocus
+                          />
+                        </label>
+                        <div className="rename-actions">
+                          <button className="button primary small" type="submit">
+                            Guardar
+                          </button>
+                          <button
+                            className="button secondary small"
+                            type="button"
+                            onClick={() => setEditingId(null)}
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <h3>{profile.nickname}</h3>
+                        <p className="muted">
+                          {character.name} · {character.tagline}
+                        </p>
+                      </>
+                    )}
+                    <dl className="mini-stats">
+                      <div>
+                        <dt>Estrellas</dt>
+                        <dd>
+                          <span className="star-glyph" aria-hidden="true">
+                            ★
+                          </span>{' '}
+                          {profile.stars}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Tiempo de juego</dt>
+                        <dd>{formatPlaytime(profile.playSeconds)}</dd>
+                      </div>
+                      <div>
+                        <dt>Personalización</dt>
+                        <dd>{HAIR_COLORS[profile.customization.hairColor].name}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+                <div className="player-actions">
+                  {isSelected && <span className="selected-tag">Perfil en revisión</span>}
+                  <button
+                    className="button ghost small"
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(profile.id);
+                      setTab('progress');
+                    }}
+                  >
+                    Ver progreso
+                  </button>
+                  <button
+                    className="button ghost small"
+                    type="button"
+                    onClick={() => beginRename(profile)}
+                  >
+                    Editar nombre
+                  </button>
+                  <button
+                    className="button danger-ghost small"
+                    type="button"
+                    onClick={() => requestDeletePlayer(profile)}
+                  >
+                    Borrar
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="card callout">
+        <h3>¿Quieres cambiar el personaje?</h3>
+        <p>
+          Abre el juego con este perfil y visita el espejo de la escuela para ajustar peinado,
+          colores y accesorios. Los cambios se guardan solos.
+        </p>
+        <a className="button secondary small" href="./index.html">
+          Abrir el juego
+        </a>
+      </div>
+    </section>
+  );
+
+  const renderProgressTab = () => {
+    if (players.length === 0) {
+      return (
+        <section className="tab-panel">
+          <EmptyState icon="★" title="Aún no hay progreso">
+            Cuando se cree un perfil en el juego, aquí verás sus habilidades de lectura,
+            matemáticas e inglés.
+          </EmptyState>
+        </section>
+      );
+    }
+    if (!selectedProfile) {
+      return <LoadingCard label="Cargando jugador…" />;
+    }
+    return (
+      <section className="tab-panel">
+        <div className="section-heading">
+          <div>
+            <h2>Progreso de {selectedProfile.nickname}</h2>
+            <p>Habilidades practicadas y su nivel actual. Sin comparaciones entre jugadores.</p>
+          </div>
+          {renderPlayerSwitcher()}
+        </div>
+
+        <div className="stat-grid">
+          <StatCard label="Estrellas" value={`${selectedProfile.stars}`} note="Recompensas ganadas" />
+          <StatCard
+            label="Habilidades dominadas"
+            value={`${masteredCount} / ${progressViews.length || SKILLS.length}`}
+            note="Meta de aprendizaje"
+          />
+          <StatCard
+            label="Aciertos recientes"
+            value={attempts.length ? `${accuracy}%` : 'Sin datos'}
+            note={attempts.length ? `${attemptsCorrect} de ${attempts.length} intentos` : 'Aún sin actividad'}
+          />
+          <StatCard
+            label="Tiempo de juego"
+            value={formatPlaytime(selectedProfile.playSeconds)}
+            note="Acumulado en este perfil"
+          />
+        </div>
+
+        {dataLoading && !playerData ? (
+          <LoadingCard label="Cargando progreso…" />
+        ) : (
+          <div className="area-grid">
+            {groupedSkills.map(({ area, entries }) => (
+              <section className="card area-card" key={area}>
+                <header className={`area-header area-${area}`}>
+                  <h3>{AREA_LABELS[area]}</h3>
+                  <span>{entries.filter((entry) => entry.progress?.status === 'dominada').length} dominadas</span>
+                </header>
+                <div className="skill-list">
+                  {entries.map(({ skill, progress }) => {
+                    const status = progress?.status ?? 'descubrir';
+                    const mastery = Math.round((progress?.masteryScore ?? 0) * 100);
+                    const skillAttempts = progress?.attempts ?? 0;
+                    return (
+                      <div className="skill-row" key={skill.id}>
+                        <span className="skill-icon" aria-hidden="true">
+                          {skill.icon}
+                        </span>
+                        <div className="skill-info">
+                          <div className="skill-title">
+                            <strong>{skill.name}</strong>
+                            <span className={`pill ${STATUS_CLASS[status]}`}>
+                              {SKILL_STATUS_LABELS[status]}
+                            </span>
+                          </div>
+                          <p className="muted">{skill.description}</p>
+                          <div
+                            className="bar"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={mastery}
+                            aria-label={`Dominio de ${skill.name}`}
+                          >
+                            <span style={{ width: `${mastery}%` }} />
+                          </div>
+                          <div className="skill-meta">
+                            <span>Nivel {progress?.difficulty ?? 1} de 4</span>
+                            <span>
+                              {skillAttempts === 0
+                                ? 'Aún sin practicar'
+                                : `${skillAttempts} intento${skillAttempts === 1 ? '' : 's'}`}
+                            </span>
+                            <span>Repaso: {formatDate(progress?.nextReviewAt ?? null)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {entries.length === 0 && (
+                    <p className="muted">Esta área todavía no tiene habilidades registradas.</p>
+                  )}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
+
+        <div className="card callout">
+          <h3>Cómo leer esta información</h3>
+          <p>
+            “Por descubrir” significa que la habilidad aún no se practicó. “En práctica” indica que
+            se está aprendiendo. “Dominada” se alcanza con aciertos y repasos constantes. La
+            dificultad se adapta al ritmo de cada niño y nunca resta estrellas por un error.
+          </p>
+        </div>
+      </section>
+    );
+  };
+
+  const renderActivityTab = () => {
+    if (players.length === 0) {
+      return (
+        <section className="tab-panel">
+          <EmptyState icon="✓" title="Sin actividad todavía">
+            El historial aparece cuando el niño completa actividades en el juego.
+          </EmptyState>
+        </section>
+      );
+    }
+    if (!selectedProfile) {
+      return <LoadingCard label="Cargando actividad…" />;
+    }
+    return (
+      <section className="tab-panel">
+        <div className="section-heading">
+          <div>
+            <h2>Actividad de {selectedProfile.nickname}</h2>
+            <p>Misiones, insignias e intentos recientes. Todo se guarda en este dispositivo.</p>
+          </div>
+          {renderPlayerSwitcher()}
+        </div>
+
+        <div className="stat-grid">
+          <StatCard
+            label="Intentos recientes"
+            value={`${attempts.length}`}
+            note="Últimos 80 guardados"
+          />
+          <StatCard
+            label="Aciertos recientes"
+            value={attempts.length ? `${accuracy}%` : 'Sin datos'}
+            note="Sin penalizaciones por error"
+          />
+          <StatCard
+            label="Misiones completadas"
+            value={`${missions.filter((mission) => mission.status === 'completed').length} / ${missions.length || MISSIONS.length}`}
+            note="Retos de la escuela"
+          />
+          <StatCard
+            label="Insignias"
+            value={`${inventory.length}`}
+            note="Logros desbloqueados"
+          />
+        </div>
+
+        {dataLoading && !playerData ? (
+          <LoadingCard label="Cargando historial…" />
+        ) : (
+          <>
+            <div className="two-col">
+              <section className="card">
+                <div className="card-head">
+                  <h3>Misiones</h3>
+                  <span className="muted">Sin competencias</span>
+                </div>
+                <div className="mission-list">
+                  {missions.map((mission) => (
+                    <div className="mission-row" key={mission.definition.id}>
+                      <span className="mission-icon" aria-hidden="true">
+                        {mission.definition.icon}
+                      </span>
+                      <div className="mission-info">
+                        <div className="mission-title">
+                          <strong>{mission.definition.name}</strong>
+                          <span
+                            className={`pill ${mission.status === 'completed' ? 'status-mastered' : 'status-practice'}`}
+                          >
+                            {mission.status === 'completed' ? 'Completada' : 'En curso'}
+                          </span>
+                        </div>
+                        <p className="muted">{mission.definition.description}</p>
+                        <div className="bar mission-bar">
+                          <span
+                            style={{
+                              width: `${Math.min(100, Math.round((mission.progress / mission.target) * 100))}%`,
+                            }}
+                          />
+                        </div>
+                        <span className="skill-meta">
+                          {mission.progress} de {mission.target} pasos
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="card">
+                <div className="card-head">
+                  <h3>Insignias</h3>
+                  <span className="muted">{inventory.length} logradas</span>
+                </div>
+                {inventory.length === 0 ? (
+                  <p className="muted">
+                    Las insignias se ganan al completar misiones. Aparecerán aquí con su nombre y
+                    descripción.
+                  </p>
+                ) : (
+                  <ul className="badge-list">
+                    {inventory.map((entry) => {
+                      const item = ITEM_BY_ID[entry.itemId];
+                      return (
+                        <li key={entry.id}>
+                          <span className="badge-icon" aria-hidden="true">
+                            {item?.icon ?? '★'}
+                          </span>
+                          <div>
+                            <strong>{item?.name ?? entry.itemId}</strong>
+                            <p className="muted">
+                              {item?.description ?? `Desbloqueada el ${formatDate(entry.unlockedAt)}`}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            </div>
+
+            <section className="card">
+              <div className="card-head">
+                <h3>Historial reciente</h3>
+                <span className="muted">
+                  {attempts.length === 0
+                    ? 'Sin intentos guardados'
+                    : `Últimos ${attempts.length} intentos`}
+                </span>
+              </div>
+              {attempts.length === 0 ? (
+                <p className="muted">
+                  Cuando {selectedProfile.nickname} complete actividades, aquí verás el detalle de
+                  cada intento.
+                </p>
+              ) : (
+                <ul className="attempt-list">
+                  {attempts.map((attempt) => {
+                    const activity = ACTIVITY_BY_ID[attempt.activityId];
+                    const label = attempt.isEvaluation
+                      ? 'Evaluación inicial'
+                      : (activity?.name ?? 'Actividad');
+                    const seconds = Math.max(1, Math.round(attempt.durationMs / 1000));
+                    return (
+                      <li key={attempt.id ?? `${attempt.completedAt}-${attempt.activityId}`}>
+                        <span className={`area-dot area-${attempt.area}`} aria-hidden="true" />
+                        <div className="attempt-main">
+                          <strong>{label}</strong>
+                          <span className="attempt-sub">
+                            {AREA_LABELS[attempt.area]} · Nivel {attempt.difficulty} ·{' '}
+                            {formatDateTime(attempt.completedAt)}
+                          </span>
+                        </div>
+                        <div className="attempt-meta">
+                          <span className={attempt.correct ? 'result ok' : 'result retry'}>
+                            {attempt.correct ? 'Acierto' : 'Por practicar'}
+                          </span>
+                          {attempt.hintsUsed > 0 && (
+                            <span className="attempt-tag">{attempt.hintsUsed} pista{attempt.hintsUsed === 1 ? '' : 's'}</span>
+                          )}
+                          {attempt.isEvaluation && (
+                            <span className="attempt-tag evaluation">Evaluación</span>
+                          )}
+                          <span className="attempt-tag">{seconds} s</span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          </>
+        )}
+      </section>
+    );
+  };
+
+  const renderSettingsTab = () => (
+    <section className="tab-panel">
+      <div className="section-heading">
+        <div>
+          <h2>Ajustes y datos</h2>
+          <p>Sonido, seguridad y respaldos. Los cambios se guardan automáticamente.</p>
+        </div>
+      </div>
+
+      <div className="settings-grid">
+        <section className="card">
+          <h3>Sonido y voz</h3>
+          <p className="muted">Aplica al abrir o recargar el juego.</p>
+          <label className="range-row">
+            <span>
+              Volumen general <strong>{Math.round(settings.volume * 100)}%</strong>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(settings.volume * 100)}
+              onChange={(event) => handleVolume('volume', Number(event.target.value) / 100)}
+            />
+          </label>
+          <label className="range-row">
+            <span>
+              Música <strong>{Math.round(settings.musicVolume * 100)}%</strong>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(settings.musicVolume * 100)}
+              onChange={(event) => handleVolume('musicVolume', Number(event.target.value) / 100)}
+            />
+          </label>
+          <label className="switch-row">
+            <span>
+              <strong>Silenciar todo</strong>
+              <small>Desactiva efectos, música y voz.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={settings.muted}
+              onChange={(event) => handleToggle('muted', event.target.checked)}
+            />
+          </label>
+          <label className="switch-row">
+            <span>
+              <strong>Voz de las instrucciones</strong>
+              <small>Lee las indicaciones en español e inglés.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={settings.speechEnabled}
+              onChange={(event) => handleToggle('speechEnabled', event.target.checked)}
+            />
+          </label>
+        </section>
+
+        <section className="card">
+          <h3>Seguridad</h3>
+          <p className="muted">
+            El PIN protege este panel. Si lo cambias, los niños no podrán entrar sin el nuevo.
+          </p>
+          <form className="pin-change-form" onSubmit={(event) => void handleChangePin(event)}>
+            <label>
+              <span>PIN actual</span>
+              <input
+                type="password"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="off"
+                maxLength={8}
+                value={pinForm.current}
+                onChange={(event) =>
+                  setPinForm((previous) => ({
+                    ...previous,
+                    current: event.target.value.replace(/\D/g, '').slice(0, 8),
+                  }))
+                }
+              />
+            </label>
+            <div className="pin-pair">
+              <label>
+                <span>PIN nuevo</span>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
+                  maxLength={8}
+                  value={pinForm.next}
+                  onChange={(event) =>
+                    setPinForm((previous) => ({
+                      ...previous,
+                      next: event.target.value.replace(/\D/g, '').slice(0, 8),
+                    }))
+                  }
+                />
+              </label>
+              <label>
+                <span>Confirmar PIN nuevo</span>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
+                  maxLength={8}
+                  value={pinForm.confirmation}
+                  onChange={(event) =>
+                    setPinForm((previous) => ({
+                      ...previous,
+                      confirmation: event.target.value.replace(/\D/g, '').slice(0, 8),
+                    }))
+                  }
+                />
+              </label>
+            </div>
+            {pinStatus && (
+              <p className={`form-note ${pinStatus.kind}`} role="status">
+                {pinStatus.text}
+              </p>
+            )}
+            <button className="button secondary" type="submit" disabled={pinBusy}>
+              {pinBusy ? 'Guardando…' : 'Cambiar PIN'}
+            </button>
+          </form>
+        </section>
+
+        <section className="card">
+          <h3>Respaldo</h3>
+          <p className="muted">
+            Exporta todo el progreso, ajustes e insignias en un archivo. Sirve para cambiar de
+            navegador o guardar una copia.
+          </p>
+          <div className="button-row">
+            <button
+              className="button primary"
+              type="button"
+              onClick={() => void handleExport()}
+              disabled={backupBusy}
+            >
+              {backupBusy ? 'Preparando…' : 'Exportar respaldo'}
+            </button>
+            <button
+              className="button secondary"
+              type="button"
+              onClick={() => importInputRef.current?.click()}
+            >
+              Restaurar respaldo
+            </button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={(event) => void handleImportFile(event)}
+            />
+          </div>
+          <p className="fineprint">
+            Restaurar reemplaza los datos actuales. El PIN actual no se modifica.
+          </p>
+        </section>
+
+        <section className="card danger-card">
+          <h3>Borrar todos los datos</h3>
+          <p>
+            Elimina los dos perfiles, el progreso, las estrellas, las insignias, los ajustes y el
+            PIN. Esta acción no se puede deshacer.
+          </p>
+          <button className="button danger" type="button" onClick={requestClearAll}>
+            Borrar todos los datos
+          </button>
+        </section>
+      </div>
+
+      <div className="card callout">
+        <h3>Privacidad</h3>
+        <p>
+          Aventura Modelo no tiene anuncios, compras ni registros en línea. Los datos se guardan en
+          el almacenamiento local de este navegador y solo salen de él cuando tú exportas un
+          respaldo.
+        </p>
+      </div>
+    </section>
+  );
+
+  const renderUnlocked = () => (
+    <>
+      <div className="panel-intro">
+        <div>
+          <h2>Hola, familia</h2>
+          <p>
+            Este espacio es para adultos. Revisa el avance con calma y celebra los logros de cada
+            niño.
+          </p>
+        </div>
+        <span className="privacy-pill">100% local</span>
+      </div>
+
+      <nav className="tabs" aria-label="Secciones del panel">
+        {TABS.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            className={`tab${tab === entry.id ? ' active' : ''}`}
+            aria-current={tab === entry.id ? 'page' : undefined}
+            onClick={() => setTab(entry.id)}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </nav>
+
+      {tab === 'players' && renderPlayersTab()}
+      {tab === 'progress' && renderProgressTab()}
+      {tab === 'activity' && renderActivityTab()}
+      {tab === 'settings' && renderSettingsTab()}
+    </>
+  );
+
+  return (
+    <div className="parent-shell">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            AM
+          </span>
+          <div>
+            <h1>Aventura Modelo</h1>
+            <p>Panel de adultos</p>
+          </div>
+        </div>
+        <div className="topbar-actions">
+          <span className="privacy-pill">Sin anuncios</span>
+          <a className="button secondary small" href="./index.html">
+            Volver al juego
+          </a>
+          {auth === 'unlocked' && (
+            <button className="button secondary small" type="button" onClick={lockPanel}>
+              Bloquear
+            </button>
+          )}
+        </div>
+      </header>
+
+      {notice && (
+        <div className={`notice ${notice.kind}`} role="status">
+          <span>{notice.text}</span>
+          <button type="button" className="notice-close" onClick={() => setNotice(null)} aria-label="Cerrar aviso">
+            ×
+          </button>
+        </div>
+      )}
+
+      {auth === 'loading' && <LoadingCard label="Cargando el panel…" />}
+
+      {(auth === 'setup' || auth === 'locked') && (
+        <PinGate
+          key={auth}
+          mode={auth}
+          busy={authBusy}
+          error={authError}
+          onSubmit={auth === 'setup' ? handleSetup : handleUnlock}
+        />
+      )}
+
+      {auth === 'unlocked' && renderUnlocked()}
+
+      <footer className="footer">
+        <p>Aventura Modelo · Escuela Modelo de Mérida</p>
+        <p>Los datos se guardan solo en este navegador. Sin anuncios, sin compras, sin conexión.</p>
+      </footer>
+
+      {confirm && (
+        <div
+          className="dialog-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!confirmBusy) setConfirm(null);
+          }}
+        >
+          <div
+            className="dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="confirm-title">{confirm.title}</h2>
+            <p>{confirm.message}</p>
+            <div className="dialog-actions">
+              <button
+                className="button secondary"
+                type="button"
+                onClick={() => setConfirm(null)}
+                disabled={confirmBusy}
+              >
+                Cancelar
+              </button>
+              <button
+                className={`button ${confirm.danger ? 'danger' : 'primary'}`}
+                type="button"
+                onClick={() => void runConfirm()}
+                disabled={confirmBusy}
+              >
+                {confirmBusy ? 'Un momento…' : confirm.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

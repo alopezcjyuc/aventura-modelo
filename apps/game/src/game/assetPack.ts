@@ -1,0 +1,59 @@
+import Phaser from 'phaser';
+
+export interface AssetPackEntry {
+  id: string;
+  kind: string;
+  name?: string;
+  gameLocation?: string;
+  file?: string;
+}
+
+interface AssetPack {
+  schemaVersion?: number;
+  entries?: AssetPackEntry[];
+}
+
+// Sube este sufijo al reemplazar el paquete para que un service worker viejo no sirva el manifest anterior.
+const PACK_URL = (() => {
+  const url = new URL('assets/manifest.json', document.baseURI);
+  url.searchParams.set('v', '3');
+  return url.toString();
+})();
+let packPromise: Promise<AssetPack | null> | null = null;
+
+export function loadAssetPack(): Promise<AssetPack | null> {
+  if (!packPromise) {
+    packPromise = fetch(PACK_URL, { cache: 'no-store' })
+      .then((response) => (response.ok ? (response.json() as Promise<AssetPack>) : null))
+      .catch(() => null);
+  }
+  return packPromise;
+}
+
+export async function findPackEntry(id: string): Promise<AssetPackEntry | null> {
+  const pack = await loadAssetPack();
+  return pack?.entries?.find((entry) => entry.id === id) ?? null;
+}
+
+export async function findPackAudio(id: string): Promise<string | null> {
+  const entry = await findPackEntry(id);
+  if (!entry?.file?.startsWith('data:audio/')) return null;
+  return entry.file;
+}
+
+export async function addPackTexture(
+  scene: Phaser.Scene,
+  entry: AssetPackEntry,
+): Promise<string | null> {
+  const key = `pack-${entry.id}`;
+  if (scene.textures.exists(key)) return key;
+  if (!entry.file || !entry.file.startsWith('data:image/')) return null;
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const element = new Image();
+    element.onload = () => resolve(element);
+    element.onerror = () => reject(new Error(`No se pudo decodificar ${entry.id}`));
+    element.src = entry.file as string;
+  });
+  scene.textures.addImage(key, image);
+  return key;
+}
