@@ -7,7 +7,8 @@
       "interactives": 3,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "02-profiles",
@@ -16,7 +17,8 @@
       "interactives": 2,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "03-customize",
@@ -25,7 +27,8 @@
       "interactives": 17,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "04-evaluation",
@@ -34,7 +37,8 @@
       "interactives": 6,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "05-results",
@@ -43,7 +47,8 @@
       "interactives": 2,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "06-world",
@@ -52,7 +57,8 @@
       "interactives": 5,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "07-map",
@@ -61,7 +67,8 @@
       "interactives": 7,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "08-journal",
@@ -70,7 +77,8 @@
       "interactives": 7,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "09-menu",
@@ -79,7 +87,8 @@
       "interactives": 10,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "10-customize-edit",
@@ -88,7 +97,8 @@
       "interactives": 17,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     },
     {
       "label": "11-back-to-world",
@@ -97,7 +107,8 @@
       "interactives": 5,
       "outOfCanvas": [],
       "covered": [],
-      "textOverlaps": []
+      "textOverlaps": [],
+      "smallTargets": []
     }
   ],
   "nickname": {
