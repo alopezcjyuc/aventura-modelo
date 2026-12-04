@@ -118,6 +118,7 @@ Los **alumnos** solo pueden vestir:
 
 - **Parte de abajo**: short azul o falda short azul.
 - **Parte de arriba**: blusa azul, playera azul, blusa blanca o playera blanca.
+- **Moños y ligas del cabello**: solo azul o blanco, igual que el uniforme.
 - **No se permiten** otros colores, vestidos, suéteres ni prendas ajenas al
   uniforme.
 
@@ -129,6 +130,8 @@ Esta regla se hace cumplir en:
   `blanco` y `azul`.
 - `packages/game-data/src/visual.ts`: `SHIRT_COLORS` solo tiene blanco y azul;
   los alumnos usan `studentLook()`.
+- `apps/game/src/game/art/characters.ts`: el moño y las ligas toman el color
+  contrastante del uniforme (azul sobre blusa blanca, blanco sobre playera azul).
 - `packages/game-data/src/data.test.ts`: test que recorre personajes y alumnos.
 - `packages/asset-contracts/src/index.ts`: regla `vis-uniform` de la biblia de
   la Factory y plantilla de prompt de personaje.
@@ -140,17 +143,25 @@ Si un retrato o animación generada no cumple el uniforme, se regenera con la
 plantilla actualizada antes de publicarlo. Los perfiles guardados con colores
 antiguos se reparan a `azul` mediante `repairCustomization()`.
 
-El paquete actual ya se regeneró: `personaje-lua` (blusa blanca, cuello y moño
-azul, falda short azul), `personaje-teo` (playera y short azules) y
-`animacion-lua-caminar` (playera azul). El retrato de Lúa es el que aparece como
-mascota en la pantalla de título. `pnpm assets:uniform` reproduce el proceso de
-forma idempotente y deja vistas previas en `.verify-visual/`.
+El paquete actual ya se regeneró: `personaje-nina` (blusa blanca, cuello y moño
+azul, falda short azul), `personaje-nino` (playera y short azules) y
+`animacion-nina-caminar` (playera azul). El retrato de la niña es el que aparece
+como mascota en la pantalla de título. `pnpm assets:uniform` reproduce el
+proceso de forma idempotente y deja vistas previas en `.verify-visual/`.
+
+Los dos personajes base se llaman **Niña** y **Niño** de forma provisional:
+son marcadores genéricos que se personalizan (nombre, rostro y uniforme) cuando
+se generen los protagonistas definitivos. Los perfiles y respaldos guardados con
+los identificadores anteriores (`lua` y `teo`) se migran a `nina` y `nino` con
+`repairCharacterId()`.
 
 La Factory también quedó alineada: el simulador local dibuja a los alumnos con
 blusa o playera blanca/azul y short o falda short azul, así que cualquier
 regeneración futura nace cumpliendo la regla. Cada vez que se reemplaza
 `manifest.json` se sube el sufijo `v` de `PACK_URL` en
-`apps/game/src/game/assetPack.ts` para invalidar la caché del service worker.
+`apps/game/src/game/assetPack.ts` y la `VERSION` de
+`apps/game/public/sw.js`: el service worker precarga el paquete bajo su ruta
+canónica y responde sin conexión aunque el sufijo cambie.
 
 ## 7. Cómo usar los tokens
 
@@ -193,5 +204,5 @@ node scripts/verify-factory-characters.mjs
 la Factory y la decodificación de los PNG del paquete. Los scripts de
 verificación requieren el dev server (`pnpm dev` en 5173, `pnpm dev:factory` en
 5176) o el preview (`pnpm preview` en 4173); `verify-factory-characters.mjs` usa
-el simulador local para regenerar a Lúa, Teo y la hoja de caminar, y comprueba
-que no aparezcan amarillo ni verde en el torso.
+el simulador local para regenerar a la niña, el niño y la hoja de caminar, y
+comprueba que no aparezcan amarillo ni verde en el torso.

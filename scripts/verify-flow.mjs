@@ -130,7 +130,7 @@ await clickScene(480, 450, 1600);
 await gameShot('03-customize');
 console.log('after create:', await activeScenes());
 
-await game.locator('#nickname-input').fill('Lúa');
+await game.locator('#nickname-input').fill('Niña');
 await clickScene(480, 505, 2400);
 await gameShot('04-evaluation');
 console.log('after confirm:', await activeScenes());

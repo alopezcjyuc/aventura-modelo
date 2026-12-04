@@ -65,11 +65,11 @@ async function analyze(dataUrl) {
   }, dataUrl);
 }
 
-const lua = await generate('Lúa · sprite base', 'lua-factory.png');
-const teo = await generate('Teo · sprite base', 'teo-factory.png');
-const walk = await generate('Lúa · caminar', 'lua-walk-factory.png');
-console.log('lua', JSON.stringify(await analyze(lua)));
-console.log('teo', JSON.stringify(await analyze(teo)));
+const nina = await generate('Niña · sprite base', 'nina-factory.png');
+const nino = await generate('Niño · sprite base', 'nino-factory.png');
+const walk = await generate('Niña · caminar', 'nina-walk-factory.png');
+console.log('nina', JSON.stringify(await analyze(nina)));
+console.log('nino', JSON.stringify(await analyze(nino)));
 console.log('walk', JSON.stringify(await analyze(walk)));
 console.log('problems', JSON.stringify(problems));
 await browser.close();

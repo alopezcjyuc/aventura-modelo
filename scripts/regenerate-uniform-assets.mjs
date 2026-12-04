@@ -2,9 +2,9 @@
 // Uso: node scripts/regenerate-uniform-assets.mjs
 // Requiere Google Chrome y playwright-core (ya usados por los scripts de verificación).
 //
-// - Lúa: conserva el retrato base y lo viste con blusa blanca, cuello y moño azul,
+// - Niña: conserva el retrato base y lo viste con blusa blanca, cuello y moño azul,
 //   falda short azul, calcetines blancos y zapatos rojos.
-// - Teo: cambia la playera verde por playera azul y oscurece el short para separarlo.
+// - Niño: cambia la playera verde por playera azul y oscurece el short para separarlo.
 // - Caminar: cambia la playera amarilla por playera azul.
 // El script es idempotente: si un recurso ya cumple, lo deja intacto.
 import { chromium } from 'playwright-core';
@@ -90,7 +90,7 @@ async function render(dataUrl, mode) {
       const BLUE = { from: [21, 87, 159], to: [63, 143, 232] };
       const BLUE_DARK = { from: [13, 74, 143], to: [40, 112, 186] };
 
-      if (mode === 'lua-portrait') {
+      if (mode === 'nina-portrait') {
         recolor(
           (r, g, b, x, y) =>
             x >= 68 &&
@@ -227,13 +227,13 @@ async function render(dataUrl, mode) {
         ctx.beginPath();
         ctx.arc(126.9, 151.9, 1, 0, Math.PI * 2);
         ctx.fill();
-      } else if (mode === 'teo-shirt') {
+      } else if (mode === 'nino-shirt') {
         recolor(
           (r, g, b, x, y) =>
             x >= 82 && x <= 172 && y >= 138 && y <= 195 && g > r + 25 && g > b + 30 && g > 90,
           { ...BLUE, lumMin: 92, lumMax: 158 },
         );
-      } else if (mode === 'teo-shorts') {
+      } else if (mode === 'nino-shorts') {
         recolor(
           (r, g, b, x, y) =>
             x >= 90 && x <= 160 && y >= 194 && y <= 220 && b > r + 25 && b > 95,
@@ -332,28 +332,28 @@ async function apply(id, mode, previewName) {
 
 await fs.mkdir(PREVIEW_DIR, { recursive: true });
 
-const lua = manifest.entries.find((item) => item.id === 'personaje-lua');
-if (lua && !(await hasPixels(lua.file, BLUE_SKIRT))) {
-  await apply('personaje-lua', 'lua-portrait', 'lua-uniforme.png');
+const nina = manifest.entries.find((item) => item.id === 'personaje-nina');
+if (nina && !(await hasPixels(nina.file, BLUE_SKIRT))) {
+  await apply('personaje-nina', 'nina-portrait', 'nina-uniforme.png');
 } else {
-  console.log('personaje-lua: ya cumple el uniforme, sin cambios.');
+  console.log('personaje-nina: ya cumple el uniforme, sin cambios.');
 }
 
-const teo = manifest.entries.find((item) => item.id === 'personaje-teo');
-if (teo) {
-  if (await hasPixels(teo.file, GREEN_SHIRT)) {
-    await apply('personaje-teo', 'teo-shirt', 'teo-uniforme.png');
+const nino = manifest.entries.find((item) => item.id === 'personaje-nino');
+if (nino) {
+  if (await hasPixels(nino.file, GREEN_SHIRT)) {
+    await apply('personaje-nino', 'nino-shirt', 'nino-uniforme.png');
   }
-  if (!(await hasPixels(teo.file, DARK_SHORTS))) {
-    await apply('personaje-teo', 'teo-shorts', 'teo-uniforme.png');
+  if (!(await hasPixels(nino.file, DARK_SHORTS))) {
+    await apply('personaje-nino', 'nino-shorts', 'nino-uniforme.png');
   }
 }
 
-const walk = manifest.entries.find((item) => item.id === 'animacion-lua-caminar');
+const walk = manifest.entries.find((item) => item.id === 'animacion-nina-caminar');
 if (walk && (await hasPixels(walk.file, YELLOW_SHIRT))) {
-  await apply('animacion-lua-caminar', 'walk-shirt', 'lua-walk-uniforme.png');
+  await apply('animacion-nina-caminar', 'walk-shirt', 'nina-walk-uniforme.png');
 } else {
-  console.log('animacion-lua-caminar: ya cumple el uniforme, sin cambios.');
+  console.log('animacion-nina-caminar: ya cumple el uniforme, sin cambios.');
 }
 
 if (updated.length > 0) {
