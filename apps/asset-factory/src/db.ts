@@ -36,7 +36,46 @@ class FactoryDatabase extends Dexie {
 
 export const db = new FactoryDatabase();
 
+// Los recursos de ejemplo se llamaban 'lua' y 'teo'; ahora son genéricos.
+const LEGACY_ASSET_IDS: Record<string, string> = {
+  'personaje-lua': 'personaje-nina',
+  'personaje-teo': 'personaje-nino',
+  'animacion-lua-caminar': 'animacion-nina-caminar',
+  'animacion-teo-caminar': 'animacion-nino-caminar',
+};
+
+async function migrateLegacyAssets(): Promise<void> {
+  for (const [legacyId, nextId] of Object.entries(LEGACY_ASSET_IDS)) {
+    const legacy = await db.assets.get(legacyId);
+    if (!legacy) continue;
+    const existing = await db.assets.get(nextId);
+    if (existing) {
+      await db.assets.delete(legacyId);
+    } else {
+      const seed = SEED_ASSETS.find((asset) => asset.id === nextId);
+      await db.assets.delete(legacyId);
+      await db.assets.put({
+        ...legacy,
+        id: nextId,
+        name: seed?.name ?? legacy.name,
+        description: seed?.description ?? legacy.description,
+        gameLocation: seed?.gameLocation ?? legacy.gameLocation,
+      });
+      await db.jobs.where('assetId').equals(legacyId).modify((job) => {
+        job.assetId = nextId;
+      });
+      const report = await db.reports.get(legacyId);
+      if (report) {
+        await db.reports.delete(legacyId);
+        await db.reports.put({ ...report, assetId: nextId });
+      }
+    }
+    await db.removals.delete(legacyId);
+  }
+}
+
 export async function ensureSeeded(): Promise<void> {
+  await migrateLegacyAssets();
   const removed = new Set((await db.removals.toCollection().primaryKeys()) as string[]);
   const seeds = SEED_ASSETS.filter((asset) => !removed.has(asset.id));
   const current = await db.assets.bulkGet(seeds.map((asset) => asset.id));

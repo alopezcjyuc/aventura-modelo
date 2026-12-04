@@ -43,37 +43,37 @@ function seed(input: SeedInput): AssetRecord {
 
 export const SEED_ASSETS: AssetRecord[] = [
   seed({
-    id: 'personaje-lua',
-    name: 'Lúa · sprite base',
+    id: 'personaje-nina',
+    name: 'Niña · sprite base',
     kind: 'personaje',
     description:
-      'Niña curiosa y valiente de 5 años, coleta castaña, blusa blanca con falda azul y moño. Sprite base para reposo.',
-    gameLocation: 'assets/characters/lua/idle.png',
+      'Niña curiosa y valiente de 5 años, coleta castaña, blusa blanca con falda azul y moño azul. Sprite base para reposo.',
+    gameLocation: 'assets/characters/nina/idle.png',
   }),
   seed({
-    id: 'animacion-lua-caminar',
-    name: 'Lúa · caminar',
+    id: 'animacion-nina-caminar',
+    name: 'Niña · caminar',
     kind: 'animacion',
     description:
-      'Hoja de animación de Lúa caminando en cuatro direcciones. Conserva proporciones, ropa, moño y paleta aprobada.',
-    gameLocation: 'assets/characters/lua/walk.png',
+      'Hoja de animación de la niña caminando en cuatro direcciones. Conserva proporciones, ropa, moño y paleta aprobada.',
+    gameLocation: 'assets/characters/nina/walk.png',
     spec: { frames: 24 },
   }),
   seed({
-    id: 'personaje-teo',
-    name: 'Teo · sprite base',
+    id: 'personaje-nino',
+    name: 'Niño · sprite base',
     kind: 'personaje',
     description:
       'Niño alegre y explorador, cabello negro, playera azul, short azul y gorra. Sprite base para reposo.',
-    gameLocation: 'assets/characters/teo/idle.png',
+    gameLocation: 'assets/characters/nino/idle.png',
   }),
   seed({
-    id: 'animacion-teo-caminar',
-    name: 'Teo · caminar',
+    id: 'animacion-nino-caminar',
+    name: 'Niño · caminar',
     kind: 'animacion',
     description:
-      'Hoja de animación de Teo caminando en cuatro direcciones con gorra y paleta aprobada.',
-    gameLocation: 'assets/characters/teo/walk.png',
+      'Hoja de animación del niño caminando en cuatro direcciones con gorra y paleta aprobada.',
+    gameLocation: 'assets/characters/nino/walk.png',
     spec: { frames: 24 },
   }),
   seed({

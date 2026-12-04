@@ -54,13 +54,12 @@ function numberFor(asset: AssetRecord, min: number, max: number): number {
 }
 
 function characterContent(asset: AssetRecord): string {
-  const palette = paletteFor(asset);
-  // El uniforme solo admite azul o blanco: Lúa viste blusa blanca y Teo playera azul.
-  const isTeo = asset.id.includes('teo');
-  const hair = isTeo ? '#2b2323' : '#6b4226';
-  const shirt = isTeo ? '#1d6fd1' : '#ffffff';
-  const collar = isTeo ? '#ffffff' : '#1d6fd1';
-  const bottom = isTeo
+  // El uniforme solo admite azul o blanco: la niña viste blusa blanca y el niño playera azul.
+  const isBoy = asset.id.includes('nino');
+  const hair = isBoy ? '#2b2323' : '#6b4226';
+  const shirt = isBoy ? '#1d6fd1' : '#ffffff';
+  const collar = isBoy ? '#ffffff' : '#1d6fd1';
+  const bottom = isBoy
     ? `
       <rect x="98" y="182" width="30" height="34" rx="10" fill="#1d6fd1"/>
       <rect x="132" y="182" width="30" height="34" rx="10" fill="#1d6fd1"/>
@@ -69,7 +68,7 @@ function characterContent(asset: AssetRecord): string {
     : `
       <path d="M94 180h68l12 30q-46 10-92 0Z" fill="#1d6fd1"/>
       <path d="M94 180h68l3 8q-37 6-74 0Z" fill="#15579f"/>`;
-  const bow = isTeo
+  const bow = isBoy
     ? ''
     : `
       <path d="M128 154q-12-8-14 0 2 8 14 0Z" fill="${collar}"/>
@@ -85,7 +84,7 @@ function characterContent(asset: AssetRecord): string {
     <rect x="128" y="228" width="30" height="12" rx="6" fill="#e05b5b"/>
     ${bottom}
     <rect x="82" y="132" width="92" height="64" rx="30" fill="${shirt}"/>
-    <rect x="82" y="132" width="92" height="64" rx="30" fill="none" stroke="${isTeo ? '#15579f' : '#dbeafc'}" stroke-width="4"/>
+    <rect x="82" y="132" width="92" height="64" rx="30" fill="none" stroke="${isBoy ? '#15579f' : '#dbeafc'}" stroke-width="4"/>
     <circle cx="86" cy="158" r="16" fill="${shirt}"/>
     <circle cx="170" cy="158" r="16" fill="${shirt}"/>
     <path d="M108 134q20-8 40 0l2 8q-12 2-18 10l-4 4-4-4q-6-8-18-10Z" fill="${collar}"/>
@@ -97,7 +96,7 @@ function characterContent(asset: AssetRecord): string {
     <path d="M112 116q16 12 32 0" stroke="#8b5736" stroke-width="4" fill="none" stroke-linecap="round"/>
     <circle cx="92" cy="108" r="7" fill="#f5a3a3" opacity="0.55"/>
     <circle cx="164" cy="108" r="7" fill="#f5a3a3" opacity="0.55"/>
-    ${isTeo ? '' : `<circle cx="170" cy="62" r="12" fill="${palette.accent}"/>`}
+    ${isBoy ? '' : `<circle cx="170" cy="62" r="12" fill="${collar}"/>`}
   `;
 }
 
