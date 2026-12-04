@@ -1,6 +1,10 @@
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CORE_CACHE = `aventura-core-${VERSION}`;
 const RUNTIME_CACHE = `aventura-runtime-${VERSION}`;
+// El paquete de assets se pide con `?v=<n>`; se guarda bajo su ruta canónica para
+// que la copia precargada sirva sin conexión aunque el sufijo cambie.
+const PACK_PATH = './assets/manifest.json';
+const PACK_URL = new URL(PACK_PATH, self.location.href).href;
 const CORE_ASSETS = [
   './index.html',
   './parent.html',
@@ -10,6 +14,7 @@ const CORE_ASSETS = [
   './icons/icon-512.png',
   './fonts/fredoka-latin.woff2',
   './fonts/nunito-latin.woff2',
+  PACK_PATH,
 ];
 
 async function precache() {
@@ -107,13 +112,13 @@ async function assetResponse(request) {
 async function freshAssetResponse(request) {
   try {
     const response = await fetch(request, { cache: 'no-store' });
-    if (response.ok && response.type === 'basic') {
-      const cache = await caches.open(RUNTIME_CACHE);
-      await cache.put(request, response.clone());
+    if (response.ok) {
+      const cache = await caches.open(CORE_CACHE);
+      await cache.put(PACK_URL, response.clone());
     }
     return response;
   } catch {
-    const cached = await caches.match(request, { ignoreVary: true });
+    const cached = await caches.match(PACK_URL, { ignoreSearch: true });
     return cached ?? new Response('', { status: 504 });
   }
 }
