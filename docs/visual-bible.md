@@ -103,14 +103,30 @@ Las fuentes son self-hosted (`apps/game/public/fonts/`) con licencia OFL.
 
 ## 5. Componentes
 
-- **Botón**: relleno de acción (`blue`), texto blanco, radio de píldora,
-  sombra inferior de 4 px y hover con blanco al 12 %.
-- **Panel**: relleno `cream`, radio `panel`, sombra `shadow` al 18 %.
-- **Diálogo**: panel crema, insignia `gold`, nombre en `ink`, cuerpo en
-  `inkBody`, botón Continuar azul.
-- **Modal**: fondo `shadow` al 55 %, panel crema, botón de cierre circular
-  blanco arriba a la derecha.
-- **Toast**: fondo `navy` al 92 %, borde `yellow`, texto `cream`.
+Todo el juego usa el kit de `apps/game/src/game/ui.ts`; no se dibujan botones ni
+paneles a mano en las escenas.
+
+- **Botón** (`uiButton`): relleno de acción (`blue`), texto blanco, radio de
+  píldora, sombra inferior de 4 px y hover con blanco al 12 %. Acepta
+  `iconTexture` + `iconSize` para iconos SVG (nunca emoji en la interfaz).
+- **Botón de icono** (`uiIconButton`): círculo blanco con borde `gold` para el
+  HUD (sonido, mapa, diario, menú).
+- **Píldora** (`uiPill`): icono + texto para contadores (estrellas).
+- **Panel** (`addPanel`): relleno `cream`, radio `panel`, sombra `shadow` al 18 %.
+- **Diálogo** (`DialogueBox`): panel crema, insignia `gold`, nombre en `ink`,
+  cuerpo en `inkBody`, botón Continuar azul. El texto se encoge si no cabe.
+- **Modal** (`Modal`): fondo `shadow` al 55 %, panel crema, botón de cierre
+  circular blanco arriba a la derecha.
+- **Toast** (`Toast`): fondo `navy` al 92 %, borde `yellow`, texto `cream`; se
+  oculta al abrir un modal.
+- **Texto que se ajusta** (`addText` con `maxHeight`, `fitTextHeight`,
+  `fitFontSize`): reduce la letra hasta que el texto cabe en su espacio, para
+  que nunca tape un botón ni se salga de una tarjeta.
+- **Iconos**: `apps/game/public/icons/ui/*.svg`, cargados en `BootScene`. Los
+  hay en tinta (`#16334f`), blancos para fondos de color y la estrella dorada.
+
+El campo de nombre es HTML (`.nickname-panel`) y se ancla a la esquina inferior
+izquierda para no tapar el título ni los controles del lienzo.
 
 ## 6. Uniforme escolar (regla obligatoria)
 
@@ -195,14 +211,21 @@ pnpm test
 pnpm build
 node scripts/visual-check.mjs
 node scripts/verify-flow.mjs
+node scripts/verify-layout.mjs
 node scripts/verify-offline.mjs
 node scripts/verify-factory.mjs
 node scripts/verify-factory-characters.mjs
 ```
 
 `pnpm test` incluye la sincronía de tokens, la regla de uniforme, la biblia de
-la Factory y la decodificación de los PNG del paquete. Los scripts de
-verificación requieren el dev server (`pnpm dev` en 5173, `pnpm dev:factory` en
-5176) o el preview (`pnpm preview` en 4173); `verify-factory-characters.mjs` usa
-el simulador local para regenerar a la niña, el niño y la hoja de caminar, y
-comprueba que no aparezcan amarillo ni verde en el torso.
+la Factory, la decodificación de los PNG del paquete y el ajuste de tipografía
+(`apps/game/src/game/text-fit.test.ts`). Los scripts de verificación requieren el
+dev server (`pnpm dev` en 5173, `pnpm dev:factory` en 5176) o el preview
+(`pnpm preview` en 4173); `verify-factory-characters.mjs` usa el simulador local
+para regenerar a la niña, el niño y la hoja de caminar, y comprueba que no
+aparezcan amarillo ni verde en el torso.
+
+`verify-layout.mjs` recorre título, perfiles, personalización, actividad,
+resultados, mundo y sus modales, y falla si un texto se sale del lienzo de
+960×540, si un botón o panel lo tapa, o si dos textos se enciman. Acepta
+`LAYOUT_VIEWPORT=740x420` para repetir la revisión en una pantalla pequeña.
