@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   CharacterIdSchema,
+  DEFAULT_SETTINGS,
   PlayerProfileSchema,
+  SettingsSchema,
   repairCharacterId,
   repairCustomization,
 } from './index';
@@ -22,6 +24,18 @@ describe('identidad de los personajes base', () => {
     expect(repairCharacterId(undefined)).toBe('nina');
     expect(repairCharacterId('otro')).toBe('nina');
     expect(repairCharacterId(42)).toBe('nina');
+  });
+
+  it('activa la voz temporal del navegador y tolera ajustes antiguos', () => {
+    const legacy = SettingsSchema.parse({
+      id: 'global',
+      volume: 0.8,
+      musicVolume: 0.2,
+      muted: false,
+      speechEnabled: true,
+    });
+    expect(legacy.browserVoiceFallback).toBe(true);
+    expect(DEFAULT_SETTINGS.browserVoiceFallback).toBe(true);
   });
 
   it('valida un perfil migrado sin perder la personalización', () => {

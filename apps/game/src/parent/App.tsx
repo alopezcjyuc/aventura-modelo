@@ -574,8 +574,11 @@ export function App() {
     }, 250);
   };
 
-  const handleToggle = (key: 'muted' | 'speechEnabled', value: boolean) => {
-    const patch = key === 'muted' ? { muted: value } : { speechEnabled: value };
+  const handleToggle = (
+    key: 'muted' | 'speechEnabled' | 'browserVoiceFallback',
+    value: boolean,
+  ) => {
+    const patch = { [key]: value };
     setSettings((previous) => ({ ...previous, ...patch }));
     void updateSettings(patch).catch((error) => {
       setNotice({ kind: 'error', text: errorMessage(error) });
@@ -1186,6 +1189,19 @@ export function App() {
               type="checkbox"
               checked={settings.speechEnabled}
               onChange={(event) => handleToggle('speechEnabled', event.target.checked)}
+            />
+          </label>
+          <label className="switch-row">
+            <span>
+              <strong>Voz temporal del navegador</strong>
+              <small>
+                Solo si no hay audio grabado. Apágala cuando termines de generar todos los audios.
+              </small>
+            </span>
+            <input
+              type="checkbox"
+              checked={settings.browserVoiceFallback}
+              onChange={(event) => handleToggle('browserVoiceFallback', event.target.checked)}
             />
           </label>
         </section>

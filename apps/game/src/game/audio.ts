@@ -9,6 +9,7 @@ class AudioService {
   private musicVolume = 0.2;
   private muted = false;
   private speechEnabled = true;
+  private browserVoiceFallback = true;
   private musicTimer: ReturnType<typeof setInterval> | null = null;
   private musicIndex = 0;
   private clip: HTMLAudioElement | null = null;
@@ -20,6 +21,7 @@ class AudioService {
     this.musicVolume = settings.musicVolume;
     this.muted = settings.muted;
     this.speechEnabled = settings.speechEnabled;
+    this.browserVoiceFallback = settings.browserVoiceFallback;
     if (this.muted) {
       this.stopMusic();
       this.cancelSpeech();
@@ -152,6 +154,39 @@ class AudioService {
   private cancelSpeech(): void {
     this.voiceToken += 1;
     this.stopClip();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Algunos navegadores no permiten cancelar si nunca se habló.
+      }
+    }
+  }
+
+  /**
+   * Voz temporal del navegador para frases que aún no tienen clip grabado.
+   * Se desactiva desde el panel de adultos en cuanto estén todos los audios.
+   */
+  private speakWithBrowser(text: string, lang: 'es-MX' | 'en-US'): boolean {
+    if (this.muted || !this.speechEnabled || !this.browserVoiceFallback) return false;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+    if (!text.trim()) return false;
+    try {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang;
+      utterance.rate = 0.92;
+      utterance.pitch = 1.05;
+      utterance.volume = Math.max(0, Math.min(1, this.volume));
+      const prefix = lang.slice(0, 2).toLowerCase();
+      const voice = window.speechSynthesis
+        .getVoices()
+        .find((candidate) => candidate.lang.toLowerCase().startsWith(prefix));
+      if (voice) utterance.voice = voice;
+      window.speechSynthesis.speak(utterance);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private playClip(url: string): Promise<boolean> {
@@ -206,7 +241,9 @@ class AudioService {
     void (async () => {
       const played = await this.playManifestClip(id);
       if (token !== this.voiceToken || played) return;
-      await this.playTextClip(text);
+      const byText = await this.playTextClip(text);
+      if (token !== this.voiceToken || byText) return;
+      this.speakWithBrowser(text, lang);
     })();
   }
 
@@ -220,7 +257,9 @@ class AudioService {
     void (async () => {
       await this.playManifestClip(id);
       if (token !== this.voiceToken || this.muted || !this.speechEnabled) return;
-      await this.playTextClip(text);
+      const byText = await this.playTextClip(text);
+      if (token !== this.voiceToken || byText) return;
+      this.speakWithBrowser(text, lang);
     })();
   }
 
@@ -245,16 +284,17 @@ class AudioService {
         const fallback = await this.playManifestClip(id);
         if (token !== this.voiceToken || fallback) return;
       }
+      this.speakWithBrowser(text, lang);
     })();
   }
 
   speak(text: string, lang: 'es-MX' | 'en-US' = 'es-MX'): void {
-    void lang;
     this.cancelSpeech();
     const token = this.voiceToken;
     void (async () => {
-      await this.playTextClip(text);
-      if (token !== this.voiceToken) return;
+      const played = await this.playTextClip(text);
+      if (token !== this.voiceToken || played) return;
+      this.speakWithBrowser(text, lang);
     })();
   }
 

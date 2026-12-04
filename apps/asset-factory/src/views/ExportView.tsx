@@ -154,7 +154,7 @@ export default function ExportView() {
           <ol className="steps-inline">
             <li><span>1</span>Guarda el JSON descargado como <code>apps/game/public/assets/manifest.json</code>.</li>
             <li><span>2</span>El juego lo lee al iniciar, decodifica los data URLs y reproduce los WAV grabados. Cada audio incluye su campo <code>text</code> para que el juego encuentre el clip exacto de preguntas, diálogos e instrucciones.</li>
-            <li><span>3</span>Si una frase aún no tiene clip aprobado, el juego usa el audio de instrucción de la actividad o se queda en silencio: nunca recurre a la voz del navegador.</li>
+            <li><span>3</span>Si una frase aún no tiene clip aprobado, el juego usa el audio de instrucción de la actividad y, como último recurso temporal, la voz del navegador. Puedes apagarla en «Ajustes y datos» cuando termines de generar todos los audios.</li>
             <li><span>4</span>Para tener un WAV o PNG suelto en la ruta <code>gameLocation</code>, descárgalo desde la columna «Archivo» o desde el catálogo.</li>
             <li><span>5</span>El sprite <code>personaje-nina</code> aprobado aparece como mascota de la portada; los personajes jugables siguen dibujándose por código para conservar colores y animaciones.</li>
           </ol>

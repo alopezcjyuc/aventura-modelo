@@ -3,6 +3,7 @@ import '@aventura/design-tokens/tokens.css';
 import './fonts.css';
 import './styles.css';
 import { BootScene } from './game/scenes/BootScene';
+import { audio as audioModule } from './game/audio';
 import { TitleScene } from './game/scenes/TitleScene';
 import { ProfileScene } from './game/scenes/ProfileScene';
 import { CustomizeScene } from './game/scenes/CustomizeScene';
@@ -42,6 +43,8 @@ function startGame(): void {
 
   if (import.meta.env.DEV) {
     (window as unknown as { __aventuraGame?: Phaser.Game }).__aventuraGame = game;
+    (window as unknown as { __aventuraAudioService?: typeof audioModule }).__aventuraAudioService =
+      audioModule;
   }
 }
 
