@@ -50,7 +50,7 @@ export class CustomizeScene extends Phaser.Scene {
   private returnToProfiles = false;
   private returnZone: ZoneId = 'exterior';
   private returnSpawn: { x: number; y: number } = { x: 12.5, y: 12.5 };
-  private characterId: CharacterId = 'lua';
+  private characterId: CharacterId = 'nina';
   private customization!: Customization;
   private preview!: Phaser.GameObjects.Image;
   private previewName!: Phaser.GameObjects.Text;
@@ -58,7 +58,7 @@ export class CustomizeScene extends Phaser.Scene {
   private characterCards!: Phaser.GameObjects.Container;
   private characterPanels: Phaser.GameObjects.Graphics[] = [];
   private nameInput: ReturnType<typeof createNameInput> | null = null;
-  private lastDefaultName = 'Lúa';
+  private lastDefaultName = 'Niña';
   private saving = false;
   private confirmButton!: ReturnType<typeof uiButton>;
 
@@ -84,9 +84,9 @@ export class CustomizeScene extends Phaser.Scene {
       this.lastDefaultName = profile.nickname;
     } else {
       this.editing = false;
-      this.characterId = 'lua';
-      this.customization = { ...characterById('lua').defaultCustomization };
-      this.lastDefaultName = 'Lúa';
+      this.characterId = 'nina';
+      this.customization = { ...characterById('nina').defaultCustomization };
+      this.lastDefaultName = 'Niña';
     }
 
     this.cameras.main.fadeIn(220, 13, 36, 64);

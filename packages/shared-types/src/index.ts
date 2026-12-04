@@ -52,8 +52,21 @@ export type SkinTone = z.infer<typeof SkinToneSchema>;
 export const AccessorySchema = z.enum(['ninguno', 'gorra', 'lentes', 'mono', 'corona']);
 export type Accessory = z.infer<typeof AccessorySchema>;
 
-export const CharacterIdSchema = z.enum(['lua', 'teo']);
+export const CharacterIdSchema = z.enum(['nina', 'nino']);
 export type CharacterId = z.infer<typeof CharacterIdSchema>;
+
+// Los perfiles y respaldos anteriores guardaban los nombres de los personajes de
+// ejemplo ('lua' y 'teo'). Ahora los personajes base son genéricos y se
+// personalizan al generar a los protagonistas.
+const LEGACY_CHARACTER_IDS: Record<string, CharacterId> = { lua: 'nina', teo: 'nino' };
+
+export function repairCharacterId(raw: unknown): CharacterId {
+  if (typeof raw === 'string' && Object.prototype.hasOwnProperty.call(LEGACY_CHARACTER_IDS, raw)) {
+    return LEGACY_CHARACTER_IDS[raw]!;
+  }
+  const parsed = CharacterIdSchema.safeParse(raw);
+  return parsed.success ? parsed.data : 'nina';
+}
 
 export const CustomizationSchema = z.object({
   hairStyle: HairStyleSchema,

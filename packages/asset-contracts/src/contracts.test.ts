@@ -20,10 +20,10 @@ import type { AssetJob, AssetRecord } from './index';
 
 const baseAsset: AssetRecord = {
   id: 'test-personaje',
-  name: 'Lúa base',
+  name: 'Niña base',
   kind: 'personaje',
   media: 'imagen',
-  description: 'Sprite base de Lúa',
+  description: 'Sprite base de la niña',
   spec: DEFAULT_SPECS.personaje,
   state: 'pendiente',
   provider: null,
@@ -36,7 +36,7 @@ const baseAsset: AssetRecord = {
   provenance: 'Escuela Modelo de Mérida',
   fileOriginal: null,
   fileProcessed: null,
-  gameLocation: 'assets/characters/lua/idle.png',
+  gameLocation: 'assets/characters/nina/idle.png',
   notes: '',
   versions: [],
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -73,7 +73,7 @@ function job(overrides: Partial<AssetJob>): AssetJob {
   return {
     id: 'job-1',
     assetId: 'test-personaje',
-    assetName: 'Lúa base',
+    assetName: 'Niña base',
     provider: 'simulado-visual',
     model: 'local-svg-v1',
     media: 'imagen',
@@ -125,7 +125,7 @@ describe('catálogo y estados', () => {
 describe('prompts', () => {
   it('genera un prompt con los datos del recurso', () => {
     const prompt = promptForAsset(baseAsset);
-    expect(prompt).toContain('Lúa base');
+    expect(prompt).toContain('Niña base');
     expect(prompt).toContain('Personaje infantil');
     expect(prompt).toContain('fondo transparente');
   });
@@ -195,7 +195,7 @@ describe('exportación y costos', () => {
     const pending: AssetRecord = { ...baseAsset, id: 'pending' };
     const manifest = buildManifest([approved, pending], '2026-01-01T00:00:00.000Z');
     expect(manifest.totals.assets).toBe(1);
-    expect(manifest.entries[0]?.gameLocation).toBe('assets/characters/lua/idle.png');
+    expect(manifest.entries[0]?.gameLocation).toBe('assets/characters/nina/idle.png');
     expect(AssetPackageManifestSchema.safeParse(manifest).success).toBe(true);
     expect(checksum('abc')).toBe(checksum('abc'));
     expect(checksum('abc')).not.toBe(checksum('abd'));

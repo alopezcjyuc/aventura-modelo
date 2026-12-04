@@ -70,8 +70,8 @@ export interface CharacterDefinition {
 
 export const CHARACTERS: CharacterDefinition[] = [
   {
-    id: 'lua',
-    name: 'Lúa',
+    id: 'nina',
+    name: 'Niña',
     tagline: 'Curiosa y valiente',
     defaultCustomization: {
       hairStyle: 'coleta',
@@ -84,8 +84,8 @@ export const CHARACTERS: CharacterDefinition[] = [
     },
   },
   {
-    id: 'teo',
-    name: 'Teo',
+    id: 'nino',
+    name: 'Niño',
     tagline: 'Alegre explorador',
     defaultCustomization: {
       hairStyle: 'corto',

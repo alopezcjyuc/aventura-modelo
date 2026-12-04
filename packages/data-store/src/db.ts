@@ -16,6 +16,7 @@ import {
   DEFAULT_SETTINGS,
   PlayerProfileSchema,
   SettingsSchema,
+  repairCharacterId,
   repairCustomization,
 } from '@aventura/shared-types';
 import {
@@ -82,7 +83,11 @@ export async function updateSettings(patch: Partial<Omit<Settings, 'id'>>): Prom
 }
 
 function repairProfile(profile: PlayerProfile): PlayerProfile {
-  return { ...profile, customization: repairCustomization(profile.customization) };
+  return {
+    ...profile,
+    characterId: repairCharacterId(profile.characterId),
+    customization: repairCustomization(profile.customization),
+  };
 }
 
 export async function listProfiles(): Promise<PlayerProfile[]> {

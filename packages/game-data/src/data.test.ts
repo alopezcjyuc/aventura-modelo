@@ -95,6 +95,11 @@ describe('mapas', () => {
       expect(['falda', 'short']).toContain(student.look.customization.bottomStyle);
     }
   });
+
+  it('usa personajes base genéricos hasta generar a los protagonistas', () => {
+    expect(CHARACTERS.map((character) => character.id)).toEqual(['nina', 'nino']);
+    expect(CHARACTERS.map((character) => character.name)).toEqual(['Niña', 'Niño']);
+  });
 });
 
 describe('contenido', () => {

@@ -117,7 +117,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private async buildPackMascot(): Promise<void> {
-    const entry = await findPackEntry('personaje-lua');
+    const entry = await findPackEntry('personaje-nina');
     if (!entry) return;
     let key: string | null = null;
     try {

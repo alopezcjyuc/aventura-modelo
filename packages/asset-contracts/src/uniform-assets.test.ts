@@ -143,9 +143,9 @@ function asset(id: string): Entry {
 
 describe('uniforme escolar en el paquete de assets', () => {
   it.each([
-    ['personaje-lua', 'Lúa'],
-    ['personaje-teo', 'Teo'],
-    ['animacion-lua-caminar', 'la animación de Lúa'],
+    ['personaje-nina', 'la niña'],
+    ['personaje-nino', 'el niño'],
+    ['animacion-nina-caminar', 'la animación de la niña'],
   ])('%s no usa amarillo ni verde en el torso', (id) => {
     const entry = asset(id);
     const image = decodePng(entry.file!);
@@ -156,14 +156,14 @@ describe('uniforme escolar en el paquete de assets', () => {
     expect(torso.filter(isGreen)).toHaveLength(0);
   });
 
-  it('Lúa viste falda o short azul', () => {
-    const image = decodePng(asset('personaje-lua').file!);
+  it('la niña viste falda o short azul', () => {
+    const image = decodePng(asset('personaje-nina').file!);
     const skirt = pixelsIn(image, [82, 198, 176, 212]);
     expect(skirt.filter(isBlue).length / skirt.length).toBeGreaterThan(0.5);
   });
 
-  it('Teo viste playera y short azul', () => {
-    const image = decodePng(asset('personaje-teo').file!);
+  it('el niño viste playera y short azul', () => {
+    const image = decodePng(asset('personaje-nino').file!);
     const shirt = pixelsIn(image, [92, 150, 166, 190]);
     const shorts = pixelsIn(image, [98, 198, 160, 216]);
     expect(shirt.filter(isBlue).length / shirt.length).toBeGreaterThan(0.5);
@@ -171,7 +171,7 @@ describe('uniforme escolar en el paquete de assets', () => {
   });
 
   it('mantiene checksums y versiones válidas', () => {
-    for (const id of ['personaje-lua', 'personaje-teo', 'animacion-lua-caminar']) {
+    for (const id of ['personaje-nina', 'personaje-nino', 'animacion-nina-caminar']) {
       const entry = asset(id);
       expect(entry.checksum).toBe(checksum(entry.file!));
       expect(entry.version ?? 0).toBeGreaterThanOrEqual(2);

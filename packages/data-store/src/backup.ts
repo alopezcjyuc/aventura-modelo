@@ -1,6 +1,25 @@
-import type { Backup, RestoreSummary } from '@aventura/shared-types';
+import type { Backup, PlayerProfile, RestoreSummary } from '@aventura/shared-types';
 import { BackupSchema, DEFAULT_SETTINGS } from '@aventura/shared-types';
 import { getDb, initStorage } from './db';
+
+// Los respaldos anteriores traían 'lua' y 'teo' como personaje base.
+function migrateLegacyCharacters(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const backup = raw as { profiles?: unknown };
+  if (!Array.isArray(backup.profiles)) return raw;
+  const legacy: Record<string, PlayerProfile['characterId']> = { lua: 'nina', teo: 'nino' };
+  return {
+    ...backup,
+    profiles: backup.profiles.map((profile) => {
+      if (!profile || typeof profile !== 'object') return profile;
+      const characterId = (profile as { characterId?: unknown }).characterId;
+      if (typeof characterId !== 'string' || !Object.prototype.hasOwnProperty.call(legacy, characterId)) {
+        return profile;
+      }
+      return { ...profile, characterId: legacy[characterId] };
+    }),
+  };
+}
 
 export async function exportBackup(): Promise<Backup> {
   const db = getDb();
@@ -32,7 +51,7 @@ export function backupToJson(backup: Backup): string {
 }
 
 export async function importBackup(raw: unknown): Promise<RestoreSummary> {
-  const backup = BackupSchema.parse(raw);
+  const backup = BackupSchema.parse(migrateLegacyCharacters(raw));
   const db = getDb();
 
   await db.transaction(
