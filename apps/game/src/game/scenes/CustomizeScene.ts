@@ -28,7 +28,7 @@ import type {
 import { ensureCharacterTextures, idleTexture } from '../art/characters';
 import { audio } from '../audio';
 import { appState, savePosition, setCurrentProfile } from '../state';
-import { addPanel, addText, createNameInput, FONT, uiButton, UI, UI_HEX } from '../ui';
+import { addPanel, addText, createNameInput, fitTextHeight, FONT, uiButton, UI, UI_HEX } from '../ui';
 
 interface CustomizeData {
   editing?: boolean;
@@ -108,7 +108,8 @@ export class CustomizeScene extends Phaser.Scene {
       width: 120,
       height: 44,
       label: 'Volver',
-      icon: '◀',
+      iconTexture: 'icon-back',
+      iconSize: 17,
       fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 17,
@@ -182,9 +183,9 @@ export class CustomizeScene extends Phaser.Scene {
         })
         .setOrigin(0, 0.5);
       const tagline = this.add
-        .text(122, y + 10, character.tagline, {
+        .text(122, y + 14, character.tagline, {
           fontFamily: FONT,
-          fontSize: '14px',
+          fontSize: '13px',
           color: COLOR.muted,
           wordWrap: { width: 104 },
         })
@@ -266,7 +267,8 @@ export class CustomizeScene extends Phaser.Scene {
       width: 290,
       height: 56,
       label: this.editing ? 'Guardar cambios' : '¡Listo, a jugar!',
-      icon: this.editing ? '✅' : '✨',
+      iconTexture: this.editing ? 'icon-check' : 'icon-sparkle',
+      iconSize: 22,
       fill: COLOR_HEX.yellow,
       textColor: UI.ink,
       fontSize: 23,
@@ -382,13 +384,17 @@ export class CustomizeScene extends Phaser.Scene {
         fontSize: '16px',
         fontStyle: 'bold',
         color: UI.ink,
+        wordWrap: { width: 148 },
       })
       .setOrigin(0, 0.5);
+    fitTextHeight(value, 22, 11);
 
     const prev = uiButton(this, left + 202, top + 23, {
       width: 28,
       height: 28,
-      label: '‹',
+      label: '',
+      iconTexture: 'icon-back',
+      iconSize: 14,
       fill: COLOR_HEX.blue,
       fontSize: 20,
       onClick: spec.prev,
@@ -396,7 +402,9 @@ export class CustomizeScene extends Phaser.Scene {
     const next = uiButton(this, left + 234, top + 23, {
       width: 28,
       height: 28,
-      label: '›',
+      label: '',
+      iconTexture: 'icon-forward',
+      iconSize: 14,
       fill: COLOR_HEX.blue,
       fontSize: 20,
       onClick: spec.next,

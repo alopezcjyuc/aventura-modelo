@@ -29,7 +29,22 @@ import {
   savePosition,
   setCurrentProfile,
 } from '../state';
-import { addPanel, addText, areaColor, DialogueBox, FONT, formatSeconds, Modal, uiButton, UI, UI_HEX } from '../ui';
+import {
+  addPanel,
+  addText,
+  areaColor,
+  DialogueBox,
+  FONT,
+  fitTextHeight,
+  formatSeconds,
+  Modal,
+  Toast,
+  uiButton,
+  uiIconButton,
+  uiPill,
+  UI,
+  UI_HEX,
+} from '../ui';
 
 const TILE = 48;
 
@@ -86,10 +101,10 @@ export class WorldScene extends Phaser.Scene {
 
   private dialogue!: DialogueBox;
   private modal!: Modal;
-  private toastBox: Phaser.GameObjects.Container | null = null;
-  private toastTimer: Phaser.Time.TimerEvent | null = null;
+  private toast!: Toast;
 
   private starText!: Phaser.GameObjects.Text;
+  private starIcon!: Phaser.GameObjects.Image;
   private missionText!: Phaser.GameObjects.Text;
   private soundIcon!: Phaser.GameObjects.Image;
   private settings: Settings | null = null;
@@ -115,8 +130,7 @@ export class WorldScene extends Phaser.Scene {
     this.joystickPointer = null;
     this.joystickX = 0;
     this.joystickY = 0;
-    this.toastBox = null;
-    this.toastTimer = null;
+    this.toast?.hide();
     this.guideMarker = null;
   }
 
@@ -143,6 +157,7 @@ export class WorldScene extends Phaser.Scene {
     this.buildHud();
     this.dialogue = new DialogueBox(this);
     this.modal = new Modal(this);
+    this.toast = new Toast(this, { y: 410, maxWidth: 600 });
     this.buildPrompt();
 
     this.physics.add.collider(this.player, this.walls);
@@ -475,15 +490,16 @@ export class WorldScene extends Phaser.Scene {
         color: UI.ink,
       })
       .setOrigin(0, 0.5);
+    this.starIcon = this.add.image(96, 58, 'icon-star').setDisplaySize(16, 16);
     this.starText = this.add
-      .text(92, 58, '⭐ 0', {
+      .text(110, 58, '0', {
         fontFamily: FONT,
         fontSize: '15px',
         fontStyle: 'bold',
         color: COLOR.yellowDeep,
       })
       .setOrigin(0, 0.5);
-    hud.add([profilePanel, avatar, nameText, this.starText]);
+    hud.add([profilePanel, avatar, nameText, this.starIcon, this.starText]);
 
     const missionPanel = addPanel(this, 334, 24, 308, 46, {
       fill: UI_HEX.cream,
@@ -515,6 +531,7 @@ export class WorldScene extends Phaser.Scene {
     });
     this.makeRoundButton(726, 48, 'icon-home', () => this.openMenu());
 
+    // La barra se dibuja antes que los botones para no atenuarlos.
     const toolbar = this.add.graphics();
     toolbar.fillStyle(COLOR_HEX.white, 0.55);
     toolbar.fillRoundedRect(704, 20, 248, 56, 28);
@@ -533,24 +550,16 @@ export class WorldScene extends Phaser.Scene {
     iconKey: string,
     onClick: () => void,
   ): Phaser.GameObjects.Container {
-    const container = this.add.container(x, y).setScrollFactor(0).setDepth(10001);
-    const bg = this.add.graphics();
-    bg.fillStyle(COLOR_HEX.white, 0.94);
-    bg.fillCircle(0, 0, 25);
-    bg.lineStyle(3, COLOR_HEX.gold, 0.9);
-    bg.strokeCircle(0, 0, 25);
-    const icon = this.add.image(0, 0, iconKey).setDisplaySize(28, 28);
-    container.add([bg, icon]);
-    container.setSize(56, 56);
-    container.setInteractive(new Phaser.Geom.Circle(28, 28, 28), Phaser.Geom.Circle.Contains);
-    if (container.input) container.input.cursor = 'pointer';
-    container.on('pointerover', () => container.setScale(1.06));
-    container.on('pointerout', () => container.setScale(1));
-    container.on('pointerup', () => {
-      audio.playSfx('click');
-      onClick();
+    const button = uiIconButton(this, x, y, {
+      size: 52,
+      iconTexture: iconKey,
+      iconSize: 28,
+      fill: COLOR_HEX.white,
+      stroke: COLOR_HEX.gold,
+      onClick,
     });
-    return container;
+    button.container.setScrollFactor(0).setDepth(10001);
+    return button.container;
   }
 
   private buildJoystick(hud: Phaser.GameObjects.Container): void {
@@ -659,20 +668,22 @@ export class WorldScene extends Phaser.Scene {
     bg.strokeRoundedRect(-150, -22, 300, 44, 22);
     const badge = this.add.graphics();
     badge.fillStyle(COLOR_HEX.yellow, 1);
-    badge.fillCircle(-124, 0, 14);
+    badge.fillCircle(-128, 0, 14);
     const key = this.add
-      .text(-124, 0, 'E', { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: UI.ink })
+      .text(-128, 0, 'E', { fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: UI.ink })
       .setOrigin(0.5);
     this.promptText = this.add
-      .text(0, 0, '', {
+      .text(-110, 0, '', {
         fontFamily: FONT,
         fontSize: '16px',
         fontStyle: 'bold',
         color: COLOR.cream,
         align: 'center',
-        wordWrap: { width: 236 },
+        wordWrap: { width: 250 },
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5);
+    // La insignia de la tecla no debe tapar el texto aunque la etiqueta sea larga.
+    fitTextHeight(this.promptText, 38, 12);
     container.add([bg, badge, key, this.promptText]);
     this.prompt = container;
   }
@@ -728,46 +739,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private showToast(message: string): void {
-    if (this.toastBox) {
-      this.toastBox.destroy();
-      this.toastBox = null;
-    }
-    if (this.toastTimer) {
-      this.toastTimer.remove(false);
-      this.toastTimer = null;
-    }
-    const container = this.add.container(480, 410).setScrollFactor(0).setDepth(10010).setAlpha(0);
-    const text = this.add
-      .text(0, 0, message, {
-        fontFamily: FONT,
-        fontSize: '16px',
-        fontStyle: 'bold',
-        color: COLOR.cream,
-        align: 'center',
-        wordWrap: { width: 540 },
-      })
-      .setOrigin(0.5);
-    const width = Math.min(600, text.width + 44);
-    const bg = this.add.graphics();
-    bg.fillStyle(COLOR_HEX.navy, 0.92);
-    bg.fillRoundedRect(-width / 2, -24, width, 48, 24);
-    bg.lineStyle(2, COLOR_HEX.yellow, 0.8);
-    bg.strokeRoundedRect(-width / 2, -24, width, 48, 24);
-    container.add([bg, text]);
-    this.tweens.add({ targets: container, alpha: 1, duration: 200 });
-    this.toastBox = container;
-    this.toastTimer = this.time.delayedCall(3200, () => {
-      if (!container.active) return;
-      this.tweens.add({
-        targets: container,
-        alpha: 0,
-        duration: 300,
-        onComplete: () => {
-          container.destroy();
-          if (this.toastBox === container) this.toastBox = null;
-        },
-      });
-    });
+    this.toast.show(message);
   }
 
   private async refreshHud(): Promise<void> {
@@ -779,7 +751,7 @@ export class WorldScene extends Phaser.Scene {
       }
       const views = await getMissionViews(this.profile.id, MISSIONS);
       if (!this.scene.isActive()) return;
-      if (this.starText) this.starText.setText(`⭐ ${this.profile.stars}`);
+      if (this.starText) this.starText.setText(String(this.profile.stars));
       const active = views.find((view) => view.status === 'active');
       if (this.missionText) {
         this.missionText.setText(
@@ -787,6 +759,8 @@ export class WorldScene extends Phaser.Scene {
             ? `${active.definition.icon} ${active.definition.name} · ${active.progress}/${active.target}`
             : '🌟 ¡Misiones completadas!',
         );
+        this.missionText.setFontSize(15);
+        fitTextHeight(this.missionText, 36, 11);
       }
       if (this.profile.flags.evaluationCompleted && this.guideMarker) {
         this.guideMarker.destroy();
@@ -831,6 +805,8 @@ export class WorldScene extends Phaser.Scene {
     if (best) {
       this.prompt.setVisible(true);
       this.promptText.setText(best.label);
+      this.promptText.setFontSize(16);
+      fitTextHeight(this.promptText, 38, 12);
       this.prompt.setPosition(
         Phaser.Math.Clamp(px, 170, this.map.width * TILE - 170),
         Math.max(60, py - 112),
@@ -1036,19 +1012,20 @@ export class WorldScene extends Phaser.Scene {
 
   private openMenu(): void {
     if (this.modal.isOpen) return;
+    this.toast.hide();
     this.modal.openModal(
       'Menú',
       '¿Quieres seguir explorando, cambiar tu personaje o volver al inicio?\n\nControles: flechas/WASD o joystick · E o botón para interactuar.',
       [
       {
         label: 'Seguir jugando',
-        icon: '▶',
+        iconTexture: 'icon-play-white',
         fill: COLOR_HEX.blue,
         onClick: () => this.modal.close(),
       },
       {
         label: 'Editar personaje',
-        icon: '🎨',
+        iconTexture: 'icon-edit',
         fill: COLOR_HEX.white,
         textColor: UI.ink,
         onClick: () => {
@@ -1067,7 +1044,7 @@ export class WorldScene extends Phaser.Scene {
       },
       {
         label: 'Ir al menú',
-        icon: '🏠',
+        iconTexture: 'icon-home',
         fill: COLOR_HEX.white,
         textColor: UI.ink,
         onClick: () => this.exitToTitle(),
@@ -1086,6 +1063,7 @@ export class WorldScene extends Phaser.Scene {
 
   private openMap(): void {
     if (this.isBusy()) return;
+    this.toast.hide();
     const lines = MAPS ? Object.values(MAPS).map((map) => {
       const current = map.id === this.zone ? '📍' : '•';
       const icons: Record<ZoneId, string> = {
@@ -1109,6 +1087,7 @@ export class WorldScene extends Phaser.Scene {
 
   private async openJournal(): Promise<void> {
     if (this.isBusy()) return;
+    this.toast.hide();
     try {
       const views = await getMissionViews(this.profile.id, MISSIONS);
       const inventory = await getInventory(this.profile.id);

@@ -29,7 +29,8 @@ export class ProfileScene extends Phaser.Scene {
       width: 120,
       height: 46,
       label: 'Volver',
-      icon: '◀',
+      iconTexture: 'icon-back',
+      iconSize: 18,
       fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 18,
@@ -122,17 +123,19 @@ export class ProfileScene extends Phaser.Scene {
       width: 210,
       height: 48,
       label: 'Jugar',
-      icon: '▶',
+      iconTexture: 'icon-play-white',
+      iconSize: 18,
       fill: COLOR_HEX.blue,
       fontSize: 20,
       onClick: () => this.selectProfile(profile),
     });
 
-    const edit = uiButton(this, cx + 92, top + 32, {
+    const edit = uiButton(this, cx + 92, top + 26, {
       width: 104,
-      height: 38,
+      height: 36,
       label: 'Editar',
-      icon: '✏️',
+      iconTexture: 'icon-edit',
+      iconSize: 16,
       fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 14,
@@ -163,11 +166,13 @@ export class ProfileScene extends Phaser.Scene {
     const top = 158;
     const width = 300;
     const height = 324;
-    const graphics = this.add.graphics();
-    graphics.fillStyle(COLOR_HEX.blue, 0.08);
-    graphics.fillRoundedRect(cx - width / 2, top, width, height, 28);
-    graphics.lineStyle(3, COLOR_HEX.gold, 0.9);
-    graphics.strokeRoundedRect(cx - width / 2, top, width, height, 28);
+    const panel = addPanel(this, cx - width / 2, top, width, height, {
+      fill: COLOR_HEX.blue,
+      alpha: 0.08,
+      radius: 28,
+      stroke: COLOR_HEX.gold,
+      shadow: false,
+    });
 
     const plus = addText(this, cx, top + 120, '+', 86, COLOR.inkDeep);
     const label = addText(this, cx, top + 206, 'Nuevo jugador', 24, COLOR.inkDeep);
@@ -176,7 +181,8 @@ export class ProfileScene extends Phaser.Scene {
       width: 210,
       height: 48,
       label: 'Crear',
-      icon: '✨',
+      iconTexture: 'icon-plus',
+      iconSize: 18,
       fill: COLOR_HEX.yellow,
       textColor: UI.ink,
       fontSize: 20,
@@ -187,10 +193,8 @@ export class ProfileScene extends Phaser.Scene {
       .zone(cx, top + height / 2, width, height)
       .setInteractive({ useHandCursor: true });
     zone.on('pointerup', () => this.openCustomizer());
-    layer.add([graphics, plus, label, sub, button.container, zone]);
-    zone.setDepth(0);
-    layer.bringToTop(button.container);
-    layer.bringToTop(zone);
+    // La zona va primero para que el botón quede encima y reciba el clic.
+    layer.add([panel, plus, label, sub, zone, button.container]);
   }
 
   private openCustomizer(): void {

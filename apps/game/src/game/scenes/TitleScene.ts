@@ -4,11 +4,11 @@ import { getSettings, updateSettings } from '@aventura/data-store';
 import type { Settings } from '@aventura/shared-types';
 import { addPackTexture, findPackEntry } from '../assetPack';
 import { audio } from '../audio';
-import { addPanel, addText, FONT, uiButton, UI, UI_HEX } from '../ui';
+import { addPanel, addText, FONT, uiButton, uiIconButton, UI, UI_HEX } from '../ui';
 
 export class TitleScene extends Phaser.Scene {
   private settings: Settings | null = null;
-  private soundButton!: ReturnType<typeof uiButton>;
+  private soundButton!: ReturnType<typeof uiIconButton>;
 
   constructor() {
     super('Title');
@@ -186,15 +186,10 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private buildSoundToggle(): void {
-    this.soundButton = uiButton(this, 900, 50, {
-      width: 60,
-      height: 60,
-      label: '',
+    this.soundButton = uiIconButton(this, 900, 50, {
+      size: 60,
       iconTexture: 'icon-sound',
-      fill: COLOR_HEX.white,
-      textColor: UI.ink,
-      fontSize: 26,
-      radius: 30,
+      iconSize: 30,
       silent: true,
       onClick: () => {
         void this.toggleMute();

@@ -23,7 +23,18 @@ import type { ActivityDefinition, ActivityKind, MissionDefinition, Area, Questio
 import type { ZoneId } from '@aventura/game-data';
 import { audio } from '../audio';
 import { requireProfile, setCurrentProfile } from '../state';
-import { addPanel, addText, areaColor, FONT, uiButton, UI, UI_HEX } from '../ui';
+import {
+  addPanel,
+  addText,
+  areaColor,
+  fitTextHeight,
+  FONT,
+  uiButton,
+  uiIconButton,
+  uiPill,
+  UI,
+  UI_HEX,
+} from '../ui';
 
 interface ActivitySceneData {
   mode: 'practice' | 'evaluation';
@@ -71,7 +82,7 @@ export class ActivityScene extends Phaser.Scene {
 
   private bg!: Phaser.GameObjects.Graphics;
   private screen!: Phaser.GameObjects.Container;
-  private starsPillText!: Phaser.GameObjects.Text;
+  private starsPill!: ReturnType<typeof uiPill>;
   private hintButton: ReturnType<typeof uiButton> | null = null;
   private speechTimer: Phaser.Time.TimerEvent | null = null;
   private playAccum = 0;
@@ -124,25 +135,26 @@ export class ActivityScene extends Phaser.Scene {
       width: 124,
       height: 44,
       label: 'Salir',
-      icon: '✕',
+      iconTexture: 'icon-close',
+      iconSize: 16,
       fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 17,
       onClick: () => this.exitToWorld(),
     }).container.setDepth(5000);
 
-    const dotsBg = this.add.graphics().setDepth(5000);
-    dotsBg.fillStyle(COLOR_HEX.white, 0.9);
-    dotsBg.fillRoundedRect(146, 22, 98, 36, 18);
-    this.starsPillText = this.add
-      .text(195, 40, '⭐ 0', {
-        fontFamily: FONT,
-        fontSize: '17px',
-        fontStyle: 'bold',
-        color: COLOR.yellowDeep,
-      })
-      .setOrigin(0.5)
-      .setDepth(5001);
+    this.starsPill = uiPill(this, 196, 40, {
+      width: 100,
+      height: 36,
+      label: '0',
+      iconTexture: 'icon-star',
+      iconSize: 20,
+      fill: COLOR_HEX.white,
+      alpha: 0.9,
+      fontSize: 17,
+      stroke: undefined,
+    });
+    this.starsPill.container.setDepth(5001);
 
     this.events.once('shutdown', () => {
       this.speechTimer?.remove(false);
@@ -235,7 +247,8 @@ export class ActivityScene extends Phaser.Scene {
       width: 150,
       height: 42,
       label: englishOnly ? 'Listen' : 'Escuchar',
-      icon: '🔊',
+      iconTexture: 'icon-sound',
+      iconSize: 18,
       fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 15,
@@ -294,14 +307,21 @@ export class ActivityScene extends Phaser.Scene {
     const playPill = this.add.graphics();
     playPill.fillStyle(color, 1);
     playPill.fillRoundedRect(cx - 70, top + 250, 140, 32, 16);
+    const playLabel = activity.area === 'ingles' ? 'Play' : 'Jugar';
     const playText = this.add
-      .text(cx, top + 266, activity.area === 'ingles' ? '▶ Play' : '▶ Jugar', {
+      .text(0, 1, playLabel, {
         fontFamily: FONT,
         fontSize: '16px',
         fontStyle: 'bold',
         color: COLOR.white,
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5);
+    const playIcon = this.add.image(0, 1, 'icon-play-white').setDisplaySize(13, 13);
+    const playWidth = playIcon.displayWidth + 6 + playText.width;
+    playIcon.setX(cx - playWidth / 2 + playIcon.displayWidth / 2);
+    playText.setX(cx - playWidth / 2 + playIcon.displayWidth + 6);
+    playIcon.setY(top + 266);
+    playText.setY(top + 266);
 
     const zone = this.add
       .zone(cx, top + height / 2, width, height)
@@ -319,7 +339,7 @@ export class ActivityScene extends Phaser.Scene {
       void this.startSession(activity);
     });
 
-    this.screen.add([panel, circle, icon, name, description, playPill, playText, zone]);
+    this.screen.add([panel, circle, icon, name, description, playPill, playIcon, playText, zone]);
   }
 
   private async startSession(activity: ActivityDefinition): Promise<void> {
@@ -427,7 +447,9 @@ export class ActivityScene extends Phaser.Scene {
     const speaker = uiButton(this, 860, 40, {
       width: 56,
       height: 56,
-      label: '🔊',
+      label: '',
+      iconTexture: 'icon-sound',
+      iconSize: 26,
       fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 22,
@@ -441,7 +463,8 @@ export class ActivityScene extends Phaser.Scene {
       width: 128,
       height: 46,
       label: english ? 'Hint' : 'Pista',
-      icon: '💡',
+      iconTexture: 'icon-bulb',
+      iconSize: 18,
       fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: 16,
@@ -558,7 +581,8 @@ export class ActivityScene extends Phaser.Scene {
         width: 270,
         height: 48,
         label: english ? 'Confirm' : 'Confirmar',
-        icon: '✅',
+        iconTexture: 'icon-check-white',
+        iconSize: 20,
         fill: COLOR_HEX.green,
         fontSize: 20,
         onClick: () => this.confirmSelection(),
@@ -971,7 +995,7 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   private refreshStarsPill(): void {
-    if (this.starsPillText) this.starsPillText.setText(`⭐ ${this.starsTotal}`);
+    this.starsPill?.setLabel(String(this.starsTotal));
   }
 
   update(_time: number, delta: number): void {
@@ -1048,16 +1072,19 @@ export class ActivityScene extends Phaser.Scene {
       stroke: COLOR_HEX.yellow,
     });
     this.screen.add(starsPanel);
-    this.screen.add(
-      this.add
-        .text(480, 288, `⭐ ${this.starsTotal} ${english ? 'stars' : 'estrellas'}`, {
-          fontFamily: FONT,
-          fontSize: '26px',
-          fontStyle: 'bold',
-          color: COLOR.yellowDeep,
-        })
-        .setOrigin(0.5),
-    );
+    const starsText = this.add
+      .text(0, 1, `${this.starsTotal} ${english ? 'stars' : 'estrellas'}`, {
+        fontFamily: FONT,
+        fontSize: '26px',
+        fontStyle: 'bold',
+        color: COLOR.yellowDeep,
+      })
+      .setOrigin(0, 0.5);
+    const starIcon = this.add.image(0, 0, 'icon-star').setDisplaySize(26, 26);
+    const rowWidth = starIcon.displayWidth + 8 + starsText.width;
+    starIcon.setX(-rowWidth / 2 + starIcon.displayWidth / 2);
+    starsText.setX(-rowWidth / 2 + starIcon.displayWidth + 8);
+    this.screen.add(this.add.container(480, 288, [starIcon, starsText]));
 
     if (!evaluation && this.pendingMissions.length > 0) {
       const panel = addPanel(this, 240, 338, 480, 74, {
@@ -1066,23 +1093,23 @@ export class ActivityScene extends Phaser.Scene {
         stroke: COLOR_HEX.green,
       });
       this.screen.add(panel);
-      this.screen.add(
-        this.add
-          .text(
-            480,
-            356,
-            `¡Misión completada! ${this.pendingMissions.map((mission) => `${mission.icon} ${mission.name}`).join(' · ')}`,
-            {
-              fontFamily: FONT,
-              fontSize: '17px',
-              fontStyle: 'bold',
-              color: COLOR.greenDark,
-              align: 'center',
-              wordWrap: { width: 440 },
-            },
-          )
-          .setOrigin(0.5, 0),
-      );
+      const missionLabel = this.add
+        .text(
+          480,
+          350,
+          `¡Misión completada! ${this.pendingMissions.map((mission) => `${mission.icon} ${mission.name}`).join(' · ')}`,
+          {
+            fontFamily: FONT,
+            fontSize: '17px',
+            fontStyle: 'bold',
+            color: COLOR.greenDark,
+            align: 'center',
+            wordWrap: { width: 440 },
+          },
+        )
+        .setOrigin(0.5, 0);
+      fitTextHeight(missionLabel, 56, 12);
+      this.screen.add(missionLabel);
     } else if (!evaluation) {
       this.screen.add(
         addText(
@@ -1100,7 +1127,8 @@ export class ActivityScene extends Phaser.Scene {
       width: 320,
       height: 58,
       label: evaluation ? 'Ir a la escuela' : english ? 'Keep exploring' : 'Seguir explorando',
-      icon: evaluation ? '🏫' : '▶',
+      iconTexture: evaluation ? 'icon-school-white' : 'icon-play-white',
+      iconSize: 20,
       fill: COLOR_HEX.blue,
       fontSize: 22,
       onClick: () => this.exitToWorld(),
@@ -1112,7 +1140,8 @@ export class ActivityScene extends Phaser.Scene {
         width: 240,
         height: 42,
         label: english ? 'Another activity' : 'Otra actividad',
-        icon: '🔁',
+        iconTexture: 'icon-repeat',
+        iconSize: 18,
         fill: COLOR_HEX.white,
         textColor: UI.ink,
         fontSize: 16,
