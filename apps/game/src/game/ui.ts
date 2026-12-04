@@ -108,8 +108,11 @@ export function uiButton(
   container.setName('ui-button');
   container.setData('ui', 'button');
   container.setSize(width, height);
+  // Objetivo táctil mínimo de 44 px sin cambiar el dibujo del botón.
+  const hitWidth = Math.max(width, 44);
+  const hitHeight = Math.max(height, 44);
   container.setInteractive(
-    new Phaser.Geom.Rectangle(0, 0, width, height),
+    new Phaser.Geom.Rectangle(0, 0, hitWidth, hitHeight),
     Phaser.Geom.Rectangle.Contains,
   );
   if (container.input) container.input.cursor = 'pointer';
@@ -220,8 +223,9 @@ export function uiIconButton(
   container.setName('ui-icon-button');
   container.setData('ui', 'button');
   container.setSize(options.size, options.size);
+  const hitSize = Math.max(options.size, 44);
   container.setInteractive(
-    new Phaser.Geom.Circle(radius, radius, radius),
+    new Phaser.Geom.Circle(hitSize / 2, hitSize / 2, hitSize / 2),
     Phaser.Geom.Circle.Contains,
   );
   if (container.input) container.input.cursor = 'pointer';

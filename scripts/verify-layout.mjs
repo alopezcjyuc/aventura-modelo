@@ -127,7 +127,17 @@ async function audit(label, expectedKey) {
     const outOfCanvas = [];
     const covered = [];
     const textOverlaps = [];
+    const smallTargets = [];
     const formatText = (item) => item.text.replace(/\s+/g, ' ').slice(0, 60);
+
+    for (const interactive of solidInteractive) {
+      const area = interactive.object?.input?.hitArea;
+      const width = area?.width ?? (area?.radius ? area.radius * 2 : 0);
+      const height = area?.height ?? (area?.radius ? area.radius * 2 : 0);
+      if (width > 0 && height > 0 && (width < 44 || height < 44)) {
+        smallTargets.push({ target: interactive.name || interactive.type, size: [Math.round(width), Math.round(height)] });
+      }
+    }
 
     for (const text of visibleTexts) {
       const b = text.bounds;
@@ -178,6 +188,7 @@ async function audit(label, expectedKey) {
       outOfCanvas,
       covered,
       textOverlaps,
+      smallTargets,
     };
   }, expectedKey);
   await page.screenshot({ path: `${ARTIFACTS}/${label}.png` });
@@ -192,7 +203,7 @@ async function capture(label, expectedKey) {
     ? 1
     : report.outOfCanvas.length + report.covered.length + report.textOverlaps.length;
   console.log(
-    `${label} · ${report.scene ?? '?'} · textos ${report.texts ?? 0} · problemas ${problems}`,
+    `${label} · ${report.scene ?? '?'} · textos ${report.texts ?? 0} · problemas ${problems} · objetivos pequeños ${report.smallTargets?.length ?? 0}`,
   );
   return report;
 }
@@ -306,6 +317,9 @@ for (const state of states) {
   }
   for (const item of state.textOverlaps) {
     failures.push(`${state.label} (${state.scene}): textos encimados «${item.a}» / «${item.b}» ${item.overlap}`);
+  }
+  for (const item of state.smallTargets ?? []) {
+    failures.push(`${state.label} (${state.scene}): objetivo táctil de ${item.target} menor de 44 px (${item.size})`);
   }
 }
 if (nickname?.overflowX || nickname?.overflowY) {

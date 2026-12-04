@@ -17,7 +17,7 @@ export const COLOR = {
   inkBody: '#1f3a52',
   inkModal: '#26445e',
   inkForm: '#143452',
-  muted: '#61788c',
+  muted: '#5c7387',
   mutedSoft: '#5a7590',
 
   // Superficies claras
@@ -39,7 +39,7 @@ export const COLOR = {
   // Amarillos
   yellow: '#ffd15c',
   gold: '#f2c14e',
-  yellowDeep: '#a8781b',
+  yellowDeep: '#7a520e',
   yellowSoft: '#fff3c4',
   yellowPale: '#ffe9a8',
 

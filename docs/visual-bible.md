@@ -32,7 +32,7 @@ Los nombres son los tokens; usa `COLOR.nombre` en TypeScript y
 | `inkBody` | `#1f3a52` | Cuerpo de diálogos |
 | `inkModal` | `#26445e` | Cuerpo de modales |
 | `inkForm` | `#143452` | Texto de campos de formulario |
-| `muted` | `#61788c` | Texto de apoyo |
+| `muted` | `#5c7387` | Texto de apoyo (contraste ≥ 4.5:1) |
 | `mutedSoft` | `#5a7590` | Texto de apoyo alterno |
 
 ### Superficies
@@ -63,7 +63,7 @@ Los nombres son los tokens; usa `COLOR.nombre` en TypeScript y
 |---|---|---|
 | `yellow` | `#ffd15c` | Botón principal, estrellas, foco |
 | `gold` | `#f2c14e` | Bordes y insignias |
-| `yellowDeep` | `#a8781b` | Texto sobre amarillo |
+| `yellowDeep` | `#7a520e` | Texto sobre amarillo (contraste ≥ 4.5:1) |
 | `yellowSoft` | `#fff3c4` | Borde suave del botón Jugar |
 | `yellowPale` | `#ffe9a8` | Texto del nombre en vista previa |
 | `green` | `#3fa66a` | Correcto / lectura |
@@ -127,6 +127,18 @@ paneles a mano en las escenas.
 
 El campo de nombre es HTML (`.nickname-panel`) y se ancla a la esquina inferior
 izquierda para no tapar el título ni los controles del lienzo.
+
+### Reglas de Fase 2
+
+- **Contraste**: todo texto normal supera 4.5:1 y el texto grande 3:1. Por eso
+  `muted` y `yellowDeep` se oscurecieron ligeramente en esta fase;
+  `verify-contrast` lo comprueba sobre los tokens y sobre las cuatro pestañas
+  del panel de adultos.
+- **Foco**: todo control HTML muestra un borde de foco visible al navegar con Tab.
+- **Objetivos táctiles**: ningún botón del juego mide menos de 44 px en su área
+  de interacción, aunque su dibujo sea más pequeño (por ejemplo las flechas de
+  personalización). `verify-layout` lo audita junto con la superposición de
+  textos.
 
 ## 6. Uniforme escolar (regla obligatoria)
 
@@ -212,6 +224,8 @@ pnpm build
 node scripts/visual-check.mjs
 node scripts/verify-flow.mjs
 node scripts/verify-layout.mjs
+node scripts/verify-contrast.mjs
+node scripts/verify-audio-fallback.mjs
 node scripts/verify-offline.mjs
 node scripts/verify-factory.mjs
 node scripts/verify-factory-characters.mjs
@@ -227,5 +241,10 @@ aparezcan amarillo ni verde en el torso.
 
 `verify-layout.mjs` recorre título, perfiles, personalización, actividad,
 resultados, mundo y sus modales, y falla si un texto se sale del lienzo de
-960×540, si un botón o panel lo tapa, o si dos textos se enciman. Acepta
-`LAYOUT_VIEWPORT=740x420` para repetir la revisión en una pantalla pequeña.
+960×540, si un botón o panel lo tapa, si dos textos se enciman o si un botón
+tiene un área táctil menor de 44 px. Acepta `LAYOUT_VIEWPORT=740x420` para
+repetir la revisión en una pantalla pequeña. `verify-contrast.mjs` revisa pares
+de tokens y el panel de adultos desbloqueado. `verify-audio-fallback.mjs`
+comprueba que una frase sin clip use la voz del navegador y que esa voz se
+desactive al apagarla o silenciar el juego; es un puente temporal hasta que se
+generen todos los audios y se puede apagar en «Ajustes y datos».
