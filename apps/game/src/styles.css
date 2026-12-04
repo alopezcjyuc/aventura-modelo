@@ -48,12 +48,13 @@ body {
 
 .nickname-panel {
   position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
   display: flex;
   flex-direction: row;
   gap: 8px;
   align-items: center;
+  max-width: calc(100% - 24px);
   padding: 8px 12px;
   border-radius: var(--am-radius-lg);
   background: var(--am-paper-warm);
@@ -68,10 +69,12 @@ body {
   letter-spacing: 0.4px;
   color: var(--am-ink-soft);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .nickname-panel input {
-  width: 170px;
+  width: min(170px, 38vw);
+  min-width: 96px;
   padding: 6px 10px;
   border-radius: var(--am-radius-sm);
   border: 2px solid var(--am-line);

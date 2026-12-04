@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { COLOR, COLOR_HEX, RADIUS, SHADOW, TYPE } from '@aventura/design-tokens';
 import { audio } from './audio';
+import { fitFontSize } from './text-fit';
+
+export { fitFontSize } from './text-fit';
 
 export const FONT = TYPE.family.display;
 export const BODY_FONT = TYPE.family.body;
@@ -20,6 +23,7 @@ export interface ButtonOptions {
   radius?: number;
   icon?: string;
   iconTexture?: string;
+  iconSize?: number;
   stroke?: number;
   onClick?: () => void;
   silent?: boolean;
@@ -79,7 +83,9 @@ export function uiButton(
     .setOrigin(0.5);
 
   const iconImage = options.iconTexture
-    ? scene.add.image(0, 1, options.iconTexture).setDisplaySize(28, 28)
+    ? scene.add
+        .image(0, 1, options.iconTexture)
+        .setDisplaySize(options.iconSize ?? 28, options.iconSize ?? 28)
     : null;
 
   const layoutContent = () => {
@@ -99,6 +105,8 @@ export function uiButton(
 
   layoutContent();
   container.add(iconImage ? [bg, label, iconImage] : [bg, label]);
+  container.setName('ui-button');
+  container.setData('ui', 'button');
   container.setSize(width, height);
   container.setInteractive(
     new Phaser.Geom.Rectangle(0, 0, width, height),
@@ -140,11 +148,247 @@ export function uiButton(
 
   const setIconTexture = (key: string) => {
     if (!iconImage) return;
-    iconImage.setTexture(key).setDisplaySize(28, 28);
+    iconImage.setTexture(key).setDisplaySize(options.iconSize ?? 28, options.iconSize ?? 28);
     layoutContent();
   };
 
   return { container, setLabel, setEnabled, setIconTexture };
+}
+
+/** Aplica `fitFontSize` a un texto ya creado (por ejemplo, al cambiar de línea). */
+export function fitTextHeight(
+  textObject: Phaser.GameObjects.Text,
+  maxHeight: number,
+  minSize = 12,
+): void {
+  const current = Number.parseInt(String(textObject.style.fontSize ?? '16'), 10) || 16;
+  const fitted = fitFontSize(
+    (candidate) => {
+      textObject.setFontSize(candidate);
+      return textObject.height;
+    },
+    maxHeight,
+    current,
+    minSize,
+  );
+  textObject.setFontSize(fitted);
+}
+
+export interface IconButtonOptions {
+  size: number;
+  iconTexture: string;
+  iconSize?: number;
+  fill?: number;
+  stroke?: number;
+  onClick?: () => void;
+  silent?: boolean;
+}
+
+/** Botón circular para el HUD: mismo lenguaje que los botones de texto. */
+export function uiIconButton(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  options: IconButtonOptions,
+): { container: Phaser.GameObjects.Container; setIconTexture: (key: string) => void } {
+  const radius = options.size / 2;
+  const container = scene.add.container(x, y);
+  const bg = scene.add.graphics();
+  const fill = options.fill ?? COLOR_HEX.white;
+  const stroke = options.stroke ?? COLOR_HEX.gold;
+
+  const paint = (hover: boolean, pressed: boolean) => {
+    const scale = pressed ? 0.94 : 1;
+    bg.clear();
+    bg.fillStyle(UI_HEX.shadow, 0.18);
+    bg.fillCircle(0, 3 * scale, radius * scale);
+    bg.fillStyle(fill, 0.96);
+    bg.fillCircle(0, 0, radius * scale);
+    bg.lineStyle(3, stroke, 0.9);
+    bg.strokeCircle(0, 0, radius * scale);
+    if (hover) {
+      bg.fillStyle(COLOR_HEX.white, 0.18);
+      bg.fillCircle(0, 0, radius * scale);
+    }
+  };
+
+  const icon = scene.add
+    .image(0, 0, options.iconTexture)
+    .setDisplaySize(options.iconSize ?? radius * 1.1, options.iconSize ?? radius * 1.1);
+  paint(false, false);
+  container.add([bg, icon]);
+  container.setName('ui-icon-button');
+  container.setData('ui', 'button');
+  container.setSize(options.size, options.size);
+  container.setInteractive(
+    new Phaser.Geom.Circle(radius, radius, radius),
+    Phaser.Geom.Circle.Contains,
+  );
+  if (container.input) container.input.cursor = 'pointer';
+
+  container.on('pointerover', () => {
+    paint(true, false);
+    container.setScale(1.06);
+  });
+  container.on('pointerout', () => {
+    paint(false, false);
+    container.setScale(1);
+  });
+  container.on('pointerdown', () => {
+    paint(true, true);
+    container.setScale(0.96);
+  });
+  container.on('pointerup', () => {
+    container.setScale(1);
+    paint(true, false);
+    if (!options.silent) audio.playSfx('click');
+    options.onClick?.();
+  });
+
+  return {
+    container,
+    setIconTexture: (key: string) => {
+      icon.setTexture(key).setDisplaySize(options.iconSize ?? radius * 1.1, options.iconSize ?? radius * 1.1);
+    },
+  };
+}
+
+export interface UiPill {
+  container: Phaser.GameObjects.Container;
+  setLabel: (label: string) => void;
+  setIconTexture: (key: string) => void;
+}
+
+/** Píldora con icono y texto para contadores (estrellas, progreso). */
+export function uiPill(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  options: {
+    width: number;
+    height: number;
+    label: string;
+    iconTexture?: string;
+    iconSize?: number;
+    fill?: number;
+    alpha?: number;
+    textColor?: string;
+    fontSize?: number;
+    stroke?: number;
+  },
+): UiPill {
+  const container = scene.add.container(x, y);
+  const bg = scene.add.graphics();
+  bg.fillStyle(options.fill ?? COLOR_HEX.white, options.alpha ?? 0.94);
+  bg.fillRoundedRect(-options.width / 2, -options.height / 2, options.width, options.height, options.height / 2);
+  if (options.stroke !== undefined) {
+    bg.lineStyle(2.5, options.stroke, 0.9);
+    bg.strokeRoundedRect(-options.width / 2, -options.height / 2, options.width, options.height, options.height / 2);
+  }
+
+  const label = scene.add
+    .text(0, 1, options.label, {
+      fontFamily: FONT,
+      fontSize: `${options.fontSize ?? 16}px`,
+      fontStyle: 'bold',
+      color: options.textColor ?? COLOR.yellowDeep,
+    })
+    .setOrigin(0.5);
+
+  const icon = options.iconTexture
+    ? scene.add
+        .image(0, 0, options.iconTexture)
+        .setDisplaySize(options.iconSize ?? 22, options.iconSize ?? 22)
+    : null;
+
+  const layout = () => {
+    if (!icon) return;
+    const gap = 7;
+    const total = icon.displayWidth + gap + label.width;
+    icon.setX(-total / 2 + icon.displayWidth / 2);
+    label.setX(-total / 2 + icon.displayWidth + gap + label.width / 2);
+  };
+  layout();
+
+  container.add(icon ? [bg, icon, label] : [bg, label]);
+  container.setName('ui-pill');
+  container.setData('ui', 'pill');
+  container.setSize(options.width, options.height);
+
+  return {
+    container,
+    setLabel: (value: string) => {
+      label.setText(value);
+      layout();
+    },
+    setIconTexture: (key: string) => {
+      if (!icon) return;
+      icon.setTexture(key).setDisplaySize(options.iconSize ?? 22, options.iconSize ?? 22);
+      layout();
+    },
+  };
+}
+
+/** Toast efímero con el mismo estilo en todo el juego. */
+export class Toast {
+  private container: Phaser.GameObjects.Container | null = null;
+  private timer: Phaser.Time.TimerEvent | null = null;
+
+  constructor(
+    private scene: Phaser.Scene,
+    private options: { y?: number; maxWidth?: number; depth?: number } = {},
+  ) {}
+
+  show(message: string, duration = 3200): void {
+    this.hide();
+    const maxWidth = this.options.maxWidth ?? 600;
+    const container = this.scene.add
+      .container(480, this.options.y ?? 410)
+      .setScrollFactor(0)
+      .setDepth(this.options.depth ?? 10010)
+      .setAlpha(0);
+    const text = this.scene.add
+      .text(0, 0, message, {
+        fontFamily: FONT,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: COLOR.cream,
+        align: 'center',
+        wordWrap: { width: maxWidth - 44 },
+      })
+      .setOrigin(0.5);
+    const width = Math.min(maxWidth, text.width + 48);
+    const bg = this.scene.add.graphics();
+    bg.fillStyle(COLOR_HEX.navy, 0.92);
+    bg.fillRoundedRect(-width / 2, -24, width, 48, 24);
+    bg.lineStyle(2, COLOR_HEX.yellow, 0.8);
+    bg.strokeRoundedRect(-width / 2, -24, width, 48, 24);
+    container.add([bg, text]);
+    container.setName('ui-toast');
+    this.scene.tweens.add({ targets: container, alpha: 1, duration: 200 });
+    this.container = container;
+    this.timer = this.scene.time.delayedCall(duration, () => {
+      if (!container.active) return;
+      this.scene.tweens.add({
+        targets: container,
+        alpha: 0,
+        duration: 300,
+        onComplete: () => {
+          container.destroy();
+          if (this.container === container) this.container = null;
+        },
+      });
+    });
+  }
+
+  hide(): void {
+    this.timer?.remove(false);
+    this.timer = null;
+    if (this.container) {
+      this.container.destroy();
+      this.container = null;
+    }
+  }
 }
 
 export function addPanel(
@@ -177,19 +421,35 @@ export function addText(
   text: string,
   size: number,
   color: string = UI.ink,
-  options: Partial<Phaser.Types.GameObjects.Text.TextStyle> & { bold?: boolean; wrap?: number } = {},
+  options: Partial<Phaser.Types.GameObjects.Text.TextStyle> & {
+    bold?: boolean;
+    wrap?: number;
+    maxHeight?: number;
+    minSize?: number;
+  } = {},
 ): Phaser.GameObjects.Text {
-  const { bold, wrap, ...style } = options;
-  return scene.add
-    .text(x, y, text, {
-      fontFamily: FONT,
-      fontSize: `${size}px`,
-      color,
-      fontStyle: bold === false ? 'normal' : 'bold',
-      ...(wrap ? { wordWrap: { width: wrap, useAdvancedWrap: true } } : {}),
-      ...style,
-    })
-    .setOrigin(0.5);
+  const { bold, wrap, maxHeight, minSize, ...style } = options;
+  const gameObject = scene.add.text(x, y, text, {
+    fontFamily: FONT,
+    fontSize: `${size}px`,
+    color,
+    fontStyle: bold === false ? 'normal' : 'bold',
+    ...(wrap ? { wordWrap: { width: wrap, useAdvancedWrap: true } } : {}),
+    ...style,
+  });
+  if (maxHeight !== undefined) {
+    const fitted = fitFontSize(
+      (candidate) => {
+        gameObject.setFontSize(candidate);
+        return gameObject.height;
+      },
+      maxHeight,
+      size,
+      minSize ?? 12,
+    );
+    gameObject.setFontSize(fitted);
+  }
+  return gameObject.setOrigin(0.5);
 }
 
 export function areaColor(area: 'lectura' | 'matematicas' | 'ingles'): number {
@@ -280,6 +540,8 @@ export class DialogueBox {
   private showLine(): void {
     const line = this.lines[this.index] ?? '';
     this.lineText.setText(line);
+    this.lineText.setFontSize(TYPE.size.xl);
+    fitTextHeight(this.lineText, 74, TYPE.size.sm);
     this.continueButton.setLabel(this.index >= this.lines.length - 1 ? 'Listo' : 'Continuar');
     audio.speak(line, 'es-MX');
   }
@@ -306,6 +568,7 @@ export class DialogueBox {
 export interface ModalAction {
   label: string;
   icon?: string;
+  iconTexture?: string;
   fill?: number;
   textColor?: string;
   onClick: () => void;
@@ -343,7 +606,9 @@ export class Modal {
     const close = uiButton(scene, 772, 96, {
       width: 44,
       height: 44,
-      label: '✕',
+      label: '',
+      iconTexture: 'icon-close',
+      iconSize: 18,
       fill: COLOR_HEX.white,
       textColor: UI.ink,
       fontSize: TYPE.size.lg,
@@ -367,8 +632,10 @@ export class Modal {
     this.actionButtons = [];
     this.open = true;
     this.titleText.setText(title);
+    fitTextHeight(this.titleText, 40, TYPE.size.lg);
     this.bodyText.setText(body);
-    this.bodyText.setFontSize(body.length > 320 ? TYPE.size.md : TYPE.size.lg);
+    this.bodyText.setFontSize(TYPE.size.lg);
+    fitTextHeight(this.bodyText, 232, TYPE.size.sm);
     this.closeButton.container.setVisible(true);
     if (actions.length > 0) {
       const horizontalStep = actions.length > 1 ? 290 : 0;
@@ -382,6 +649,8 @@ export class Modal {
             height: 54,
             label: action.label,
             icon: action.icon,
+            iconTexture: action.iconTexture,
+            iconSize: 22,
             fill: action.fill ?? COLOR_HEX.blue,
             textColor: action.textColor ?? UI.white,
             fontSize: TYPE.size.lg,

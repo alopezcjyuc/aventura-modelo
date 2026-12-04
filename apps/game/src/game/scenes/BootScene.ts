@@ -20,6 +20,20 @@ export class BootScene extends Phaser.Scene {
       'icon-hand': 'hand',
       'icon-play': 'play',
       'icon-family': 'family',
+      'icon-back': 'back',
+      'icon-forward': 'forward',
+      'icon-close': 'close',
+      'icon-edit': 'edit',
+      'icon-plus': 'plus',
+      'icon-sparkle': 'sparkle',
+      'icon-check': 'check',
+      'icon-check-white': 'check-white',
+      'icon-bulb': 'bulb',
+      'icon-repeat': 'repeat',
+      'icon-school': 'school',
+      'icon-school-white': 'school-white',
+      'icon-play-white': 'play-white',
+      'icon-star': 'star',
     };
     Object.entries(icons).forEach(([key, file]) => {
       const url = new URL(`icons/ui/${file}.svg`, document.baseURI).toString();
