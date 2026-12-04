@@ -53,6 +53,9 @@ function drawCharacter(
   const trim = look.customization.shirtColor === 'blanco' ? uniformLight : COLOR_HEX.white;
   const shirtOutline = darken(shirt);
   const uniformDark = darken(uniform);
+  // Moños y ligas solo en azul o blanco, igual que el uniforme.
+  const bow = trim;
+  const bowKnot = bow === COLOR_HEX.white ? uniformLight : uniformDark;
   const shoes = 0x28323d;
   const eye = 0x24303c;
   const bob = frame === 1 ? -1 : 0;
@@ -202,7 +205,7 @@ function drawCharacter(
     g.fillCircle(49, 25 + bob, 8);
     g.fillStyle(hair, 1);
     g.fillCircle(48, 24 + bob, 6.5);
-    g.fillStyle(COLOR_HEX.gold, 1);
+    g.fillStyle(bow, 1);
     g.fillCircle(43, 22 + bob, 2.5);
   }
 
@@ -215,7 +218,7 @@ function drawCharacter(
     g.fillRect(13, 42 + bob, 6, 2);
     g.fillRect(45, 34 + bob, 6, 2);
     g.fillRect(45, 42 + bob, 6, 2);
-    g.fillStyle(COLOR_HEX.yellow, 1);
+    g.fillStyle(bow, 1);
     g.fillCircle(16, 57 + bob, 3);
     g.fillCircle(48, 57 + bob, 3);
   }
@@ -318,10 +321,10 @@ function drawCharacter(
     g.fillStyle(COLOR_HEX.white, 0.25);
     g.fillCircle(26, 28 + bob, 1.5);
   } else if (accessory === 'mono') {
-    g.fillStyle(0xf26a8d, 1);
+    g.fillStyle(bow, 1);
     g.fillTriangle(40, 15 + bob, 47, 11 + bob, 47, 19 + bob);
     g.fillTriangle(40, 15 + bob, 33, 11 + bob, 33, 19 + bob);
-    g.fillStyle(0xffa6bd, 1);
+    g.fillStyle(bowKnot, 1);
     g.fillCircle(40, 15 + bob, 2.5);
   } else if (accessory === 'corona') {
     g.fillStyle(COLOR_HEX.yellow, 1);
