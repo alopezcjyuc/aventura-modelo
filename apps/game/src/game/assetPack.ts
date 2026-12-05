@@ -19,7 +19,7 @@ interface AssetPack {
 // Sube este sufijo al reemplazar el paquete para que un service worker viejo no sirva el manifest anterior.
 const PACK_URL = (() => {
   const url = new URL('assets/manifest.json', document.baseURI);
-  url.searchParams.set('v', '8');
+  url.searchParams.set('v', '9');
   return url.toString();
 })();
 let packPromise: Promise<AssetPack | null> | null = null;

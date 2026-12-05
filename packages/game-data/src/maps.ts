@@ -6,6 +6,7 @@ export type ZoneId =
   | 'salon1'
   | 'salon2'
   | 'salon3'
+  | 'salon-primero'
   | 'artes'
   | 'huerto'
   | 'piso1'
@@ -185,6 +186,7 @@ function buildPatio(): GameMap {
   builder.set(13, 16, 'd');
   builder.set(14, 16, 'd');
   builder.set(0, 10, 'd');
+  builder.set(0, 4, 'd');
   builder.set(27, 8, 'd');
   builder.fillRect(1, 3, 2, 13, '.');
   builder.fillRect(25, 3, 2, 13, '.');
@@ -248,6 +250,15 @@ function buildPatio(): GameMap {
         targetSpawn: { x: 2.5, y: 8.5 },
       },
       {
+        id: 'patio-door-primero',
+        kind: 'door',
+        x: 0.4,
+        y: 4.5,
+        label: 'Entrar a 1.º de kínder',
+        targetZone: 'salon-primero',
+        targetSpawn: { x: 9.5, y: 9.5 },
+      },
+      {
         id: 'patio-math',
         kind: 'activity',
         x: 6.5,
@@ -262,7 +273,8 @@ function buildPatio(): GameMap {
         x: 17.5,
         y: 4.5,
         label: 'Leer el letrero',
-        message: 'Planta baja: patio de juegos, salón de artes y huerto.',
+        message:
+          'Planta baja: patio de juegos, salón de 1.º de kínder, salón de artes y huerto.',
         icon: 'sign',
       },
     ],
@@ -352,6 +364,47 @@ function buildPiso1(): GameMap {
   });
 }
 
+function buildSalonPrimero(): GameMap {
+  const builder = new MapBuilder(20, 12, 'f');
+  builder.border('#');
+  builder.set(9, 11, 'd');
+  builder.set(10, 11, 'd');
+
+  return builder.finish({
+    id: 'salon-primero',
+    name: 'Salón de 1.º de kínder',
+    spawn: { x: 9.5, y: 9.5 },
+    props: [
+      { kind: 'bookshelf', x: 3.5, y: 2.5, solid: true },
+      { kind: 'bookshelf', x: 4.5, y: 2.5, solid: true },
+      { kind: 'bookshelf', x: 15.5, y: 2.5, solid: true },
+      { kind: 'desk', x: 5.5, y: 7.5, solid: true },
+      { kind: 'desk', x: 6.5, y: 7.5, solid: true },
+      { kind: 'desk', x: 13.5, y: 7.5, solid: true },
+      { kind: 'desk', x: 14.5, y: 7.5, solid: true },
+      { kind: 'rug', x: 10.5, y: 7.5 },
+      { kind: 'planter', x: 2.5, y: 10.5, solid: true },
+      { kind: 'planter', x: 17.5, y: 10.5, solid: true },
+    ],
+    npcs: [
+      { npcId: 'fer', x: 13.5, y: 5.5 },
+      { npcId: 'yuyi', x: 16.5, y: 5.5 },
+      { npcId: 'alumno-6', x: 6.5, y: 5.5 },
+    ],
+    points: [
+      {
+        id: 'primero-door-patio',
+        kind: 'door',
+        x: 9.5,
+        y: 11.2,
+        label: 'Salir al patio',
+        targetZone: 'patio',
+        targetSpawn: { x: 2.5, y: 4.5 },
+      },
+    ],
+  });
+}
+
 function buildSalon1(): GameMap {
   const builder = new MapBuilder(20, 12, 'f');
   builder.border('#');
@@ -377,7 +430,8 @@ function buildSalon1(): GameMap {
       { kind: 'planter', x: 17.5, y: 10.5, solid: true },
     ],
     npcs: [
-      { npcId: 'wendy', x: 14.5, y: 5.5 },
+      { npcId: 'wendy', x: 13.5, y: 5.5 },
+      { npcId: 'karlita', x: 16.5, y: 5.5 },
       { npcId: 'alumno-4', x: 6.5, y: 5.5 },
     ],
     points: [
@@ -426,7 +480,8 @@ function buildSalon2(): GameMap {
       { kind: 'planter', x: 17.5, y: 10.5, solid: true },
     ],
     npcs: [
-      { npcId: 'vale', x: 14.5, y: 5.5 },
+      { npcId: 'vale', x: 13.5, y: 5.5 },
+      { npcId: 'jesi', x: 16.5, y: 5.5 },
       { npcId: 'alumno-5', x: 6.5, y: 5.5 },
     ],
     points: [
@@ -474,7 +529,10 @@ function buildSalon3(): GameMap {
       { kind: 'planter', x: 2.5, y: 10.5, solid: true },
       { kind: 'planter', x: 17.5, y: 10.5, solid: true },
     ],
-    npcs: [{ npcId: 'alumno-6', x: 6.5, y: 5.5 }],
+    npcs: [
+      { npcId: 'diane', x: 14.5, y: 5.5 },
+      { npcId: 'alumno-6', x: 6.5, y: 5.5 },
+    ],
     points: [
       {
         id: 'salon3-reading',
@@ -617,7 +675,10 @@ function buildSalonIngles(): GameMap {
       { kind: 'planter', x: 2.5, y: 10.5, solid: true },
       { kind: 'planter', x: 17.5, y: 10.5, solid: true },
     ],
-    npcs: [{ npcId: 'miss-nat', x: 14.5, y: 7.5 }],
+    npcs: [
+      { npcId: 'miss-nat', x: 13.5, y: 7.5 },
+      { npcId: 'cristy', x: 16.5, y: 7.5 },
+    ],
     points: [
       {
         id: 'ingles-station',
@@ -647,6 +708,7 @@ export const MAPS: Record<ZoneId, GameMap> = {
   salon1: buildSalon1(),
   salon2: buildSalon2(),
   salon3: buildSalon3(),
+  'salon-primero': buildSalonPrimero(),
   artes: buildArtes(),
   huerto: buildHuerto(),
   piso1: buildPiso1(),

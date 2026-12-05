@@ -9,6 +9,9 @@
 //   AUDIO_LIMIT=40          máximo de clips por tanda (0 = todos)
 //   AUDIO_VOICES=nina,ceci  filtra por id del recurso
 //   AUDIO_KINDS=dialogo,voz filtra por tipo
+//   AUDIO_ALLOW_PIPER=1     permite sintetizar voces con Piper (por defecto solo
+//                           se generan efectos/ambiente; las voces se dejan para
+//                           ElevenLabs y no se reemplazan con TTS local).
 import { chromium } from 'playwright-core';
 import os from 'node:os';
 
@@ -20,6 +23,7 @@ const PROFILE = process.env.FACTORY_PROFILE ?? '.verify-factory/profile';
 const LIMIT = Number(process.env.AUDIO_LIMIT ?? 0);
 const VOICES = (process.env.AUDIO_VOICES ?? '').split(',').filter(Boolean);
 const KINDS = (process.env.AUDIO_KINDS ?? '').split(',').filter(Boolean);
+const ALLOW_PIPER = process.env.AUDIO_ALLOW_PIPER === '1';
 
 const context = await chromium.launchPersistentContext(PROFILE, {
   executablePath: CHROME,
@@ -36,7 +40,7 @@ await page.waitForSelector('.sidebar', { timeout: 30000 });
 await page.waitForTimeout(800);
 
 const summary = await page.evaluate(
-  async ({ voices, kinds, limit }) => {
+  async ({ voices, kinds, limit, allowPiper }) => {
     const { PROVIDERS } = await import('/src/core/providers.ts');
     const request = indexedDB.open('aventura-asset-factory');
     const db = await new Promise((resolve, reject) => {
@@ -71,10 +75,21 @@ const summary = await page.evaluate(
       selected = selected.filter((asset) => kinds.includes(asset.kind));
     }
     const queue = limit > 0 ? selected.slice(0, limit) : selected;
-    const results = { generated: 0, failed: 0, pending: pending.length, queued: queue.length, errors: [] };
+    const results = {
+      generated: 0,
+      failed: 0,
+      skippedSpeech: 0,
+      pending: pending.length,
+      queued: queue.length,
+      errors: [],
+    };
 
     for (const asset of queue) {
       const isVoice = ['voz', 'dialogo', 'instruccion', 'reaccion'].includes(asset.kind);
+      if (isVoice && !allowPiper) {
+        results.skippedSpeech += 1;
+        continue;
+      }
       const provider = isVoice ? piper : synth;
       try {
         const output = await provider.generate(asset);
@@ -100,7 +115,7 @@ const summary = await page.evaluate(
     results.remaining = after.filter((asset) => asset.media === 'audio' && !asset.fileProcessed).length;
     return results;
   },
-  { voices: VOICES, kinds: KINDS, limit: LIMIT },
+  { voices: VOICES, kinds: KINDS, limit: LIMIT, allowPiper: ALLOW_PIPER },
 );
 
 console.log(JSON.stringify(summary, null, 2));

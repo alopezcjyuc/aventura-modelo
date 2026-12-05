@@ -117,6 +117,8 @@ export interface NpcDefinition {
   icon: UiIconId;
   look: CharacterLook;
   baseLines: string[];
+  audioIds: string[];
+  audioLang?: 'es-MX' | 'en-US';
 }
 
 function studentLook(
@@ -129,17 +131,11 @@ function studentLook(
   };
 }
 
-const STUDENT_LINES = [
-  '¡Hola! Estoy jugando con mis amigos.',
-  '¿Ya conoces el salón de artes? Tiene muchos colores.',
-  'Me gusta explorar la escuela contigo.',
-];
-
 export const NPCS: Record<string, NpcDefinition> = {
   vale: {
     id: 'vale',
     name: 'Maestra Vale',
-    role: 'Maestra de 2.º de kínder',
+    role: 'Maestra de 2.º B',
     icon: 'book',
     look: {
       outfit: 'dress',
@@ -159,11 +155,12 @@ export const NPCS: Record<string, NpcDefinition> = {
       'Explora el patio y visita los salones. Cada rincón guarda una aventura.',
       'Si necesitas ayuda, toca el botón de pista dentro de las actividades.',
     ],
+    audioIds: ['voz-vale-saludo', 'dialogo-vale-explorar', 'dialogo-vale-pista'],
   },
   wendy: {
     id: 'wendy',
     name: 'Maestra Wendy',
-    role: 'Maestra de 2.º de kínder',
+    role: 'Maestra de 2.º C',
     icon: 'book',
     look: {
       outfit: 'dress',
@@ -183,6 +180,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       'Aquí practicamos las letras y los sonidos con cuentos.',
       'Toca la estrella del rincón de lectura cuando quieras jugar.',
     ],
+    audioIds: ['voz-wendy-saludo', 'dialogo-wendy-salon', 'dialogo-wendy-estrella'],
   },
   ceci: {
     id: 'ceci',
@@ -194,10 +192,10 @@ export const NPCS: Record<string, NpcDefinition> = {
       adult: true,
       customization: {
         hairStyle: 'fleco',
-        hairColor: 'rojo',
+        hairColor: 'negro',
         shirtColor: 'blanco',
         skinTone: 'clara',
-        accessory: 'lentes',
+        accessory: 'ninguno',
         topStyle: 'blusa',
         bottomStyle: 'falda',
       },
@@ -207,6 +205,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       'Me alegra recibirte en la Escuela Modelo. Explora, juega y aprende a tu ritmo.',
       'Si necesitas ayuda, habla conmigo o con tus maestras.',
     ],
+    audioIds: ['voz-ceci-saludo', 'dialogo-ceci-salon', 'dialogo-ceci-ayuda'],
   },
   'miss-nat': {
     id: 'miss-nat',
@@ -231,6 +230,159 @@ export const NPCS: Record<string, NpcDefinition> = {
       'Welcome to the English corner. Let us learn colors, animals and new words.',
       'Listen carefully and tap the answer you think is right.',
     ],
+    audioIds: ['dialogo-missnat-saludo', 'dialogo-missnat-ingles', 'dialogo-missnat-escuchar'],
+    audioLang: 'en-US',
+  },
+  cristy: {
+    id: 'cristy',
+    name: 'Miss Cristy',
+    role: 'Maestra de inglés',
+    icon: 'globe',
+    look: {
+      outfit: 'dress',
+      adult: true,
+      customization: {
+        hairStyle: 'coleta',
+        hairColor: 'rubio',
+        shirtColor: 'azul',
+        skinTone: 'media',
+        accessory: 'ninguno',
+        topStyle: 'blusa',
+        bottomStyle: 'falda',
+      },
+    },
+    baseLines: [
+      'Hello! I am Miss Cristy.',
+      'I teach English with Miss Nat in the English corner.',
+      'Let us learn new words together!',
+    ],
+    audioIds: ['voz-cristy-saludo', 'dialogo-cristy-ingles', 'dialogo-cristy-palabras'],
+    audioLang: 'en-US',
+  },
+  fer: {
+    id: 'fer',
+    name: 'Maestra Fer',
+    role: 'Maestra de 1.º de kínder',
+    icon: 'book',
+    look: {
+      outfit: 'dress',
+      adult: true,
+      customization: {
+        hairStyle: 'fleco',
+        hairColor: 'castano',
+        shirtColor: 'azul',
+        skinTone: 'clara',
+        accessory: 'ninguno',
+        topStyle: 'blusa',
+        bottomStyle: 'falda',
+      },
+    },
+    baseLines: [
+      '¡Hola! Soy la maestra Fer, de primero de kínder.',
+      'En primero aprendemos los números y las letras jugando.',
+      'Pasa a nuestro salón cuando quieras conocerlo.',
+    ],
+    audioIds: ['voz-fer-saludo', 'dialogo-fer-primero', 'dialogo-fer-salon'],
+  },
+  yuyi: {
+    id: 'yuyi',
+    name: 'Maestra Yuyi',
+    role: 'Maestra de 1.º de kínder',
+    icon: 'star',
+    look: {
+      outfit: 'dress',
+      adult: true,
+      customization: {
+        hairStyle: 'trenzas',
+        hairColor: 'negro',
+        shirtColor: 'azul',
+        skinTone: 'morena',
+        accessory: 'mono',
+        topStyle: 'blusa',
+        bottomStyle: 'falda',
+      },
+    },
+    baseLines: [
+      '¡Hola! Soy la maestra Yuyi.',
+      'Acompaño a la maestra Fer en primero de kínder.',
+      'Juntos vamos a aprender y divertirnos.',
+    ],
+    audioIds: ['voz-yuyi-saludo', 'dialogo-yuyi-acompana', 'dialogo-yuyi-aprender'],
+  },
+  diane: {
+    id: 'diane',
+    name: 'Maestra Diane',
+    role: 'Maestra de 3.º de kínder',
+    icon: 'book',
+    look: {
+      outfit: 'dress',
+      adult: true,
+      customization: {
+        hairStyle: 'fleco',
+        hairColor: 'rubio',
+        shirtColor: 'blanco',
+        skinTone: 'clara',
+        accessory: 'ninguno',
+        topStyle: 'blusa',
+        bottomStyle: 'falda',
+      },
+    },
+    baseLines: [
+      '¡Hola! Soy la maestra Diane.',
+      'En tercero de kínder leemos cuentos y escribimos palabras.',
+      'Visita nuestro salón y descubre el rincón de cuentos.',
+    ],
+    audioIds: ['voz-diane-saludo', 'dialogo-diane-tercero', 'dialogo-diane-cuentos'],
+  },
+  karlita: {
+    id: 'karlita',
+    name: 'Maestra Karlita',
+    role: 'Maestra de 2.º C',
+    icon: 'book',
+    look: {
+      outfit: 'dress',
+      adult: true,
+      customization: {
+        hairStyle: 'coleta',
+        hairColor: 'negro',
+        shirtColor: 'azul',
+        skinTone: 'media',
+        accessory: 'mono',
+        topStyle: 'blusa',
+        bottomStyle: 'falda',
+      },
+    },
+    baseLines: [
+      '¡Hola! Soy la maestra Karlita.',
+      'Con la maestra Wendy cuidamos el rincón de lectura de 2.º C.',
+      'Toca la estrella cuando quieras leer con nosotras.',
+    ],
+    audioIds: ['voz-karlita-saludo', 'dialogo-karlita-lectura', 'dialogo-karlita-estrella'],
+  },
+  jesi: {
+    id: 'jesi',
+    name: 'Maestra Jesi',
+    role: 'Maestra de 2.º B',
+    icon: 'math',
+    look: {
+      outfit: 'dress',
+      adult: true,
+      customization: {
+        hairStyle: 'trenzas',
+        hairColor: 'castano',
+        shirtColor: 'blanco',
+        skinTone: 'morena',
+        accessory: 'lentes',
+        topStyle: 'blusa',
+        bottomStyle: 'falda',
+      },
+    },
+    baseLines: [
+      '¡Hola! Soy la maestra Jesi.',
+      'Con la maestra Vale jugamos con los números en 2.º B.',
+      'El rincón de números está lleno de retos.',
+    ],
+    audioIds: ['voz-jesi-saludo', 'dialogo-jesi-numeros', 'dialogo-jesi-retos'],
   },
   aranza: {
     id: 'aranza',
@@ -255,6 +407,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       'En el salón de artes pintamos, recortamos y creamos con muchos colores.',
       'Toca el mural para descubrir lo que hacemos aquí.',
     ],
+    audioIds: ['voz-aranza-saludo', 'dialogo-aranza-artes', 'dialogo-aranza-mural'],
   },
   julia: {
     id: 'julia',
@@ -279,6 +432,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       'Me encanta pintar y hacer manualidades con ustedes.',
       'El arte nos ayuda a imaginar y a expresar lo que sentimos.',
     ],
+    audioIds: ['voz-julia-saludo', 'dialogo-julia-manualidades', 'dialogo-julia-imaginar'],
   },
   juanito: {
     id: 'juanito',
@@ -303,6 +457,11 @@ export const NPCS: Record<string, NpcDefinition> = {
       'Muévete con las flechas o con las teclas W, A, S y D. En tablet usa el joystick.',
       'Acércate a las personas y a las estrellas brillantes. Toca el botón de interacción o la tecla E.',
     ],
+    audioIds: [
+      'dialogo-juanito-bienvenida',
+      'dialogo-juanito-controles',
+      'dialogo-juanito-interaccion',
+    ],
   },
   'alumno-1': {
     id: 'alumno-1',
@@ -317,7 +476,16 @@ export const NPCS: Record<string, NpcDefinition> = {
       topStyle: 'blusa',
       bottomStyle: 'falda',
     }),
-    baseLines: STUDENT_LINES,
+    baseLines: [
+      '¡Hola! Soy Sofía. Estoy pintando un arcoíris.',
+      'El salón de artes es mi lugar favorito de la escuela.',
+      '¿Quieres pintar conmigo?',
+    ],
+    audioIds: [
+      'dialogo-alumno-1-saludo',
+      'dialogo-alumno-1-artes',
+      'dialogo-alumno-1-pintar',
+    ],
   },
   'alumno-2': {
     id: 'alumno-2',
@@ -332,7 +500,16 @@ export const NPCS: Record<string, NpcDefinition> = {
       topStyle: 'playera',
       bottomStyle: 'short',
     }),
-    baseLines: STUDENT_LINES,
+    baseLines: [
+      '¡Hola! Soy Diego. Estoy jugando con mis amigos.',
+      'En el patio siempre encontramos algo divertido que hacer.',
+      '¿Jugamos a contar estrellas?',
+    ],
+    audioIds: [
+      'dialogo-alumno-2-saludo',
+      'dialogo-alumno-2-patio',
+      'dialogo-alumno-2-estrellas',
+    ],
   },
   'alumno-3': {
     id: 'alumno-3',
@@ -348,7 +525,16 @@ export const NPCS: Record<string, NpcDefinition> = {
       topStyle: 'playera',
       bottomStyle: 'short',
     }),
-    baseLines: STUDENT_LINES,
+    baseLines: [
+      '¡Hola! Soy Valeria. Estoy leyendo un cuento de animales.',
+      'Me gusta aprender palabras nuevas en el rincón de lectura.',
+      '¿Me ayudas a buscar la letra A?',
+    ],
+    audioIds: [
+      'dialogo-alumno-3-saludo',
+      'dialogo-alumno-3-lectura',
+      'dialogo-alumno-3-letra',
+    ],
   },
   'alumno-4': {
     id: 'alumno-4',
@@ -363,7 +549,16 @@ export const NPCS: Record<string, NpcDefinition> = {
       topStyle: 'blusa',
       bottomStyle: 'short',
     }),
-    baseLines: STUDENT_LINES,
+    baseLines: [
+      '¡Hola! Soy Mateo. Hoy aprendí a contar hasta diez.',
+      'Los números son como un juego de tesoros.',
+      '¿Cuántos objetos ves tú?',
+    ],
+    audioIds: [
+      'dialogo-alumno-4-saludo',
+      'dialogo-alumno-4-numeros',
+      'dialogo-alumno-4-objetos',
+    ],
   },
   'alumno-5': {
     id: 'alumno-5',
@@ -379,7 +574,16 @@ export const NPCS: Record<string, NpcDefinition> = {
       topStyle: 'blusa',
       bottomStyle: 'falda',
     }),
-    baseLines: STUDENT_LINES,
+    baseLines: [
+      '¡Hola! Soy Camila. Estoy dibujando una flor para mi maestra.',
+      'El arte nos ayuda a imaginar cosas bonitas.',
+      '¿Qué te gusta dibujar a ti?',
+    ],
+    audioIds: [
+      'dialogo-alumno-5-saludo',
+      'dialogo-alumno-5-arte',
+      'dialogo-alumno-5-dibujar',
+    ],
   },
   'alumno-6': {
     id: 'alumno-6',
@@ -394,6 +598,15 @@ export const NPCS: Record<string, NpcDefinition> = {
       topStyle: 'playera',
       bottomStyle: 'falda',
     }),
-    baseLines: STUDENT_LINES,
+    baseLines: [
+      '¡Hola! Soy Leo. Estoy buscando la letra de mi nombre.',
+      'Me encanta cuando la maestra nos cuenta cuentos.',
+      '¿Quieres escuchar uno conmigo?',
+    ],
+    audioIds: [
+      'dialogo-alumno-6-saludo',
+      'dialogo-alumno-6-cuentos',
+      'dialogo-alumno-6-escuchar',
+    ],
   },
 };

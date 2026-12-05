@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "game": "aventura-modelo",
-  "generatedAt": "2026-12-05T05:15:30.173Z",
+  "generatedAt": "2026-12-05T06:08:44.190Z",
   "totals": {
     "assets": 151
   },
@@ -661,7 +661,7 @@
       "media": "audio",
       "file": "assets/audio/instructions/reading-letter.wav",
       "gameLocation": "assets/audio/instructions/reading-letter.wav",
-      "text": "Encuentra la letra que te pide la maestra. Toca la letra correcta.",
+      "text": "Encuentra la letra que te pide la maestra. Toca la letra correcta y luego confirma.",
       "version": 1,
       "license": "CC0-1.0",
       "provenance": "Producción interna · Escuela Modelo de Mérida",

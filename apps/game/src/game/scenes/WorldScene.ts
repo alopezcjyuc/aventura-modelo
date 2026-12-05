@@ -1002,20 +1002,29 @@ export class WorldScene extends Phaser.Scene {
     const guide = npcId === 'ceci';
 
     if (guide && evaluationPending) {
-      this.dialogue.openDialogue(npc.name, npc.icon, [
-        '¡Hola! Soy la directora Ceci.',
-        'Antes de explorar, hagamos una prueba divertida para conocer lo que ya sabes.',
-        'No hay respuestas malas: solo quiero saber qué te gusta y qué podemos aprender juntos.',
-      ], () => {
-        this.scene.pause();
-        this.scene.launch('Activity', { mode: 'evaluation', fromWorld: true });
-      });
+      this.dialogue.openDialogue(
+        npc.name,
+        npc.icon,
+        [
+          '¡Hola! Soy la directora Ceci.',
+          'Antes de explorar, hagamos una prueba divertida para conocer lo que ya sabes.',
+          'No hay respuestas malas: solo quiero saber qué te gusta y qué podemos aprender juntos.',
+        ],
+        () => {
+          this.scene.pause();
+          this.scene.launch('Activity', { mode: 'evaluation', fromWorld: true });
+        },
+        ['voz-ceci-saludo', 'dialogo-ceci-prueba', 'dialogo-ceci-sin-respuestas-malas'],
+        npc.audioLang,
+      );
       return;
     }
 
     const lines = [...npc.baseLines];
+    const lineIds: Array<string | null> = [...npc.audioIds];
     if (guide) {
       lines.push('Recuerda: puedes visitar el Jardín Matemático, el rincón de lectura y el English corner.');
+      lineIds.push('dialogo-ceci-recuerda');
     }
     this.dialogue.openDialogue(npc.name || npc.role, npc.icon, lines, () => {
       void registerTalkForMissions(this.profile.id, npcId, MISSIONS).then((result) => {
@@ -1028,7 +1037,7 @@ export class WorldScene extends Phaser.Scene {
         }
         void this.refreshHud();
       });
-    });
+    }, lineIds, npc.audioLang);
   }
 
   private openMenu(): void {

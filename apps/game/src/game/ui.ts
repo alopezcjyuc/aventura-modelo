@@ -495,6 +495,8 @@ export class DialogueBox {
   private lineText: Phaser.GameObjects.Text;
   private continueButton: UiButton;
   private lines: string[] = [];
+  private lineIds: Array<string | null> = [];
+  private lineLang: 'es-MX' | 'en-US' = 'es-MX';
   private index = 0;
   private onDone: (() => void) | undefined;
   private open = false;
@@ -550,8 +552,12 @@ export class DialogueBox {
     icon: UiIconId,
     lines: string[],
     onDone?: () => void,
+    lineIds?: Array<string | null>,
+    lineLang: 'es-MX' | 'en-US' = 'es-MX',
   ): void {
     this.lines = lines.slice();
+    this.lineIds = lineIds?.slice() ?? [];
+    this.lineLang = lineLang;
     this.index = 0;
     this.onDone = onDone;
     this.open = true;
@@ -578,7 +584,12 @@ export class DialogueBox {
     this.lineText.setFontSize(TYPE.size.xl);
     fitTextHeight(this.lineText, 74, TYPE.size.sm);
     this.continueButton.setLabel(this.index >= this.lines.length - 1 ? 'Listo' : 'Continuar');
-    audio.speak(line, 'es-MX');
+    const lineId = this.lineIds[this.index] ?? null;
+    if (lineId) {
+      audio.speakAsset(lineId, line, this.lineLang);
+    } else {
+      audio.speak(line, this.lineLang);
+    }
   }
 
   advance(): void {

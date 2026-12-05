@@ -80,6 +80,47 @@ describe('mapas', () => {
     expect(NPCS.julia.look.customization.accessory).toBe('ninguno');
   });
 
+  it('coloca al personal en su grado y salón', () => {
+    expect(NPCS.fer.role).toContain('1.º');
+    expect(NPCS.yuyi.role).toContain('1.º');
+    expect(MAPS['salon-primero'].npcs.map((npc) => npc.npcId).sort()).toEqual(
+      ['alumno-6', 'fer', 'yuyi'].sort(),
+    );
+    expect(NPCS.diane.role).toContain('3.º');
+    expect(MAPS.salon3.npcs.map((npc) => npc.npcId)).toContain('diane');
+    expect(NPCS.vale.role).toContain('2.º B');
+    expect(NPCS.jesi.role).toContain('2.º B');
+    expect(MAPS.salon2.npcs.map((npc) => npc.npcId)).toEqual(
+      expect.arrayContaining(['vale', 'jesi']),
+    );
+    expect(NPCS.wendy.role).toContain('2.º C');
+    expect(NPCS.karlita.role).toContain('2.º C');
+    expect(MAPS.salon1.npcs.map((npc) => npc.npcId)).toEqual(
+      expect.arrayContaining(['wendy', 'karlita']),
+    );
+    expect(MAPS['salon-ingles'].npcs.map((npc) => npc.npcId)).toEqual(
+      expect.arrayContaining(['miss-nat', 'cristy']),
+    );
+  });
+
+  it('la directora Ceci usa cabello negro y no lleva lentes', () => {
+    expect(NPCS.ceci.look.customization.hairColor).toBe('negro');
+    expect(NPCS.ceci.look.customization.accessory).toBe('ninguno');
+  });
+
+  it('cada alumno tiene mensajes distintos y un audio estable por línea', () => {
+    const students = Object.values(NPCS).filter((npc) => !npc.look.adult);
+    const seen = new Set<string>();
+    for (const student of students) {
+      expect(student.audioIds, student.id).toHaveLength(student.baseLines.length);
+      expect(new Set(student.audioIds).size, student.id).toBe(student.audioIds.length);
+      for (const line of student.baseLines) {
+        expect(seen.has(line), `${student.id} repite: ${line}`).toBe(false);
+        seen.add(line);
+      }
+    }
+  });
+
   it('restringe el uniforme de los alumnos a azul o blanco', () => {
     expect(Object.keys(SHIRT_COLORS).sort()).toEqual(['azul', 'blanco']);
     for (const character of CHARACTERS) {
