@@ -144,6 +144,22 @@ export class TitleScene extends Phaser.Scene {
     }
     if (!key || !this.scene.isActive()) return;
     this.add.ellipse(168, 452, 68, 14, 0x1f3d2a, 0.14);
+    // Halo cálido detrás de la mascota para separarla del edificio.
+    const halo = this.add.graphics().setDepth(4);
+    halo.fillStyle(COLOR_HEX.yellow, 0.16);
+    halo.fillCircle(168, 402, 74);
+    halo.fillStyle(COLOR_HEX.yellow, 0.1);
+    halo.fillCircle(168, 402, 92);
+    if (shouldAnimate()) {
+      this.tweens.add({
+        targets: halo,
+        alpha: 0.55,
+        duration: MOTION.duration.bob * 1.4,
+        yoyo: true,
+        repeat: -1,
+        ease: MOTION.ease.standard,
+      });
+    }
     const mascot = this.add
       .image(168, 452, key)
       .setOrigin(0.5, 1)
@@ -187,6 +203,28 @@ export class TitleScene extends Phaser.Scene {
         repeat: -1,
         ease: MOTION.ease.standard,
       });
+      // Brillo que recorre el botón Jugar para invitar a tocarlo.
+      const shine = this.add.graphics().setDepth(6);
+      const sweep = () => {
+        shine.clear();
+        shine.fillStyle(COLOR_HEX.white, 0.35);
+        shine.fillRoundedRect(-24, -42, 26, 84, 13);
+        shine.setPosition(play.container.x - 150, play.container.y);
+        this.tweens.add({
+          targets: shine,
+          x: play.container.x + 150,
+          duration: MOTION.duration.ambient * 0.5,
+          ease: MOTION.ease.soft,
+          onComplete: () => {
+            shine.setVisible(false);
+            this.time.delayedCall(MOTION.duration.splash, () => {
+              shine.setVisible(true);
+              sweep();
+            });
+          },
+        });
+      };
+      sweep();
     }
 
     uiButton(this, 480, 466, {

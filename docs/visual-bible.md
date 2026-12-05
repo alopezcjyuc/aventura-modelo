@@ -127,6 +127,8 @@ paneles a mano en las escenas.
   Los datos de actividades, misiones, habilidades, insignias, puntos del mapa y
   personajes usan ids semánticos (`UiIconId`), nunca emoji. Los emoji de las
   preguntas siguen siendo contenido didáctico (abeja, casa, etc.).
+- **Detalles de la portada**: halo cálido animado detrás de la mascota y un
+  brillo que recorre el botón Jugar. Ambos respetan «Menos movimiento».
 - **Movimiento** (`MOTION` en design tokens y `motion.ts`): duraciones
   (`fast 120`, `enter/exit 220`, `banner 700`, `bob 1400`, `ambient 9000` ms) y
   curvas `Sine`/`Quad`. Las transiciones usan el color `navy`. El ajuste
@@ -235,6 +237,7 @@ node scripts/verify-layout.mjs
 node scripts/verify-contrast.mjs
 node scripts/verify-motion.mjs
 node scripts/verify-icons.mjs
+node scripts/measure-weight.mjs
 node scripts/verify-audio-fallback.mjs
 node scripts/verify-offline.mjs
 node scripts/verify-factory.mjs
@@ -263,3 +266,5 @@ generen todos los audios y se puede apagar en «Ajustes y datos».
 transiciones entre escenas siguen funcionando en ambos modos.
 `verify-icons.mjs` valida que cada `UiIconId` tenga SVG y textura Phaser, y que
 los iconos del panel de adultos carguen sin emoji de respaldo.
+`measure-weight.mjs` mide el peso transferido y los tiempos de carga del juego y
+del panel de adultos (requiere `pnpm preview` en 4173).
