@@ -575,7 +575,7 @@ export function App() {
   };
 
   const handleToggle = (
-    key: 'muted' | 'speechEnabled' | 'browserVoiceFallback',
+    key: 'muted' | 'speechEnabled' | 'browserVoiceFallback' | 'reducedMotion',
     value: boolean,
   ) => {
     const patch = { [key]: value };
@@ -1202,6 +1202,17 @@ export function App() {
               type="checkbox"
               checked={settings.browserVoiceFallback}
               onChange={(event) => handleToggle('browserVoiceFallback', event.target.checked)}
+            />
+          </label>
+          <label className="switch-row">
+            <span>
+              <strong>Menos movimiento</strong>
+              <small>Quita animaciones y balanceos; respeta también el ajuste del dispositivo.</small>
+            </span>
+            <input
+              type="checkbox"
+              checked={settings.reducedMotion}
+              onChange={(event) => handleToggle('reducedMotion', event.target.checked)}
             />
           </label>
         </section>

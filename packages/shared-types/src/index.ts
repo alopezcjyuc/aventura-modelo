@@ -216,6 +216,7 @@ export const SettingsSchema = z.object({
   // Temporal mientras se generan todos los audios: usa la voz del navegador
   // cuando no existe clip grabado para una frase.
   browserVoiceFallback: z.boolean().default(true),
+  reducedMotion: z.boolean().default(false),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
@@ -226,6 +227,7 @@ export const DEFAULT_SETTINGS: Settings = {
   muted: false,
   speechEnabled: true,
   browserVoiceFallback: true,
+  reducedMotion: false,
 };
 
 export const ParentAuthSchema = z.object({

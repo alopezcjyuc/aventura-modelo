@@ -90,4 +90,17 @@
   --am-leading-tight: 1.1;
   --am-leading-normal: 1.35;
   --am-leading-relaxed: 1.5;
+
+  --am-motion-instant: 0ms;
+  --am-motion-fast: 120ms;
+  --am-motion-toast: 200ms;
+  --am-motion-enter: 220ms;
+  --am-motion-exit: 220ms;
+  --am-motion-feedback: 300ms;
+  --am-motion-splash: 500ms;
+  --am-motion-banner: 700ms;
+  --am-motion-float: 850ms;
+  --am-motion-pulse: 900ms;
+  --am-motion-bob: 1400ms;
+  --am-motion-ambient: 9000ms;
 }

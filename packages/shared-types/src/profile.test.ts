@@ -36,6 +36,8 @@ describe('identidad de los personajes base', () => {
     });
     expect(legacy.browserVoiceFallback).toBe(true);
     expect(DEFAULT_SETTINGS.browserVoiceFallback).toBe(true);
+    expect(legacy.reducedMotion).toBe(false);
+    expect(DEFAULT_SETTINGS.reducedMotion).toBe(false);
   });
 
   it('valida un perfil migrado sin perder la personalización', () => {

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
+import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import {
   addPlaytime,
   completeActivityForMissions,
@@ -22,6 +22,7 @@ import {
 import type { ActivityDefinition, ActivityKind, MissionDefinition, Area, Question, QuestionOption } from '@aventura/shared-types';
 import type { ZoneId } from '@aventura/game-data';
 import { audio } from '../audio';
+import { FADE, motionDuration } from '../motion';
 import { requireProfile, setCurrentProfile } from '../state';
 import {
   addPanel,
@@ -127,7 +128,7 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
 
-    this.cameras.main.fadeIn(220, 13, 36, 64);
+    this.cameras.main.fadeIn(motionDuration(MOTION.duration.enter), FADE.r, FADE.g, FADE.b);
     this.bg = this.add.graphics().setDepth(0);
     this.drawBackground(null);
 
@@ -327,10 +328,10 @@ export class ActivityScene extends Phaser.Scene {
       .zone(cx, top + height / 2, width, height)
       .setInteractive({ useHandCursor: true });
     zone.on('pointerover', () => {
-      this.tweens.add({ targets: panel, alpha: 0.92, duration: 120 });
+      this.tweens.add({ targets: panel, alpha: 0.92, duration: motionDuration(MOTION.duration.fast) });
     });
     zone.on('pointerout', () => {
-      this.tweens.add({ targets: panel, alpha: 1, duration: 120 });
+      this.tweens.add({ targets: panel, alpha: 1, duration: motionDuration(MOTION.duration.fast) });
     });
     zone.on('pointerup', () => {
       if (this.starting) return;
@@ -971,8 +972,9 @@ export class ActivityScene extends Phaser.Scene {
         targets: star,
         y: y - 60 - i * 12,
         alpha: 0,
-        duration: 850,
-        delay: i * 80,
+        duration: motionDuration(MOTION.duration.float),
+        delay: motionDuration(i * 80),
+        ease: MOTION.ease.out,
         onComplete: () => star.destroy(),
       });
     }
@@ -989,7 +991,8 @@ export class ActivityScene extends Phaser.Scene {
       targets: text,
       y: y - 70,
       alpha: 0,
-      duration: 900,
+      duration: motionDuration(MOTION.duration.pulse),
+      ease: MOTION.ease.out,
       onComplete: () => text.destroy(),
     });
   }

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { COLOR, COLOR_HEX, RADIUS, SHADOW, TYPE } from '@aventura/design-tokens';
+import { COLOR, COLOR_HEX, MOTION, RADIUS, SHADOW, TYPE } from '@aventura/design-tokens';
 import { audio } from './audio';
 import { fitFontSize } from './text-fit';
+import { motionDuration, shouldAnimate } from './motion';
 
 export { fitFontSize } from './text-fit';
 
@@ -369,14 +370,29 @@ export class Toast {
     bg.strokeRoundedRect(-width / 2, -24, width, 48, 24);
     container.add([bg, text]);
     container.setName('ui-toast');
-    this.scene.tweens.add({ targets: container, alpha: 1, duration: 200 });
+    if (shouldAnimate()) {
+      this.scene.tweens.add({
+        targets: container,
+        alpha: 1,
+        duration: MOTION.duration.toast,
+        ease: MOTION.ease.out,
+      });
+    } else {
+      container.setAlpha(1);
+    }
     this.container = container;
     this.timer = this.scene.time.delayedCall(duration, () => {
       if (!container.active) return;
+      if (!shouldAnimate()) {
+        container.destroy();
+        if (this.container === container) this.container = null;
+        return;
+      }
       this.scene.tweens.add({
         targets: container,
         alpha: 0,
-        duration: 300,
+        duration: MOTION.duration.feedback,
+        ease: MOTION.ease.in,
         onComplete: () => {
           container.destroy();
           if (this.container === container) this.container = null;
@@ -537,7 +553,16 @@ export class DialogueBox {
     this.nameText.setText(`${emoji}  ${speaker}`);
     this.container.setVisible(true);
     this.container.setAlpha(0);
-    this.scene.tweens.add({ targets: this.container, alpha: 1, duration: 180 });
+    if (shouldAnimate()) {
+      this.scene.tweens.add({
+        targets: this.container,
+        alpha: 1,
+        duration: motionDuration(MOTION.duration.fast),
+        ease: MOTION.ease.out,
+      });
+    } else {
+      this.container.setAlpha(1);
+    }
     this.showLine();
   }
 

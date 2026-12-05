@@ -111,6 +111,31 @@ export const SHADOW = {
   button: '0 4px 0 rgba(7, 26, 46, 0.18)',
 } as const;
 
+/** Movimiento: duraciones en ms y curvas de Phaser. */
+export const MOTION = {
+  duration: {
+    instant: 0,
+    fast: 120,
+    toast: 200,
+    enter: 220,
+    exit: 220,
+    feedback: 300,
+    splash: 500,
+    banner: 700,
+    float: 850,
+    pulse: 900,
+    bob: 1400,
+    ambient: 9000,
+  },
+  ease: {
+    standard: 'Sine.easeInOut',
+    out: 'Sine.easeOut',
+    in: 'Sine.easeIn',
+    soft: 'Quad.easeOut',
+    back: 'Back.easeOut',
+  },
+} as const;
+
 /** Tipografía. Fredoka para títulos, Nunito para cuerpo (self-hosted, OFL). */
 export const TYPE = {
   family: {

@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
-import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
+import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import { listProfiles } from '@aventura/data-store';
 import type { PlayerProfile } from '@aventura/shared-types';
 import { characterById } from '@aventura/game-data';
 import { ensureCharacterTextures } from '../art/characters';
 import { audio } from '../audio';
+import { FADE, motionDuration, shouldAnimate } from '../motion';
 import { loadPosition, savePosition, setCurrentProfile } from '../state';
 import { addPanel, addText, FONT, uiButton, UI, UI_HEX } from '../ui';
 
@@ -20,7 +21,7 @@ export class ProfileScene extends Phaser.Scene {
 
   create(): void {
     this.selecting = false;
-    this.cameras.main.fadeIn(220, 13, 36, 64);
+    this.cameras.main.fadeIn(motionDuration(MOTION.duration.enter), FADE.r, FADE.g, FADE.b);
     this.drawBackground();
     addText(this, 480, 74, '¿Quién va a jugar?', 46, COLOR.inkDeep, { stroke: COLOR.page, strokeThickness: 6 });
     addText(this, 480, 118, 'Elige tu nombre para continuar', 20, COLOR.inkSoft);
@@ -152,14 +153,16 @@ export class ProfileScene extends Phaser.Scene {
     zone.on('pointerdown', () => {
       audio.playSfx('click');
     });
-    this.tweens.add({
-      targets: avatar,
-      y: top + 128,
-      duration: 1400,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
+    if (shouldAnimate()) {
+      this.tweens.add({
+        targets: avatar,
+        y: top + 128,
+        duration: MOTION.duration.bob,
+        yoyo: true,
+        repeat: -1,
+        ease: MOTION.ease.standard,
+      });
+    }
   }
 
   private renderCreateSlot(layer: Phaser.GameObjects.Container, cx: number): void {
@@ -198,7 +201,7 @@ export class ProfileScene extends Phaser.Scene {
   }
 
   private openCustomizer(): void {
-    this.cameras.main.fadeOut(180, 13, 36, 64);
+    this.cameras.main.fadeOut(motionDuration(MOTION.duration.fast), FADE.r, FADE.g, FADE.b);
     this.cameras.main.once('camerafadeoutcomplete', () =>
       this.scene.start('Customize', { editing: false, returnToProfiles: true }),
     );
@@ -208,7 +211,7 @@ export class ProfileScene extends Phaser.Scene {
     if (this.selecting) return;
     audio.playSfx('click');
     setCurrentProfile(profile);
-    this.cameras.main.fadeOut(180, 13, 36, 64);
+    this.cameras.main.fadeOut(motionDuration(MOTION.duration.fast), FADE.r, FADE.g, FADE.b);
     this.cameras.main.once('camerafadeoutcomplete', () => {
       this.scene.start('Customize', { editing: true, returnToProfiles: true });
     });
@@ -222,7 +225,7 @@ export class ProfileScene extends Phaser.Scene {
     const position = loadPosition(profile.id);
     savePosition(profile.id, position);
 
-    this.cameras.main.fadeOut(220, 13, 36, 64);
+    this.cameras.main.fadeOut(motionDuration(MOTION.duration.exit), FADE.r, FADE.g, FADE.b);
     this.cameras.main.once('camerafadeoutcomplete', () => {
       if (!profile.flags.evaluationCompleted) {
         this.scene.start('Activity', {

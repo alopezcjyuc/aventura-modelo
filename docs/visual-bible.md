@@ -124,6 +124,11 @@ paneles a mano en las escenas.
   que nunca tape un botón ni se salga de una tarjeta.
 - **Iconos**: `apps/game/public/icons/ui/*.svg`, cargados en `BootScene`. Los
   hay en tinta (`#16334f`), blancos para fondos de color y la estrella dorada.
+- **Movimiento** (`MOTION` en design tokens y `motion.ts`): duraciones
+  (`fast 120`, `enter/exit 220`, `banner 700`, `bob 1400`, `ambient 9000` ms) y
+  curvas `Sine`/`Quad`. Las transiciones usan el color `navy`. El ajuste
+  «Menos movimiento» y la preferencia del sistema eliminan las animaciones
+  ambientales y dejan las transiciones instantáneas.
 
 El campo de nombre es HTML (`.nickname-panel`) y se ancla a la esquina inferior
 izquierda para no tapar el título ni los controles del lienzo.
@@ -225,6 +230,7 @@ node scripts/visual-check.mjs
 node scripts/verify-flow.mjs
 node scripts/verify-layout.mjs
 node scripts/verify-contrast.mjs
+node scripts/verify-motion.mjs
 node scripts/verify-audio-fallback.mjs
 node scripts/verify-offline.mjs
 node scripts/verify-factory.mjs
@@ -234,7 +240,7 @@ node scripts/verify-factory-characters.mjs
 `pnpm test` incluye la sincronía de tokens, la regla de uniforme, la biblia de
 la Factory, la decodificación de los PNG del paquete y el ajuste de tipografía
 (`apps/game/src/game/text-fit.test.ts`). Los scripts de verificación requieren el
-dev server (`pnpm dev` en 5173, `pnpm dev:factory` en 5176) o el preview
+dev server (`pnpm dev` en 5173, `pnpm dev:factory` en 5174) o el preview
 (`pnpm preview` en 4173); `verify-factory-characters.mjs` usa el simulador local
 para regenerar a la niña, el niño y la hoja de caminar, y comprueba que no
 aparezcan amarillo ni verde en el torso.
@@ -248,3 +254,6 @@ de tokens y el panel de adultos desbloqueado. `verify-audio-fallback.mjs`
 comprueba que una frase sin clip use la voz del navegador y que esa voz se
 desactive al apagarla o silenciar el juego; es un puente temporal hasta que se
 generen todos los audios y se puede apagar en «Ajustes y datos».
+`verify-motion.mjs` comprueba que el título tiene animaciones ambientales, que
+«Menos movimiento» y `prefers-reduced-motion` las eliminan, y que las
+transiciones entre escenas siguen funcionando en ambos modos.

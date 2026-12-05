@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
+import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import { getSettings, updateSettings } from '@aventura/data-store';
 import type { Settings } from '@aventura/shared-types';
 import { addPackTexture, findPackEntry } from '../assetPack';
 import { audio } from '../audio';
+import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
 import { addPanel, addText, FONT, uiButton, uiIconButton, UI, UI_HEX } from '../ui';
 
 export class TitleScene extends Phaser.Scene {
@@ -15,7 +16,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.fadeIn(260, 13, 36, 64);
+    this.cameras.main.fadeIn(motionDuration(MOTION.duration.enter), FADE.r, FADE.g, FADE.b);
     this.drawSchool();
     this.buildTitle();
     this.buildButtons();
@@ -61,8 +62,24 @@ export class TitleScene extends Phaser.Scene {
     cloudB.fillCircle(700, 64, 18);
     cloudB.fillRoundedRect(622, 60, 96, 22, 11);
 
-    this.tweens.add({ targets: cloudA, x: 28, duration: 8200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.tweens.add({ targets: cloudB, x: -22, duration: 11000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (shouldAnimate()) {
+      this.tweens.add({
+        targets: cloudA,
+        x: 28,
+        duration: MOTION.duration.ambient,
+        yoyo: true,
+        repeat: -1,
+        ease: MOTION.ease.standard,
+      });
+      this.tweens.add({
+        targets: cloudB,
+        x: -22,
+        duration: MOTION.duration.ambient * 1.2,
+        yoyo: true,
+        repeat: -1,
+        ease: MOTION.ease.standard,
+      });
+    }
 
     const ground = this.add.graphics();
     ground.fillStyle(0x8fc97a, 1);
@@ -132,14 +149,16 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(5);
     mascot.setScale(116 / Math.max(1, mascot.height));
-    this.tweens.add({
-      targets: mascot,
-      y: 449,
-      duration: 1600,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
+    if (shouldAnimate()) {
+      this.tweens.add({
+        targets: mascot,
+        y: 449,
+        duration: MOTION.duration.bob,
+        yoyo: true,
+        repeat: -1,
+        ease: MOTION.ease.standard,
+      });
+    }
   }
 
   private buildTitle(): void {
@@ -159,14 +178,16 @@ export class TitleScene extends Phaser.Scene {
       stroke: COLOR_HEX.yellowSoft,
       onClick: () => this.startGame(),
     });
-    this.tweens.add({
-      targets: play.container,
-      y: 374,
-      duration: 900,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
+    if (shouldAnimate()) {
+      this.tweens.add({
+        targets: play.container,
+        y: 374,
+        duration: MOTION.duration.pulse,
+        yoyo: true,
+        repeat: -1,
+        ease: MOTION.ease.standard,
+      });
+    }
 
     uiButton(this, 480, 466, {
       width: 290,
@@ -208,6 +229,7 @@ export class TitleScene extends Phaser.Scene {
     const next = await updateSettings({ muted: !current.muted });
     this.settings = next;
     audio.configure(next);
+    configureMotion(next);
     if (!next.muted) {
       audio.unlock();
       audio.startMusic();
@@ -219,7 +241,7 @@ export class TitleScene extends Phaser.Scene {
   private startGame(): void {
     audio.unlock();
     audio.startMusic();
-    this.cameras.main.fadeOut(200, 13, 36, 64);
+    this.cameras.main.fadeOut(motionDuration(MOTION.duration.exit), FADE.r, FADE.g, FADE.b);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Profiles'));
   }
 }

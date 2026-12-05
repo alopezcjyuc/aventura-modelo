@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
+import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import { initStorage } from '@aventura/data-store';
 import { buildWorldTextures } from '../art/textures';
 import { audio } from '../audio';
+import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
 import { addText, FONT } from '../ui';
 
 export class BootScene extends Phaser.Scene {
@@ -77,24 +78,38 @@ export class BootScene extends Phaser.Scene {
     bar.fillStyle(COLOR_HEX.yellow, 1);
     bar.fillRoundedRect(330, 380, 140, 16, 8);
 
-    this.tweens.add({
-      targets: bar,
-      alpha: 0.4,
-      duration: 500,
-      yoyo: true,
-      repeat: -1,
-    });
+    if (shouldAnimate()) {
+      this.tweens.add({
+        targets: bar,
+        alpha: 0.4,
+        duration: MOTION.duration.splash,
+        yoyo: true,
+        repeat: -1,
+        ease: MOTION.ease.standard,
+      });
+    }
 
     void initStorage()
       .then((settings) => {
         audio.configure(settings);
-        this.time.delayedCall(350, () => {
-          this.tweens.add({
-            targets: [status, barBg, bar, glow],
-            alpha: 0,
-            duration: 200,
-          });
-          this.cameras.main.fadeOut(260, 13, 36, 64);
+        configureMotion(settings);
+        this.time.delayedCall(motionDuration(350), () => {
+          if (shouldAnimate()) {
+            this.tweens.add({
+              targets: [status, barBg, bar, glow],
+              alpha: 0,
+              duration: MOTION.duration.toast,
+              ease: MOTION.ease.out,
+            });
+          } else {
+            [status, barBg, bar, glow].forEach((object) => object.setVisible(false));
+          }
+          this.cameras.main.fadeOut(
+            motionDuration(MOTION.duration.exit),
+            FADE.r,
+            FADE.g,
+            FADE.b,
+          );
           this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Title'));
         });
       })

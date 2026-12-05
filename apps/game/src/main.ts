@@ -4,6 +4,7 @@ import './fonts.css';
 import './styles.css';
 import { BootScene } from './game/scenes/BootScene';
 import { audio as audioModule } from './game/audio';
+import { configureMotion, prefersReducedMotion } from './game/motion';
 import { TitleScene } from './game/scenes/TitleScene';
 import { ProfileScene } from './game/scenes/ProfileScene';
 import { CustomizeScene } from './game/scenes/CustomizeScene';
@@ -45,6 +46,12 @@ function startGame(): void {
     (window as unknown as { __aventuraGame?: Phaser.Game }).__aventuraGame = game;
     (window as unknown as { __aventuraAudioService?: typeof audioModule }).__aventuraAudioService =
       audioModule;
+    (window as unknown as {
+      __aventuraMotion?: {
+        configureMotion: typeof configureMotion;
+        prefersReducedMotion: typeof prefersReducedMotion;
+      };
+    }).__aventuraMotion = { configureMotion, prefersReducedMotion };
   }
 }
 

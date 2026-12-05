@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
+import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import {
   addPlaytime,
   getInventory,
@@ -22,6 +22,7 @@ import type { PlayerProfile, Settings } from '@aventura/shared-types';
 import { ensureCharacterTextures, idleTexture } from '../art/characters';
 import type { CharacterTextureSet } from '../art/characters';
 import { audio } from '../audio';
+import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
 import {
   appState,
   loadPosition,
@@ -142,7 +143,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     this.map = MAPS[this.zone];
-    this.cameras.main.fadeIn(280, 13, 36, 64);
+    this.cameras.main.fadeIn(motionDuration(MOTION.duration.enter), FADE.r, FADE.g, FADE.b);
     this.cameras.main.setBounds(0, 0, this.map.width * TILE, this.map.height * TILE);
     this.physics.world.setBounds(0, 0, this.map.width * TILE, this.map.height * TILE);
 
@@ -287,16 +288,18 @@ export class WorldScene extends Phaser.Scene {
         pad.setDepth(py - 1);
 
         const star = this.add.image(px, py - 54, 'marker-star').setDepth(py + 2);
-        this.tweens.add({
-          targets: star,
-          y: py - 64,
-          scale: 1.1,
-          angle: 8,
-          duration: 1100,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
+        if (shouldAnimate()) {
+          this.tweens.add({
+            targets: star,
+            y: py - 64,
+            scale: 1.1,
+            angle: 8,
+            duration: MOTION.duration.bob,
+            yoyo: true,
+            repeat: -1,
+            ease: MOTION.ease.standard,
+          });
+        }
 
         const bubble = this.add.graphics();
         bubble.fillStyle(COLOR_HEX.white, 0.95);
@@ -340,14 +343,16 @@ export class WorldScene extends Phaser.Scene {
           .text(px, py - 26, point.icon ?? '🪧', { fontFamily: FONT, fontSize: '22px' })
           .setOrigin(0.5)
           .setDepth(py + 2);
-        this.tweens.add({
-          targets: icon,
-          y: py - 31,
-          duration: 1000,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
+        if (shouldAnimate()) {
+          this.tweens.add({
+            targets: icon,
+            y: py - 31,
+            duration: MOTION.duration.bob,
+            yoyo: true,
+            repeat: -1,
+            ease: MOTION.ease.standard,
+          });
+        }
         this.interactables.push({
           id: point.id,
           kind: 'info',
@@ -375,14 +380,16 @@ export class WorldScene extends Phaser.Scene {
         .setDepth(py)
         .setScale(scale);
       sprite.setFlipX(px > this.map.width * TILE * 0.5);
-      this.tweens.add({
-        targets: sprite,
-        y: py - 1.5,
-        duration: 1500 + (placement.x % 3) * 180,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-      });
+      if (shouldAnimate()) {
+        this.tweens.add({
+          targets: sprite,
+          y: py - 1.5,
+          duration: MOTION.duration.bob + (placement.x % 3) * 180,
+          yoyo: true,
+          repeat: -1,
+          ease: MOTION.ease.standard,
+        });
+      }
 
       if (npc.name) {
         this.add
@@ -427,14 +434,16 @@ export class WorldScene extends Phaser.Scene {
           })
           .setOrigin(0.5);
         marker.add([bubble, bang]);
-        this.tweens.add({
-          targets: marker,
-          y: py - 126,
-          duration: 750,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
+        if (shouldAnimate()) {
+          this.tweens.add({
+            targets: marker,
+            y: py - 126,
+            duration: MOTION.duration.float,
+            yoyo: true,
+            repeat: -1,
+            ease: MOTION.ease.standard,
+          });
+        }
         this.guideMarker = marker;
       }
     });
@@ -702,6 +711,7 @@ export class WorldScene extends Phaser.Scene {
     const next = await updateSettings({ muted: !current.muted });
     this.settings = next;
     audio.configure(next);
+    configureMotion(next);
     if (!next.muted) {
       audio.unlock();
       audio.startMusic();
@@ -728,12 +738,17 @@ export class WorldScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(9900);
+    if (!shouldAnimate()) {
+      banner.destroy();
+      return;
+    }
     this.tweens.add({
       targets: banner,
       alpha: 0,
       y: 108,
       delay: 1500,
-      duration: 700,
+      duration: MOTION.duration.banner,
+      ease: MOTION.ease.out,
       onComplete: () => banner.destroy(),
     });
   }
@@ -968,7 +983,7 @@ export class WorldScene extends Phaser.Scene {
     savePosition(this.profile.id, { zone, spawn });
     audio.playSfx('door');
     audio.cancelVoice();
-    this.cameras.main.fadeOut(240, 13, 36, 64);
+    this.cameras.main.fadeOut(motionDuration(MOTION.duration.exit), FADE.r, FADE.g, FADE.b);
     this.cameras.main.once('camerafadeoutcomplete', () => {
       this.scene.restart({ zone, spawn } satisfies WorldData);
     });

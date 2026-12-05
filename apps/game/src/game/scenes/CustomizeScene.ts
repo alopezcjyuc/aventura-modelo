@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLOR, COLOR_HEX } from '@aventura/design-tokens';
+import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import { createProfile, updateProfile } from '@aventura/data-store';
 import {
   ACCESSORIES,
@@ -27,6 +27,7 @@ import type {
 } from '@aventura/shared-types';
 import { ensureCharacterTextures, idleTexture } from '../art/characters';
 import { audio } from '../audio';
+import { FADE, motionDuration, shouldAnimate } from '../motion';
 import { appState, savePosition, setCurrentProfile } from '../state';
 import { addPanel, addText, createNameInput, fitTextHeight, FONT, uiButton, UI, UI_HEX } from '../ui';
 
@@ -89,7 +90,7 @@ export class CustomizeScene extends Phaser.Scene {
       this.lastDefaultName = 'Niña';
     }
 
-    this.cameras.main.fadeIn(220, 13, 36, 64);
+    this.cameras.main.fadeIn(motionDuration(MOTION.duration.enter), FADE.r, FADE.g, FADE.b);
     this.drawBackground();
 
     addText(this, 480, 50, this.editing ? 'Edita tu personaje' : 'Crea tu personaje', 40, UI.cream);
@@ -252,14 +253,16 @@ export class CustomizeScene extends Phaser.Scene {
     this.previewName.setText(characterById(this.characterId).name);
     this.tweens.killTweensOf(this.preview);
     this.preview.setY(370);
-    this.tweens.add({
-      targets: this.preview,
-      y: 362,
-      duration: 1300,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
+    if (shouldAnimate()) {
+      this.tweens.add({
+        targets: this.preview,
+        y: 362,
+        duration: MOTION.duration.bob,
+        yoyo: true,
+        repeat: -1,
+        ease: MOTION.ease.standard,
+      });
+    }
   }
 
   private buildConfirm(): void {
@@ -478,7 +481,7 @@ export class CustomizeScene extends Phaser.Scene {
         this.nameInput?.destroy();
         this.nameInput = null;
         audio.playSfx('celebrate');
-        this.cameras.main.fadeOut(220, 13, 36, 64);
+        this.cameras.main.fadeOut(motionDuration(MOTION.duration.exit), FADE.r, FADE.g, FADE.b);
         this.cameras.main.once('camerafadeoutcomplete', () => {
           if (this.returnToProfiles) {
             this.scene.start('Profiles');
@@ -502,7 +505,7 @@ export class CustomizeScene extends Phaser.Scene {
       this.nameInput?.destroy();
       this.nameInput = null;
       audio.playSfx('celebrate');
-      this.cameras.main.fadeOut(260, 13, 36, 64);
+      this.cameras.main.fadeOut(motionDuration(MOTION.duration.enter), FADE.r, FADE.g, FADE.b);
       this.cameras.main.once('camerafadeoutcomplete', () => {
         this.scene.start('Activity', {
           mode: 'evaluation',

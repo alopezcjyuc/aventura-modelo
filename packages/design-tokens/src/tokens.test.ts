@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COLOR, RADIUS, SHADOW, SPACE, TYPE, cssVarName, hexToNumber } from './index';
+import { COLOR, MOTION, RADIUS, SHADOW, SPACE, TYPE, cssVarName, hexToNumber } from './index';
 
 const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
 
@@ -39,6 +39,12 @@ describe('design tokens', () => {
     }
     for (const [name, value] of Object.entries(TYPE.lineHeight)) {
       expect(cssValue(`leading-${name}`), `lineHeight ${name}`).toBe(`${value}`);
+    }
+  });
+
+  it('las duraciones de movimiento coinciden con tokens.css', () => {
+    for (const [name, value] of Object.entries(MOTION.duration)) {
+      expect(cssValue(`motion-${name}`), `motion ${name}`).toBe(`${value}ms`);
     }
   });
 
