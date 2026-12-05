@@ -1,4 +1,4 @@
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CORE_CACHE = `aventura-core-${VERSION}`;
 const RUNTIME_CACHE = `aventura-runtime-${VERSION}`;
 // El paquete de assets se pide con `?v=<n>`; se guarda bajo su ruta canónica para
@@ -99,7 +99,8 @@ async function assetResponse(request) {
   if (cached) return cached;
   try {
     const response = await fetch(request);
-    if (response.ok && response.type === 'basic') {
+    // Solo se cachean respuestas completas: un 206 (rango) dejaría el audio a medias.
+    if (response.ok && response.status === 200 && response.type === 'basic') {
       const cache = await caches.open(RUNTIME_CACHE);
       await cache.put(request, response.clone());
     }

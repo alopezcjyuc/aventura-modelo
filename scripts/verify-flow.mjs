@@ -40,7 +40,7 @@ await game.addInitScript(() => {
   const NativeAudio = window.Audio;
   function TrackedAudio(src) {
     const element = new NativeAudio(src);
-    window.__aventuraAudio.clips.push(typeof src === 'string' ? src.slice(0, 30) : '');
+    window.__aventuraAudio.clips.push(typeof src === 'string' ? src : '');
     return element;
   }
   TrackedAudio.prototype = NativeAudio.prototype;
@@ -317,7 +317,11 @@ const failures = [...problems];
 if (summary.title !== 'Aventura Modelo') failures.push(`unexpected game title: ${summary.title}`);
 if (!summary.parentTitle.startsWith('Panel de adultos')) failures.push(`unexpected parent title: ${summary.parentTitle}`);
 if (summary.canvas !== 1) failures.push(`expected 1 canvas, found ${summary.canvas}`);
-if (!summary.audioEvents?.clips?.some((src) => src.startsWith('data:audio/'))) {
+if (
+  !summary.audioEvents?.clips?.some(
+    (src) => src.startsWith('data:audio/') || src.includes('assets/audio/'),
+  )
+) {
   failures.push('game did not attempt to play manifest audio');
 }
 // La voz del navegador está permitida como respaldo temporal cuando no hay

@@ -19,7 +19,7 @@ interface AssetPack {
 // Sube este sufijo al reemplazar el paquete para que un service worker viejo no sirva el manifest anterior.
 const PACK_URL = (() => {
   const url = new URL('assets/manifest.json', document.baseURI);
-  url.searchParams.set('v', '7');
+  url.searchParams.set('v', '8');
   return url.toString();
 })();
 let packPromise: Promise<AssetPack | null> | null = null;
@@ -49,10 +49,17 @@ export async function findPackEntry(id: string): Promise<AssetPackEntry | null> 
   return pack?.entries?.find((entry) => entry.id === id) ?? null;
 }
 
+/** Resuelve un recurso de audio: data URI embebido o archivo del paquete. */
+function resolveAudio(file: string | undefined): string | null {
+  if (!file) return null;
+  if (file.startsWith('data:audio/')) return file;
+  if (/^assets\//.test(file)) return new URL(file, document.baseURI).toString();
+  return null;
+}
+
 export async function findPackAudio(id: string): Promise<string | null> {
   const entry = await findPackEntry(id);
-  if (!entry?.file?.startsWith('data:audio/')) return null;
-  return entry.file;
+  return resolveAudio(entry?.file);
 }
 
 function audioTextIndex(): Promise<Map<string, string>> {
@@ -60,11 +67,12 @@ function audioTextIndex(): Promise<Map<string, string>> {
     audioTextPromise = loadAssetPack().then((pack) => {
       const index = new Map<string, string>();
       for (const entry of pack?.entries ?? []) {
-        if (!entry.file?.startsWith('data:audio/')) continue;
+        const url = resolveAudio(entry.file);
+        if (!url) continue;
         const text = (entry.text ?? entry.description ?? '').trim();
         if (!text) continue;
         const key = normalizeSpokenText(text);
-        if (key && !index.has(key)) index.set(key, entry.file);
+        if (key && !index.has(key)) index.set(key, url);
       }
       return index;
     });

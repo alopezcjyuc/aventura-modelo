@@ -122,6 +122,12 @@ paneles a mano en las escenas.
 - **Texto que se ajusta** (`addText` con `maxHeight`, `fitTextHeight`,
   `fitFontSize`): reduce la letra hasta que el texto cabe en su espacio, para
   que nunca tape un botón ni se salga de una tarjeta.
+- **Audio**: las voces se generan con Piper local (es_MX / en_US) desde la
+  Factory y los efectos con el sintetizador local; todo es $0 MXN. El paquete
+  guarda los WAV como archivos en `apps/game/public/assets/audio/...` y el
+  `manifest.json` solo lleva metadatos y la ruta, para que el arranque no
+  descargue 8 MB. El juego resuelve data URIs y rutas por igual, el service
+  worker los precarga y reproduce la voz del navegador solo como respaldo.
 - **Iconos**: `apps/game/public/icons/ui/*.svg`, cargados en `BootScene`. Los
   hay en tinta (`#16334f`), blancos para fondos de color y la estrella dorada.
   Los datos de actividades, misiones, habilidades, insignias, puntos del mapa y
@@ -243,6 +249,24 @@ node scripts/verify-offline.mjs
 node scripts/verify-factory.mjs
 node scripts/verify-factory-characters.mjs
 ```
+
+### Paquete de audio
+
+```bash
+# 1. Genera los clips faltantes con la Factory (perfil persistente, reanudable)
+node scripts/generate-audio-batch.mjs
+# 2. Exporta el manifest desde la Factory
+node scripts/export-audio-pack.mjs
+# 3. Reduce a la mitad el peso de los WAV (22 050 → 11 025 Hz)
+node scripts/optimize-audio-pack.mjs
+# 4. Conserva las imágenes del paquete anterior y separa los audios a archivos
+node scripts/merge-pack.mjs
+node scripts/split-audio-pack.mjs
+```
+
+El resultado: 148 clips (voces de alumnos, maestras, directora, Juanito y
+sonidos), 7.9 MB en archivos y un `manifest.json` de ~90 KB. Tras cambiar el
+paquete sube el sufijo `v` de `PACK_URL` y la `VERSION` del service worker.
 
 `pnpm test` incluye la sincronía de tokens, la regla de uniforme, la biblia de
 la Factory, la decodificación de los PNG del paquete y el ajuste de tipografía

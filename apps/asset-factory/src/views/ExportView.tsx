@@ -152,7 +152,7 @@ export default function ExportView() {
         <section className="card">
           <h3>Consumo desde el juego</h3>
           <ol className="steps-inline">
-            <li><span>1</span>Guarda el JSON descargado como <code>apps/game/public/assets/manifest.json</code>.</li>
+            <li><span>1</span>Guarda el JSON descargado como <code>apps/game/public/assets/manifest.json</code>. Los audios pueden ir incrustados como data URL o como archivos en <code>assets/audio/...</code>; el juego resuelve ambos.</li>
             <li><span>2</span>El juego lo lee al iniciar, decodifica los data URLs y reproduce los WAV grabados. Cada audio incluye su campo <code>text</code> para que el juego encuentre el clip exacto de preguntas, diálogos e instrucciones.</li>
             <li><span>3</span>Si una frase aún no tiene clip aprobado, el juego usa el audio de instrucción de la actividad y, como último recurso temporal, la voz del navegador. Puedes apagarla en «Ajustes y datos» cuando termines de generar todos los audios.</li>
             <li><span>4</span>Para tener un WAV o PNG suelto en la ruta <code>gameLocation</code>, descárgalo desde la columna «Archivo» o desde el catálogo.</li>
