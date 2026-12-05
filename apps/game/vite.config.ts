@@ -62,6 +62,16 @@ export default defineConfig({
         game: r('./index.html'),
         parent: r('./parent.html'),
       },
+      output: {
+        // El motor y el código del juego se cargan una sola vez al inicio; no se
+        // usan en el panel de adultos, así que van a un chunk aparte y se
+        // descargan solo cuando el niño entra al juego.
+        manualChunks(id) {
+          if (id.includes('node_modules/phaser')) return 'phaser';
+          if (id.includes('node_modules/zod') || id.includes('node_modules/@aventura')) return 'vendor';
+          return undefined;
+        },
+      },
     },
   },
 });

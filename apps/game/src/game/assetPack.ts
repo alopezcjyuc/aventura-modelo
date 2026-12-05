@@ -79,19 +79,30 @@ export async function findPackAudioForText(text: string): Promise<string | null>
   return index.get(key) ?? null;
 }
 
+// Caché por URL: evita descargar y decodificar el mismo data URI (6 MB) más de una vez.
+const imageCache = new Map<string, Promise<HTMLImageElement>>();
+
+function loadImage(url: string): Promise<HTMLImageElement> {
+    const cached = imageCache.get(url);
+    if (cached) return cached;
+    const pending = new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error('No se pudo decodificar un recurso del paquete.'));
+      element.src = url;
+    });
+    imageCache.set(url, pending);
+    return pending;
+  }
+
 export async function addPackTexture(
-  scene: Phaser.Scene,
-  entry: AssetPackEntry,
-): Promise<string | null> {
-  const key = `pack-${entry.id}`;
-  if (scene.textures.exists(key)) return key;
-  if (!entry.file || !entry.file.startsWith('data:image/')) return null;
-  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const element = new Image();
-    element.onload = () => resolve(element);
-    element.onerror = () => reject(new Error(`No se pudo decodificar ${entry.id}`));
-    element.src = entry.file as string;
-  });
-  scene.textures.addImage(key, image);
-  return key;
-}
+    scene: Phaser.Scene,
+    entry: AssetPackEntry,
+  ): Promise<string | null> {
+    const key = `pack-${entry.id}`;
+    if (scene.textures.exists(key)) return key;
+    if (!entry.file || !entry.file.startsWith('data:image/')) return null;
+    const image = await loadImage(entry.file);
+    scene.textures.addImage(key, image);
+    return key;
+  }
