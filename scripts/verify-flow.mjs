@@ -209,6 +209,10 @@ await parent.screenshot({ path: `${ARTIFACTS}/09-parent-players.png` });
 
 await parent.getByRole('button', { name: 'Progreso', exact: true }).click();
 await parent.waitForTimeout(700);
+const parentIcons = await parent.evaluate(() => {
+  const nodes = [...document.querySelectorAll('.icon-svg')];
+  return { total: nodes.length, loaded: nodes.filter((node) => node.complete && node.naturalWidth > 0).length };
+});
 await parent.screenshot({ path: `${ARTIFACTS}/10-parent-progress.png` });
 
 await parent.getByRole('button', { name: 'Actividad', exact: true }).click();
@@ -302,6 +306,7 @@ const summary = {
   pinNotice,
   unlockedHeading,
   backupBytes: (await fs.stat(`${ARTIFACTS}/backup.json`)).size,
+  parentIcons,
   problems,
 };
 
@@ -322,6 +327,9 @@ if (!summary.restoreNotice.includes('Respaldo restaurado')) failures.push('backu
 if (!summary.pinNotice.includes('PIN actualizado')) failures.push('PIN change did not report success');
 if (summary.unlockedHeading !== 'Hola, familia') failures.push('panel did not unlock with the new PIN');
 if (summary.backupBytes < 1000) failures.push('backup file looks empty');
+if (summary.parentIcons.total === 0 || summary.parentIcons.loaded !== summary.parentIcons.total) {
+  failures.push(`parent SVG icons not loaded: ${JSON.stringify(summary.parentIcons)}`);
+}
 if (!summary.soundModal?.muted) failures.push('sound button did not toggle mute');
 if (!summary.mapModal?.open || summary.mapModal.title !== 'Mapa de la escuela') failures.push('map button did not open the map');
 if (!summary.journalModal?.open || summary.journalModal.title !== 'Mi diario de aventuras') failures.push('journal button did not open the journal');

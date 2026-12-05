@@ -128,6 +128,7 @@ async function audit(label, expectedKey) {
     const covered = [];
     const textOverlaps = [];
     const smallTargets = [];
+    const emojiTexts = [];
     const formatText = (item) => item.text.replace(/\s+/g, ' ').slice(0, 60);
 
     for (const interactive of solidInteractive) {
@@ -141,6 +142,11 @@ async function audit(label, expectedKey) {
 
     for (const text of visibleTexts) {
       const b = text.bounds;
+      // Las preguntas usan emoji como contenido didáctico; el resto de la
+      // interfaz debe usar los SVG de `icons/ui`.
+      if (scene.scene.key !== 'Activity' && /[\p{Extended_Pictographic}]/u.test(text.text)) {
+        emojiTexts.push(formatText(text));
+      }
       if (b.x < -1 || b.y < -1 || b.x + b.w > W + 1 || b.y + b.h > H + 1) {
         outOfCanvas.push({
           text: formatText(text),
@@ -189,6 +195,7 @@ async function audit(label, expectedKey) {
       covered,
       textOverlaps,
       smallTargets,
+      emojiTexts,
     };
   }, expectedKey);
   await page.screenshot({ path: `${ARTIFACTS}/${label}.png` });
@@ -320,6 +327,9 @@ for (const state of states) {
   }
   for (const item of state.smallTargets ?? []) {
     failures.push(`${state.label} (${state.scene}): objetivo táctil de ${item.target} menor de 44 px (${item.size})`);
+  }
+  for (const text of state.emojiTexts ?? []) {
+    failures.push(`${state.label} (${state.scene}): texto con emoji en la interfaz «${text}»`);
   }
 }
 if (nickname?.overflowX || nickname?.overflowY) {

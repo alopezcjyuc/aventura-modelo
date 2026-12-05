@@ -124,6 +124,9 @@ paneles a mano en las escenas.
   que nunca tape un botón ni se salga de una tarjeta.
 - **Iconos**: `apps/game/public/icons/ui/*.svg`, cargados en `BootScene`. Los
   hay en tinta (`#16334f`), blancos para fondos de color y la estrella dorada.
+  Los datos de actividades, misiones, habilidades, insignias, puntos del mapa y
+  personajes usan ids semánticos (`UiIconId`), nunca emoji. Los emoji de las
+  preguntas siguen siendo contenido didáctico (abeja, casa, etc.).
 - **Movimiento** (`MOTION` en design tokens y `motion.ts`): duraciones
   (`fast 120`, `enter/exit 220`, `banner 700`, `bob 1400`, `ambient 9000` ms) y
   curvas `Sine`/`Quad`. Las transiciones usan el color `navy`. El ajuste
@@ -231,6 +234,7 @@ node scripts/verify-flow.mjs
 node scripts/verify-layout.mjs
 node scripts/verify-contrast.mjs
 node scripts/verify-motion.mjs
+node scripts/verify-icons.mjs
 node scripts/verify-audio-fallback.mjs
 node scripts/verify-offline.mjs
 node scripts/verify-factory.mjs
@@ -257,3 +261,5 @@ generen todos los audios y se puede apagar en «Ajustes y datos».
 `verify-motion.mjs` comprueba que el título tiene animaciones ambientales, que
 «Menos movimiento» y `prefers-reduced-motion` las eliminan, y que las
 transiciones entre escenas siguen funcionando en ambos modos.
+`verify-icons.mjs` valida que cada `UiIconId` tenga SVG y textura Phaser, y que
+los iconos del panel de adultos carguen sin emoji de respaldo.
