@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 
-const BASE_URL = 'http://127.0.0.1:5176/';
+const BASE_URL = (process.env.FACTORY_URL ?? 'http://127.0.0.1:5174/').replace(/\/?$/, '/');
 const ARTIFACTS = '.verify-factory';
 const CHROME = process.env.CHROME_PATH ?? (os.platform() === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined);
 

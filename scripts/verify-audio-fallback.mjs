@@ -43,6 +43,16 @@ await page.goto(BASE_URL, { waitUntil: 'networkidle' });
 await page.waitForSelector('canvas');
 await page.waitForTimeout(1600);
 
+// Espera a que el paquete de assets esté cargado antes de probar un clip real.
+const clipAvailable = await page.evaluate(async () => {
+  const module = await import('/src/game/assetPack.ts');
+  await module.loadAssetPack();
+  return Boolean(await module.findPackAudio('voz-ceci-saludo'));
+});
+if (!clipAvailable) {
+  problems.push('el paquete no contiene el clip voz-ceci-saludo');
+}
+
 async function configure(overrides) {
   await page.evaluate((patch) => {
     window.__aventuraAudioService.configure({
@@ -96,7 +106,7 @@ if (state.spoken.length !== 2) {
 
 await configure({});
 const clipsBefore = state.clips;
-state = await speak('speakAsset', 'dialogo-ceci-saludo', 'Hola, soy la directora Ceci.', 'es-MX');
+state = await speak('speakAsset', 'voz-ceci-saludo', '¡Hola! Soy la directora Ceci.', 'es-MX');
 if (state.spoken.length !== 2) {
   problems.push('un clip grabado se sustituyó por la voz del navegador');
 }
