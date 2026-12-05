@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "game": "aventura-modelo",
-  "generatedAt": "2026-12-05T06:08:44.190Z",
+  "generatedAt": "2026-12-05T06:42:53.849Z",
   "totals": {
-    "assets": 151
+    "assets": 187
   },
   "entries": [
     {
@@ -2721,6 +2721,654 @@
       "spec": {
         "format": "wav",
         "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "voz-fer-saludo",
+      "name": "Maestra Fer · saludo",
+      "kind": "voz",
+      "media": "audio",
+      "file": "assets/audio/voices/fer/greeting.wav",
+      "gameLocation": "assets/audio/voices/fer/greeting.wav",
+      "text": "¡Hola! Soy la maestra Fer, de primero de kínder.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "46e3bae3",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-1-artes",
+      "name": "Sofía · salón de artes",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/sofia-art-room.wav",
+      "gameLocation": "assets/audio/voices/students/sofia-art-room.wav",
+      "text": "El salón de artes es mi lugar favorito de la escuela.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "b2162561",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-1-pintar",
+      "name": "Sofía · pintar juntos",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/sofia-paint.wav",
+      "gameLocation": "assets/audio/voices/students/sofia-paint.wav",
+      "text": "¿Quieres pintar conmigo?",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "82ad414a",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 2,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-1-saludo",
+      "name": "Sofía · saludo",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/sofia-greeting.wav",
+      "gameLocation": "assets/audio/voices/students/sofia-greeting.wav",
+      "text": "¡Hola! Soy Sofía. Estoy pintando un arcoíris.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "66ad3b35",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-2-estrellas",
+      "name": "Diego · contar estrellas",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/diego-stars.wav",
+      "gameLocation": "assets/audio/voices/students/diego-stars.wav",
+      "text": "¿Jugamos a contar estrellas?",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "06bbaf31",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-2-patio",
+      "name": "Diego · patio de juegos",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/diego-yard.wav",
+      "gameLocation": "assets/audio/voices/students/diego-yard.wav",
+      "text": "En el patio siempre encontramos algo divertido que hacer.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "057c8874",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-2-saludo",
+      "name": "Diego · saludo",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/diego-greeting.wav",
+      "gameLocation": "assets/audio/voices/students/diego-greeting.wav",
+      "text": "¡Hola! Soy Diego. Estoy jugando con mis amigos.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "53cd392b",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-3-lectura",
+      "name": "Valeria · rincón de lectura",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/valeria-reading.wav",
+      "gameLocation": "assets/audio/voices/students/valeria-reading.wav",
+      "text": "Me gusta aprender palabras nuevas en el rincón de lectura.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "adcc119e",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 5,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-3-letra",
+      "name": "Valeria · buscar la letra A",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/valeria-letter.wav",
+      "gameLocation": "assets/audio/voices/students/valeria-letter.wav",
+      "text": "¿Me ayudas a buscar la letra A?",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "7740de36",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-3-saludo",
+      "name": "Valeria · saludo",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/valeria-greeting.wav",
+      "gameLocation": "assets/audio/voices/students/valeria-greeting.wav",
+      "text": "¡Hola! Soy Valeria. Estoy leyendo un cuento de animales.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "bfd71749",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-4-numeros",
+      "name": "Mateo · juego de números",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/mateo-numbers.wav",
+      "gameLocation": "assets/audio/voices/students/mateo-numbers.wav",
+      "text": "Los números son como un juego de tesoros.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "5c2ee2fc",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-4-objetos",
+      "name": "Mateo · contar objetos",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/mateo-objects.wav",
+      "gameLocation": "assets/audio/voices/students/mateo-objects.wav",
+      "text": "¿Cuántos objetos ves tú?",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "6a36703a",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-4-saludo",
+      "name": "Mateo · saludo",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/mateo-greeting.wav",
+      "gameLocation": "assets/audio/voices/students/mateo-greeting.wav",
+      "text": "¡Hola! Soy Mateo. Hoy aprendí a contar hasta diez.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "1584400d",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-5-arte",
+      "name": "Camila · imaginar con arte",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/camila-art.wav",
+      "gameLocation": "assets/audio/voices/students/camila-art.wav",
+      "text": "El arte nos ayuda a imaginar cosas bonitas.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "eba9d99e",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-5-dibujar",
+      "name": "Camila · qué te gusta dibujar",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/camila-draw.wav",
+      "gameLocation": "assets/audio/voices/students/camila-draw.wav",
+      "text": "¿Qué te gusta dibujar a ti?",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "7a2bc03b",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-5-saludo",
+      "name": "Camila · saludo",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/camila-greeting.wav",
+      "gameLocation": "assets/audio/voices/students/camila-greeting.wav",
+      "text": "¡Hola! Soy Camila. Estoy dibujando una flor para mi maestra.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "fdd5ac52",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 5,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-6-cuentos",
+      "name": "Leo · cuentos de la maestra",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/leo-stories.wav",
+      "gameLocation": "assets/audio/voices/students/leo-stories.wav",
+      "text": "Me encanta cuando la maestra nos cuenta cuentos.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "1a22047d",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-6-escuchar",
+      "name": "Leo · escuchar un cuento",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/leo-listen.wav",
+      "gameLocation": "assets/audio/voices/students/leo-listen.wav",
+      "text": "¿Quieres escuchar uno conmigo?",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "61348ffb",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-6-saludo",
+      "name": "Leo · saludo",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/leo-greeting.wav",
+      "gameLocation": "assets/audio/voices/students/leo-greeting.wav",
+      "text": "¡Hola! Soy Leo. Estoy buscando la letra de mi nombre.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "071b4a67",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-cristy-ingles",
+      "name": "Miss Cristy · English corner",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/cristy/english.wav",
+      "gameLocation": "assets/audio/voices/cristy/english.wav",
+      "text": "I teach English with Miss Nat in the English corner.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "c6895793",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "en-US"
+      }
+    },
+    {
+      "id": "dialogo-cristy-palabras",
+      "name": "Miss Cristy · nuevas palabras",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/cristy/words.wav",
+      "gameLocation": "assets/audio/voices/cristy/words.wav",
+      "text": "Let us learn new words together!",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "51bb05e6",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "en-US"
+      }
+    },
+    {
+      "id": "dialogo-diane-cuentos",
+      "name": "Maestra Diane · rincón de cuentos",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/diane/stories.wav",
+      "gameLocation": "assets/audio/voices/diane/stories.wav",
+      "text": "Visita nuestro salón y descubre el rincón de cuentos.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "6b3ecb43",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 5,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-diane-tercero",
+      "name": "Maestra Diane · tercero de kínder",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/diane/third-grade.wav",
+      "gameLocation": "assets/audio/voices/diane/third-grade.wav",
+      "text": "En tercero de kínder leemos cuentos y escribimos palabras.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "e2d7df45",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 5,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-fer-primero",
+      "name": "Maestra Fer · primero de kínder",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/fer/first-grade.wav",
+      "gameLocation": "assets/audio/voices/fer/first-grade.wav",
+      "text": "En primero aprendemos los números y las letras jugando.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "55969954",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 5,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-fer-salon",
+      "name": "Maestra Fer · su salón",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/fer/classroom.wav",
+      "gameLocation": "assets/audio/voices/fer/classroom.wav",
+      "text": "Pasa a nuestro salón cuando quieras conocerlo.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "187a3497",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-jesi-numeros",
+      "name": "Maestra Jesi · números 2.º B",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/jesi/numbers.wav",
+      "gameLocation": "assets/audio/voices/jesi/numbers.wav",
+      "text": "Con la maestra Vale jugamos con los números en 2.º B.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "7bd4ac6a",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 5,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-jesi-retos",
+      "name": "Maestra Jesi · retos de números",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/jesi/challenges.wav",
+      "gameLocation": "assets/audio/voices/jesi/challenges.wav",
+      "text": "El rincón de números está lleno de retos.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "0c11274a",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-karlita-estrella",
+      "name": "Maestra Karlita · estrella de lectura",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/karlita/star.wav",
+      "gameLocation": "assets/audio/voices/karlita/star.wav",
+      "text": "Toca la estrella cuando quieras leer con nosotras.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "99d16979",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-karlita-lectura",
+      "name": "Maestra Karlita · lectura 2.º C",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/karlita/reading.wav",
+      "gameLocation": "assets/audio/voices/karlita/reading.wav",
+      "text": "Con la maestra Wendy cuidamos el rincón de lectura de 2.º C.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "86b158bf",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 5,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-yuyi-acompana",
+      "name": "Maestra Yuyi · acompaña a Fer",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/yuyi/partner.wav",
+      "gameLocation": "assets/audio/voices/yuyi/partner.wav",
+      "text": "Acompaño a la maestra Fer en primero de kínder.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "6fbc6323",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-yuyi-aprender",
+      "name": "Maestra Yuyi · aprender juntos",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/yuyi/learn.wav",
+      "gameLocation": "assets/audio/voices/yuyi/learn.wav",
+      "text": "Juntos vamos a aprender y divertirnos.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "ea4aa0eb",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "voz-cristy-saludo",
+      "name": "Miss Cristy · saludo",
+      "kind": "voz",
+      "media": "audio",
+      "file": "assets/audio/voices/cristy/greeting.wav",
+      "gameLocation": "assets/audio/voices/cristy/greeting.wav",
+      "text": "Hello! I am Miss Cristy.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "762674da",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 2,
+        "language": "en-US"
+      }
+    },
+    {
+      "id": "voz-diane-saludo",
+      "name": "Maestra Diane · saludo",
+      "kind": "voz",
+      "media": "audio",
+      "file": "assets/audio/voices/diane/greeting.wav",
+      "gameLocation": "assets/audio/voices/diane/greeting.wav",
+      "text": "¡Hola! Soy la maestra Diane.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "09277aa1",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 2,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "voz-jesi-saludo",
+      "name": "Maestra Jesi · saludo",
+      "kind": "voz",
+      "media": "audio",
+      "file": "assets/audio/voices/jesi/greeting.wav",
+      "gameLocation": "assets/audio/voices/jesi/greeting.wav",
+      "text": "¡Hola! Soy la maestra Jesi.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "fc8690cf",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 2,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "voz-karlita-saludo",
+      "name": "Maestra Karlita · saludo",
+      "kind": "voz",
+      "media": "audio",
+      "file": "assets/audio/voices/karlita/greeting.wav",
+      "gameLocation": "assets/audio/voices/karlita/greeting.wav",
+      "text": "¡Hola! Soy la maestra Karlita.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "92d1ca5e",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 2,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "voz-yuyi-saludo",
+      "name": "Maestra Yuyi · saludo",
+      "kind": "voz",
+      "media": "audio",
+      "file": "assets/audio/voices/yuyi/greeting.wav",
+      "gameLocation": "assets/audio/voices/yuyi/greeting.wav",
+      "text": "¡Hola! Soy la maestra Yuyi.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "2c26e770",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 2,
         "language": "es-MX"
       }
     }
