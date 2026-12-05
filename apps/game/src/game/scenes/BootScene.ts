@@ -35,6 +35,20 @@ export class BootScene extends Phaser.Scene {
       'icon-school-white': 'school-white',
       'icon-play-white': 'play-white',
       'icon-star': 'star',
+      'icon-letters': 'letters',
+      'icon-ear': 'ear',
+      'icon-book': 'book',
+      'icon-image': 'image',
+      'icon-toy': 'toy',
+      'icon-math': 'math',
+      'icon-scale': 'scale',
+      'icon-palette': 'palette',
+      'icon-paw': 'paw',
+      'icon-chat': 'chat',
+      'icon-compass': 'compass',
+      'icon-sign': 'sign',
+      'icon-sprout': 'sprout',
+      'icon-globe': 'globe',
     };
     Object.entries(icons).forEach(([key, file]) => {
       const url = new URL(`icons/ui/${file}.svg`, document.baseURI).toString();

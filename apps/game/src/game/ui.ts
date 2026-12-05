@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { COLOR, COLOR_HEX, MOTION, RADIUS, SHADOW, TYPE } from '@aventura/design-tokens';
+import type { UiIconId } from '@aventura/shared-types';
 import { audio } from './audio';
+import { iconTextureKey } from '../icons';
 import { fitFontSize } from './text-fit';
 import { motionDuration, shouldAnimate } from './motion';
 
@@ -489,6 +491,7 @@ export class DialogueBox {
   private scene: Phaser.Scene;
   private container: Phaser.GameObjects.Container;
   private nameText: Phaser.GameObjects.Text;
+  private nameIcon: Phaser.GameObjects.Image;
   private lineText: Phaser.GameObjects.Text;
   private continueButton: UiButton;
   private lines: string[] = [];
@@ -503,14 +506,15 @@ export class DialogueBox {
     const badge = scene.add.graphics();
     badge.fillStyle(COLOR_HEX.gold, 1);
     badge.fillRoundedRect(-414, -112, 300, 40, 20);
+    const nameIcon = scene.add.image(-390, -92, 'icon-star').setDisplaySize(24, 24);
     const nameText = scene.add
-      .text(-264, -92, '', {
+      .text(-250, -92, '', {
         fontFamily: FONT,
         fontSize: `${TYPE.size.lg}px`,
         fontStyle: 'bold',
         color: UI.ink,
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0.5);
     const lineText = scene.add
       .text(-402, -48, '', {
         fontFamily: BODY_FONT,
@@ -528,9 +532,10 @@ export class DialogueBox {
       fontSize: TYPE.size.lg,
       onClick: () => this.advance(),
     });
-    container.add([panel, badge, nameText, lineText, continueButton.container]);
+    container.add([panel, badge, nameIcon, nameText, lineText, continueButton.container]);
     continueButton.container.setScrollFactor(0).setDepth(11001);
     this.container = container;
+    this.nameIcon = nameIcon;
     this.nameText = nameText;
     this.lineText = lineText;
     this.continueButton = continueButton;
@@ -542,7 +547,7 @@ export class DialogueBox {
 
   openDialogue(
     speaker: string,
-    emoji: string,
+    icon: UiIconId,
     lines: string[],
     onDone?: () => void,
   ): void {
@@ -550,7 +555,8 @@ export class DialogueBox {
     this.index = 0;
     this.onDone = onDone;
     this.open = true;
-    this.nameText.setText(`${emoji}  ${speaker}`);
+    this.nameIcon.setTexture(iconTextureKey(icon));
+    this.nameText.setText(speaker);
     this.container.setVisible(true);
     this.container.setAlpha(0);
     if (shouldAnimate()) {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAPS, MAP_LIST, tileAt } from './maps';
 import type { ZoneId } from './maps';
 import { ACTIVITY_BY_ID, ACTIVITIES, STATION_ACTIVITIES } from './activities';
-import { MISSIONS, ITEM_BY_ID } from './content';
+import { ITEMS, MISSIONS, ITEM_BY_ID } from './content';
 import { SKILLS } from './skills';
 import { CHARACTERS, NPCS, SHIRT_COLORS } from './visual';
 
@@ -99,6 +99,20 @@ describe('mapas', () => {
   it('usa personajes base genéricos hasta generar a los protagonistas', () => {
     expect(CHARACTERS.map((character) => character.id)).toEqual(['nina', 'nino']);
     expect(CHARACTERS.map((character) => character.name)).toEqual(['Niña', 'Niño']);
+  });
+
+  it('los iconos de la interfaz son ids semánticos sin emoji', () => {
+    const semantic = /^[a-z][a-z-]*$/;
+    for (const activity of ACTIVITIES) expect(activity.icon, activity.id).toMatch(semantic);
+    for (const item of ITEMS) expect(item.icon, item.id).toMatch(semantic);
+    for (const mission of MISSIONS) expect(mission.icon, mission.id).toMatch(semantic);
+    for (const skill of SKILLS) expect(skill.icon, skill.id).toMatch(semantic);
+    for (const npc of Object.values(NPCS)) expect(npc.icon, npc.id).toMatch(semantic);
+    for (const map of Object.values(MAPS)) {
+      for (const point of map.points) {
+        if (point.icon) expect(point.icon, point.id).toMatch(semantic);
+      }
+    }
   });
 });
 

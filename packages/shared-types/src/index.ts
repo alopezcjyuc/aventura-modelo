@@ -20,12 +20,41 @@ export const SKILL_STATUS_LABELS: Record<SkillStatus, string> = {
 
 export const MAX_DIFFICULTY = 4;
 
+/**
+ * Iconos de interfaz: ids semánticos que se resuelven a `icons/ui/<id>.svg`.
+ * Las emociones de contenido de las preguntas (abeja, casa, etc.) no son iconos
+ * de interfaz y permanecen como emoji didácticos.
+ */
+export const UiIconIdSchema = z.enum([
+  'letters',
+  'ear',
+  'book',
+  'image',
+  'toy',
+  'math',
+  'scale',
+  'palette',
+  'paw',
+  'chat',
+  'compass',
+  'hand',
+  'school',
+  'sign',
+  'sprout',
+  'globe',
+  'star',
+  'home',
+  'map',
+  'journal',
+]);
+export type UiIconId = z.infer<typeof UiIconIdSchema>;
+
 export const SkillSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   area: AreaSchema,
   description: z.string(),
-  icon: z.string(),
+  icon: UiIconIdSchema,
   sortOrder: z.number().int().min(0),
 });
 export type Skill = z.infer<typeof SkillSchema>;
@@ -170,7 +199,7 @@ export const MissionDefinitionSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string(),
-  icon: z.string(),
+  icon: UiIconIdSchema,
   objectives: z.array(MissionObjectiveSchema).min(1),
   rewards: z.object({
     stars: z.number().int().min(0),
@@ -193,7 +222,7 @@ export const ItemDefinitionSchema = z.object({
   id: z.string(),
   name: z.string(),
   category: z.enum(['badge', 'accessory', 'decor']),
-  icon: z.string(),
+  icon: UiIconIdSchema,
   description: z.string(),
 });
 export type ItemDefinition = z.infer<typeof ItemDefinitionSchema>;
@@ -302,7 +331,7 @@ export interface ActivityDefinition {
   id: string;
   name: string;
   area: Area;
-  icon: string;
+  icon: UiIconId;
   description: string;
   kind: ActivityKind;
   skills: string[];

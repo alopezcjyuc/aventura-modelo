@@ -48,6 +48,7 @@ import {
   SKILLS,
   characterById,
 } from '@aventura/game-data';
+import { iconUrl } from '../icons';
 
 type AuthState = 'loading' | 'setup' | 'locked' | 'unlocked';
 type Tab = 'players' | 'progress' | 'activity' | 'settings';
@@ -899,7 +900,7 @@ export function App() {
                     return (
                       <div className="skill-row" key={skill.id}>
                         <span className="skill-icon" aria-hidden="true">
-                          {skill.icon}
+                          <img className="icon-svg" src={iconUrl(skill.icon)} alt="" />
                         </span>
                         <div className="skill-info">
                           <div className="skill-title">
@@ -1013,7 +1014,7 @@ export function App() {
                   {missions.map((mission) => (
                     <div className="mission-row" key={mission.definition.id}>
                       <span className="mission-icon" aria-hidden="true">
-                        {mission.definition.icon}
+                        <img className="icon-svg" src={iconUrl(mission.definition.icon)} alt="" />
                       </span>
                       <div className="mission-info">
                         <div className="mission-title">
@@ -1058,7 +1059,11 @@ export function App() {
                       return (
                         <li key={entry.id}>
                           <span className="badge-icon" aria-hidden="true">
-                            {item?.icon ?? '★'}
+                            <img
+                              className="icon-svg"
+                              src={iconUrl(item?.icon ?? 'star')}
+                              alt=""
+                            />
                           </span>
                           <div>
                             <strong>{item?.name ?? entry.itemId}</strong>

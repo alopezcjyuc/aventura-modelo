@@ -8,6 +8,7 @@ import type {
   ShirtColorId,
   SkinTone,
   TopStyle,
+  UiIconId,
 } from '@aventura/shared-types';
 
 export interface Swatch {
@@ -113,7 +114,7 @@ export interface NpcDefinition {
   id: string;
   name: string;
   role: string;
-  emoji: string;
+  icon: UiIconId;
   look: CharacterLook;
   baseLines: string[];
 }
@@ -139,7 +140,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'vale',
     name: 'Maestra Vale',
     role: 'Maestra de 2.º de kínder',
-    emoji: '👩‍🏫',
+    icon: 'book',
     look: {
       outfit: 'dress',
       adult: true,
@@ -163,7 +164,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'wendy',
     name: 'Maestra Wendy',
     role: 'Maestra de 2.º de kínder',
-    emoji: '👩‍🏫',
+    icon: 'book',
     look: {
       outfit: 'dress',
       adult: true,
@@ -187,7 +188,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'ceci',
     name: 'Directora Ceci',
     role: 'Directora',
-    emoji: '👩‍🏫',
+    icon: 'school',
     look: {
       outfit: 'dress',
       adult: true,
@@ -211,7 +212,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'miss-nat',
     name: 'Miss Nat',
     role: 'Maestra de inglés',
-    emoji: '👩‍🏫',
+    icon: 'chat',
     look: {
       outfit: 'dress',
       adult: true,
@@ -235,7 +236,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'aranza',
     name: 'Maestra Aranza',
     role: 'Maestra de arte',
-    emoji: '👩‍🏫',
+    icon: 'palette',
     look: {
       outfit: 'dress',
       adult: true,
@@ -259,7 +260,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'julia',
     name: 'Maestra Julia',
     role: 'Maestra de arte',
-    emoji: '👩‍🏫',
+    icon: 'palette',
     look: {
       outfit: 'dress',
       adult: true,
@@ -283,7 +284,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'juanito',
     name: 'Juanito',
     role: 'Guardián de la entrada',
-    emoji: '🧑‍✈️',
+    icon: 'home',
     look: {
       outfit: 'uniform',
       adult: true,
@@ -307,7 +308,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'alumno-1',
     name: '',
     role: 'Alumna',
-    emoji: '🧒',
+    icon: 'star',
     look: studentLook({
       hairStyle: 'trenzas',
       hairColor: 'castano',
@@ -322,7 +323,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'alumno-2',
     name: '',
     role: 'Alumno',
-    emoji: '🧒',
+    icon: 'toy',
     look: studentLook({
       hairStyle: 'corto',
       hairColor: 'negro',
@@ -337,7 +338,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'alumno-3',
     name: '',
     role: 'Alumna',
-    emoji: '🧒',
+    icon: 'math',
     look: studentLook({
       hairStyle: 'coleta',
       hairColor: 'rubio',
@@ -353,7 +354,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'alumno-4',
     name: '',
     role: 'Alumno',
-    emoji: '🧒',
+    icon: 'book',
     look: studentLook({
       hairStyle: 'fleco',
       hairColor: 'castano',
@@ -368,7 +369,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'alumno-5',
     name: '',
     role: 'Alumna',
-    emoji: '🧒',
+    icon: 'palette',
     look: studentLook({
       hairStyle: 'coleta',
       hairColor: 'negro',
@@ -384,7 +385,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     id: 'alumno-6',
     name: '',
     role: 'Alumno',
-    emoji: '🧒',
+    icon: 'sprout',
     look: studentLook({
       hairStyle: 'corto',
       hairColor: 'rojo',

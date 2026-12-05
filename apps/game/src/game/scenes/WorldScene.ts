@@ -22,6 +22,7 @@ import type { PlayerProfile, Settings } from '@aventura/shared-types';
 import { ensureCharacterTextures, idleTexture } from '../art/characters';
 import type { CharacterTextureSet } from '../art/characters';
 import { audio } from '../audio';
+import { iconTextureKey } from '../../icons';
 import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
 import {
   appState,
@@ -107,6 +108,7 @@ export class WorldScene extends Phaser.Scene {
   private starText!: Phaser.GameObjects.Text;
   private starIcon!: Phaser.GameObjects.Image;
   private missionText!: Phaser.GameObjects.Text;
+  private missionIcon!: Phaser.GameObjects.Image;
   private soundIcon!: Phaser.GameObjects.Image;
   private settings: Settings | null = null;
 
@@ -309,8 +311,8 @@ export class WorldScene extends Phaser.Scene {
         bubble.setDepth(py + 1);
 
         this.add
-          .text(px, py - 58, point.icon ?? '⭐', { fontFamily: FONT, fontSize: '30px' })
-          .setOrigin(0.5)
+          .image(px, py - 58, iconTextureKey(point.icon ?? 'star'))
+          .setDisplaySize(30, 30)
           .setDepth(py + 3);
 
         this.add
@@ -340,8 +342,8 @@ export class WorldScene extends Phaser.Scene {
         bubble.fillCircle(px, py - 26, 20);
         bubble.setDepth(py + 1);
         const icon = this.add
-          .text(px, py - 26, point.icon ?? '🪧', { fontFamily: FONT, fontSize: '22px' })
-          .setOrigin(0.5)
+          .image(px, py - 26, iconTextureKey(point.icon ?? 'sign'))
+          .setDisplaySize(24, 24)
           .setDepth(py + 2);
         if (shouldAnimate()) {
           this.tweens.add({
@@ -515,17 +517,18 @@ export class WorldScene extends Phaser.Scene {
       alpha: 0.92,
       radius: 23,
     });
+    this.missionIcon = this.add.image(360, 47, 'icon-school').setDisplaySize(22, 22);
     this.missionText = this.add
-      .text(488, 47, 'Cargando misión…', {
+      .text(378, 47, 'Cargando misión…', {
         fontFamily: FONT,
         fontSize: '15px',
         fontStyle: 'bold',
         color: COLOR.inkSoft,
-        align: 'center',
-        wordWrap: { width: 286 },
+        align: 'left',
+        wordWrap: { width: 250 },
       })
-      .setOrigin(0.5);
-    hud.add([missionPanel, this.missionText]);
+      .setOrigin(0, 0.5);
+    hud.add([missionPanel, this.missionIcon, this.missionText]);
 
     const soundBtn = this.makeRoundButton(924, 48, 'icon-sound', () => {
       void this.toggleMute();
@@ -771,12 +774,15 @@ export class WorldScene extends Phaser.Scene {
       if (this.missionText) {
         this.missionText.setText(
           active
-            ? `${active.definition.icon} ${active.definition.name} · ${active.progress}/${active.target}`
-            : '🌟 ¡Misiones completadas!',
+            ? `${active.definition.name} · ${active.progress}/${active.target}`
+            : '¡Misiones completadas!',
         );
         this.missionText.setFontSize(15);
         fitTextHeight(this.missionText, 36, 11);
       }
+      this.missionIcon.setTexture(
+        active ? iconTextureKey(active.definition.icon) : 'icon-star',
+      );
       if (this.profile.flags.evaluationCompleted && this.guideMarker) {
         this.guideMarker.destroy();
         this.guideMarker = null;
@@ -968,7 +974,7 @@ export class WorldScene extends Phaser.Scene {
     if (target.kind === 'info' && target.point) {
       this.dialogue.openDialogue(
         'Letrero',
-        target.point.icon ?? '🪧',
+        target.point.icon ?? 'sign',
         [target.point.message ?? 'Este lugar guarda una sorpresa.'],
       );
     }
@@ -996,7 +1002,7 @@ export class WorldScene extends Phaser.Scene {
     const guide = npcId === 'ceci';
 
     if (guide && evaluationPending) {
-      this.dialogue.openDialogue(npc.name, npc.emoji, [
+      this.dialogue.openDialogue(npc.name, npc.icon, [
         '¡Hola! Soy la directora Ceci.',
         'Antes de explorar, hagamos una prueba divertida para conocer lo que ya sabes.',
         'No hay respuestas malas: solo quiero saber qué te gusta y qué podemos aprender juntos.',
@@ -1011,13 +1017,13 @@ export class WorldScene extends Phaser.Scene {
     if (guide) {
       lines.push('Recuerda: puedes visitar el Jardín Matemático, el rincón de lectura y el English corner.');
     }
-    this.dialogue.openDialogue(npc.name || npc.role, npc.emoji, lines, () => {
+    this.dialogue.openDialogue(npc.name || npc.role, npc.icon, lines, () => {
       void registerTalkForMissions(this.profile.id, npcId, MISSIONS).then((result) => {
         if (result.completed.length > 0) {
           const mission = MISSIONS.find((entry) => entry.id === result.completed[0]);
           if (mission) {
             audio.playSfx('celebrate');
-            this.showToast(`¡Misión completada! ${mission.icon} ${mission.name}`);
+            this.showToast(`¡Misión completada! ${mission.name}`);
           }
         }
         void this.refreshHud();
@@ -1080,19 +1086,8 @@ export class WorldScene extends Phaser.Scene {
     if (this.isBusy()) return;
     this.toast.hide();
     const lines = MAPS ? Object.values(MAPS).map((map) => {
-      const current = map.id === this.zone ? '📍' : '•';
-      const icons: Record<ZoneId, string> = {
-        exterior: '🌳',
-        patio: '🏫',
-        salon1: '📚',
-        salon2: '🔢',
-        salon3: '📖',
-        artes: '🎨',
-        huerto: '🌱',
-        piso1: '🏢',
-        'salon-ingles': '🌎',
-      };
-      return `${current} ${icons[map.id]} ${map.name}`;
+      const current = map.id === this.zone ? '►' : '•';
+      return `${current} ${map.name}`;
     }) : [];
     this.modal.openModal(
       'Mapa de la escuela',
@@ -1108,19 +1103,19 @@ export class WorldScene extends Phaser.Scene {
       const inventory = await getInventory(this.profile.id);
       const missionLines = views.map(
         (view: MissionView) =>
-          `${view.status === 'completed' ? '✅' : '⬜'} ${view.definition.icon} ${view.definition.name} (${view.progress}/${view.target})`,
+          `${view.status === 'completed' ? 'Completada' : 'En curso'}: ${view.definition.name} (${view.progress}/${view.target})`,
       );
       const badgeLines = inventory
         .map((entry) => ITEM_BY_ID[entry.itemId])
         .filter(Boolean)
-        .map((item) => `${item.icon} ${item.name}`);
+        .map((item) => item.name);
       const fresh = await getProfile(this.profile.id);
       if (fresh) {
         this.profile = fresh;
         setCurrentProfile(fresh);
       }
       const body = [
-        `⭐ Estrellas: ${this.profile.stars} · ⏱️ Tiempo: ${formatSeconds(this.profile.playSeconds)}`,
+        `Estrellas: ${this.profile.stars} · Tiempo: ${formatSeconds(this.profile.playSeconds)}`,
         '',
         'MISIONES',
         ...missionLines,

@@ -22,6 +22,7 @@ import {
 import type { ActivityDefinition, ActivityKind, MissionDefinition, Area, Question, QuestionOption } from '@aventura/shared-types';
 import type { ZoneId } from '@aventura/game-data';
 import { audio } from '../audio';
+import { iconTextureKey } from '../../icons';
 import { FADE, motionDuration } from '../motion';
 import { requireProfile, setCurrentProfile } from '../state';
 import {
@@ -284,8 +285,8 @@ export class ActivityScene extends Phaser.Scene {
     circle.lineStyle(3, color, 0.7);
     circle.strokeCircle(cx, top + 74, 43);
     const icon = this.add
-      .text(cx, top + 74, activity.icon, { fontFamily: FONT, fontSize: '40px' })
-      .setOrigin(0.5);
+      .image(cx, top + 74, iconTextureKey(activity.icon))
+      .setDisplaySize(40, 40);
     const name = this.add
       .text(cx, top + 138, activity.name, {
         fontFamily: FONT,
@@ -1096,23 +1097,25 @@ export class ActivityScene extends Phaser.Scene {
         stroke: COLOR_HEX.green,
       });
       this.screen.add(panel);
+      const missionText = `¡Misión completada! ${this.pendingMissions.map((mission) => mission.name).join(' · ')}`;
       const missionLabel = this.add
-        .text(
-          480,
-          350,
-          `¡Misión completada! ${this.pendingMissions.map((mission) => `${mission.icon} ${mission.name}`).join(' · ')}`,
-          {
-            fontFamily: FONT,
-            fontSize: '17px',
-            fontStyle: 'bold',
-            color: COLOR.greenDark,
-            align: 'center',
-            wordWrap: { width: 440 },
-          },
-        )
-        .setOrigin(0.5, 0);
-      fitTextHeight(missionLabel, 56, 12);
-      this.screen.add(missionLabel);
+        .text(0, 1, missionText, {
+          fontFamily: FONT,
+          fontSize: '17px',
+          fontStyle: 'bold',
+          color: COLOR.greenDark,
+          align: 'center',
+          wordWrap: { width: 420 },
+        })
+        .setOrigin(0, 0.5);
+      fitTextHeight(missionLabel, 54, 12);
+      const missionIcon = this.add
+        .image(0, 1, iconTextureKey(this.pendingMissions[0].icon))
+        .setDisplaySize(24, 24);
+      const missionWidth = missionIcon.displayWidth + 8 + missionLabel.width;
+      missionIcon.setX(480 - missionWidth / 2 + missionIcon.displayWidth / 2);
+      missionLabel.setX(480 - missionWidth / 2 + missionIcon.displayWidth + 8);
+      this.screen.add(this.add.container(480, 374, [missionIcon, missionLabel]));
     } else if (!evaluation) {
       this.screen.add(
         addText(

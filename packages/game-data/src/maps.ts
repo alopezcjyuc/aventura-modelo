@@ -1,3 +1,5 @@
+import type { UiIconId } from '@aventura/shared-types';
+
 export type ZoneId =
   | 'exterior'
   | 'patio'
@@ -42,7 +44,7 @@ export interface MapPoint {
   targetZone?: ZoneId;
   targetSpawn?: { x: number; y: number };
   message?: string;
-  icon?: string;
+  icon?: UiIconId;
 }
 
 export interface MapNpcPlacement {
@@ -168,7 +170,7 @@ function buildExterior(): GameMap {
         y: 4.5,
         label: 'Leer el letrero',
         message: 'Escuela Modelo · Aventura Modelo. La puerta azul te lleva al patio.',
-        icon: '🪧',
+        icon: 'sign',
       },
     ],
   });
@@ -252,7 +254,7 @@ function buildPatio(): GameMap {
         y: 10.5,
         label: 'Jardín Matemático',
         activityIds: ['mate-conteo', 'mate-cantidad', 'mate-comparar'],
-        icon: '🧮',
+        icon: 'math',
       },
       {
         id: 'patio-sign',
@@ -261,7 +263,7 @@ function buildPatio(): GameMap {
         y: 4.5,
         label: 'Leer el letrero',
         message: 'Planta baja: patio de juegos, salón de artes y huerto.',
-        icon: '🪧',
+        icon: 'sign',
       },
     ],
   });
@@ -344,7 +346,7 @@ function buildPiso1(): GameMap {
         y: 2.5,
         label: 'Leer el letrero',
         message: 'Primer piso: salón 2.º C de lectura, salón 2.º B de números, salón de 3.º de kínder, English corner y escaleras a la planta baja.',
-        icon: '🪧',
+        icon: 'sign',
       },
     ],
   });
@@ -386,7 +388,7 @@ function buildSalon1(): GameMap {
         y: 4.5,
         label: 'Rincón de lectura',
         activityIds: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
-        icon: '📚',
+        icon: 'book',
       },
       {
         id: 'salon1-door-piso1',
@@ -435,7 +437,7 @@ function buildSalon2(): GameMap {
         y: 4.5,
         label: 'Rincón de números',
         activityIds: ['mate-conteo', 'mate-cantidad', 'mate-comparar'],
-        icon: '🧮',
+        icon: 'math',
       },
       {
         id: 'salon2-door-piso1',
@@ -481,7 +483,7 @@ function buildSalon3(): GameMap {
         y: 4.5,
         label: 'Rincón de cuentos',
         activityIds: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
-        icon: '📖',
+        icon: 'book',
       },
       {
         id: 'salon3-door-piso1',
@@ -528,7 +530,7 @@ function buildArtes(): GameMap {
         y: 4.5,
         label: 'Ver el mural de arte',
         message: 'Aquí pintamos, recortamos y mezclamos colores. ¡La imaginación no tiene límites!',
-        icon: '🎨',
+        icon: 'palette',
       },
       {
         id: 'artes-door-patio',
@@ -579,7 +581,7 @@ function buildHuerto(): GameMap {
         y: 7.5,
         label: 'Huerto de conteo',
         activityIds: ['mate-conteo', 'mate-cantidad'],
-        icon: '🌱',
+        icon: 'sprout',
       },
       {
         id: 'huerto-door-patio',
@@ -624,7 +626,7 @@ function buildSalonIngles(): GameMap {
         y: 4.5,
         label: 'English corner',
         activityIds: ['ingles-colores', 'ingles-animales', 'ingles-objetos'],
-        icon: '🌎',
+        icon: 'globe',
       },
       {
         id: 'ingles-door-piso1',

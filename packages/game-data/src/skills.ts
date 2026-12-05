@@ -6,7 +6,7 @@ export const SKILLS: Skill[] = [
     name: 'Vocales',
     area: 'lectura',
     description: 'Reconoce las vocales y sus sonidos.',
-    icon: '🅰️',
+    icon: 'letters',
     sortOrder: 1,
   },
   {
@@ -14,7 +14,7 @@ export const SKILLS: Skill[] = [
     name: 'Letras',
     area: 'lectura',
     description: 'Identifica letras y las asocia con su forma.',
-    icon: '🔤',
+    icon: 'letters',
     sortOrder: 2,
   },
   {
@@ -22,7 +22,7 @@ export const SKILLS: Skill[] = [
     name: 'Sonidos iniciales',
     area: 'lectura',
     description: 'Escucha con qué letra empieza una palabra.',
-    icon: '👂',
+    icon: 'ear',
     sortOrder: 3,
   },
   {
@@ -30,7 +30,7 @@ export const SKILLS: Skill[] = [
     name: 'Imagen y palabra',
     area: 'lectura',
     description: 'Relaciona palabras sencillas con imágenes.',
-    icon: '🖼️',
+    icon: 'image',
     sortOrder: 4,
   },
   {
@@ -38,7 +38,7 @@ export const SKILLS: Skill[] = [
     name: 'Palabras',
     area: 'lectura',
     description: 'Lee palabras cortas y familiares.',
-    icon: '📖',
+    icon: 'book',
     sortOrder: 5,
   },
   {
@@ -46,7 +46,7 @@ export const SKILLS: Skill[] = [
     name: 'Conteo',
     area: 'matematicas',
     description: 'Cuenta objetos del 1 al 20.',
-    icon: '🔢',
+    icon: 'math',
     sortOrder: 6,
   },
   {
@@ -54,7 +54,7 @@ export const SKILLS: Skill[] = [
     name: 'Número y cantidad',
     area: 'matematicas',
     description: 'Asocia números con cantidades.',
-    icon: '🧮',
+    icon: 'math',
     sortOrder: 7,
   },
   {
@@ -62,7 +62,7 @@ export const SKILLS: Skill[] = [
     name: 'Más y menos',
     area: 'matematicas',
     description: 'Compara grupos y encuentra el que tiene más o menos.',
-    icon: '⚖️',
+    icon: 'scale',
     sortOrder: 8,
   },
   {
@@ -70,7 +70,7 @@ export const SKILLS: Skill[] = [
     name: 'Colors (colores)',
     area: 'ingles',
     description: 'Escucha y reconoce colores en inglés.',
-    icon: '🎨',
+    icon: 'palette',
     sortOrder: 9,
   },
   {
@@ -78,7 +78,7 @@ export const SKILLS: Skill[] = [
     name: 'Numbers (números)',
     area: 'ingles',
     description: 'Reconoce los números en inglés del uno al diez.',
-    icon: '🔟',
+    icon: 'math',
     sortOrder: 10,
   },
   {
@@ -86,7 +86,7 @@ export const SKILLS: Skill[] = [
     name: 'Animals (animales)',
     area: 'ingles',
     description: 'Aprende nombres de animales en inglés.',
-    icon: '🐱',
+    icon: 'paw',
     sortOrder: 11,
   },
   {
@@ -94,7 +94,7 @@ export const SKILLS: Skill[] = [
     name: 'Everyday words',
     area: 'ingles',
     description: 'Vocabulario cotidiano en inglés.',
-    icon: '💬',
+    icon: 'chat',
     sortOrder: 12,
   },
 ];
