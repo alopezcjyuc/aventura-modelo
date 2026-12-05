@@ -53,7 +53,7 @@
     {
       "label": "06-world",
       "scene": "World",
-      "texts": 6,
+      "texts": 5,
       "interactives": 5,
       "outOfCanvas": [],
       "covered": [],
