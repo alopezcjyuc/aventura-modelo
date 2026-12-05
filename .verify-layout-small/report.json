@@ -8,7 +8,8 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "02-profiles",
@@ -18,7 +19,8 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "03-customize",
@@ -28,7 +30,8 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "04-evaluation",
@@ -38,7 +41,8 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "05-results",
@@ -48,17 +52,19 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "06-world",
       "scene": "World",
-      "texts": 5,
+      "texts": 6,
       "interactives": 5,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "07-map",
@@ -68,7 +74,8 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "08-journal",
@@ -78,7 +85,8 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "09-menu",
@@ -88,7 +96,8 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "10-customize-edit",
@@ -98,7 +107,8 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     },
     {
       "label": "11-back-to-world",
@@ -108,7 +118,8 @@
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
-      "smallTargets": []
+      "smallTargets": [],
+      "emojiTexts": []
     }
   ],
   "nickname": {
