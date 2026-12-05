@@ -10,3 +10,8 @@ test-results/
 *.log
 .idea/
 .vscode/
+
+# Perfil de Chrome de la automatización: pesa cientos de MB (modelos Piper y caché).
+.verify-factory/profile/
+.verify-factory/audio-db.json
+.verify-factory/manifest.json
