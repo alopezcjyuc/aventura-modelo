@@ -437,9 +437,9 @@ export class WorldScene extends Phaser.Scene {
           kind: 'story',
           x: px,
           y: py,
-          // El taller oculto exige estar pegado al librero; el clásico se
-          // anuncia con su icono y se activa al acercarse.
-          radius: point.hideMarker ? 32 : 56,
+          // Ambos libreros exigen estar junto a ellos: el taller no tiene
+          // marcador y el clásico solo anuncia su icono, sin texto fijo.
+          radius: 32,
           label: point.label,
           point,
         });
@@ -522,7 +522,7 @@ export class WorldScene extends Phaser.Scene {
         kind: 'npc',
         x: px,
         y: py,
-        radius: 84,
+        radius: 40,
         label: npc.name ? `Hablar con ${npc.name}` : `Hablar con ${npc.role === 'Alumna' ? 'una alumna' : 'un alumno'}`,
         npcId: npc.id,
       });
