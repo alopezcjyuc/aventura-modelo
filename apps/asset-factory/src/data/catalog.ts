@@ -211,12 +211,12 @@ export const SEED_ASSETS: AssetRecord[] = [
     spec: { durationSeconds: 5 },
   }),
   seed({
-    id: 'dialogo-juanito-bienvenida',
-    name: 'Juanito · bienvenida',
+    id: 'dialogo-carlitos-bienvenida',
+    name: 'Carlitos · bienvenida',
     kind: 'dialogo',
     description:
       '¡Bienvenido a la Escuela Modelo! Muévete con las flechas y acércate a las estrellas brillantes.',
-    gameLocation: 'assets/audio/voices/juanito/welcome.wav',
+    gameLocation: 'assets/audio/voices/carlitos/welcome.wav',
     spec: { durationSeconds: 6 },
   }),
   seed({
@@ -253,21 +253,21 @@ export const SEED_ASSETS: AssetRecord[] = [
     spec: { durationSeconds: 3 },
   }),
   seed({
-    id: 'dialogo-juanito-controles',
-    name: 'Juanito · controles',
+    id: 'dialogo-carlitos-controles',
+    name: 'Carlitos · controles',
     kind: 'dialogo',
     description:
       'Muévete con las flechas o con las teclas W, A, S y D. En tablet usa el joystick.',
-    gameLocation: 'assets/audio/voices/juanito/controls.wav',
+    gameLocation: 'assets/audio/voices/carlitos/controls.wav',
     spec: { durationSeconds: 5 },
   }),
   seed({
-    id: 'dialogo-juanito-interaccion',
-    name: 'Juanito · cómo interactuar',
+    id: 'dialogo-carlitos-interaccion',
+    name: 'Carlitos · cómo interactuar',
     kind: 'dialogo',
     description:
       'Acércate a las personas y a las estrellas brillantes. Toca el botón de interacción o la tecla E.',
-    gameLocation: 'assets/audio/voices/juanito/interact.wav',
+    gameLocation: 'assets/audio/voices/carlitos/interact.wav',
     spec: { durationSeconds: 6 },
   }),
   seed({
