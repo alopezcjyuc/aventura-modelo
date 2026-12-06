@@ -1,0 +1,112 @@
+[
+  {
+    "zone": "exterior",
+    "file": "exterior.webp",
+    "map": "1248x720",
+    "source": "1792x1024",
+    "crop": "1773x1023+9+0",
+    "output": "1773x1023",
+    "wallBasePx": 303,
+    "wallBaseRow": 6.31,
+    "kb": 474
+  },
+  {
+    "zone": "patio",
+    "file": "patio.webp",
+    "map": "1344x816",
+    "source": "1792x1024",
+    "crop": "1684x1023+54+0",
+    "output": "1684x1022",
+    "wallBasePx": 375,
+    "wallBaseRow": 7.81,
+    "kb": 336
+  },
+  {
+    "zone": "piso1",
+    "file": "piso1.webp",
+    "map": "1344x624",
+    "source": "1792x1024",
+    "crop": "1792x832+0+52",
+    "output": "1792x832",
+    "wallBasePx": 269,
+    "wallBaseRow": 5.6,
+    "kb": 204
+  },
+  {
+    "zone": "salon1",
+    "file": "salon1.webp",
+    "map": "960x576",
+    "source": "1792x1024",
+    "crop": "1683x1010+54+13",
+    "output": "1440x864",
+    "wallBasePx": 208,
+    "wallBaseRow": 4.33,
+    "kb": 215
+  },
+  {
+    "zone": "salon2",
+    "file": "salon2.webp",
+    "map": "960x576",
+    "source": "1792x1024",
+    "crop": "1703x1022+44+2",
+    "output": "1440x864",
+    "wallBasePx": 273,
+    "wallBaseRow": 5.69,
+    "kb": 198
+  },
+  {
+    "zone": "salon3",
+    "file": "salon3.webp",
+    "map": "960x576",
+    "source": "1792x1024",
+    "crop": "1703x1022+44+1",
+    "output": "1440x864",
+    "wallBasePx": 276,
+    "wallBaseRow": 5.75,
+    "kb": 194
+  },
+  {
+    "zone": "salon-primero",
+    "file": "salon-primero.webp",
+    "map": "960x576",
+    "source": "1792x1024",
+    "crop": "1705x1023+43+1",
+    "output": "1440x864",
+    "wallBasePx": 281,
+    "wallBaseRow": 5.85,
+    "kb": 165
+  },
+  {
+    "zone": "artes",
+    "file": "artes.webp",
+    "map": "960x576",
+    "source": "1792x1024",
+    "crop": "1705x1023+43+1",
+    "output": "1440x864",
+    "wallBasePx": 182,
+    "wallBaseRow": 3.79,
+    "kb": 206
+  },
+  {
+    "zone": "salon-ingles",
+    "file": "salon-ingles.webp",
+    "map": "960x576",
+    "source": "1792x1024",
+    "crop": "1705x1023+43+1",
+    "output": "1440x864",
+    "wallBasePx": 185,
+    "wallBaseRow": 3.85,
+    "kb": 153
+  },
+  {
+    "zone": "huerto",
+    "file": "huerto.webp",
+    "map": "1056x672",
+    "source": "1792x1024",
+    "crop": "1607x1023+92+0",
+    "output": "1584x1008",
+    "wallBasePx": 140,
+    "wallBaseRow": 2.92,
+    "kb": 857
+  }
+]

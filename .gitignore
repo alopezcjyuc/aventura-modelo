@@ -15,3 +15,11 @@ test-results/
 .verify-factory/profile/
 .verify-factory/audio-db.json
 .verify-factory/manifest.json
+
+# Fuentes pesadas de fondos generados y capturas temporales de verificación.
+.art-source/
+.verify-before/
+.verify-bg/
+.verify-zones/
+vibe_images/
+

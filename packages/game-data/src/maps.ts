@@ -25,7 +25,9 @@ export type PropKind =
   | 'rug'
   | 'sign'
   | 'fountain'
-  | 'stairs';
+  | 'stairs'
+  | 'playhouse'
+  | 'stairs-sign';
 
 export interface MapProp {
   kind: PropKind;
@@ -46,6 +48,8 @@ export interface MapPoint {
   targetSpawn?: { x: number; y: number };
   message?: string;
   icon?: UiIconId;
+  /** La puerta ya está pintada en el fondo; no dibujar el prop encima. */
+  hideDoorSprite?: boolean;
 }
 
 export interface MapNpcPlacement {
@@ -139,36 +143,29 @@ function buildExterior(): GameMap {
 
   return builder.finish({
     id: 'exterior',
-    name: 'Entrada y jardines',
+    name: 'Entrada de la escuela',
     spawn: { x: 12.5, y: 12.5 },
     props: [
-      { kind: 'tree', x: 4.5, y: 4.5, solid: true },
-      { kind: 'tree', x: 21.5, y: 4.5, solid: true },
-      { kind: 'tree', x: 4.5, y: 12.5, solid: true },
-      { kind: 'tree', x: 21.5, y: 12.5, solid: true },
-      { kind: 'planter', x: 8.5, y: 3.5, solid: true },
-      { kind: 'planter', x: 17.5, y: 3.5, solid: true },
-      { kind: 'bench', x: 6.5, y: 8.5, solid: true },
-      { kind: 'bench', x: 19.5, y: 8.5, solid: true },
-      { kind: 'fountain', x: 5.5, y: 6.5, solid: true },
-      { kind: 'sign', x: 16.5, y: 4.5, solid: true },
+      { kind: 'bench', x: 8.5, y: 10.5, solid: true },
+      { kind: 'bench', x: 17.5, y: 10.5, solid: true },
     ],
-    npcs: [{ npcId: 'juanito', x: 9.5, y: 7.5 }],
+    npcs: [{ npcId: 'carlitos', x: 9.5, y: 7.5 }],
     points: [
       {
         id: 'ext-door-patio',
         kind: 'door',
         x: 13,
-        y: 2.5,
+        y: 6.4,
         label: 'Entrar a la escuela',
         targetZone: 'patio',
         targetSpawn: { x: 14.5, y: 14.5 },
+        hideDoorSprite: true,
       },
       {
         id: 'ext-sign',
         kind: 'info',
-        x: 16.5,
-        y: 4.5,
+        x: 17.5,
+        y: 6.35,
         label: 'Leer el letrero',
         message: 'Escuela Modelo · Aventura Modelo. La puerta azul te lleva al patio.',
         icon: 'sign',
@@ -185,9 +182,6 @@ function buildPatio(): GameMap {
   builder.set(14, 2, 'd');
   builder.set(13, 16, 'd');
   builder.set(14, 16, 'd');
-  builder.set(0, 10, 'd');
-  builder.set(0, 4, 'd');
-  builder.set(27, 8, 'd');
   builder.fillRect(1, 3, 2, 13, '.');
   builder.fillRect(25, 3, 2, 13, '.');
 
@@ -196,31 +190,23 @@ function buildPatio(): GameMap {
     name: 'Patio de juegos · Planta baja',
     spawn: { x: 14.5, y: 14.5 },
     props: [
-      { kind: 'slide', x: 5.5, y: 7.5, solid: true, scale: 1.2 },
-      { kind: 'swings', x: 22.5, y: 7.5, solid: true, scale: 1.2 },
-      { kind: 'planter', x: 3.5, y: 4.5, solid: true },
-      { kind: 'planter', x: 24.5, y: 4.5, solid: true },
-      { kind: 'tree', x: 2.5, y: 13.5, solid: true },
-      { kind: 'tree', x: 25.5, y: 13.5, solid: true },
-      { kind: 'bench', x: 9.5, y: 5.5, solid: true },
-      { kind: 'bench', x: 18.5, y: 5.5, solid: true },
-      { kind: 'fountain', x: 8.5, y: 11.5, solid: true },
-      { kind: 'stairs', x: 14, y: 3.2 },
+      { kind: 'playhouse', x: 21.8, y: 10.8, solid: true },
+      { kind: 'stairs-sign', x: 25.2, y: 8.6 },
     ],
     npcs: [
-      { npcId: 'ceci', x: 14.5, y: 7.5 },
-      { npcId: 'alumno-1', x: 20.5, y: 11.5 },
+      { npcId: 'ceci', x: 14.5, y: 9.5 },
       { npcId: 'alumno-2', x: 6.5, y: 13.5 },
     ],
     points: [
       {
         id: 'patio-stairs-piso1',
         kind: 'door',
-        x: 14,
-        y: 2.5,
+        x: 26,
+        y: 7.9,
         label: 'Subir al primer piso',
         targetZone: 'piso1',
         targetSpawn: { x: 14, y: 10.5 },
+        hideDoorSprite: true,
       },
       {
         id: 'patio-door-ext',
@@ -229,13 +215,13 @@ function buildPatio(): GameMap {
         y: 16.2,
         label: 'Salir al jardín',
         targetZone: 'exterior',
-        targetSpawn: { x: 13, y: 3.5 },
+        targetSpawn: { x: 13, y: 7.2 },
       },
       {
         id: 'patio-door-artes',
         kind: 'door',
-        x: 0.4,
-        y: 10.5,
+        x: 9.2,
+        y: 7.9,
         label: 'Entrar al salón de artes',
         targetZone: 'artes',
         targetSpawn: { x: 9.5, y: 9.5 },
@@ -243,17 +229,17 @@ function buildPatio(): GameMap {
       {
         id: 'patio-door-huerto',
         kind: 'door',
-        x: 27.6,
-        y: 8.5,
+        x: 23.5,
+        y: 7.9,
         label: 'Entrar al huerto',
         targetZone: 'huerto',
-        targetSpawn: { x: 2.5, y: 8.5 },
+        targetSpawn: { x: 11, y: 3.2 },
       },
       {
         id: 'patio-door-primero',
         kind: 'door',
-        x: 0.4,
-        y: 4.5,
+        x: 16.8,
+        y: 7.9,
         label: 'Entrar a 1.º de kínder',
         targetZone: 'salon-primero',
         targetSpawn: { x: 9.5, y: 9.5 },
@@ -262,7 +248,7 @@ function buildPatio(): GameMap {
         id: 'patio-math',
         kind: 'activity',
         x: 6.5,
-        y: 10.5,
+        y: 11.5,
         label: 'Jardín Matemático',
         activityIds: ['mate-conteo', 'mate-cantidad', 'mate-comparar'],
         icon: 'math',
@@ -270,8 +256,8 @@ function buildPatio(): GameMap {
       {
         id: 'patio-sign',
         kind: 'info',
-        x: 17.5,
-        y: 4.5,
+        x: 19.5,
+        y: 7.85,
         label: 'Leer el letrero',
         message:
           'Planta baja: patio de juegos, salón de 1.º de kínder, salón de artes y huerto.',
@@ -286,25 +272,13 @@ function buildPiso1(): GameMap {
   builder.border('#');
   builder.set(13, 12, 'd');
   builder.set(14, 12, 'd');
-  builder.set(0, 1, 'd');
-  builder.set(0, 4, 'd');
-  builder.set(0, 8, 'd');
-  builder.set(27, 6, 'd');
 
   return builder.finish({
     id: 'piso1',
     name: 'Pasillo · Primer piso',
     spawn: { x: 14, y: 10.5 },
-    props: [
-      { kind: 'bookshelf', x: 4.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 5.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 6.5, y: 2.5, solid: true },
-      { kind: 'planter', x: 2.5, y: 10.5, solid: true },
-      { kind: 'planter', x: 25.5, y: 10.5, solid: true },
-      { kind: 'bench', x: 19.5, y: 9.5, solid: true },
-      { kind: 'stairs', x: 14, y: 12.0 },
-    ],
-    npcs: [{ npcId: 'alumno-3', x: 9.5, y: 8.5 }],
+    props: [],
+    npcs: [],
     points: [
       {
         id: 'piso1-door-patio',
@@ -313,49 +287,54 @@ function buildPiso1(): GameMap {
         y: 12.2,
         label: 'Bajar al patio',
         targetZone: 'patio',
-        targetSpawn: { x: 14.5, y: 3.5 },
+        targetSpawn: { x: 25.8, y: 8.6 },
+        hideDoorSprite: true,
       },
       {
         id: 'piso1-door-salon1',
         kind: 'door',
-        x: 0.4,
-        y: 1.5,
+        x: 2.35,
+        y: 5.7,
         label: 'Entrar al salón 2.º C · lectura',
         targetZone: 'salon1',
         targetSpawn: { x: 9.5, y: 9.5 },
+        hideDoorSprite: true,
       },
       {
         id: 'piso1-door-salon2',
         kind: 'door',
-        x: 0.4,
-        y: 4.5,
+        x: 10,
+        y: 5.7,
         label: 'Entrar al salón 2.º B · números',
         targetZone: 'salon2',
         targetSpawn: { x: 9.5, y: 9.5 },
+        hideDoorSprite: true,
       },
       {
         id: 'piso1-door-salon3',
         kind: 'door',
-        x: 0.4,
-        y: 8.5,
+        x: 15.1,
+        y: 5.7,
         label: 'Entrar a 3.º de kínder',
         targetZone: 'salon3',
         targetSpawn: { x: 9.5, y: 9.5 },
+        hideDoorSprite: true,
       },
       {
         id: 'piso1-door-english',
         kind: 'door',
-        x: 27.6,
-        y: 6.5,
+        x: 21.4,
+        y: 5.7,
         label: 'Entrar al English corner',
         targetZone: 'salon-ingles',
         targetSpawn: { x: 9.5, y: 9.5 },
+        hideDoorSprite: true,
       },
       {
         id: 'piso1-sign',
         kind: 'info',
         x: 18.5,
-        y: 2.5,
+        y: 5.65,
         label: 'Leer el letrero',
         message: 'Primer piso: salón 2.º C de lectura, salón 2.º B de números, salón de 3.º de kínder, English corner y escaleras a la planta baja.',
         icon: 'sign',
@@ -375,9 +354,9 @@ function buildSalonPrimero(): GameMap {
     name: 'Salón de 1.º de kínder',
     spawn: { x: 9.5, y: 9.5 },
     props: [
-      { kind: 'bookshelf', x: 3.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 4.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 15.5, y: 2.5, solid: true },
+      { kind: 'bookshelf', x: 3.5, y: 6, solid: true },
+      { kind: 'bookshelf', x: 4.5, y: 6, solid: true },
+      { kind: 'bookshelf', x: 15.5, y: 6, solid: true },
       { kind: 'desk', x: 5.5, y: 7.5, solid: true },
       { kind: 'desk', x: 6.5, y: 7.5, solid: true },
       { kind: 'desk', x: 13.5, y: 7.5, solid: true },
@@ -387,9 +366,9 @@ function buildSalonPrimero(): GameMap {
       { kind: 'planter', x: 17.5, y: 10.5, solid: true },
     ],
     npcs: [
-      { npcId: 'fer', x: 13.5, y: 5.5 },
-      { npcId: 'yuyi', x: 16.5, y: 5.5 },
-      { npcId: 'alumno-6', x: 6.5, y: 5.5 },
+      { npcId: 'fer', x: 12.2, y: 6.9 },
+      { npcId: 'yuyi', x: 16.5, y: 6.9 },
+      { npcId: 'alumno-6', x: 7.6, y: 6.9 },
     ],
     points: [
       {
@@ -399,7 +378,7 @@ function buildSalonPrimero(): GameMap {
         y: 11.2,
         label: 'Salir al patio',
         targetZone: 'patio',
-        targetSpawn: { x: 2.5, y: 4.5 },
+        targetSpawn: { x: 16.8, y: 8.6 },
       },
     ],
   });
@@ -416,11 +395,11 @@ function buildSalon1(): GameMap {
     name: 'Salón 2.º C · lectura',
     spawn: { x: 9.5, y: 9.5 },
     props: [
-      { kind: 'bookshelf', x: 3.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 4.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 5.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 15.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 16.5, y: 2.5, solid: true },
+      { kind: 'bookshelf', x: 3.5, y: 3.6, solid: true },
+      { kind: 'bookshelf', x: 4.5, y: 3.6, solid: true },
+      { kind: 'bookshelf', x: 5.5, y: 3.6, solid: true },
+      { kind: 'bookshelf', x: 15.5, y: 3.6, solid: true },
+      { kind: 'bookshelf', x: 16.5, y: 3.6, solid: true },
       { kind: 'desk', x: 5.5, y: 7.5, solid: true },
       { kind: 'desk', x: 6.5, y: 7.5, solid: true },
       { kind: 'desk', x: 13.5, y: 7.5, solid: true },
@@ -451,7 +430,7 @@ function buildSalon1(): GameMap {
         y: 11.2,
         label: 'Salir al pasillo',
         targetZone: 'piso1',
-        targetSpawn: { x: 1.5, y: 1.5 },
+        targetSpawn: { x: 2.35, y: 6.4 },
       },
     ],
   });
@@ -468,9 +447,9 @@ function buildSalon2(): GameMap {
     name: 'Salón 2.º B · números',
     spawn: { x: 9.5, y: 9.5 },
     props: [
-      { kind: 'bookshelf', x: 3.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 4.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 15.5, y: 2.5, solid: true },
+      { kind: 'bookshelf', x: 3.5, y: 5.85, solid: true },
+      { kind: 'bookshelf', x: 4.5, y: 5.85, solid: true },
+      { kind: 'bookshelf', x: 15.5, y: 5.85, solid: true },
       { kind: 'desk', x: 5.5, y: 7.5, solid: true },
       { kind: 'desk', x: 6.5, y: 7.5, solid: true },
       { kind: 'desk', x: 13.5, y: 7.5, solid: true },
@@ -480,16 +459,16 @@ function buildSalon2(): GameMap {
       { kind: 'planter', x: 17.5, y: 10.5, solid: true },
     ],
     npcs: [
-      { npcId: 'vale', x: 13.5, y: 5.5 },
-      { npcId: 'jesi', x: 16.5, y: 5.5 },
-      { npcId: 'alumno-5', x: 6.5, y: 5.5 },
+      { npcId: 'vale', x: 12.2, y: 6.7 },
+      { npcId: 'jesi', x: 16.5, y: 6.7 },
+      { npcId: 'alumno-5', x: 7.6, y: 6.7 },
     ],
     points: [
       {
         id: 'salon2-math',
         kind: 'activity',
         x: 10.5,
-        y: 4.5,
+        y: 5.85,
         label: 'Rincón de números',
         activityIds: ['mate-conteo', 'mate-cantidad', 'mate-comparar'],
         icon: 'math',
@@ -501,7 +480,7 @@ function buildSalon2(): GameMap {
         y: 11.2,
         label: 'Salir al pasillo',
         targetZone: 'piso1',
-        targetSpawn: { x: 2.5, y: 4.5 },
+        targetSpawn: { x: 10, y: 6.4 },
       },
     ],
   });
@@ -518,9 +497,9 @@ function buildSalon3(): GameMap {
     name: 'Salón de 3.º de kínder',
     spawn: { x: 9.5, y: 9.5 },
     props: [
-      { kind: 'bookshelf', x: 3.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 4.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 15.5, y: 2.5, solid: true },
+      { kind: 'bookshelf', x: 3.5, y: 5.9, solid: true },
+      { kind: 'bookshelf', x: 4.5, y: 5.9, solid: true },
+      { kind: 'bookshelf', x: 15.5, y: 5.9, solid: true },
       { kind: 'desk', x: 5.5, y: 7.5, solid: true },
       { kind: 'desk', x: 6.5, y: 7.5, solid: true },
       { kind: 'desk', x: 13.5, y: 7.5, solid: true },
@@ -529,16 +508,13 @@ function buildSalon3(): GameMap {
       { kind: 'planter', x: 2.5, y: 10.5, solid: true },
       { kind: 'planter', x: 17.5, y: 10.5, solid: true },
     ],
-    npcs: [
-      { npcId: 'diane', x: 14.5, y: 5.5 },
-      { npcId: 'alumno-6', x: 6.5, y: 5.5 },
-    ],
+    npcs: [{ npcId: 'diane', x: 12.2, y: 6.75 }],
     points: [
       {
         id: 'salon3-reading',
         kind: 'activity',
         x: 10.5,
-        y: 4.5,
+        y: 5.9,
         label: 'Rincón de cuentos',
         activityIds: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
         icon: 'book',
@@ -550,7 +526,7 @@ function buildSalon3(): GameMap {
         y: 11.2,
         label: 'Salir al pasillo',
         targetZone: 'piso1',
-        targetSpawn: { x: 2.5, y: 8.5 },
+        targetSpawn: { x: 15.1, y: 6.4 },
       },
     ],
   });
@@ -567,8 +543,6 @@ function buildArtes(): GameMap {
     name: 'Salón de artes',
     spawn: { x: 9.5, y: 9.5 },
     props: [
-      { kind: 'bookshelf', x: 3.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 16.5, y: 2.5, solid: true },
       { kind: 'desk', x: 6.5, y: 6.5, solid: true },
       { kind: 'desk', x: 13.5, y: 6.5, solid: true },
       { kind: 'rug', x: 10.5, y: 7.5 },
@@ -577,7 +551,7 @@ function buildArtes(): GameMap {
     ],
     npcs: [
       { npcId: 'aranza', x: 7.5, y: 5.0 },
-      { npcId: 'julia', x: 13.5, y: 5.0 },
+      { npcId: 'julia', x: 11.8, y: 5.0 },
       { npcId: 'alumno-1', x: 14.5, y: 8.5 },
     ],
     points: [
@@ -597,7 +571,7 @@ function buildArtes(): GameMap {
         y: 11.2,
         label: 'Salir al patio',
         targetZone: 'patio',
-        targetSpawn: { x: 2.5, y: 10.5 },
+        targetSpawn: { x: 9.2, y: 8.6 },
       },
     ],
   });
@@ -606,7 +580,6 @@ function buildArtes(): GameMap {
 function buildHuerto(): GameMap {
   const builder = new MapBuilder(22, 14, '.');
   builder.border('#');
-  builder.set(0, 8, 'd');
   builder.fillRect(1, 7, 20, 3, ',');
   builder.fillRect(4, 3, 15, 8, '.');
 
@@ -614,23 +587,8 @@ function buildHuerto(): GameMap {
     id: 'huerto',
     name: 'Huerto escolar · Planta baja',
     spawn: { x: 2.5, y: 8.5 },
-    props: [
-      { kind: 'planter', x: 5.5, y: 4.5, solid: true },
-      { kind: 'planter', x: 8.5, y: 4.5, solid: true },
-      { kind: 'planter', x: 11.5, y: 4.5, solid: true },
-      { kind: 'planter', x: 14.5, y: 4.5, solid: true },
-      { kind: 'planter', x: 5.5, y: 9.5, solid: true },
-      { kind: 'planter', x: 8.5, y: 9.5, solid: true },
-      { kind: 'planter', x: 14.5, y: 9.5, solid: true },
-      { kind: 'tree', x: 19.5, y: 3.5, solid: true },
-      { kind: 'tree', x: 19.5, y: 11.5, solid: true },
-      { kind: 'bench', x: 17.5, y: 7.5, solid: true },
-      { kind: 'fountain', x: 3.5, y: 11.5, solid: true },
-    ],
-    npcs: [
-      { npcId: 'alumno-2', x: 12.5, y: 11.5 },
-      { npcId: 'alumno-3', x: 17.5, y: 5.5 },
-    ],
+    props: [],
+    npcs: [{ npcId: 'alumno-3', x: 17.5, y: 5.5 }],
     points: [
       {
         id: 'huerto-count',
@@ -644,11 +602,11 @@ function buildHuerto(): GameMap {
       {
         id: 'huerto-door-patio',
         kind: 'door',
-        x: 0.4,
-        y: 8.5,
+        x: 11,
+        y: 3,
         label: 'Volver al patio',
         targetZone: 'patio',
-        targetSpawn: { x: 26, y: 8.5 },
+        targetSpawn: { x: 23.5, y: 8.6 },
       },
     ],
   });
@@ -665,10 +623,8 @@ function buildSalonIngles(): GameMap {
     name: 'English corner · Primer piso',
     spawn: { x: 9.5, y: 9.5 },
     props: [
-      { kind: 'bookshelf', x: 3.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 4.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 15.5, y: 2.5, solid: true },
-      { kind: 'bookshelf', x: 16.5, y: 2.5, solid: true },
+      { kind: 'bookshelf', x: 3.5, y: 4.1, solid: true },
+      { kind: 'bookshelf', x: 4.5, y: 4.1, solid: true },
       { kind: 'desk', x: 12.5, y: 5.5, solid: true },
       { kind: 'desk', x: 12.5, y: 9.5, solid: true },
       { kind: 'rug', x: 10.5, y: 7.5 },
@@ -696,7 +652,7 @@ function buildSalonIngles(): GameMap {
         y: 11.2,
         label: 'Salir al pasillo',
         targetZone: 'piso1',
-        targetSpawn: { x: 25.5, y: 6.5 },
+        targetSpawn: { x: 21.4, y: 6.4 },
       },
     ],
   });

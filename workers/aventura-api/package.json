@@ -1,0 +1,20 @@
+{
+  "name": "aventura-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "API de cuentos, familias y sincronización de Aventura Modelo",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aventura/story-contracts": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.0.0",
+    "wrangler": "^4.0.0"
+  }
+}

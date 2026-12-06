@@ -118,7 +118,8 @@ export class ProfileScene extends Phaser.Scene {
         color: UI.ink,
       })
       .setOrigin(0.5);
-    const characterTag = addText(this, cx, top + 260, `${character.name} · ${profile.stars} ⭐`, 17, COLOR.muted);
+    const starLabel = profile.stars === 1 ? '1 estrella' : `${profile.stars} estrellas`;
+    const characterTag = addText(this, cx, top + 260, `${character.name} · ${starLabel}`, 17, COLOR.muted);
 
     const play = uiButton(this, cx, top + 292, {
       width: 210,

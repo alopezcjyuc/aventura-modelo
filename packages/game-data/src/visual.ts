@@ -434,9 +434,9 @@ export const NPCS: Record<string, NpcDefinition> = {
     ],
     audioIds: ['voz-julia-saludo', 'dialogo-julia-manualidades', 'dialogo-julia-imaginar'],
   },
-  juanito: {
-    id: 'juanito',
-    name: 'Juanito',
+  carlitos: {
+    id: 'carlitos',
+    name: 'Carlitos',
     role: 'Guardián de la entrada',
     icon: 'home',
     look: {
@@ -458,9 +458,9 @@ export const NPCS: Record<string, NpcDefinition> = {
       'Acércate a las personas y a las estrellas brillantes. Toca el botón de interacción o la tecla E.',
     ],
     audioIds: [
-      'dialogo-juanito-bienvenida',
-      'dialogo-juanito-controles',
-      'dialogo-juanito-interaccion',
+      'dialogo-carlitos-bienvenida',
+      'dialogo-carlitos-controles',
+      'dialogo-carlitos-interaccion',
     ],
   },
   'alumno-1': {
@@ -523,7 +523,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       skinTone: 'clara',
       accessory: 'mono',
       topStyle: 'playera',
-      bottomStyle: 'short',
+      bottomStyle: 'falda',
     }),
     baseLines: [
       '¡Hola! Soy Valeria. Estoy leyendo un cuento de animales.',
@@ -546,7 +546,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       hairColor: 'castano',
       skinTone: 'media',
       accessory: 'lentes',
-      topStyle: 'blusa',
+      topStyle: 'playera',
       bottomStyle: 'short',
     }),
     baseLines: [
@@ -596,7 +596,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       skinTone: 'clara',
       accessory: 'ninguno',
       topStyle: 'playera',
-      bottomStyle: 'falda',
+      bottomStyle: 'short',
     }),
     baseLines: [
       '¡Hola! Soy Leo. Estoy buscando la letra de mi nombre.',

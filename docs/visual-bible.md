@@ -231,7 +231,43 @@ CSS:
 }
 ```
 
-## 8. Verificación
+## 8. Fondos pintados y retratos
+
+Cada zona tiene una pintura gouache en `apps/game/public/assets/backgrounds/`
+(WebP, 0.9 de calidad, 2.93 MB en total), repintada a partir de las fotos reales
+de la escuela: entrada con explanada pavimentada y solo jardines mínimos junto a
+los muros; patio con piso de caucho azul marino, celosías amarillas, juegos y una
+casita de plástico; pasillo con muros curvos; aulas con zócalo gris-verde,
+carteles y terrazo; huerto con vegetación abundante. Se genera con
+`node scripts/prepare-backgrounds.mjs` (o `pnpm assets:backgrounds`), que
+recorta la fuente a la proporción exacta del mapa y alinea la base del muro con
+`wallBase`/`wallFraction` por zona.
+
+Reglas de integración (`apps/game/src/game/art/backgrounds.ts`):
+
+- La pintura se dibuja a `depth -20` y sustituye el suelo y los muros procedurales.
+- Los props, puertas y NPC se conservan; los libreros se apoyan en la base pintada.
+- La física bloquea las filas de muro con una barrera invisible por zona
+  (`topBarrierTiles`), medida sobre la base del muro de cada pintura.
+- Las puertas y escaleras ya pintadas no llevan prop encima (`hideDoorSprite`);
+  el prop solo se dibuja cuando el mapa no incluye la puerta en la pintura.
+- Las salidas del borde inferior se marcan con un tapete «Salida» en vez de una
+  puerta flotante. Las escaleras del patio llevan un señalamiento con flecha
+  arriba para indicar que se sube al primer piso.
+- Los tapetes (`rug`) son decales del piso: se dibujan a `depth 2`, debajo de
+  props, NPC y jugador, para caminar sobre ellos sin quedar escondido y sin
+  tapar los nombres de los rincones.
+- Invariante de aparición: cada `targetSpawn` de puerta queda debajo de la
+  barrera de su zona destino y sobre una baldosa caminable (no `#`); lo cubre
+  `backgrounds.test.ts`.
+- El fondo se carga en `WorldScene.preload()` y se libera al cambiar de zona: solo
+  una pintura vive a la vez y la primera carga no descarga las diez.
+
+Los retratos del diálogo se generan desde el mismo sprite procedural
+(`portraitTexture` en `art/characters.ts`): recorte de cabeza y hombros en un
+lienzo redondeado de 96 px dentro del marco dorado del cuadro de diálogo.
+
+## 9. Verificación
 
 ```bash
 pnpm typecheck
@@ -264,7 +300,7 @@ node scripts/merge-pack.mjs
 node scripts/split-audio-pack.mjs
 ```
 
-El resultado: 148 clips (voces de alumnos, maestras, directora, Juanito y
+El resultado: 148 clips (voces de alumnos, maestras, directora, Carlitos y
 sonidos), 7.9 MB en archivos y un `manifest.json` de ~90 KB. Tras cambiar el
 paquete sube el sufijo `v` de `PACK_URL` y la `VERSION` del service worker.
 

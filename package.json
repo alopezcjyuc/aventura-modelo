@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "pnpm --filter @aventura/game dev",
     "dev:factory": "pnpm --filter @aventura/asset-factory dev",
+    "dev:api": "pnpm --filter aventura-api dev",
+    "deploy:api": "pnpm --filter aventura-api deploy",
     "build": "pnpm --filter @aventura/game build",
     "build:factory": "pnpm --filter @aventura/asset-factory build",
     "preview": "pnpm --filter @aventura/game preview",
@@ -26,8 +28,9 @@
     "audio:merge": "node scripts/merge-pack.mjs",
     "audio:split": "node scripts/split-audio-pack.mjs",
     "assets:uniform": "node scripts/regenerate-uniform-assets.mjs",
-    "typecheck": "pnpm run typecheck:packages && pnpm --filter @aventura/game typecheck && pnpm --filter @aventura/asset-factory typecheck",
-    "typecheck:packages": "tsc -p packages/shared-types/tsconfig.json && tsc -p packages/design-tokens/tsconfig.json && tsc -p packages/educational-engine/tsconfig.json && tsc -p packages/game-data/tsconfig.json && tsc -p packages/data-store/tsconfig.json && tsc -p packages/asset-contracts/tsconfig.json"
+    "assets:backgrounds": "node scripts/prepare-backgrounds.mjs",
+    "typecheck": "pnpm run typecheck:packages && tsc -p workers/aventura-api/tsconfig.json && pnpm --filter @aventura/game typecheck && pnpm --filter @aventura/asset-factory typecheck",
+    "typecheck:packages": "tsc -p packages/shared-types/tsconfig.json && tsc -p packages/design-tokens/tsconfig.json && tsc -p packages/educational-engine/tsconfig.json && tsc -p packages/game-data/tsconfig.json && tsc -p packages/data-store/tsconfig.json && tsc -p packages/asset-contracts/tsconfig.json && tsc -p packages/story-contracts/tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -115,20 +115,24 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
   });
 
   generate(scene, 'prop-door', 56, 80, (g) => {
-    g.fillStyle(0x0f3a64, 1);
-    g.fillRoundedRect(2, 2, 52, 76, 8);
+    g.fillStyle(COLOR_HEX.cream, 1);
+    g.fillRoundedRect(0, 0, 56, 80, 6);
     g.fillStyle(0x1f6fd1, 1);
-    g.fillRoundedRect(8, 8, 40, 68, 6);
-    g.fillStyle(COLOR_HEX.yellow, 1);
-    g.fillRoundedRect(15, 16, 26, 18, 4);
-    g.fillStyle(0xfff2c8, 0.9);
-    g.fillRect(18, 19, 8, 5);
+    g.fillRoundedRect(4, 4, 48, 74, 4);
+    g.fillStyle(0xcfe6ff, 1);
+    g.fillRoundedRect(9, 9, 38, 22, 3);
+    g.fillStyle(0xffffff, 0.75);
+    g.fillRect(12, 12, 10, 4);
+    g.fillStyle(COLOR_HEX.blue, 1);
+    g.fillRect(27, 9, 2, 22);
     g.fillStyle(0x15579f, 1);
-    g.fillRoundedRect(15, 44, 26, 24, 4);
+    g.fillRoundedRect(9, 40, 38, 30, 3);
+    g.lineStyle(2, 0x2f80e6, 1);
+    g.strokeRoundedRect(13, 44, 30, 22, 2);
     g.fillStyle(COLOR_HEX.yellow, 1);
-    g.fillCircle(42, 50, 3.5);
-    g.fillStyle(COLOR_HEX.navy, 0.35);
-    g.fillRect(6, 74, 44, 3);
+    g.fillCircle(46, 55, 3.5);
+    g.fillStyle(COLOR_HEX.navy, 0.28);
+    g.fillRect(4, 75, 48, 3);
   });
 
   generate(scene, 'prop-stairs', 64, 56, (g) => {
@@ -256,6 +260,57 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillEllipse(60, 108, 100, 8);
   });
 
+  generate(scene, 'prop-playhouse', 116, 112, (g) => {
+    g.fillStyle(0x000000, 0.12);
+    g.fillEllipse(58, 104, 104, 10);
+    // Cuerpo de plástico con textura de piedra, como la casita del patio.
+    g.fillStyle(0xcfae86, 1);
+    g.fillRoundedRect(18, 50, 82, 56, 6);
+    g.fillStyle(0xbb9569, 1);
+    for (let row = 0; row < 4; row += 1) {
+      const y = 56 + row * 12;
+      for (let col = 0; col < 5; col += 1) {
+        const x = 22 + col * 16 + (row % 2) * 7;
+        if (x + 13 > 96) continue;
+        g.fillRoundedRect(x, y, 13, 9, 2);
+      }
+    }
+    g.fillStyle(0xdcc19a, 1);
+    g.fillRoundedRect(18, 44, 82, 12, 4);
+    // Techo azul a dos aguas.
+    g.fillStyle(0x2f6fd1, 1);
+    g.fillPoints(
+      [
+        new Phaser.Math.Vector2(58, 8),
+        new Phaser.Math.Vector2(112, 48),
+        new Phaser.Math.Vector2(4, 48),
+      ],
+      true,
+    );
+    g.fillStyle(0x4a8ae8, 1);
+    g.fillPoints(
+      [
+        new Phaser.Math.Vector2(58, 15),
+        new Phaser.Math.Vector2(103, 45),
+        new Phaser.Math.Vector2(13, 45),
+      ],
+      true,
+    );
+    g.fillStyle(0x15579f, 1);
+    g.fillRect(54, 8, 8, 40);
+    // Puerta y ventanas en arco.
+    g.fillStyle(0x6a5138, 1);
+    g.fillRoundedRect(48, 72, 20, 34, { tl: 10, tr: 10, bl: 2, br: 2 });
+    g.fillStyle(0xcfe6ff, 1);
+    g.fillRoundedRect(26, 66, 16, 20, { tl: 8, tr: 8, bl: 3, br: 3 });
+    g.fillRoundedRect(74, 66, 16, 20, { tl: 8, tr: 8, bl: 3, br: 3 });
+    g.fillStyle(COLOR_HEX.white, 0.85);
+    g.fillRect(28, 68, 5, 8);
+    g.fillRect(76, 68, 5, 8);
+    g.fillStyle(0xf2c14e, 1);
+    g.fillRoundedRect(52, 82, 12, 3, 1.5);
+  });
+
   generate(scene, 'prop-bookshelf', 84, 88, (g) => {
     g.fillStyle(0x8a5a35, 1);
     g.fillRoundedRect(4, 4, 76, 82, 5);
@@ -321,6 +376,20 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillStyle(COLOR_HEX.red, 1);
     g.fillCircle(35, 30, 3);
     g.fillEllipse(28, 69, 22, 5);
+  });
+
+  generate(scene, 'prop-stairs-sign', 60, 84, (g) => {
+    g.fillStyle(COLOR_HEX.navy, 0.12);
+    g.fillEllipse(30, 80, 34, 6);
+    g.fillStyle(0x7a5634, 1);
+    g.fillRoundedRect(27, 42, 7, 38, 3);
+    g.fillStyle(0xf2c14e, 1);
+    g.fillRoundedRect(3, 4, 54, 46, 9);
+    g.fillStyle(0xfff2c8, 1);
+    g.fillRoundedRect(8, 9, 44, 36, 6);
+    g.fillStyle(0x31506d, 1);
+    g.fillRect(27, 22, 6, 18);
+    g.fillTriangle(30, 12, 17, 26, 43, 26);
   });
 
   generate(scene, 'prop-fountain', 100, 84, (g) => {

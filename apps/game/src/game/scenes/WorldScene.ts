@@ -19,8 +19,10 @@ import {
 } from '@aventura/game-data';
 import type { GameMap, MapPoint, ZoneId } from '@aventura/game-data';
 import type { PlayerProfile, Settings } from '@aventura/shared-types';
-import { ensureCharacterTextures, idleTexture } from '../art/characters';
+import { ensureCharacterTextures, idleTexture, portraitTexture } from '../art/characters';
 import type { CharacterTextureSet } from '../art/characters';
+import { ZONE_BACKGROUNDS } from '../art/backgrounds';
+import type { ZoneBackground } from '../art/backgrounds';
 import { audio } from '../audio';
 import { iconTextureKey } from '../../icons';
 import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
@@ -78,6 +80,7 @@ export class WorldScene extends Phaser.Scene {
   private zone!: ZoneId;
   private map!: GameMap;
   private spawnPoint!: { x: number; y: number };
+  private background: ZoneBackground | null = null;
 
   private player!: Phaser.Physics.Arcade.Sprite;
   private characterSet!: CharacterTextureSet;
@@ -137,6 +140,21 @@ export class WorldScene extends Phaser.Scene {
     this.guideMarker = null;
   }
 
+  preload(): void {
+    // Una sola pintura viva a la vez: libera las demás y carga la de esta zona.
+    for (const [zone, background] of Object.entries(ZONE_BACKGROUNDS) as Array<
+      [ZoneId, ZoneBackground]
+    >) {
+      if (zone !== this.zone && this.textures.exists(background.key)) {
+        this.textures.remove(background.key);
+      }
+    }
+    const background = ZONE_BACKGROUNDS[this.zone];
+    if (!background || this.textures.exists(background.key)) return;
+    const url = new URL(`assets/backgrounds/${background.file}`, document.baseURI).toString();
+    this.load.image(background.key, url);
+  }
+
   create(): void {
     try {
       this.profile = requireProfile();
@@ -149,8 +167,10 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, this.map.width * TILE, this.map.height * TILE);
     this.physics.world.setBounds(0, 0, this.map.width * TILE, this.map.height * TILE);
 
+    this.buildBackground();
     this.buildTiles();
     this.buildWalls();
+    this.buildTopBarrier();
     this.obstacles = this.physics.add.staticGroup();
     this.buildProps();
     this.buildPoints();
@@ -192,7 +212,19 @@ export class WorldScene extends Phaser.Scene {
     this.events.once('shutdown', this.handleShutdown);
   }
 
+  private buildBackground(): void {
+    const background = ZONE_BACKGROUNDS[this.zone];
+    if (!background || !this.textures.exists(background.key)) return;
+    this.background = background;
+    this.add
+      .image(0, 0, background.key)
+      .setOrigin(0, 0)
+      .setDisplaySize(this.map.width * TILE, this.map.height * TILE)
+      .setDepth(-20);
+  }
+
   private buildTiles(): void {
+    if (this.background) return;
     const zoneFloor = this.zone === 'patio' ? 'tile-patio' : this.zone === 'exterior' ? 'tile-grass' : 'tile-floor';
     for (let row = 0; row < this.map.height; row += 1) {
       for (let col = 0; col < this.map.width; col += 1) {
@@ -218,8 +250,20 @@ export class WorldScene extends Phaser.Scene {
         if (this.map.tiles[row][col] !== '#') continue;
         const wall = this.walls.create(col * TILE + TILE / 2, row * TILE + TILE / 2, 'tile-wall');
         wall.setDepth(1);
+        if (this.background) wall.setVisible(false);
       }
     }
+  }
+
+  private buildTopBarrier(): void {
+    const background = this.background;
+    if (!background) return;
+    const height = Math.min(background.topBarrierTiles, this.map.height - 2) * TILE;
+    const width = this.map.width * TILE;
+    const barrier = this.walls.create(width / 2, height / 2, 'tile-wall');
+    barrier.setVisible(false);
+    barrier.setDisplaySize(width, height);
+    barrier.refreshBody();
   }
 
   private buildProps(): void {
@@ -235,8 +279,9 @@ export class WorldScene extends Phaser.Scene {
       sign: 'prop-sign',
       fountain: 'prop-fountain',
       stairs: 'prop-stairs',
+      playhouse: 'prop-playhouse',
+      'stairs-sign': 'prop-stairs-sign',
     };
-
     this.map.props.forEach((prop) => {
       const px = prop.x * TILE;
       const py = prop.y * TILE;
@@ -245,7 +290,9 @@ export class WorldScene extends Phaser.Scene {
       const image = this.add
         .image(px, py, texture)
         .setOrigin(0.5, 0.92)
-        .setDepth(py);
+        // El tapete es un decal del piso: siempre debajo de props y personajes
+        // para poder caminar sobre él sin quedar escondido.
+        .setDepth(prop.kind === 'rug' ? 2 : py);
       if (prop.scale) image.setScale(prop.scale);
       if (prop.kind === 'rug') image.setAlpha(0.96);
       if (!prop.solid) return;
@@ -267,7 +314,28 @@ export class WorldScene extends Phaser.Scene {
             Math.abs(prop.x - point.x) < 0.7 &&
             Math.abs(prop.y - point.y) < 0.7,
         );
-        if (!hasStairs) {
+        // Las salidas del borde inferior se marcan con un tapete: una puerta
+        // de pie ahí flotaría sobre el piso.
+        const atBottomEdge = point.y > this.map.height - 1.5;
+        if (point.hideDoorSprite || hasStairs) {
+          // La puerta o la escalera ya están pintadas en el fondo.
+        } else if (atBottomEdge) {
+          const mat = this.add.graphics();
+          mat.fillStyle(COLOR_HEX.cream, 0.96);
+          mat.fillRoundedRect(px - 58, py - 34, 116, 36, 12);
+          mat.lineStyle(3, COLOR_HEX.gold, 0.9);
+          mat.strokeRoundedRect(px - 58, py - 34, 116, 36, 12);
+          mat.setDepth(py + 1);
+          this.add
+            .text(px, py - 16, 'Salida', {
+              fontFamily: FONT,
+              fontSize: '16px',
+              fontStyle: 'bold',
+              color: COLOR.inkDeep,
+            })
+            .setOrigin(0.5)
+            .setDepth(py + 2);
+        } else {
           this.add.image(px, py + 6, 'prop-door').setOrigin(0.5, 0.9).setDepth(py + 2);
         }
         this.interactables.push({
@@ -998,6 +1066,7 @@ export class WorldScene extends Phaser.Scene {
   private talkToNpc(npcId: string): void {
     const npc = NPCS[npcId];
     if (!npc) return;
+    const portrait = portraitTexture(this, ensureCharacterTextures(this, npc.look));
     const evaluationPending = !this.profile.flags.evaluationCompleted;
     const guide = npcId === 'ceci';
 
@@ -1016,6 +1085,7 @@ export class WorldScene extends Phaser.Scene {
         },
         ['voz-ceci-saludo', 'dialogo-ceci-prueba', 'dialogo-ceci-sin-respuestas-malas'],
         npc.audioLang,
+        portrait,
       );
       return;
     }
@@ -1037,7 +1107,7 @@ export class WorldScene extends Phaser.Scene {
         }
         void this.refreshHud();
       });
-    }, lineIds, npc.audioLang);
+    }, lineIds, npc.audioLang, portrait);
   }
 
   private openMenu(): void {

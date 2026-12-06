@@ -492,6 +492,8 @@ export class DialogueBox {
   private container: Phaser.GameObjects.Container;
   private nameText: Phaser.GameObjects.Text;
   private nameIcon: Phaser.GameObjects.Image;
+  private portraitFrame: Phaser.GameObjects.Graphics;
+  private portrait: Phaser.GameObjects.Image;
   private lineText: Phaser.GameObjects.Text;
   private continueButton: UiButton;
   private lines: string[] = [];
@@ -517,6 +519,14 @@ export class DialogueBox {
         color: UI.ink,
       })
       .setOrigin(0, 0.5);
+    const portraitFrame = scene.add.graphics();
+    portraitFrame.fillStyle(UI_HEX.white, 1);
+    portraitFrame.fillRoundedRect(-416, -60, 96, 96, 22);
+    portraitFrame.lineStyle(3, COLOR_HEX.gold, 0.9);
+    portraitFrame.strokeRoundedRect(-416, -60, 96, 96, 22);
+    const portrait = scene.add.image(-414, -58, 'icon-star').setOrigin(0, 0).setDisplaySize(92, 92);
+    portraitFrame.setVisible(false);
+    portrait.setVisible(false);
     const lineText = scene.add
       .text(-402, -48, '', {
         fontFamily: BODY_FONT,
@@ -534,17 +544,41 @@ export class DialogueBox {
       fontSize: TYPE.size.lg,
       onClick: () => this.advance(),
     });
-    container.add([panel, badge, nameIcon, nameText, lineText, continueButton.container]);
+    container.add([
+      panel,
+      badge,
+      nameIcon,
+      nameText,
+      portraitFrame,
+      portrait,
+      lineText,
+      continueButton.container,
+    ]);
     continueButton.container.setScrollFactor(0).setDepth(11001);
     this.container = container;
     this.nameIcon = nameIcon;
     this.nameText = nameText;
+    this.portraitFrame = portraitFrame;
+    this.portrait = portrait;
     this.lineText = lineText;
     this.continueButton = continueButton;
   }
 
   get isOpen(): boolean {
     return this.open;
+  }
+
+  private setPortrait(texture?: string): void {
+    const visible = Boolean(texture && this.scene.textures.exists(texture));
+    this.portraitFrame.setVisible(visible);
+    this.portrait.setVisible(visible);
+    if (visible && texture) {
+      this.portrait.setTexture(texture);
+      this.portrait.setDisplaySize(92, 92);
+      this.lineText.setX(-300).setWordWrapWidth(540);
+    } else {
+      this.lineText.setX(-402).setWordWrapWidth(600);
+    }
   }
 
   openDialogue(
@@ -554,6 +588,7 @@ export class DialogueBox {
     onDone?: () => void,
     lineIds?: Array<string | null>,
     lineLang: 'es-MX' | 'en-US' = 'es-MX',
+    portrait?: string,
   ): void {
     this.lines = lines.slice();
     this.lineIds = lineIds?.slice() ?? [];
@@ -563,6 +598,7 @@ export class DialogueBox {
     this.open = true;
     this.nameIcon.setTexture(iconTextureKey(icon));
     this.nameText.setText(speaker);
+    this.setPortrait(portrait);
     this.container.setVisible(true);
     this.container.setAlpha(0);
     if (shouldAnimate()) {

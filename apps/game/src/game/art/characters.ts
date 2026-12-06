@@ -397,3 +397,29 @@ export function idleTexture(
   if (direction === 'left' || direction === 'right') return set.side[0];
   return set.down[0];
 }
+
+/**
+ * Retrato de busto para el cuadro de diálogo: recorta cabeza y hombros del
+ * sprite frontal (64x88) y los amplía a un lienzo redondeado de 96 px.
+ */
+export function portraitTexture(scene: Phaser.Scene, set: CharacterTextureSet): string {
+  const key = `${set.key}-portrait`;
+  if (scene.textures.exists(key)) return key;
+  const source = scene.textures.get(set.down[0]).getSourceImage();
+  if (!(source instanceof HTMLCanvasElement) && !(source instanceof HTMLImageElement)) {
+    return set.down[0];
+  }
+  const canvasTexture = scene.textures.createCanvas(key, 96, 96);
+  const ctx = canvasTexture?.getContext();
+  if (!canvasTexture || !ctx) return set.down[0];
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 96, 96, 20);
+  ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, 4, 0, 56, 56, 0, 0, 96, 96);
+  ctx.restore();
+  canvasTexture.refresh();
+  return key;
+}
