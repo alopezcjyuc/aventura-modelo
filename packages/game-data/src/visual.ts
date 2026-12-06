@@ -610,3 +610,26 @@ export const NPCS: Record<string, NpcDefinition> = {
     ],
   },
 };
+
+export interface StoryCompanion {
+  id: string;
+  name: string;
+  role: string;
+  icon: UiIconId;
+  look: CharacterLook;
+}
+
+/** Alumnos que pueden acompañar al protagonista en los cuentos. */
+export const STORY_COMPANIONS: StoryCompanion[] = [
+  { id: 'alumno-1', name: 'Sofía', role: 'Alumna', icon: 'palette', look: NPCS['alumno-1'].look },
+  { id: 'alumno-2', name: 'Diego', role: 'Alumno', icon: 'toy', look: NPCS['alumno-2'].look },
+  { id: 'alumno-3', name: 'Valeria', role: 'Alumna', icon: 'math', look: NPCS['alumno-3'].look },
+  { id: 'alumno-4', name: 'Mateo', role: 'Alumno', icon: 'book', look: NPCS['alumno-4'].look },
+  { id: 'alumno-5', name: 'Camila', role: 'Alumna', icon: 'palette', look: NPCS['alumno-5'].look },
+  { id: 'alumno-6', name: 'Leo', role: 'Alumno', icon: 'sprout', look: NPCS['alumno-6'].look },
+];
+
+export function storyCompanionById(id: string | null): StoryCompanion | undefined {
+  if (!id) return undefined;
+  return STORY_COMPANIONS.find((companion) => companion.id === id);
+}

@@ -75,7 +75,24 @@ try {
 }
 await game.screenshot({ path: `${ARTIFACTS}/offline-game.png` });
 const gameBody = await game.locator('body').innerText().catch(() => '');
+const storyOffline = await game.evaluate(async () => {
+  const urls = new Set();
+  for (const name of await caches.keys()) {
+    const cache = await caches.open(name);
+    for (const request of await cache.keys()) {
+      if (request.url.includes('/assets/story/') && request.url.endsWith('.webp')) {
+        urls.add(request.url);
+      }
+    }
+  }
+  const unique = [...urls];
+  const statuses = await Promise.all(
+    unique.map((url) => fetch(url).then((response) => response.status).catch(() => 0)),
+  );
+  return { total: unique.length, failed: statuses.filter((status) => status !== 200).length };
+});
 console.log('offline reload:', { reloadError, gameTitle, canvasCount, body: gameBody.slice(0, 300), problems });
+console.log('offline story scenes:', storyOffline);
 
 const parent = await context.newPage();
 watch(parent, 'parent');
@@ -94,6 +111,7 @@ console.log(
       gameTitle,
       canvasCount,
       parentHasHeading: parentText.includes('Aventura Modelo'),
+      storyOffline,
       problems,
     },
     null,
@@ -107,6 +125,11 @@ if (!controlled) failures.push('service worker did not take control');
 if (gameTitle !== 'Aventura Modelo') failures.push(`game did not load offline (title: ${gameTitle})`);
 if (canvasCount !== 1) failures.push(`expected 1 canvas offline, found ${canvasCount}`);
 if (!parentText.includes('Aventura Modelo')) failures.push('parent panel did not load offline');
+if (storyOffline.total < 30 || storyOffline.failed > 0) {
+  failures.push(
+    `story scenes unavailable offline (${storyOffline.total} cached, ${storyOffline.failed} failed)`,
+  );
+}
 
 if (failures.length > 0) {
   console.error('\nOffline verification failed:');

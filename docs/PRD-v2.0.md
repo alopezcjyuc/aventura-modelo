@@ -611,7 +611,7 @@ Completado el 2026-12-05:
 - Los tapetes de las aulas son decales del piso (depth 2): se camina sobre ellos sin quedar debajo y ya no tapan el nombre del rincón.
 - Fondos con carga por zona (solo una pintura viva a la vez); carga inicial de la aplicación en ~0.55 MB.
 - Retratos de busto en el cuadro de diálogo para todos los NPC, generados desde el sprite procedural.
-- Auditorías en verde: layout, contraste, movimiento, e2e, offline y peso; `public` ~16 MB (presupuesto 22 MB).
+- Auditorías en verde: layout, contraste, movimiento, e2e, offline y peso; `public` ~20.3 MB (presupuesto 22 MB).
 - Capturas antes/después en `.verify-before/` y `.verify-zones/`.
 
 Pendiente:
@@ -627,13 +627,25 @@ Alcance original:
 - Ajustes de UI, movimiento reducido y contraste.
 - Criterio de salida: capturas antes/después, pruebas de layout/contraste y peso dentro del presupuesto.
 
-### Fase 2 — Biblioteca de cuentos con plantillas (2 a 3 semanas)
+### Fase 2 — Biblioteca de cuentos con plantillas (2 a 3 semanas) — Completado el 2026-12-05
 
-- Libreros interactuables y taller.
-- 12 plantillas, 30 escenas y audio pregenerado.
-- Lector, biblioteca, guardado y borrado.
-- Integración con estrellas y panel parental.
-- Criterio de salida: un niño puede crear, leer y releer un cuento sin internet.
+Completado:
+
+- Libreros interactuables en los cuatro salones de lectura; el toque abre el taller de cuentos dentro del juego (overlay React sobre Phaser, escena en pausa).
+- 12 plantillas escritas a mano (2 por tema: animales, espacio, mar, selva, escuela y emociones), cada una con versión corta de 5 y larga de 7 páginas; 30 escenas gouache 16:9 con zona central despejada.
+- Taller con tema, acompañante (Sofía, Diego, Valeria, Mateo, Camila o Leo, o «Solo»), lección y duración. El protagonista es siempre el personaje del perfil y el texto se guarda con marcadores (`{{protagonist}}`, `{{companion}}`, `{{learning}}`) para no persistir nombres.
+- Lector con portada, página a página, ilustración con el personaje compuesto, repetición de narración y pantalla final.
+- Biblioteca «Mis cuentos» con tarjetas, lectura, borrado con confirmación y persistencia en Dexie v2 (`stories`, `storyMedia`, `storyEvents`).
+- 3 estrellas la primera vez que se termina un cuento; las relecturas no entregan estrellas extra. Los respaldos exportan e importan cuentos y eventos.
+- Panel parental «Cuentos»: conteos por perfil, tarjetas con portada y estado de lectura, vista previa con texto resuelto, exportación JSON y borrado con confirmación. Borrar un perfil borra también sus cuentos.
+- 30 escenas WebP 1152×648 (4.5 MB); `public` queda en ~20.3 MB. El service worker sube a `v16`: precachea las escenas, ignora el caché HTTP al instalar y busca actualizaciones al volver a la app, verificado sin red.
+- Pruebas nuevas: plantillas (12/2 por tema, longitudes, conteos de palabras, marcadores), creación de cuentos, contratos y escenas. Typecheck, 120 pruebas, build, e2e, layout y offline en verde.
+
+Narración:
+
+- Los cuentos de plantilla usan la voz del navegador (TTS) de forma definitiva: la idea es que los niños lean, y el audio queda como apoyo opcional. No se pregrabarán clips para estas plantillas. Solo si más adelante se agregan cuentos generados por IA (Fase 4) se evaluará TTS en el Worker con caché por hash.
+
+Criterio de salida cumplido: un niño puede crear, leer y releer un cuento sin internet (plantillas, escenas y textos viven en el paquete local).
 
 ### Fase 3 — Sincronización familiar (2 semanas)
 

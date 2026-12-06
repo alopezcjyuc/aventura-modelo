@@ -1,4 +1,4 @@
-const VERSION = 'v14';
+const VERSION = 'v16';
 const CORE_CACHE = `aventura-core-${VERSION}`;
 const RUNTIME_CACHE = `aventura-runtime-${VERSION}`;
 // El paquete de assets se pide con `?v=<n>`; se guarda bajo su ruta canónica para
@@ -22,7 +22,8 @@ async function precache() {
   await Promise.all(
     CORE_ASSETS.map(async (path) => {
       try {
-        await cache.add(path);
+        // `cache: 'reload'` evita que el HTML y el shell vengan del caché HTTP del navegador.
+        await cache.add(new Request(path, { cache: 'reload' }));
       } catch {
         // The manifest and icons may not exist in a partial preview build.
       }
@@ -37,7 +38,7 @@ async function precache() {
         await Promise.all(
           files.map(async (path) => {
             try {
-              await cache.add(path);
+              await cache.add(new Request(path, { cache: 'reload' }));
             } catch {
               // A single failed asset must not block the rest of the offline shell.
             }
@@ -74,7 +75,8 @@ self.addEventListener('activate', (event) => {
 
 async function navigationResponse(request) {
   try {
-    const response = await fetch(request);
+    // Sin caché HTTP: el HTML siempre trae los nombres de archivo de la versión desplegada.
+    const response = await fetch(request, { cache: 'no-store' });
     if (response.ok) {
       const cache = await caches.open(RUNTIME_CACHE);
       await cache.put(request, response.clone());

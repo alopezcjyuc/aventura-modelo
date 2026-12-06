@@ -25,6 +25,12 @@ import { ZONE_BACKGROUNDS } from '../art/backgrounds';
 import type { ZoneBackground } from '../art/backgrounds';
 import { audio } from '../audio';
 import { iconTextureKey } from '../../icons';
+import { characterDataUrl, lookFor } from '../../story/avatar';
+import {
+  closeStories,
+  isStoriesOpen,
+  openStories as openStoryOverlay,
+} from '../../story/overlay';
 import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
 import {
   appState,
@@ -57,7 +63,7 @@ interface WorldData {
   spawn?: { x: number; y: number };
 }
 
-type InteractKind = 'npc' | 'door' | 'activity' | 'info';
+type InteractKind = 'npc' | 'door' | 'activity' | 'info' | 'story';
 
 interface Interactable {
   id: string;
@@ -398,6 +404,57 @@ export class WorldScene extends Phaser.Scene {
         this.interactables.push({
           id: point.id,
           kind: 'activity',
+          x: px,
+          y: py,
+          radius: 88,
+          label: point.label,
+          point,
+        });
+      } else if (point.kind === 'story') {
+        const pad = this.add.graphics();
+        pad.fillStyle(COLOR_HEX.gold, 0.24);
+        pad.fillCircle(px, py + 8, 36);
+        pad.lineStyle(3, COLOR_HEX.gold, 0.95);
+        pad.strokeCircle(px, py + 8, 36);
+        pad.setDepth(py - 1);
+
+        const bubble = this.add.graphics();
+        bubble.fillStyle(COLOR_HEX.white, 0.96);
+        bubble.fillCircle(px, py - 56, 28);
+        bubble.lineStyle(3, COLOR_HEX.gold, 0.95);
+        bubble.strokeCircle(px, py - 56, 28);
+        bubble.setDepth(py + 1);
+
+        const icon = this.add
+          .image(px, py - 56, iconTextureKey('book'))
+          .setDisplaySize(30, 30)
+          .setDepth(py + 3);
+        if (shouldAnimate()) {
+          this.tweens.add({
+            targets: icon,
+            y: py - 63,
+            duration: MOTION.duration.bob,
+            yoyo: true,
+            repeat: -1,
+            ease: MOTION.ease.standard,
+          });
+        }
+
+        this.add
+          .text(px, py + 34, point.label, {
+            fontFamily: FONT,
+            fontSize: '14px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            backgroundColor: COLOR.cream,
+            padding: { x: 9, y: 4 },
+          })
+          .setOrigin(0.5)
+          .setDepth(py + 3);
+
+        this.interactables.push({
+          id: point.id,
+          kind: 'story',
           x: px,
           y: py,
           radius: 88,
@@ -870,6 +927,7 @@ export class WorldScene extends Phaser.Scene {
 
   private handleShutdown = (): void => {
     this.events.off('resume', this.handleResume);
+    closeStories();
     void addPlaytime(this.profile.id, this.playAccum);
     this.playAccum = 0;
     audio.cancelVoice();
@@ -1045,7 +1103,28 @@ export class WorldScene extends Phaser.Scene {
         target.point.icon ?? 'sign',
         [target.point.message ?? 'Este lugar guarda una sorpresa.'],
       );
+      return;
     }
+    if (target.kind === 'story') {
+      this.openStoryLibrary();
+    }
+  }
+
+  private openStoryLibrary(): void {
+    if (isStoriesOpen() || this.transitioning) return;
+    audio.playSfx('open');
+    this.player.setVelocity(0, 0);
+    this.prompt.setVisible(false);
+    this.scene.pause();
+    const opened = openStoryOverlay({
+      profile: this.profile,
+      avatarFor: (customization) =>
+        characterDataUrl(this, lookFor(this.profile.characterId, customization)),
+      onClose: () => {
+        this.scene.resume();
+      },
+    });
+    if (!opened) this.scene.resume();
   }
 
   private transitionTo(zone: ZoneId, spawn: { x: number; y: number }): void {

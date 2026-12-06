@@ -1,6 +1,19 @@
+import { z } from 'zod';
 import type { Backup, PlayerProfile, RestoreSummary } from '@aventura/shared-types';
 import { BackupSchema, DEFAULT_SETTINGS } from '@aventura/shared-types';
+import {
+  StoryMediaRecordSchema,
+  StoryRecordSchema,
+} from '@aventura/story-contracts';
 import { getDb, initStorage } from './db';
+
+const StoryEventBackupSchema = z.object({
+  id: z.number().int().optional(),
+  storyId: z.string(),
+  profileId: z.string(),
+  kind: z.enum(['created', 'read']),
+  at: z.number().int(),
+});
 
 // Los respaldos anteriores traían 'lua' y 'teo' como personaje base.
 function migrateLegacyCharacters(raw: unknown): unknown {
@@ -23,15 +36,27 @@ function migrateLegacyCharacters(raw: unknown): unknown {
 
 export async function exportBackup(): Promise<Backup> {
   const db = getDb();
-  const [profiles, skillProgress, attempts, playerMissions, playerInventory, settings] =
-    await Promise.all([
-      db.profiles.toArray(),
-      db.skillProgress.toArray(),
-      db.attempts.toArray(),
-      db.playerMissions.toArray(),
-      db.playerInventory.toArray(),
-      db.settings.toArray(),
-    ]);
+  const [
+    profiles,
+    skillProgress,
+    attempts,
+    playerMissions,
+    playerInventory,
+    settings,
+    stories,
+    storyMedia,
+    storyEvents,
+  ] = await Promise.all([
+    db.profiles.toArray(),
+    db.skillProgress.toArray(),
+    db.attempts.toArray(),
+    db.playerMissions.toArray(),
+    db.playerInventory.toArray(),
+    db.settings.toArray(),
+    db.stories.toArray(),
+    db.storyMedia.toArray(),
+    db.storyEvents.toArray(),
+  ]);
 
   return BackupSchema.parse({
     app: 'aventura-modelo',
@@ -43,6 +68,9 @@ export async function exportBackup(): Promise<Backup> {
     playerMissions,
     playerInventory,
     settings,
+    stories,
+    storyMedia,
+    storyEvents,
   });
 }
 
@@ -52,11 +80,24 @@ export function backupToJson(backup: Backup): string {
 
 export async function importBackup(raw: unknown): Promise<RestoreSummary> {
   const backup = BackupSchema.parse(migrateLegacyCharacters(raw));
+  const stories = z.array(StoryRecordSchema).parse(backup.stories ?? []);
+  const storyMedia = z.array(StoryMediaRecordSchema).parse(backup.storyMedia ?? []);
+  const storyEvents = z.array(StoryEventBackupSchema).parse(backup.storyEvents ?? []);
   const db = getDb();
 
   await db.transaction(
     'rw',
-    [db.profiles, db.skillProgress, db.attempts, db.playerMissions, db.playerInventory, db.settings],
+    [
+      db.profiles,
+      db.skillProgress,
+      db.attempts,
+      db.playerMissions,
+      db.playerInventory,
+      db.settings,
+      db.stories,
+      db.storyMedia,
+      db.storyEvents,
+    ],
     async () => {
       await db.profiles.clear();
       await db.skillProgress.clear();
@@ -64,12 +105,18 @@ export async function importBackup(raw: unknown): Promise<RestoreSummary> {
       await db.playerMissions.clear();
       await db.playerInventory.clear();
       await db.settings.clear();
+      await db.stories.clear();
+      await db.storyMedia.clear();
+      await db.storyEvents.clear();
 
       if (backup.profiles.length > 0) await db.profiles.bulkAdd(backup.profiles);
       if (backup.skillProgress.length > 0) await db.skillProgress.bulkAdd(backup.skillProgress);
       if (backup.attempts.length > 0) await db.attempts.bulkAdd(backup.attempts);
       if (backup.playerMissions.length > 0) await db.playerMissions.bulkAdd(backup.playerMissions);
       if (backup.playerInventory.length > 0) await db.playerInventory.bulkAdd(backup.playerInventory);
+      if (stories.length > 0) await db.stories.bulkAdd(stories);
+      if (storyMedia.length > 0) await db.storyMedia.bulkAdd(storyMedia);
+      if (storyEvents.length > 0) await db.storyEvents.bulkAdd(storyEvents);
       await db.settings.bulkAdd(backup.settings.length > 0 ? backup.settings : [{ ...DEFAULT_SETTINGS }]);
     },
   );

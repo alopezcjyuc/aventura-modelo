@@ -19,10 +19,19 @@ import {
   repairCharacterId,
   repairCustomization,
 } from '@aventura/shared-types';
+import type { StoryMediaRecord, StoryRecord } from '@aventura/story-contracts';
 import {
   starsForAnswer,
   updateSkillProgress,
 } from '@aventura/educational-engine';
+
+export interface StoryEvent {
+  id?: number;
+  storyId: string;
+  profileId: string;
+  kind: 'created' | 'read';
+  at: number;
+}
 
 export class AventuraDB extends Dexie {
   profiles!: Table<PlayerProfile, string>;
@@ -32,6 +41,9 @@ export class AventuraDB extends Dexie {
   playerInventory!: Table<PlayerInventory, string>;
   settings!: Table<Settings, string>;
   parentAuth!: Table<ParentAuth, string>;
+  stories!: Table<StoryRecord, string>;
+  storyMedia!: Table<StoryMediaRecord, string>;
+  storyEvents!: Table<StoryEvent, number>;
 
   constructor() {
     super('aventura-modelo');
@@ -43,6 +55,11 @@ export class AventuraDB extends Dexie {
       playerInventory: 'id, playerId, itemId',
       settings: 'id',
       parentAuth: 'id',
+    });
+    this.version(2).stores({
+      stories: 'id, profileId, theme, createdAt, updatedAt',
+      storyMedia: 'id, storyId, kind, pageIndex',
+      storyEvents: '++id, profileId, storyId, kind, at',
     });
   }
 }
@@ -406,17 +423,28 @@ export async function deletePlayerData(playerId: string): Promise<void> {
   const db = getDb();
   await db.transaction(
     'rw',
-    db.profiles,
-    db.skillProgress,
-    db.attempts,
-    db.playerMissions,
-    db.playerInventory,
+    [
+      db.profiles,
+      db.skillProgress,
+      db.attempts,
+      db.playerMissions,
+      db.playerInventory,
+      db.stories,
+      db.storyMedia,
+      db.storyEvents,
+    ],
     async () => {
       await db.profiles.delete(playerId);
       await db.skillProgress.where('playerId').equals(playerId).delete();
       await db.attempts.where('playerId').equals(playerId).delete();
       await db.playerMissions.where('playerId').equals(playerId).delete();
       await db.playerInventory.where('playerId').equals(playerId).delete();
+      const stories = await db.stories.where('profileId').equals(playerId).toArray();
+      await db.stories.where('profileId').equals(playerId).delete();
+      await db.storyEvents.where('profileId').equals(playerId).delete();
+      for (const story of stories) {
+        await db.storyMedia.where('storyId').equals(story.id).delete();
+      }
     },
   );
 }
@@ -433,6 +461,9 @@ export async function clearAllData(): Promise<void> {
       db.playerInventory,
       db.settings,
       db.parentAuth,
+      db.stories,
+      db.storyMedia,
+      db.storyEvents,
     ],
     async () => {
       await db.profiles.clear();
@@ -442,6 +473,9 @@ export async function clearAllData(): Promise<void> {
       await db.playerInventory.clear();
       await db.settings.clear();
       await db.parentAuth.clear();
+      await db.stories.clear();
+      await db.storyMedia.clear();
+      await db.storyEvents.clear();
     },
   );
   await initStorage();

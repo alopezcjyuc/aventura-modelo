@@ -39,7 +39,7 @@ export interface MapProp {
 
 export interface MapPoint {
   id: string;
-  kind: 'door' | 'activity' | 'info';
+  kind: 'door' | 'activity' | 'info' | 'story';
   x: number;
   y: number;
   label: string;
@@ -372,6 +372,14 @@ function buildSalonPrimero(): GameMap {
     ],
     points: [
       {
+        id: 'primero-story',
+        kind: 'story',
+        x: 4.2,
+        y: 7.3,
+        label: 'Cuentos',
+        icon: 'book',
+      },
+      {
         id: 'primero-door-patio',
         kind: 'door',
         x: 9.5,
@@ -421,6 +429,14 @@ function buildSalon1(): GameMap {
         y: 4.5,
         label: 'Rincón de lectura',
         activityIds: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
+        icon: 'book',
+      },
+      {
+        id: 'salon1-story',
+        kind: 'story',
+        x: 4.3,
+        y: 7,
+        label: 'Cuentos',
         icon: 'book',
       },
       {
@@ -474,6 +490,14 @@ function buildSalon2(): GameMap {
         icon: 'math',
       },
       {
+        id: 'salon2-story',
+        kind: 'story',
+        x: 4.3,
+        y: 7.4,
+        label: 'Cuentos',
+        icon: 'book',
+      },
+      {
         id: 'salon2-door-piso1',
         kind: 'door',
         x: 9.5,
@@ -517,6 +541,14 @@ function buildSalon3(): GameMap {
         y: 5.9,
         label: 'Rincón de cuentos',
         activityIds: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
+        icon: 'book',
+      },
+      {
+        id: 'salon3-story',
+        kind: 'story',
+        x: 4.3,
+        y: 7.4,
+        label: 'Cuentos',
         icon: 'book',
       },
       {

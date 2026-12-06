@@ -303,6 +303,10 @@ export const BackupSchema = z.object({
   playerMissions: z.array(PlayerMissionSchema),
   playerInventory: z.array(PlayerInventorySchema),
   settings: z.array(SettingsSchema),
+  // Los cuentos se validan en data-store para no acoplar shared-types.
+  stories: z.array(z.unknown()).optional(),
+  storyMedia: z.array(z.unknown()).optional(),
+  storyEvents: z.array(z.unknown()).optional(),
 });
 export type Backup = z.infer<typeof BackupSchema>;
 

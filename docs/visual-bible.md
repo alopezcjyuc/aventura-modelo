@@ -304,8 +304,26 @@ El resultado: 148 clips (voces de alumnos, maestras, directora, Carlitos y
 sonidos), 7.9 MB en archivos y un `manifest.json` de ~90 KB. Tras cambiar el
 paquete sube el sufijo `v` de `PACK_URL` y la `VERSION` del service worker.
 
-`pnpm test` incluye la sincronía de tokens, la regla de uniforme, la biblia de
-la Factory, la decodificación de los PNG del paquete y el ajuste de tipografía
+## Escenas de cuentos
+
+Las 30 escenas de la biblioteca siguen la misma dirección que los fondos:
+gouache cálido sobre papel texturizado, formas redondeadas y paleta mexicana
+(terracota, verde hoja, mostaza, coral). Cada escena es 16:9, sin personas ni
+texto, y deja libre la zona central declarada en `safeArea`; ahí se compone el
+personaje del perfil como PNG con la misma proporción que el sprite procedural.
+
+```bash
+# Fuentes en .art-source/story/<escena>.png (no versionadas)
+node scripts/prepare-story-scenes.mjs            # todas
+node scripts/prepare-story-scenes.mjs luna-estrellas
+```
+
+La salida va a `apps/game/public/assets/story/<id>.webp` (1152×648, calidad
+0.82, ~4.5 MB en total) con `report.json` de pesos. Al cambiarlas sube la
+`VERSION` del service worker; `verify-offline.mjs` comprueba que las 30 escenas
+respondan desde caché sin red.
+
+
 (`apps/game/src/game/text-fit.test.ts`). Los scripts de verificación requieren el
 dev server (`pnpm dev` en 5173, `pnpm dev:factory` en 5174) o el preview
 (`pnpm preview` en 4173); `verify-factory-characters.mjs` usa el simulador local

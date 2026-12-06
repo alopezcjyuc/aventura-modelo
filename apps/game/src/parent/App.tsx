@@ -16,28 +16,38 @@ import type {
   SkillStatus,
 } from '@aventura/shared-types';
 import { AREA_LABELS, DEFAULT_SETTINGS, SKILL_STATUS_LABELS } from '@aventura/shared-types';
-import type { MissionView, SkillProgressView } from '@aventura/data-store';
+import type { MissionView, SkillProgressView, StoryStats } from '@aventura/data-store';
 import {
   backupToJson,
   changePin,
   clearAllData,
   deletePlayerData,
+  deleteStory,
   exportBackup,
   getInventory,
   getMissionViews,
+  getReadStoryIds,
   getRecentAttempts,
   getSettings,
   getSkillProgressViews,
+  getStoryStats,
   hasPin,
   importBackup,
   initStorage,
   isValidPin,
+  listAllStories,
   listProfiles,
   setPin as storePin,
   updateProfile,
   updateSettings,
   verifyPin,
 } from '@aventura/data-store';
+import type { StoryRecord } from '@aventura/story-contracts';
+import {
+  STORY_THEME_LABELS,
+  resolveStoryText,
+} from '@aventura/story-contracts';
+import { storyCompanionById } from '@aventura/game-data';
 import {
   ACTIVITY_BY_ID,
   HAIR_COLORS,
@@ -51,7 +61,7 @@ import {
 import { iconUrl } from '../icons';
 
 type AuthState = 'loading' | 'setup' | 'locked' | 'unlocked';
-type Tab = 'players' | 'progress' | 'activity' | 'settings';
+type Tab = 'players' | 'progress' | 'activity' | 'stories' | 'settings';
 type NoticeKind = 'success' | 'error' | 'info';
 
 interface Notice {
@@ -85,6 +95,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'players', label: 'Jugadores' },
   { id: 'progress', label: 'Progreso' },
   { id: 'activity', label: 'Actividad' },
+  { id: 'stories', label: 'Cuentos' },
   { id: 'settings', label: 'Ajustes y datos' },
 ];
 
@@ -106,6 +117,11 @@ function formatDateTime(value: number): string {
 
 function formatDate(value: number | null): string {
   return value ? dateFormatter.format(new Date(value)) : 'Sin fecha';
+}
+
+function storySceneUrl(sceneId: string): string {
+  const base = typeof document === 'undefined' ? 'http://localhost/' : document.baseURI;
+  return new URL(`assets/story/${sceneId}.webp`, base).toString();
 }
 
 function formatPlaytime(totalSeconds: number): string {
@@ -319,6 +335,10 @@ export function App() {
   const [pinStatus, setPinStatus] = useState<PinStatus | null>(null);
   const [pinBusy, setPinBusy] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
+  const [stories, setStories] = useState<StoryRecord[]>([]);
+  const [storyReadIds, setStoryReadIds] = useState<string[]>([]);
+  const [storyStats, setStoryStats] = useState<StoryStats | null>(null);
+  const [storyPreview, setStoryPreview] = useState<StoryRecord | null>(null);
 
   const settingsTimer = useRef<number | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
@@ -347,6 +367,10 @@ export function App() {
     setEditName('');
     setPinStatus(null);
     setPinForm({ current: '', next: '', confirmation: '' });
+    setStories([]);
+    setStoryStats(null);
+    setStoryReadIds([]);
+    setStoryPreview(null);
   }, []);
 
   useEffect(() => {
@@ -418,6 +442,45 @@ export function App() {
       active = false;
     };
   }, [auth, selectedId, refreshKey]);
+
+  useEffect(() => {
+    if (auth !== 'unlocked') return;
+    let active = true;
+    listAllStories()
+      .then((list) => {
+        if (active) setStories(list);
+      })
+      .catch((error) => {
+        if (active) setNotice({ kind: 'error', text: errorMessage(error) });
+      });
+    return () => {
+      active = false;
+    };
+  }, [auth, refreshKey]);
+
+  useEffect(() => {
+    if (auth !== 'unlocked' || !selectedId) {
+      setStoryStats(null);
+      setStoryReadIds([]);
+      return;
+    }
+    let active = true;
+    Promise.all([getStoryStats(selectedId), getReadStoryIds(selectedId)])
+      .then(([stats, reads]) => {
+        if (!active) return;
+        setStoryStats(stats);
+        setStoryReadIds(reads);
+      })
+      .catch(() => {
+        if (active) {
+          setStoryStats(null);
+          setStoryReadIds([]);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [auth, selectedId, refreshKey, stories]);
 
   useEffect(() => {
     if (auth !== 'unlocked') return;
@@ -514,7 +577,7 @@ export function App() {
     setConfirm({
       title: `¿Borrar a ${profile.nickname}?`,
       message:
-        'Se eliminarán sus estrellas, avances, misiones e insignias. Esta acción no se puede deshacer.',
+        'Se eliminarán sus estrellas, avances, misiones, insignias y cuentos. Esta acción no se puede deshacer.',
       confirmLabel: 'Borrar jugador',
       danger: true,
       action: async () => {
@@ -524,6 +587,38 @@ export function App() {
         setNotice({ kind: 'success', text: `Borramos el perfil de ${profile.nickname}.` });
       },
     });
+  };
+
+  const requestDeleteStory = (story: StoryRecord) => {
+    setConfirm({
+      title: `¿Borrar «${story.title}»?`,
+      message:
+        'El cuento se quitará de Mis cuentos y de este dispositivo. Esta acción no se puede deshacer.',
+      confirmLabel: 'Borrar cuento',
+      danger: true,
+      action: async () => {
+        await deleteStory(story.id);
+        setStories((previous) => previous.filter((entry) => entry.id !== story.id));
+        setStoryPreview(null);
+        setRefreshKey((value) => value + 1);
+        setNotice({ kind: 'success', text: 'El cuento se borró del dispositivo.' });
+      },
+    });
+  };
+
+  const exportStory = (story: StoryRecord) => {
+    try {
+      const blob = new Blob([JSON.stringify(story, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${story.title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')}.json`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setNotice({ kind: 'success', text: 'Exportamos el cuento como JSON.' });
+    } catch (error) {
+      setNotice({ kind: 'error', text: errorMessage(error) });
+    }
   };
 
   const requestClearAll = () => {
@@ -1135,6 +1230,126 @@ export function App() {
     );
   };
 
+  const previewStoryText = (story: StoryRecord, text: string) =>
+    resolveStoryText(text, {
+      protagonist: selectedProfile?.nickname ?? 'la niña',
+      companion: storyCompanionById(story.companionId)?.name ?? null,
+      lesson: story.lesson,
+    });
+
+  const renderStoriesTab = () => {
+    if (players.length === 0) {
+      return (
+        <section className="tab-panel">
+          <EmptyState icon="✦" title="Aún no hay cuentos">
+            Los cuentos aparecen aquí cuando el niño crea uno en el rincón de cuentos de la escuela.
+          </EmptyState>
+        </section>
+      );
+    }
+    if (!selectedProfile) {
+      return <LoadingCard label="Cargando cuentos…" />;
+    }
+    const profileStories = stories.filter((story) => story.profileId === selectedProfile.id);
+    return (
+      <section className="tab-panel">
+        <div className="section-heading">
+          <div>
+            <h2>Cuentos de {selectedProfile.nickname}</h2>
+            <p>
+              Los cuentos se crean en la escuela y se guardan en este dispositivo. Se pueden leer
+              sin conexión.
+            </p>
+          </div>
+          {renderPlayerSwitcher()}
+        </div>
+
+        <div className="stat-grid">
+          <StatCard
+            label="Cuentos creados"
+            value={`${storyStats?.total ?? profileStories.length}`}
+            note="Guardados en este perfil"
+          />
+          <StatCard
+            label="Cuentos leídos"
+            value={`${storyStats?.read ?? storyReadIds.length}`}
+            note="Con estrellas entregadas"
+          />
+          <StatCard
+            label="Estrellas por leer"
+            value={`${(storyStats?.read ?? storyReadIds.length) * 3}`}
+            note="3 por cuento la primera vez"
+          />
+          <StatCard
+            label="Último cuento"
+            value={storyStats?.lastCreatedAt ? formatDate(storyStats.lastCreatedAt) : 'Sin cuentos'}
+            note="Fecha de creación"
+          />
+        </div>
+
+        {profileStories.length === 0 ? (
+          <EmptyState icon="✦" title="Todavía sin cuentos">
+            Abre el juego, visita el rincón de cuentos de la escuela y crea el primero.
+          </EmptyState>
+        ) : (
+          <div className="story-panel-grid">
+            {profileStories.map((story) => {
+              const read = storyReadIds.includes(story.id);
+              const companion = storyCompanionById(story.companionId);
+              return (
+                <article className="card story-panel-card" key={story.id}>
+                  <div
+                    className="story-panel-thumb"
+                    style={{
+                      backgroundImage: `url(${storySceneUrl(story.coverKey ?? story.pages[0]?.sceneId ?? 'jardin-flores')})`,
+                    }}
+                  >
+                    <span className={`pill ${read ? 'status-mastered' : 'status-practice'}`}>
+                      {read ? 'Leído' : 'Sin leer'}
+                    </span>
+                  </div>
+                  <div className="story-panel-body">
+                    <h3>{previewStoryText(story, story.title)}</h3>
+                    <p className="muted">
+                      {STORY_THEME_LABELS[story.theme]} · {story.pages.length} páginas ·{' '}
+                      {formatDate(story.createdAt)}
+                    </p>
+                    <p className="muted">
+                      {companion ? `Con ${companion.name}` : 'Sin acompañante'}
+                    </p>
+                  </div>
+                  <div className="story-panel-actions">
+                    <button
+                      className="button secondary small"
+                      type="button"
+                      onClick={() => setStoryPreview(story)}
+                    >
+                      Leer
+                    </button>
+                    <button
+                      className="button secondary small"
+                      type="button"
+                      onClick={() => exportStory(story)}
+                    >
+                      Exportar
+                    </button>
+                    <button
+                      className="button danger-ghost small"
+                      type="button"
+                      onClick={() => requestDeleteStory(story)}
+                    >
+                      Borrar
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    );
+  };
+
   const renderSettingsTab = () => (
     <section className="tab-panel">
       <div className="section-heading">
@@ -1380,6 +1595,7 @@ export function App() {
       {tab === 'players' && renderPlayersTab()}
       {tab === 'progress' && renderProgressTab()}
       {tab === 'activity' && renderActivityTab()}
+      {tab === 'stories' && renderStoriesTab()}
       {tab === 'settings' && renderSettingsTab()}
     </>
   );
@@ -1436,6 +1652,70 @@ export function App() {
         <p>Aventura Modelo · Escuela Modelo de Mérida</p>
         <p>Los datos se guardan solo en este navegador. Sin anuncios, sin compras, sin conexión.</p>
       </footer>
+
+      {storyPreview && (
+        <div
+          className="dialog-backdrop"
+          role="presentation"
+          onClick={() => setStoryPreview(null)}
+        >
+          <div
+            className="dialog story-preview-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="story-preview-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="story-preview-head">
+              <div>
+                <h2 id="story-preview-title">
+                  {previewStoryText(storyPreview, storyPreview.title)}
+                </h2>
+                <p className="muted">
+                  {STORY_THEME_LABELS[storyPreview.theme]} · {storyPreview.pages.length} páginas ·{' '}
+                  {formatDate(storyPreview.createdAt)}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="notice-close"
+                onClick={() => setStoryPreview(null)}
+                aria-label="Cerrar la vista previa"
+              >
+                ×
+              </button>
+            </div>
+            <div className="story-preview-pages">
+              {storyPreview.pages.map((page) => (
+                <article className="story-preview-page" key={page.index}>
+                  <div
+                    className="story-preview-thumb"
+                    style={{ backgroundImage: `url(${storySceneUrl(page.sceneId)})` }}
+                    aria-hidden="true"
+                  />
+                  <p>{previewStoryText(storyPreview, page.text)}</p>
+                </article>
+              ))}
+            </div>
+            <div className="dialog-actions">
+              <button
+                className="button secondary"
+                type="button"
+                onClick={() => exportStory(storyPreview)}
+              >
+                Exportar
+              </button>
+              <button
+                className="button primary"
+                type="button"
+                onClick={() => setStoryPreview(null)}
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {confirm && (
         <div

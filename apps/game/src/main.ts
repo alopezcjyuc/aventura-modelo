@@ -10,6 +10,7 @@ import { ProfileScene } from './game/scenes/ProfileScene';
 import { CustomizeScene } from './game/scenes/CustomizeScene';
 import { WorldScene } from './game/scenes/WorldScene';
 import { ActivityScene } from './game/scenes/ActivityScene';
+import { registerServiceWorker } from './pwa';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -69,10 +70,4 @@ if (document.fonts?.load) {
   startGame();
 }
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register(new URL('sw.js', document.baseURI).toString())
-      .catch((error) => console.warn('No se pudo activar el modo offline.', error));
-  });
-}
+registerServiceWorker();

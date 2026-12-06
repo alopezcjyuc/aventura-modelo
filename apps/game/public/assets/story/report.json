@@ -1,0 +1,242 @@
+[
+  {
+    "id": "abrazo-amigos",
+    "file": "abrazo-amigos.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 150
+  },
+  {
+    "id": "arbol-gigante",
+    "file": "arbol-gigante.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 155
+  },
+  {
+    "id": "arrecife-colorido",
+    "file": "arrecife-colorido.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 141
+  },
+  {
+    "id": "atardecer-animales",
+    "file": "atardecer-animales.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 170
+  },
+  {
+    "id": "atardecer-mar",
+    "file": "atardecer-mar.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 135
+  },
+  {
+    "id": "barco-amigos",
+    "file": "barco-amigos.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 145
+  },
+  {
+    "id": "cascada-secreta",
+    "file": "cascada-secreta.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 196
+  },
+  {
+    "id": "celebracion-final",
+    "file": "celebracion-final.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 181
+  },
+  {
+    "id": "claro-mariposas",
+    "file": "claro-mariposas.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 157
+  },
+  {
+    "id": "colina-conejos",
+    "file": "colina-conejos.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 146
+  },
+  {
+    "id": "cueva-burbujas",
+    "file": "cueva-burbujas.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 169
+  },
+  {
+    "id": "entrada-selva",
+    "file": "entrada-selva.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 178
+  },
+  {
+    "id": "estacion-espacial",
+    "file": "estacion-espacial.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 137
+  },
+  {
+    "id": "fiesta-escuela",
+    "file": "fiesta-escuela.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 156
+  },
+  {
+    "id": "fuente-patitos",
+    "file": "fuente-patitos.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 138
+  },
+  {
+    "id": "huerto-escolar",
+    "file": "huerto-escolar.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 174
+  },
+  {
+    "id": "jardin-alegria",
+    "file": "jardin-alegria.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 181
+  },
+  {
+    "id": "jardin-flores",
+    "file": "jardin-flores.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 198
+  },
+  {
+    "id": "luna-estrellas",
+    "file": "luna-estrellas.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 152
+  },
+  {
+    "id": "nave-despegue",
+    "file": "nave-despegue.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 125
+  },
+  {
+    "id": "nube-tristeza",
+    "file": "nube-tristeza.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 161
+  },
+  {
+    "id": "pasillo-amistad",
+    "file": "pasillo-amistad.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 107
+  },
+  {
+    "id": "patio-escuela",
+    "file": "patio-escuela.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 155
+  },
+  {
+    "id": "planeta-colores",
+    "file": "planeta-colores.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 125
+  },
+  {
+    "id": "playa-conchas",
+    "file": "playa-conchas.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 135
+  },
+  {
+    "id": "regreso-tierra",
+    "file": "regreso-tierra.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 142
+  },
+  {
+    "id": "rincon-calma",
+    "file": "rincon-calma.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 142
+  },
+  {
+    "id": "rio-lianas",
+    "file": "rio-lianas.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 170
+  },
+  {
+    "id": "salon-lectura",
+    "file": "salon-lectura.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 126
+  },
+  {
+    "id": "sendero-arboles",
+    "file": "sendero-arboles.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 190
+  }
+]

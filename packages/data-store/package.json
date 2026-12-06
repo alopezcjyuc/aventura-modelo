@@ -9,6 +9,7 @@
   "dependencies": {
     "@aventura/educational-engine": "workspace:*",
     "@aventura/shared-types": "workspace:*",
+    "@aventura/story-contracts": "workspace:*",
     "dexie": "^4.4.7",
     "zod": "^4.6.7"
   }

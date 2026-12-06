@@ -75,6 +75,9 @@ importers:
       '@aventura/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
+      '@aventura/story-contracts':
+        specifier: workspace:*
+        version: link:../../packages/story-contracts
       dexie:
         specifier: ^4.4.7
         version: 4.4.7
@@ -118,6 +121,9 @@ importers:
       '@aventura/shared-types':
         specifier: workspace:*
         version: link:../shared-types
+      '@aventura/story-contracts':
+        specifier: workspace:*
+        version: link:../story-contracts
       dexie:
         specifier: ^4.4.7
         version: 4.4.7

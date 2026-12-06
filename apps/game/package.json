@@ -15,6 +15,7 @@
     "@aventura/educational-engine": "workspace:*",
     "@aventura/game-data": "workspace:*",
     "@aventura/shared-types": "workspace:*",
+    "@aventura/story-contracts": "workspace:*",
     "dexie": "^4.4.7",
     "phaser": "^4.2.1",
     "react": "^19.3.1",
