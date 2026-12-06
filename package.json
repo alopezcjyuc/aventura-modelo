@@ -8,7 +8,7 @@
     "dev": "pnpm --filter @aventura/game dev",
     "dev:factory": "pnpm --filter @aventura/asset-factory dev",
     "dev:api": "pnpm --filter aventura-api dev",
-    "deploy:api": "pnpm --filter aventura-api deploy",
+    "deploy:api": "pnpm --filter aventura-api run deploy",
     "build": "pnpm --filter @aventura/game build",
     "build:factory": "pnpm --filter @aventura/asset-factory build",
     "preview": "pnpm --filter @aventura/game preview",

@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import type { Customization, PlayerProfile } from '@aventura/shared-types';
-import { StoryExperience } from './StoryExperience';
+import { StoryExperience, type StoryEntry } from './StoryExperience';
 import './story.css';
 
 interface ActiveOverlay {
@@ -14,6 +14,8 @@ let active: ActiveOverlay | null = null;
 export interface OpenStoriesOptions {
   profile: PlayerProfile;
   avatarFor: (customization: Customization) => string;
+  entry: StoryEntry;
+  salonId: string;
   onClose: () => void;
 }
 
@@ -36,6 +38,8 @@ export function openStories(options: OpenStoriesOptions): boolean {
     <StoryExperience
       profile={options.profile}
       avatarFor={options.avatarFor}
+      initialView={options.entry}
+      salonId={options.salonId}
       onClose={() => {
         active = null;
         root.unmount();

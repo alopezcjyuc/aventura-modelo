@@ -2,6 +2,14 @@ node_modules/
 dist/
 dist-ssr/
 *.local
+
+# Secretos locales: nunca se versionan. Usa los archivos *.example como guía.
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.env.example
+!.dev.vars.example
 .DS_Store
 Thumbs.db
 coverage/

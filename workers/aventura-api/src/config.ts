@@ -9,6 +9,7 @@ export const DEFAULT_MODELS = {
   geminiImageFallback: 'gemini-3.1-flash-image',
   cloudflareImage: '@cf/black-forest-labs/flux-2-dev',
   elevenLabs: 'eleven_multilingual_v2',
+  pixelLab: 'pixellab-pixflux',
 } as const;
 
 export type ProviderRole = 'primary' | 'secondary' | 'fallback';
@@ -88,5 +89,17 @@ export function ttsConfig(env: Env) {
   return {
     model: env.ELEVENLABS_MODEL ?? DEFAULT_MODELS.elevenLabs,
     configured: hasTtsProvider(env),
+  };
+}
+
+export function hasMascotProvider(env: Env): boolean {
+  return Boolean(env.PIXELLAB_API_KEY);
+}
+
+export function mascotConfig(env: Env) {
+  return {
+    provider: 'pixellab',
+    model: env.PIXELLAB_MODEL ?? DEFAULT_MODELS.pixelLab,
+    configured: hasMascotProvider(env),
   };
 }

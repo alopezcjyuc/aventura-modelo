@@ -6,6 +6,7 @@ export interface Env {
   GEMINI_API_KEY?: string;
   GROQ_API_KEY?: string;
   ELEVENLABS_API_KEY?: string;
+  PIXELLAB_API_KEY?: string;
   PROXY_TOKEN?: string;
 
   ALLOWED_ORIGINS?: string;
@@ -20,4 +21,5 @@ export interface Env {
   CLOUDFLARE_IMAGE_MODEL?: string;
 
   ELEVENLABS_MODEL?: string;
+  PIXELLAB_MODEL?: string;
 }

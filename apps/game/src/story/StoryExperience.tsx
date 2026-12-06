@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Customization, PlayerProfile, UiIconId } from '@aventura/shared-types';
 import type {
+  ClassicBook,
   StoryLesson,
   StoryLength,
   StoryRecord,
@@ -14,6 +15,7 @@ import {
   STORY_LESSONS,
   STORY_THEMES,
   STORY_THEME_LABELS,
+  classicBooksForShelf,
   getScene,
   resolveStoryText,
   scenesForTheme,
@@ -24,6 +26,7 @@ import {
   createStory,
   deleteStory,
   getReadStoryIds,
+  getSyncStatus,
   listStories,
   markStoryRead,
 } from '@aventura/data-store';
@@ -32,16 +35,27 @@ import {
   storyCompanionById,
 } from '@aventura/game-data';
 import { audio } from '../game/audio';
-import { buildTemplateStory } from './create';
+import {
+  AiStoryError,
+  buildClassicStory,
+  buildTemplateStory,
+  classicStoryId,
+  requestAiStory,
+} from './create';
 import type { StoryChoice } from './create';
+
+export type StoryEntry = 'workshop' | 'classics';
 
 export interface StoryExperienceProps {
   profile: PlayerProfile;
   avatarFor: (customization: Customization) => string;
+  initialView: StoryEntry;
+  salonId: string;
   onClose: () => void;
 }
 
-type View = 'home' | 'workshop' | 'library' | 'reader';
+type View = StoryEntry | 'library' | 'reader';
+type ReaderOrigin = 'library' | 'classics';
 
 const THEME_ICONS: Record<StoryTheme, UiIconId> = {
   animales: 'paw',
@@ -84,8 +98,27 @@ function wait(ms: number): Promise<void> {
   });
 }
 
-export function StoryExperience({ profile, avatarFor, onClose }: StoryExperienceProps) {
-  const [view, setView] = useState<View>('home');
+function sameCustomization(a: Customization, b: Customization): boolean {
+  return (
+    a.hairStyle === b.hairStyle &&
+    a.hairColor === b.hairColor &&
+    a.shirtColor === b.shirtColor &&
+    a.skinTone === b.skinTone &&
+    a.accessory === b.accessory &&
+    a.topStyle === b.topStyle &&
+    a.bottomStyle === b.bottomStyle
+  );
+}
+
+export function StoryExperience({
+  profile,
+  avatarFor,
+  initialView,
+  salonId,
+  onClose,
+}: StoryExperienceProps) {
+  const [view, setView] = useState<View>(initialView);
+  const [readerOrigin, setReaderOrigin] = useState<ReaderOrigin>('library');
   const [stories, setStories] = useState<StoryRecord[]>([]);
   const [readIds, setReadIds] = useState<string[]>([]);
   const [activeStory, setActiveStory] = useState<StoryRecord | null>(null);
@@ -93,7 +126,9 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
   const [confirmStory, setConfirmStory] = useState<StoryRecord | null>(null);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
-  const homeIntroDone = useRef(false);
+  const introDone = useRef(false);
+  const classics = classicBooksForShelf(salonId);
+  const libraryStories = stories.filter((story) => story.source !== 'classic');
 
   const refresh = useCallback(async () => {
     const [list, reads] = await Promise.all([
@@ -119,18 +154,16 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
   }, [refresh]);
 
   useEffect(() => {
-    if (view !== 'home' || homeIntroDone.current) return;
-    homeIntroDone.current = true;
-    audio.speak(
-      'Biblioteca de cuentos. Puedes crear una historia nueva o leer las que ya tienes.',
-      'es-MX',
-    );
+    if (view !== 'classics' || introDone.current) return;
+    introDone.current = true;
+    audio.speak('Cuentos clásicos. Toca uno para leerlo juntos.', 'es-MX');
   }, [view]);
 
   useEffect(() => {
-    if (view !== 'workshop') return;
+    if (view !== 'workshop' || introDone.current) return;
+    introDone.current = true;
     audio.speak(
-      'Elige un tema, quién te acompaña, lo que quieres aprender y cuánto dura. Después toca crear mi cuento.',
+      'Taller de cuentos. Elige un tema, quién te acompaña, lo que quieres aprender y cuánto dura.',
       'es-MX',
     );
   }, [view]);
@@ -140,11 +173,15 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
     audio.speak('Estos son tus cuentos. Toca uno para leerlo.', 'es-MX');
   }, [view]);
 
-  const goHome = useCallback(() => {
-    audio.cancelVoice();
-    setError(null);
-    setView('home');
-  }, []);
+  const avatarForStory = useCallback(
+    (story: StoryRecord): string => {
+      if (profile.mascotImage && sameCustomization(story.mascot.customization, profile.customization)) {
+        return profile.mascotImage;
+      }
+      return avatarFor(story.mascot.customization);
+    },
+    [avatarFor, profile.customization, profile.mascotImage],
+  );
 
   const handleCreate = useCallback(
     async (choice: StoryChoice) => {
@@ -153,12 +190,23 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
       setError(null);
       audio.playSfx('star');
       try {
-        await wait(850);
-        const story = buildTemplateStory(profile, choice);
+        await wait(500);
+        let story: StoryRecord;
+        try {
+          const sync = await getSyncStatus();
+          story = await requestAiStory(profile, choice, sync.familyId);
+        } catch (aiError) {
+          if (aiError instanceof AiStoryError && aiError.reason === 'quota') {
+            if (mounted.current) setError(aiError.message);
+            return;
+          }
+          story = buildTemplateStory(profile, choice);
+        }
         await createStory(story);
         void autoSync();
         await refresh();
         if (!mounted.current) return;
+        setReaderOrigin('library');
         setActiveStory(story);
         setView('reader');
       } catch {
@@ -174,9 +222,34 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
 
   const openStory = useCallback((story: StoryRecord) => {
     audio.cancelVoice();
+    setReaderOrigin('library');
     setActiveStory(story);
     setView('reader');
   }, []);
+
+  const openClassic = useCallback(
+    async (book: ClassicBook) => {
+      audio.cancelVoice();
+      const id = classicStoryId(profile.id, book.id);
+      let story = stories.find((entry) => entry.id === id);
+      try {
+        if (!story) {
+          story = buildClassicStory(profile, book);
+          await createStory(story);
+          void autoSync();
+          await refresh();
+        }
+      } catch {
+        if (mounted.current) setError('No pudimos abrir el cuento. Inténtalo otra vez.');
+        return;
+      }
+      if (!mounted.current || !story) return;
+      setReaderOrigin('classics');
+      setActiveStory(story);
+      setView('reader');
+    },
+    [profile, refresh, stories],
+  );
 
   const handleRead = useCallback(
     async (storyId: string): Promise<StoryReadResult> => {
@@ -210,22 +283,28 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
     }
   }, [confirmStory, refresh]);
 
+  const backToOrigin = useCallback(() => {
+    audio.cancelVoice();
+    setView(readerOrigin);
+  }, [readerOrigin]);
+
   const handleEscape = useCallback(() => {
     if (confirmStory) {
       setConfirmStory(null);
       return;
     }
     if (view === 'reader') {
-      audio.cancelVoice();
-      setView('library');
+      backToOrigin();
       return;
     }
-    if (view === 'workshop' || view === 'library') {
-      goHome();
+    if (view === 'library') {
+      audio.cancelVoice();
+      setError(null);
+      setView('workshop');
       return;
     }
     onClose();
-  }, [confirmStory, goHome, onClose, view]);
+  }, [backToOrigin, confirmStory, onClose, view]);
 
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
@@ -246,17 +325,18 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
       <StoryReader
         story={activeStory}
         profile={profile}
-        avatarFor={avatarFor}
+        mascotSrc={avatarForStory(activeStory)}
         onRead={handleRead}
         onReadFinished={handleReadFinished}
-        onExit={() => {
-          audio.cancelVoice();
-          setView('library');
-        }}
-        onCreateAnother={() => {
-          audio.cancelVoice();
-          setView('workshop');
-        }}
+        onExit={backToOrigin}
+        onCreateAnother={
+          activeStory.source === 'classic'
+            ? undefined
+            : () => {
+                audio.cancelVoice();
+                setView('workshop');
+              }
+        }
         onClose={onClose}
       />,
       'story-shell-reader',
@@ -275,32 +355,59 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
     </header>
   );
 
-  if (view === 'workshop') {
+  if (view === 'classics') {
     return shell(
       <>
-        {bar('Crear un cuento', goHome)}
-        <Workshop onCreate={handleCreate} creating={creating} avatarFor={avatarFor} error={error} />
-        {creating && (
-          <div className="story-creating" role="status" aria-live="polite">
-            <div className="story-creating-art">
-              <img src={uiIcon('sparkle')} alt="" aria-hidden="true" />
-              <span className="story-creating-star">★</span>
-            </div>
-            <h2>Escribiendo tu cuento…</h2>
-            <p>Estamos pintando las ilustraciones.</p>
+        {bar('Cuentos clásicos', onClose)}
+        <div className="story-scroll">
+          <p className="story-lead story-lead-shelf">
+            Cinco libros para leer juntos. Elige uno y compártelo en voz alta.
+          </p>
+          <div className="story-grid story-grid-classics">
+            {classics.map((book) => {
+              const storyId = classicStoryId(profile.id, book.id);
+              return (
+                <article className="story-card" key={book.id}>
+                  <button
+                    className="story-card-open"
+                    type="button"
+                    onClick={() => void openClassic(book)}
+                    aria-label={`Leer ${book.title}`}
+                  >
+                    <span className="story-card-art">
+                      <img src={sceneUrl(book.pages[0].sceneId)} alt="" aria-hidden="true" />
+                      {readIds.includes(storyId) && (
+                        <span className="story-card-read" title="Ya leído">
+                          ★
+                        </span>
+                      )}
+                    </span>
+                    <span className="story-card-body">
+                      <strong>{book.title}</strong>
+                      <span>Cuento clásico · 7 páginas</span>
+                    </span>
+                  </button>
+                </article>
+              );
+            })}
           </div>
+        </div>
+        {error && (
+          <p className="story-error story-error-shelf" role="alert">
+            {error}
+          </p>
         )}
       </>,
-      'story-shell-workshop',
+      'story-shell-library',
     );
   }
 
   if (view === 'library') {
     return shell(
       <>
-        {bar('Mis cuentos', goHome)}
+        {bar('Mis cuentos', () => setView('workshop'))}
         <div className="story-scroll">
-          {stories.length === 0 ? (
+          {libraryStories.length === 0 ? (
             <div className="story-empty">
               <img src={uiIcon('book')} alt="" aria-hidden="true" />
               <h2>Todavía no hay cuentos</h2>
@@ -311,7 +418,7 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
             </div>
           ) : (
             <div className="story-grid">
-              {stories.map((story) => (
+              {libraryStories.map((story) => (
                 <article className="story-card" key={story.id}>
                   <button
                     className="story-card-open"
@@ -323,7 +430,7 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
                       <img src={sceneUrl(story.pages[0].sceneId)} alt="" aria-hidden="true" />
                       <img
                         className="story-card-avatar"
-                        src={avatarFor(story.mascot.customization)}
+                        src={avatarForStory(story)}
                         alt=""
                         aria-hidden="true"
                       />
@@ -359,6 +466,41 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
             Crear otro cuento
           </button>
         </footer>
+        {error && (
+          <p className="story-error story-error-shelf" role="alert">
+            {error}
+          </p>
+        )}
+        {confirmStory && (
+          <div
+            className="story-confirm-backdrop"
+            role="presentation"
+            onClick={() => setConfirmStory(null)}
+          >
+            <div
+              className="story-confirm"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="story-delete-title"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <h2 id="story-delete-title">¿Borrar «{confirmStory.title}»?</h2>
+              <p>El cuento saldrá de Mis cuentos. Esta acción no se puede deshacer.</p>
+              <div className="story-confirm-actions">
+                <button
+                  className="story-secondary"
+                  type="button"
+                  onClick={() => setConfirmStory(null)}
+                >
+                  Cancelar
+                </button>
+                <button className="story-danger" type="button" onClick={() => void handleDelete()}>
+                  Borrar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </>,
       'story-shell-library',
     );
@@ -366,100 +508,26 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
 
   return shell(
     <>
-      <header className="story-bar story-bar-home">
-        <span className="story-brand-mark" aria-hidden="true">
-          ★
-        </span>
-        <h1 className="story-bar-title">Mis cuentos</h1>
-        <button className="story-bar-button" type="button" onClick={onClose} aria-label="Cerrar cuentos">
-          <img src={uiIcon('close')} alt="" aria-hidden="true" />
-        </button>
-      </header>
-      <main className="story-home">
-        <p className="story-kicker">Biblioteca de aventuras</p>
-        <h2>¿Qué hacemos hoy?</h2>
-        <p className="story-lead">
-          Crea un cuento con tus amigos de la escuela o vuelve a leer tus historias favoritas.
-        </p>
-        <div className="story-home-actions">
-          <button className="story-big" type="button" onClick={() => setView('workshop')}>
-            <span className="story-big-art">
-              <img src={sceneUrl('claro-mariposas')} alt="" aria-hidden="true" />
-              <img
-                className="story-big-avatar"
-                src={avatarFor(profile.customization)}
-                alt=""
-                aria-hidden="true"
-              />
-            </span>
-            <span className="story-big-body">
-              <img src={uiIcon('sparkle')} alt="" aria-hidden="true" />
-              <strong>Crear un cuento</strong>
-              <span>Elige tema, compañero y aventura</span>
-            </span>
-          </button>
-          <button className="story-big" type="button" onClick={() => setView('library')}>
-            <span className="story-big-art">
-              <img src={sceneUrl('salon-lectura')} alt="" aria-hidden="true" />
-              <span className="story-big-books" aria-hidden="true">
-                {stories.slice(0, 3).map((story) => (
-                  <span key={story.id} />
-                ))}
-              </span>
-            </span>
-            <span className="story-big-body">
-              <img src={uiIcon('book')} alt="" aria-hidden="true" />
-              <strong>Mis cuentos</strong>
-              <span>
-                {stories.length === 0
-                  ? 'Aquí guardaremos tus historias'
-                  : `${stories.length} ${stories.length === 1 ? 'cuento guardado' : 'cuentos guardados'}`}
-              </span>
-            </span>
-          </button>
-        </div>
-        <p className="story-stats">
-          {readIds.length} {readIds.length === 1 ? 'cuento leído' : 'cuentos leídos'} · Se guardan
-          en este dispositivo
-        </p>
-        {error && (
-          <p className="story-error" role="alert">
-            {error}
-          </p>
-        )}
-      </main>
-
-      {confirmStory && (
-        <div
-          className="story-confirm-backdrop"
-          role="presentation"
-          onClick={() => setConfirmStory(null)}
-        >
-          <div
-            className="story-confirm"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="story-delete-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <h2 id="story-delete-title">¿Borrar «{confirmStory.title}»?</h2>
-            <p>El cuento saldrá de Mis cuentos. Esta acción no se puede deshacer.</p>
-            <div className="story-confirm-actions">
-              <button
-                className="story-secondary"
-                type="button"
-                onClick={() => setConfirmStory(null)}
-              >
-                Cancelar
-              </button>
-              <button className="story-danger" type="button" onClick={() => void handleDelete()}>
-                Borrar
-              </button>
-            </div>
+      {bar('Taller de cuentos', onClose)}
+      <Workshop
+        onCreate={handleCreate}
+        creating={creating}
+        avatarFor={avatarFor}
+        error={error}
+        onOpenLibrary={() => setView('library')}
+      />
+      {creating && (
+        <div className="story-creating" role="status" aria-live="polite">
+          <div className="story-creating-art">
+            <img src={uiIcon('sparkle')} alt="" aria-hidden="true" />
+            <span className="story-creating-star">★</span>
           </div>
+          <h2>Escribiendo tu cuento…</h2>
+          <p>Estamos pintando las ilustraciones. Puede tardar un poquito.</p>
         </div>
       )}
     </>,
+    'story-shell-workshop',
   );
 }
 
@@ -468,9 +536,10 @@ interface WorkshopProps {
   creating: boolean;
   avatarFor: (customization: Customization) => string;
   error: string | null;
+  onOpenLibrary: () => void;
 }
 
-function Workshop({ onCreate, creating, avatarFor, error }: WorkshopProps) {
+function Workshop({ onCreate, creating, avatarFor, error, onOpenLibrary }: WorkshopProps) {
   const [theme, setTheme] = useState<StoryTheme>('animales');
   const [lesson, setLesson] = useState<StoryLesson>('ninguna');
   const [length, setLength] = useState<StoryLength>('corta');
@@ -603,6 +672,10 @@ function Workshop({ onCreate, creating, avatarFor, error }: WorkshopProps) {
         )}
       </div>
       <footer className="story-footer">
+        <button className="story-secondary" type="button" onClick={onOpenLibrary}>
+          <img src={uiIcon('book')} alt="" aria-hidden="true" />
+          Mis cuentos
+        </button>
         <button
           className="story-primary story-primary-big"
           type="button"
@@ -620,18 +693,18 @@ function Workshop({ onCreate, creating, avatarFor, error }: WorkshopProps) {
 interface StoryReaderProps {
   story: StoryRecord;
   profile: PlayerProfile;
-  avatarFor: (customization: Customization) => string;
+  mascotSrc: string;
   onRead: (storyId: string) => Promise<StoryReadResult>;
   onReadFinished: (storyId: string, result: StoryReadResult) => void;
   onExit: () => void;
-  onCreateAnother: () => void;
+  onCreateAnother?: () => void;
   onClose: () => void;
 }
 
 function StoryReader({
   story,
   profile,
-  avatarFor,
+  mascotSrc,
   onRead,
   onReadFinished,
   onExit,
@@ -643,7 +716,7 @@ function StoryReader({
   const [step, setStep] = useState(0);
   const [award, setAward] = useState<StoryReadResult | null>(null);
   const companion = storyCompanionById(story.companionId);
-  const avatar = avatarFor(story.mascot.customization);
+  const isClassic = story.source === 'classic';
   const page = step >= 1 && step <= total ? story.pages[step - 1] : null;
   const sceneId = page?.sceneId ?? story.pages[0].sceneId;
   const scene = getScene(sceneId);
@@ -659,16 +732,18 @@ function StoryReader({
   useEffect(() => {
     if (step === 0) {
       audio.speak(
-        `${story.title}. Una aventura de ${profile.nickname}. Toca comenzar cuando quieras.`,
+        isClassic
+          ? `${story.title}. Toca comenzar cuando quieras.`
+          : `${story.title}. Una aventura de ${profile.nickname}. Toca comenzar cuando quieras.`,
         'es-MX',
       );
     } else if (page) {
       audio.speak(text, 'es-MX');
     } else {
-      audio.speak('¡Fin del cuento! Puedes leerlo otra vez o crear uno nuevo.', 'es-MX');
+      audio.speak('¡Fin del cuento! Puedes leerlo otra vez o elegir otro.', 'es-MX');
     }
     return () => audio.cancelVoice();
-  }, [page, profile.nickname, step, story.title, text]);
+  }, [isClassic, page, profile.nickname, step, story.title, text]);
 
   useEffect(() => {
     if (step !== endStep || award !== null) return;
@@ -701,19 +776,21 @@ function StoryReader({
         <div className="story-cover-shade" aria-hidden="true" />
         <div className="story-cover-content">
           <p className="story-kicker">
-            {STORY_THEME_LABELS[story.theme]} · {total} páginas
+            {isClassic ? 'Cuento clásico' : STORY_THEME_LABELS[story.theme]} · {total} páginas
           </p>
           <h1>{story.title}</h1>
-          <p className="story-cover-by">Una aventura de {profile.nickname}</p>
+          <p className="story-cover-by">
+            {isClassic ? 'Un cuento para leer juntos' : `Una aventura de ${profile.nickname}`}
+          </p>
           <button className="story-primary story-primary-big" type="button" onClick={() => setStep(1)}>
             <img src={uiIcon('play-white')} alt="" aria-hidden="true" />
             Comenzar
           </button>
         </div>
-        {scene && (
+        {!isClassic && scene && (
           <img
             className="story-character story-character-cover"
-            src={avatar}
+            src={mascotSrc}
             alt=""
             aria-hidden="true"
             style={{
@@ -750,21 +827,23 @@ function StoryReader({
               <img src={uiIcon('repeat')} alt="" aria-hidden="true" />
               Leer otra vez
             </button>
-            <button className="story-secondary" type="button" onClick={onCreateAnother}>
-              Crear otro cuento
-            </button>
+            {onCreateAnother && (
+              <button className="story-secondary" type="button" onClick={onCreateAnother}>
+                Crear otro cuento
+              </button>
+            )}
             <button className="story-secondary" type="button" onClick={onExit}>
-              Mis cuentos
+              {isClassic ? 'Más cuentos clásicos' : 'Mis cuentos'}
             </button>
             <button className="story-ghost" type="button" onClick={onClose}>
               Volver a la escuela
             </button>
           </div>
         </div>
-        {endScene && (
+        {!isClassic && endScene && (
           <img
             className="story-character story-character-cover story-end-character"
-            src={avatar}
+            src={mascotSrc}
             alt=""
             aria-hidden="true"
             style={{
@@ -784,10 +863,10 @@ function StoryReader({
       <ReaderTop onBack={onExit} onClose={onClose} title={story.title} />
       <div className="story-illustration">
         <img src={sceneUrl(sceneId)} alt="" aria-hidden="true" />
-        {scene && (
+        {!isClassic && scene && (
           <img
             className="story-character"
-            src={avatar}
+            src={mascotSrc}
             alt=""
             aria-hidden="true"
             style={{

@@ -20,6 +20,10 @@ export const STORY_PAGE_COUNT: Record<StoryLength, number> = {
   larga: 7,
 };
 
-export const STORY_PAGE_WORDS = { min: 12, max: 30 } as const;
-export const STORY_TOTAL_WORDS = { min: 80, max: 180 } as const;
+/**
+ * Los cuentos son de lectura compartida: cada página lleva suficiente texto
+ * para que la historia se sienta completa, sin dejar de ser ágil para 4-6 años.
+ */
+export const STORY_PAGE_WORDS = { min: 30, max: 75 } as const;
+export const STORY_TOTAL_WORDS = { min: 150, max: 550 } as const;
 export const STORY_TITLE_MAX = 80;

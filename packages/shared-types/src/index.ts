@@ -131,11 +131,21 @@ export const ProfileFlagsSchema = z.object({
 });
 export type ProfileFlags = z.infer<typeof ProfileFlagsSchema>;
 
+export const MASCOT_IMAGE_MAX = 1_500_000;
+
+const MascotImageSchema = z
+  .string()
+  .max(MASCOT_IMAGE_MAX)
+  .regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/)
+  .nullable()
+  .optional();
+
 export const PlayerProfileSchema = z.object({
   id: z.string().min(1),
   nickname: z.string().min(1).max(14),
   characterId: CharacterIdSchema,
   customization: CustomizationSchema,
+  mascotImage: MascotImageSchema,
   stars: z.number().int().min(0),
   playSeconds: z.number().int().min(0),
   createdAt: z.number(),

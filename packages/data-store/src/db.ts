@@ -165,7 +165,9 @@ export async function getProfile(id: string): Promise<PlayerProfile | undefined>
 }
 
 export async function createProfile(
-  input: Pick<PlayerProfile, 'nickname' | 'characterId' | 'customization'>,
+  input: Pick<PlayerProfile, 'nickname' | 'characterId' | 'customization'> & {
+    mascotImage?: string | null;
+  },
   missions: MissionDefinition[],
 ): Promise<PlayerProfile> {
   const now = Date.now();
@@ -174,6 +176,7 @@ export async function createProfile(
     nickname: input.nickname.trim() || 'Explorador',
     characterId: input.characterId,
     customization: input.customization,
+    mascotImage: input.mascotImage ?? null,
     stars: 0,
     playSeconds: 0,
     createdAt: now,
@@ -207,7 +210,9 @@ export async function createProfile(
 
 export async function updateProfile(
   playerId: string,
-  patch: Partial<Pick<PlayerProfile, 'nickname' | 'characterId' | 'customization' | 'flags'>>,
+  patch: Partial<
+    Pick<PlayerProfile, 'nickname' | 'characterId' | 'customization' | 'mascotImage' | 'flags'>
+  >,
 ): Promise<PlayerProfile> {
   const db = getDb();
   const current = await getProfile(playerId);

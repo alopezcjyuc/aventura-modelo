@@ -50,6 +50,10 @@ export interface MapPoint {
   icon?: UiIconId;
   /** La puerta ya está pintada en el fondo; no dibujar el prop encima. */
   hideDoorSprite?: boolean;
+  /** Los cuentos generados son un easter egg: sin burbuja ni letrero. */
+  hideMarker?: boolean;
+  /** 'workshop' abre el taller; 'classics' abre la repisa de cuentos clásicos. */
+  mode?: 'workshop' | 'classics';
 }
 
 export interface MapNpcPlacement {
@@ -225,6 +229,7 @@ function buildPatio(): GameMap {
         label: 'Entrar al salón de artes',
         targetZone: 'artes',
         targetSpawn: { x: 9.5, y: 9.5 },
+        hideDoorSprite: true,
       },
       {
         id: 'patio-door-huerto',
@@ -234,6 +239,7 @@ function buildPatio(): GameMap {
         label: 'Entrar al huerto',
         targetZone: 'huerto',
         targetSpawn: { x: 11, y: 3.2 },
+        hideDoorSprite: true,
       },
       {
         id: 'patio-door-primero',
@@ -243,6 +249,7 @@ function buildPatio(): GameMap {
         label: 'Entrar a 1.º de kínder',
         targetZone: 'salon-primero',
         targetSpawn: { x: 9.5, y: 9.5 },
+        hideDoorSprite: true,
       },
       {
         id: 'patio-math',
@@ -355,7 +362,6 @@ function buildSalonPrimero(): GameMap {
     spawn: { x: 9.5, y: 9.5 },
     props: [
       { kind: 'bookshelf', x: 3.5, y: 6, solid: true },
-      { kind: 'bookshelf', x: 4.5, y: 6, solid: true },
       { kind: 'bookshelf', x: 15.5, y: 6, solid: true },
       { kind: 'desk', x: 5.5, y: 7.5, solid: true },
       { kind: 'desk', x: 6.5, y: 7.5, solid: true },
@@ -378,6 +384,17 @@ function buildSalonPrimero(): GameMap {
         y: 7.3,
         label: 'Cuentos',
         icon: 'book',
+        mode: 'workshop',
+        hideMarker: true,
+      },
+      {
+        id: 'primero-classics',
+        kind: 'story',
+        x: 15.4,
+        y: 7.3,
+        label: 'Cuentos clásicos',
+        icon: 'book',
+        mode: 'classics',
       },
       {
         id: 'primero-door-patio',
@@ -404,10 +421,7 @@ function buildSalon1(): GameMap {
     spawn: { x: 9.5, y: 9.5 },
     props: [
       { kind: 'bookshelf', x: 3.5, y: 3.6, solid: true },
-      { kind: 'bookshelf', x: 4.5, y: 3.6, solid: true },
-      { kind: 'bookshelf', x: 5.5, y: 3.6, solid: true },
       { kind: 'bookshelf', x: 15.5, y: 3.6, solid: true },
-      { kind: 'bookshelf', x: 16.5, y: 3.6, solid: true },
       { kind: 'desk', x: 5.5, y: 7.5, solid: true },
       { kind: 'desk', x: 6.5, y: 7.5, solid: true },
       { kind: 'desk', x: 13.5, y: 7.5, solid: true },
@@ -438,6 +452,17 @@ function buildSalon1(): GameMap {
         y: 7,
         label: 'Cuentos',
         icon: 'book',
+        mode: 'workshop',
+        hideMarker: true,
+      },
+      {
+        id: 'salon1-classics',
+        kind: 'story',
+        x: 15.3,
+        y: 7.2,
+        label: 'Cuentos clásicos',
+        icon: 'book',
+        mode: 'classics',
       },
       {
         id: 'salon1-door-piso1',
@@ -464,7 +489,6 @@ function buildSalon2(): GameMap {
     spawn: { x: 9.5, y: 9.5 },
     props: [
       { kind: 'bookshelf', x: 3.5, y: 5.85, solid: true },
-      { kind: 'bookshelf', x: 4.5, y: 5.85, solid: true },
       { kind: 'bookshelf', x: 15.5, y: 5.85, solid: true },
       { kind: 'desk', x: 5.5, y: 7.5, solid: true },
       { kind: 'desk', x: 6.5, y: 7.5, solid: true },
@@ -496,6 +520,17 @@ function buildSalon2(): GameMap {
         y: 7.4,
         label: 'Cuentos',
         icon: 'book',
+        mode: 'workshop',
+        hideMarker: true,
+      },
+      {
+        id: 'salon2-classics',
+        kind: 'story',
+        x: 15.3,
+        y: 7.35,
+        label: 'Cuentos clásicos',
+        icon: 'book',
+        mode: 'classics',
       },
       {
         id: 'salon2-door-piso1',
@@ -522,7 +557,6 @@ function buildSalon3(): GameMap {
     spawn: { x: 9.5, y: 9.5 },
     props: [
       { kind: 'bookshelf', x: 3.5, y: 5.9, solid: true },
-      { kind: 'bookshelf', x: 4.5, y: 5.9, solid: true },
       { kind: 'bookshelf', x: 15.5, y: 5.9, solid: true },
       { kind: 'desk', x: 5.5, y: 7.5, solid: true },
       { kind: 'desk', x: 6.5, y: 7.5, solid: true },
@@ -550,6 +584,17 @@ function buildSalon3(): GameMap {
         y: 7.4,
         label: 'Cuentos',
         icon: 'book',
+        mode: 'workshop',
+        hideMarker: true,
+      },
+      {
+        id: 'salon3-classics',
+        kind: 'story',
+        x: 15.3,
+        y: 7.35,
+        label: 'Cuentos clásicos',
+        icon: 'book',
+        mode: 'classics',
       },
       {
         id: 'salon3-door-piso1',
@@ -639,6 +684,7 @@ function buildHuerto(): GameMap {
         label: 'Volver al patio',
         targetZone: 'patio',
         targetSpawn: { x: 23.5, y: 8.6 },
+        hideDoorSprite: true,
       },
     ],
   });

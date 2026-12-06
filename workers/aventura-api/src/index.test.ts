@@ -49,7 +49,7 @@ describe('aventura-api', () => {
       };
     };
     expect(body.ok).toBe(true);
-    expect(body.phase).toBe(3);
+    expect(body.phase).toBe(4);
     expect(body.story.limits).toMatchObject({ perDay: 1, perWeek: 5 });
     expect(body.story.textProviders.map((provider) => provider.model)).toEqual([
       'gemini-4-hydrogen',
@@ -81,15 +81,60 @@ describe('aventura-api', () => {
     expect(body.error.code).toBe('provider_not_configured');
   });
 
-  it('responde 501 cuando hay proveedor pero la fase aún no genera', async () => {
+  it('entrega una plantilla larga si todos los proveedores fallan', async () => {
     const response = await worker.fetch(
       post('/v1/story/generate', validStoryRequest),
       env({ AI: {} as Ai }),
       {} as ExecutionContext,
     );
-    expect(response.status).toBe(501);
-    const body = (await response.json()) as { error: { details: { phase: number } } };
-    expect(body.error.details.phase).toBe(3);
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      source: string;
+      model: string;
+      pages: { index: number; text: string; sceneId: string }[];
+    };
+    expect(body.source).toBe('template');
+    expect(body.model).toBe('template-fallback');
+    expect(body.pages).toHaveLength(5);
+    expect(body.pages.map((page) => page.sceneId)).toEqual(sceneIds.slice(0, 5));
+    expect(body.pages.every((page) => page.text.split(/\s+/).length >= 30)).toBe(true);
+  });
+
+  it('rechaza escenas desconocidas', async () => {
+    const response = await worker.fetch(
+      post('/v1/story/generate', {
+        ...validStoryRequest,
+        sceneIds: [...sceneIds.slice(0, 4), 'escena-inventada'],
+      }),
+      env({ AI: {} as Ai }),
+      {} as ExecutionContext,
+    );
+    expect(response.status).toBe(400);
+    const body = (await response.json()) as { error: { code: string } };
+    expect(body.error.code).toBe('invalid_scene');
+  });
+
+  it('exige PixelLab para generar la mascota', async () => {
+    const response = await worker.fetch(
+      post('/v1/mascot/generate', {
+        characterId: 'nina',
+        description: 'Niña con coleta y uniforme escolar, fondo transparente.',
+      }),
+      env(),
+      {} as ExecutionContext,
+    );
+    expect(response.status).toBe(503);
+    const body = (await response.json()) as { error: { code: string } };
+    expect(body.error.code).toBe('provider_not_configured');
+  });
+
+  it('valida el cuerpo de la mascota antes de llamar a PixelLab', async () => {
+    const response = await worker.fetch(
+      post('/v1/mascot/generate', { characterId: 'nina' }),
+      env({ PIXELLAB_API_KEY: 'test' }),
+      {} as ExecutionContext,
+    );
+    expect(response.status).toBe(400);
   });
 
   it('aplica la cuota diaria antes de generar', async () => {

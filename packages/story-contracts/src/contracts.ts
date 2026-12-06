@@ -13,7 +13,7 @@ export const ProfileKeySchema = z.string().regex(/^[A-Za-z0-9_-]{16,128}$/);
 
 export const StoryPageSchema = z.object({
   index: z.number().int().min(0).max(6),
-  text: z.string().min(1).max(400),
+  text: z.string().min(1).max(800),
   sceneId: z.string().min(1).max(60),
   audioKey: z.string().min(1).max(128).nullable().optional(),
 });
@@ -33,7 +33,7 @@ export const StoryRecordSchema = z.object({
   }),
   pages: z.array(StoryPageSchema).min(5).max(7),
   coverKey: z.string().min(1).max(128).nullable(),
-  source: z.enum(['ai', 'template']),
+  source: z.enum(['ai', 'template', 'classic']),
   model: z.string().min(1).max(120).nullable(),
   moderation: z.enum(['ok', 'fallback']),
   createdAt: z.number().int(),
@@ -94,7 +94,7 @@ export type GenerateStoryRequest = z.infer<typeof GenerateStoryRequestSchema>;
 
 export const GeneratedStoryPageSchema = z.object({
   index: z.number().int().min(0).max(6),
-  text: z.string().min(1).max(400),
+  text: z.string().min(1).max(800),
   sceneId: z.string().min(1).max(60),
 });
 export type GeneratedStoryPage = z.infer<typeof GeneratedStoryPageSchema>;
@@ -145,8 +145,21 @@ export const CoverResponseSchema = z.object({
 });
 export type CoverResponse = z.infer<typeof CoverResponseSchema>;
 
+export const MascotRequestSchema = z.object({
+  characterId: CharacterIdSchema,
+  description: z.string().min(10).max(600),
+});
+export type MascotRequest = z.infer<typeof MascotRequestSchema>;
+
+export const MascotResponseSchema = z.object({
+  image: z.string().min(100).max(COVER_MAX_BASE64),
+  mime: z.literal('image/png'),
+  model: z.string().min(1).max(120),
+});
+export type MascotResponse = z.infer<typeof MascotResponseSchema>;
+
 export const TtsRequestSchema = z.object({
-  text: z.string().min(1).max(500),
+  text: z.string().min(1).max(800),
   voiceId: z.string().regex(/^[A-Za-z0-9]{10,40}$/),
   lang: z.literal('es-MX').default('es-MX'),
   storyId: z.string().min(1).max(64).optional(),

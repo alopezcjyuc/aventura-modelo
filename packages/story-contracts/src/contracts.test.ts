@@ -35,27 +35,27 @@ const story: GeneratedStory = {
     {
       index: 0,
       sceneId: sceneIds[0]!,
-      text: '{{protagonist}} llega al jardín de la escuela y saluda a una mariposa de alas azules muy bonitas.',
+      text: '{{protagonist}} llega al jardín de la escuela y saluda a una mariposa de alas azules. La mariposa vuela en círculos y se posa en una flor amarilla, moviendo las antenas como si dijera buenos días.',
     },
     {
       index: 1,
       sceneId: sceneIds[1]!,
-      text: 'La mariposa busca la letra M entre las flores amarillas y las hojas verdes del jardín.',
+      text: 'La mariposa busca la letra M entre las flores amarillas y las hojas verdes del jardín. {{protagonist}} camina despacio y con calma, mirando cada pétalo, cada tallo y cada piedra del sendero.',
     },
     {
       index: 2,
       sceneId: sceneIds[2]!,
-      text: '{{protagonist}} y {{companion}} encuentran una M grande en una hoja verde y sonríen muy contentos.',
+      text: '{{protagonist}} y {{companion}} encuentran una M grande en una hoja verde. La letra brilla con el sol y tiene pequeñas gotas de rocío. Los dos la miran con la boca abierta y sonríen muy contentos.',
     },
     {
       index: 3,
       sceneId: sceneIds[3]!,
-      text: 'La mariposa vuela feliz y repite en voz alta: «M de mariposa, M de magia».',
+      text: 'La mariposa vuela feliz y repite en voz alta: «M de mariposa, M de magia». {{companion}} busca más palabras con M y las dice una por una, mientras {{protagonist}} aplaude cada vez que acierta.',
     },
     {
       index: 4,
       sceneId: sceneIds[4]!,
-      text: '{{protagonist}} y {{companion}} celebran con la mariposa y guardan la hoja en la mochila para recordar el día.',
+      text: '{{protagonist}} y {{companion}} celebran con la mariposa y guardan la hoja en la mochila para recordar el día. El jardín huele a flores y el sol brilla sobre las alas azules que se alejan.',
     },
   ],
 };

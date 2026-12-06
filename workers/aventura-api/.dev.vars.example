@@ -1,0 +1,7 @@
+# Copia este archivo como .dev.vars para `wrangler dev`.
+# En producción usa `wrangler secret put <NOMBRE>`; nunca subas .dev.vars.
+
+GEMINI_API_KEY=
+GROQ_API_KEY=
+PIXELLAB_API_KEY=
+ELEVENLABS_API_KEY=

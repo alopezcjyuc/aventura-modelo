@@ -35,7 +35,8 @@ export const STORY_SYSTEM_PROMPT = `Eres autor de cuentos infantiles en español
 
 Reglas obligatorias:
 - Escribe un cuento cálido, claro y alegre, con final feliz.
-- Usa frases cortas, vocabulario cotidiano y una estructura repetitiva fácil de seguir.
+- Cada página debe narrar con detalle: qué se ve, qué se escucha, qué sienten los personajes y qué dicen. Evita frases telegráficas o resúmenes.
+- Usa frases cortas y vocabulario cotidiano, pero encadena varias frases por página para que la lectura dure.
 - El protagonista se escribe siempre como {{protagonist}}. No inventes ni escribas su nombre real.
 - Si hay compañero, se escribe como {{companion}}. Si no hay compañero, no uses ese marcador.
 - No uses nombres propios, marcas, direcciones, teléfonos, correos ni enlaces.
@@ -65,6 +66,7 @@ export function buildStoryUserPrompt(input: StoryPromptInput): string {
       : 'Sin compañero: no uses {{companion}}.',
     `Duración: ${LENGTH_LABELS[input.length]}, exactamente ${pages} páginas.`,
     `Cada página debe tener entre ${STORY_PAGE_WORDS.min} y ${STORY_PAGE_WORDS.max} palabras; el total debe quedar entre ${STORY_TOTAL_WORDS.min} y ${STORY_TOTAL_WORDS.max}.`,
+    'Narra con detalle y dulzura: incluye lo que se ve, se escucha y se siente en cada escena. No resumas la historia en una sola frase por página.',
     'Escenas en orden:',
     ...input.scenes.map((scene, index) => `${index + 1}. ${scene.id} — ${scene.title}`),
     'Devuelve únicamente el objeto JSON. Cada página debe incluir "index", "text" y "sceneId".',

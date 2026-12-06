@@ -17,19 +17,22 @@ import {
   hasCoverProvider,
   hasTextProvider,
   hasTtsProvider,
+  mascotConfig,
   textProviderChain,
   ttsConfig,
 } from './config';
 import { preflight, resolveRequestOrigin } from './cors';
+import { buildFallbackStory, composeStory, resolveScenes } from './generation';
 import { json, problem, readJson } from './http';
-import { checkStoryQuota } from './quota-store';
+import { handleMascot } from './mascot';
+import { checkStoryQuota, recordStoryEvent } from './quota-store';
 import type { Env } from './types';
 
 export type { Env } from './types';
 
 const SERVICE = 'aventura-api';
 const VERSION = '0.1.0';
-const PHASE = 3;
+const PHASE = 4;
 
 const JSON_LIMIT = 1_000_000;
 const COVER_LIMIT = COVER_MAX_BASE64 + 100_000;
@@ -47,6 +50,7 @@ function health(env: Env, origin: string | null): Response {
         textProviders: textProviderChain(env),
         coverProviders: coverProviderChain(env),
         tts: ttsConfig(env),
+        mascot: mascotConfig(env),
         limits: STORY_QUOTA,
       },
     },
@@ -93,12 +97,46 @@ async function handleGenerate(request: Request, env: Env, origin: string | null)
     );
   }
 
-  return problem(
-    'not_implemented',
-    'La generación de cuentos estará disponible en la Fase 4.',
-    501,
-    { phase: PHASE, quota: quota.decision, enforced: quota.enforced },
-    origin,
+  const scenes = resolveScenes(body.sceneIds);
+  if (!scenes) {
+    return problem(
+      'invalid_scene',
+      'Alguna escena del cuento no existe.',
+      400,
+      undefined,
+      origin,
+    );
+  }
+
+  const composed = await composeStory(env, body, scenes);
+  const story = composed?.story ?? buildFallbackStory(body);
+  const source = composed ? 'ai' : 'template';
+  const model = composed?.model ?? 'template-fallback';
+  const moderation = composed ? 'ok' : 'fallback';
+
+  try {
+    await recordStoryEvent(env, {
+      familyId: body.familyId ?? 'local',
+      profileKey: body.profileKey,
+      provider: composed?.provider ?? 'template',
+      model,
+      status: composed ? 'success' : 'fallback',
+    });
+  } catch {
+    // La telemetría de cuota nunca debe tumbar la entrega del cuento.
+  }
+
+  return json(
+    {
+      storyId: `story-${crypto.randomUUID()}`,
+      title: story.title,
+      pages: story.pages,
+      model,
+      source,
+      moderation,
+      quota: quota.decision,
+    },
+    { origin },
   );
 }
 
@@ -119,7 +157,7 @@ async function handleCover(request: Request, env: Env, origin: string | null): P
   }
   return problem(
     'not_implemented',
-    'La generación de portadas estará disponible en la Fase 4.',
+    'La generación de portadas llegará en una próxima fase.',
     501,
     { phase: PHASE },
     origin,
@@ -143,7 +181,7 @@ async function handleTts(request: Request, env: Env, origin: string | null): Pro
   }
   return problem(
     'not_implemented',
-    'La narración estará disponible en la Fase 4.',
+    'La narración con voz del servidor aún no está disponible.',
     501,
     { phase: PHASE },
     origin,
@@ -170,6 +208,9 @@ const worker = {
     }
     if (request.method === 'POST' && url.pathname === '/v1/story/cover') {
       return handleCover(request, env, origin);
+    }
+    if (request.method === 'POST' && url.pathname === '/v1/mascot/generate') {
+      return handleMascot(request, env, origin);
     }
     if (request.method === 'POST' && url.pathname === '/v1/tts') {
       return handleTts(request, env, origin);

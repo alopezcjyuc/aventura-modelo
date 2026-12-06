@@ -668,14 +668,28 @@ Notas:
 
 Criterio de salida cumplido: dos dispositivos comparten perfiles, progreso y cuentos; el servidor solo ve ciphertext.
 
-### Fase 4 — Cuentos con IA (3 semanas)
+### Fase 4 — Cuentos con IA (en implementación, 2026-12-06)
 
-- Worker de texto con cadena Gemini 4 Hydrogen → Gemini 3.8 Flash → Cloudflare Llama 4 Scout → Groq GPT-OSS 120B.
-- Portada con Gemini Nano Banana 2.1 y respaldos; TTS con ElevenLabs.
-- Banco de escenas conectado al generador.
-- Composición de mascota y portada con referencia.
-- Moderación, validación, caché, cuota de 1 cuento por día y 5 por semana, y fallback.
-- Criterio de salida: 50 cuentos generados y revisados; 0 salidas inseguras; p95 dentro de objetivo.
+Completado:
+
+- Worker de texto con la cadena Gemini 4 Hydrogen → Gemini 3.8 Flash → Cloudflare Llama 4 Scout → Groq GPT-OSS 120B. Cada intento se valida contra esquema, escenas, longitud (30–75 palabras por página, 150–550 en total), marcadores y lista de bloqueo; si todos fallan, el Worker responde una plantilla larga (`source: "template"`, `model: "template-fallback"`).
+- Banco de 30 escenas conectado al generador. El cliente elige 5 o 7 escenas sin repetir y el texto debe respetar ese orden.
+- Cuota de 1 cuento por día y 5 por semana en `America/Mexico_City`, aplicada antes del proveedor, con `429` y `Retry-After`. Los eventos registran proveedor, modelo y estado, nunca el contenido.
+- Cuentos ocultos como easter egg: el librero izquierdo de cada salón abre el taller sin mostrar letrero ni burbuja; solo aparece la acción al acercarse.
+- Librero derecho visible con letrero «Cuentos clásicos»: abre 5 libros de dominio público por salón (4 compartidos + 1 exclusivo), sin llamar al generador.
+- 8 clásicos escritos a mano (`caperucita`, `pedro-lobo`, `musicos`, `ricitos`, `patito-feo`, `liebre`, `gato-botas`, `pulgarcito`), 7 páginas cada uno, con texto largo para lectura compartida.
+- Las 12 plantillas se ampliaron a 30–75 palabras por página. El lector usa texto desplazable y tipografía adaptada.
+- Mascota generada con PixelLab (`/v1/mascot/generate`, 192×192, fondo transparente) desde el menú Editar. El PNG se guarda en el perfil y se usa en la portada, páginas y cierre de los cuentos; si la personalización cambia, la mascota se invalida y se puede regenerar.
+- Se eliminaron las puertas azules de planta baja y primer piso; se usan las puertas pintadas en los fondos.
+- Secretos solo en el Worker: `GEMINI_API_KEY`, `GROQ_API_KEY`, `PIXELLAB_API_KEY` y `ELEVENLABS_API_KEY`; `.dev.vars` y `.env*` están ignorados por git.
+
+Pendiente:
+
+- Portada generada con Gemini Nano Banana 2.1 y respaldos (hoy la portada compone escena + mascota local).
+- TTS con ElevenLabs en el Worker; la voz del navegador sigue siendo la narración definitiva.
+- Validación de campo: 50 cuentos generados y revisados, 0 salidas inseguras y p95 dentro del objetivo.
+
+Criterio de salida: 50 cuentos generados y revisados; 0 salidas inseguras; p95 dentro de objetivo.
 
 ### Fase 5 — Calidad y piloto (2 semanas)
 

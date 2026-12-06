@@ -13,6 +13,12 @@ import {
   TOP_STYLES,
   characterById,
 } from '@aventura/game-data';
+import {
+  MascotResponseSchema,
+  type MascotResponse,
+} from '@aventura/story-contracts';
+import { MASCOT_IMAGE_MAX } from '@aventura/shared-types';
+import { storyApiUrl } from '../../story/create';
 import type { ZoneId } from '@aventura/game-data';
 import type {
   Accessory,
@@ -62,6 +68,11 @@ export class CustomizeScene extends Phaser.Scene {
   private lastDefaultName = 'Niña';
   private saving = false;
   private confirmButton!: ReturnType<typeof uiButton>;
+  private pendingMascotImage: string | null = null;
+  private mascotPreview: Phaser.GameObjects.Image | null = null;
+  private mascotButton: ReturnType<typeof uiButton> | null = null;
+  private mascotStatus: Phaser.GameObjects.Text | null = null;
+  private generatingMascot = false;
 
   constructor() {
     super('Customize');
@@ -78,16 +89,22 @@ export class CustomizeScene extends Phaser.Scene {
 
   create(): void {
     this.saving = false;
+    this.generatingMascot = false;
+    this.mascotPreview = null;
+    this.mascotButton = null;
+    this.mascotStatus = null;
     const profile = this.editing ? appState.profile : null;
     if (profile) {
       this.characterId = profile.characterId;
       this.customization = { ...profile.customization };
       this.lastDefaultName = profile.nickname;
+      this.pendingMascotImage = profile.mascotImage ?? null;
     } else {
       this.editing = false;
       this.characterId = 'nina';
       this.customization = { ...characterById('nina').defaultCustomization };
       this.lastDefaultName = 'Niña';
+      this.pendingMascotImage = null;
     }
 
     this.cameras.main.fadeIn(motionDuration(MOTION.duration.enter), FADE.r, FADE.g, FADE.b);
@@ -130,6 +147,7 @@ export class CustomizeScene extends Phaser.Scene {
 
     this.buildCharacterCards();
     this.buildPreview();
+    if (this.editing) this.buildMascotControls();
     this.rowsContainer = this.add.container(0, 0);
     this.buildOptionRows();
     this.buildConfirm();
@@ -222,6 +240,7 @@ export class CustomizeScene extends Phaser.Scene {
     }
     if (!this.editing) this.lastDefaultName = character.name;
     this.refreshCharacterCards();
+    this.invalidateMascot();
     this.buildOptionRows();
     this.refreshPreview();
   }
@@ -240,6 +259,173 @@ export class CustomizeScene extends Phaser.Scene {
       .setScale(2.2);
     this.previewName = addText(this, 470, 452, '', 20, COLOR.yellowPale);
     this.refreshPreview();
+    if (this.pendingMascotImage) this.showMascotPreview(this.pendingMascotImage);
+  }
+
+  private buildMascotControls(): void {
+    this.mascotButton = uiButton(this, 230, 505, {
+      width: 196,
+      height: 56,
+      label: 'Mascota con IA',
+      iconTexture: 'icon-sparkle',
+      iconSize: 20,
+      fill: COLOR_HEX.blue,
+      textColor: UI.cream,
+      fontSize: 19,
+      onClick: () => {
+        void this.generateMascot();
+      },
+    });
+    this.mascotButton.container.setDepth(50);
+    this.mascotStatus = this.add
+      .text(230, 444, '', {
+        fontFamily: FONT,
+        fontSize: '12px',
+        color: COLOR.sky,
+        align: 'center',
+        wordWrap: { width: 220 },
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(50);
+    this.setMascotStatus(
+      this.pendingMascotImage
+        ? 'Mascota lista. Toca para cambiarla.'
+        : 'Tu mascota aparecerá en los cuentos.',
+      COLOR.sky,
+    );
+  }
+
+  private setMascotStatus(message: string, color: string): void {
+    this.mascotStatus?.setText(message);
+    this.mascotStatus?.setColor(color);
+  }
+
+  private showMascotPreview(dataUrl: string): void {
+    const key = `mascot-preview-${Date.now()}`;
+    const image = new Image();
+    image.onload = () => {
+      if (!this.scene.isActive()) return;
+      this.mascotPreview?.destroy();
+      const texture = this.textures.addImage(key, image);
+      if (!texture) return;
+      const preview = this.add.image(470, 436, texture).setOrigin(0.5, 1);
+      const scale = Math.min(230 / preview.width, 230 / preview.height, 1);
+      preview.setScale(scale);
+      this.preview.setVisible(false);
+      this.mascotPreview = preview;
+    };
+    image.src = dataUrl;
+  }
+
+  private clearMascotPreview(): void {
+    this.mascotPreview?.destroy();
+    this.mascotPreview = null;
+    this.preview.setVisible(true);
+  }
+
+  private invalidateMascot(): void {
+    this.pendingMascotImage = null;
+    this.clearMascotPreview();
+    this.setMascotStatus('La mascota se actualizará con el nuevo look.', COLOR.sky);
+  }
+
+  private mascotDescription(): string {
+    const hairStyles: Record<HairStyle, string> = {
+      corto: 'short hair',
+      coleta: 'a ponytail',
+      trenzas: 'braids',
+      fleco: 'hair with bangs',
+    };
+    const hairColors: Record<HairColorId, string> = {
+      castano: 'brown',
+      negro: 'black',
+      rubio: 'blonde',
+      rojo: 'red',
+      azul: 'blue',
+    };
+    const skinTones: Record<SkinTone, string> = {
+      clara: 'light',
+      media: 'medium',
+      morena: 'tan',
+    };
+    const tops: Record<TopStyle, string> = { blusa: 'blouse', playera: 't-shirt' };
+    const bottoms: Record<BottomStyle, string> = {
+      falda: 'blue skirt',
+      short: 'blue shorts',
+    };
+    const accessories: Record<Accessory, string> = {
+      ninguno: '',
+      gorra: 'wearing a cap',
+      lentes: 'wearing glasses',
+      mono: 'with a hair bow',
+      corona: 'wearing a small crown',
+    };
+    const who = this.characterId === 'nina' ? 'girl' : 'boy';
+    const accessory = accessories[this.customization.accessory];
+    return [
+      `Full body child mascot for a Mexican kindergarten storybook game: a cheerful ${who}`,
+      `with ${hairStyles[this.customization.hairStyle]} in ${hairColors[this.customization.hairColor]}`,
+      `and ${skinTones[this.customization.skinTone]} skin,`,
+      `wearing a ${this.customization.shirtColor === 'blanco' ? 'white' : 'blue'} ${tops[this.customization.topStyle]}`,
+      `and ${bottoms[this.customization.bottomStyle]}${accessory ? `, ${accessory}` : ''}.`,
+      'Standing and facing the viewer, friendly smile, big eyes,',
+      'soft gouache picture-book style with gentle outlines,',
+      'centered sticker on a transparent background, no text, no letters, no shadow.',
+    ].join(' ');
+  }
+
+  private async generateMascot(): Promise<void> {
+    if (this.generatingMascot || this.saving) return;
+    this.generatingMascot = true;
+    this.mascotButton?.setEnabled(false);
+    this.mascotButton?.setLabel('Generando…');
+    this.setMascotStatus('Dibujando tu mascota, puede tardar…', COLOR.yellowPale);
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 90_000);
+    try {
+      const response = await fetch(`${storyApiUrl()}/v1/mascot/generate`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          characterId: this.characterId,
+          description: this.mascotDescription(),
+        }),
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        this.setMascotStatus(
+          response.status === 503
+            ? 'La mascota mágica no está disponible ahora.'
+            : 'No se pudo crear la mascota. Intenta de nuevo.',
+          COLOR.redPale,
+        );
+        audio.playSfx('click');
+        return;
+      }
+      const parsed = MascotResponseSchema.safeParse(await response.json());
+      if (!parsed.success) {
+        this.setMascotStatus('La mascota llegó incompleta. Intenta de nuevo.', COLOR.redPale);
+        return;
+      }
+      const result: MascotResponse = parsed.data;
+      const dataUrl = `data:image/png;base64,${result.image}`;
+      if (dataUrl.length > MASCOT_IMAGE_MAX) {
+        this.setMascotStatus('La mascota salió muy grande. Intenta de nuevo.', COLOR.redPale);
+        return;
+      }
+      this.pendingMascotImage = dataUrl;
+      this.showMascotPreview(dataUrl);
+      this.setMascotStatus('¡Mascota lista! Se guardará con tu perfil.', COLOR.yellowPale);
+      audio.playSfx('celebrate');
+    } catch {
+      this.setMascotStatus('Sin conexión con el estudio de mascotas.', COLOR.redPale);
+    } finally {
+      window.clearTimeout(timeout);
+      this.generatingMascot = false;
+      this.mascotButton?.setEnabled(true);
+      this.mascotButton?.setLabel('Mascota con IA');
+    }
   }
 
   private refreshPreview(): void {
@@ -459,6 +645,7 @@ export class CustomizeScene extends Phaser.Scene {
   }
 
   private afterOptionChange(): void {
+    this.invalidateMascot();
     this.refreshPreview();
     this.buildOptionRows();
   }
@@ -476,6 +663,7 @@ export class CustomizeScene extends Phaser.Scene {
           nickname,
           characterId: this.characterId,
           customization: this.customization,
+          mascotImage: this.pendingMascotImage,
         });
         setCurrentProfile(updated);
         this.nameInput?.destroy();
