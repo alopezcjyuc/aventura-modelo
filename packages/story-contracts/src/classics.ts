@@ -16,7 +16,7 @@ export interface ClassicBook {
  * Cuentos clásicos de dominio público, adaptados para lectura compartida.
  * No usan marcadores: los personajes son los del relato original.
  */
-export const CLASSIC_BOOKS: readonly ClassicBook[] = [
+const RAW_CLASSIC_BOOKS: readonly ClassicBook[] = [
   {
     id: 'caperucita',
     title: 'Caperucita Roja',
@@ -298,6 +298,94 @@ export const CLASSIC_BOOKS: readonly ClassicBook[] = [
     ],
   },
 ];
+
+/** Ilustraciones propias por página; sustituyen las escenas genéricas del taller. */
+const CLASSIC_SCENES: Record<string, readonly string[]> = {
+  caperucita: [
+    'clasico-caperucita-1',
+    'clasico-caperucita-1',
+    'clasico-caperucita-2',
+    'clasico-caperucita-2',
+    'clasico-caperucita-2',
+    'clasico-caperucita-3',
+    'clasico-caperucita-3',
+  ],
+  'pedro-lobo': [
+    'clasico-pedro-lobo-1',
+    'clasico-pedro-lobo-2',
+    'clasico-pedro-lobo-2',
+    'clasico-pedro-lobo-3',
+    'clasico-pedro-lobo-3',
+    'clasico-pedro-lobo-1',
+    'clasico-pedro-lobo-1',
+  ],
+  musicos: [
+    'clasico-musicos-1',
+    'clasico-musicos-1',
+    'clasico-musicos-2',
+    'clasico-musicos-2',
+    'clasico-musicos-3',
+    'clasico-musicos-3',
+    'clasico-musicos-3',
+  ],
+  ricitos: [
+    'clasico-ricitos-1',
+    'clasico-ricitos-2',
+    'clasico-ricitos-2',
+    'clasico-ricitos-4',
+    'clasico-ricitos-3',
+    'clasico-ricitos-3',
+    'clasico-ricitos-3',
+  ],
+  'patito-feo': [
+    'clasico-patito-feo-1',
+    'clasico-patito-feo-1',
+    'clasico-patito-feo-2',
+    'clasico-patito-feo-2',
+    'clasico-patito-feo-3',
+    'clasico-patito-feo-3',
+    'clasico-patito-feo-3',
+  ],
+  liebre: [
+    'clasico-liebre-1',
+    'clasico-liebre-1',
+    'clasico-liebre-2',
+    'clasico-liebre-2',
+    'clasico-liebre-3',
+    'clasico-liebre-3',
+    'clasico-liebre-3',
+  ],
+  'gato-botas': [
+    'clasico-gato-botas-1',
+    'clasico-gato-botas-2',
+    'clasico-gato-botas-2',
+    'clasico-gato-botas-2',
+    'clasico-gato-botas-3',
+    'clasico-gato-botas-3',
+    'clasico-gato-botas-3',
+  ],
+  pulgarcito: [
+    'clasico-pulgarcito-1',
+    'clasico-pulgarcito-2',
+    'clasico-pulgarcito-1',
+    'clasico-pulgarcito-2',
+    'clasico-pulgarcito-2',
+    'clasico-pulgarcito-3',
+    'clasico-pulgarcito-3',
+  ],
+};
+
+export const CLASSIC_BOOKS: readonly ClassicBook[] = RAW_CLASSIC_BOOKS.map((book) => {
+  const scenes = CLASSIC_SCENES[book.id];
+  if (!scenes) return book;
+  return {
+    ...book,
+    pages: book.pages.map((page, index) => ({
+      ...page,
+      sceneId: scenes[index] ?? page.sceneId,
+    })),
+  };
+});
 
 const BOOK_BY_ID = new Map(CLASSIC_BOOKS.map((book) => [book.id, book]));
 

@@ -72,6 +72,206 @@
     "kb": 157
   },
   {
+    "id": "clasico-caperucita-1",
+    "file": "clasico-caperucita-1.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 197
+  },
+  {
+    "id": "clasico-caperucita-2",
+    "file": "clasico-caperucita-2.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 156
+  },
+  {
+    "id": "clasico-caperucita-3",
+    "file": "clasico-caperucita-3.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 264
+  },
+  {
+    "id": "clasico-gato-botas-1",
+    "file": "clasico-gato-botas-1.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 135
+  },
+  {
+    "id": "clasico-gato-botas-2",
+    "file": "clasico-gato-botas-2.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 179
+  },
+  {
+    "id": "clasico-gato-botas-3",
+    "file": "clasico-gato-botas-3.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 225
+  },
+  {
+    "id": "clasico-liebre-1",
+    "file": "clasico-liebre-1.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 179
+  },
+  {
+    "id": "clasico-liebre-2",
+    "file": "clasico-liebre-2.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 199
+  },
+  {
+    "id": "clasico-liebre-3",
+    "file": "clasico-liebre-3.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 247
+  },
+  {
+    "id": "clasico-musicos-1",
+    "file": "clasico-musicos-1.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 187
+  },
+  {
+    "id": "clasico-musicos-2",
+    "file": "clasico-musicos-2.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 112
+  },
+  {
+    "id": "clasico-musicos-3",
+    "file": "clasico-musicos-3.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 136
+  },
+  {
+    "id": "clasico-patito-feo-1",
+    "file": "clasico-patito-feo-1.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 182
+  },
+  {
+    "id": "clasico-patito-feo-2",
+    "file": "clasico-patito-feo-2.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 146
+  },
+  {
+    "id": "clasico-patito-feo-3",
+    "file": "clasico-patito-feo-3.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 229
+  },
+  {
+    "id": "clasico-pedro-lobo-1",
+    "file": "clasico-pedro-lobo-1.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 178
+  },
+  {
+    "id": "clasico-pedro-lobo-2",
+    "file": "clasico-pedro-lobo-2.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 276
+  },
+  {
+    "id": "clasico-pedro-lobo-3",
+    "file": "clasico-pedro-lobo-3.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 142
+  },
+  {
+    "id": "clasico-pulgarcito-1",
+    "file": "clasico-pulgarcito-1.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 207
+  },
+  {
+    "id": "clasico-pulgarcito-2",
+    "file": "clasico-pulgarcito-2.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 209
+  },
+  {
+    "id": "clasico-pulgarcito-3",
+    "file": "clasico-pulgarcito-3.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 171
+  },
+  {
+    "id": "clasico-ricitos-1",
+    "file": "clasico-ricitos-1.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 198
+  },
+  {
+    "id": "clasico-ricitos-2",
+    "file": "clasico-ricitos-2.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 143
+  },
+  {
+    "id": "clasico-ricitos-3",
+    "file": "clasico-ricitos-3.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 130
+  },
+  {
+    "id": "clasico-ricitos-4",
+    "file": "clasico-ricitos-4.webp",
+    "source": "1792x1024",
+    "crop": "1792x1008+0+8",
+    "output": "1152x648",
+    "kb": 121
+  },
+  {
     "id": "colina-conejos",
     "file": "colina-conejos.webp",
     "source": "1792x1024",

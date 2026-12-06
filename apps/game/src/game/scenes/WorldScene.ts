@@ -412,46 +412,24 @@ export class WorldScene extends Phaser.Scene {
         });
       } else if (point.kind === 'story') {
         if (!point.hideMarker) {
-          const pad = this.add.graphics();
-          pad.fillStyle(COLOR_HEX.gold, 0.24);
-          pad.fillCircle(px, py + 8, 36);
-          pad.lineStyle(3, COLOR_HEX.gold, 0.95);
-          pad.strokeCircle(px, py + 8, 36);
-          pad.setDepth(py - 1);
-
           const bubble = this.add.graphics();
-          bubble.fillStyle(COLOR_HEX.white, 0.96);
-          bubble.fillCircle(px, py - 56, 28);
-          bubble.lineStyle(3, COLOR_HEX.gold, 0.95);
-          bubble.strokeCircle(px, py - 56, 28);
+          bubble.fillStyle(COLOR_HEX.white, 0.92);
+          bubble.fillCircle(px, py - 26, 20);
           bubble.setDepth(py + 1);
-
           const icon = this.add
-            .image(px, py - 56, iconTextureKey('book'))
-            .setDisplaySize(30, 30)
-            .setDepth(py + 3);
+            .image(px, py - 26, iconTextureKey('book'))
+            .setDisplaySize(24, 24)
+            .setDepth(py + 2);
           if (shouldAnimate()) {
             this.tweens.add({
               targets: icon,
-              y: py - 63,
+              y: py - 31,
               duration: MOTION.duration.bob,
               yoyo: true,
               repeat: -1,
               ease: MOTION.ease.standard,
             });
           }
-
-          this.add
-            .text(px, py + 34, point.label, {
-              fontFamily: FONT,
-              fontSize: '14px',
-              fontStyle: 'bold',
-              color: UI.ink,
-              backgroundColor: COLOR.cream,
-              padding: { x: 9, y: 4 },
-            })
-            .setOrigin(0.5)
-            .setDepth(py + 3);
         }
 
         this.interactables.push({
@@ -459,7 +437,9 @@ export class WorldScene extends Phaser.Scene {
           kind: 'story',
           x: px,
           y: py,
-          radius: 88,
+          // El taller oculto exige estar pegado al librero; el clásico se
+          // anuncia con su icono y se activa al acercarse.
+          radius: point.hideMarker ? 32 : 56,
           label: point.label,
           point,
         });

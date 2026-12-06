@@ -758,14 +758,17 @@ export class Modal {
   }
 }
 
-export function createNameInput(initial: string): {
+export function createNameInput(
+  initial: string,
+  options: { placement?: 'left' | 'right' } = {},
+): {
   getValue: () => string;
   setValue: (value: string) => void;
   destroy: () => void;
 } {
   const layer = document.getElementById('dom-layer');
   const wrapper = document.createElement('div');
-  wrapper.className = 'nickname-panel';
+  wrapper.className = options.placement === 'right' ? 'nickname-panel nickname-panel--right' : 'nickname-panel';
   const label = document.createElement('label');
   label.textContent = 'Tu nombre';
   label.htmlFor = 'nickname-input';

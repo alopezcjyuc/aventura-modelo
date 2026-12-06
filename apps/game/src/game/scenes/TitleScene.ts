@@ -144,7 +144,7 @@ export class TitleScene extends Phaser.Scene {
     }
     if (!key || !this.scene.isActive()) return;
     this.add.ellipse(168, 452, 68, 14, 0x1f3d2a, 0.14);
-    // Halo cálido detrás de la mascota para separarla del edificio.
+    // Halo cálido detrás del avatar para separarlo del edificio.
     const halo = this.add.graphics().setDepth(4);
     halo.fillStyle(COLOR_HEX.yellow, 0.16);
     halo.fillCircle(168, 402, 74);

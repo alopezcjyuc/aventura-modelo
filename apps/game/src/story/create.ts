@@ -124,7 +124,7 @@ export function classicStoryId(profileId: string, bookId: string): string {
   return `classic-${bookId}-${profileId}`.slice(0, 64);
 }
 
-/** Los clásicos no llevan marcadores ni mascota: son lectura compartida. */
+/** Los clásicos no llevan marcadores ni avatar: son lectura compartida. */
 export function buildClassicStory(
   profile: PlayerProfile,
   book: ClassicBook,

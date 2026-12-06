@@ -232,8 +232,12 @@ export function StoryExperience({
       audio.cancelVoice();
       const id = classicStoryId(profile.id, book.id);
       let story = stories.find((entry) => entry.id === id);
+      const stale =
+        story?.source === 'classic' &&
+        (story.pages.length !== book.pages.length ||
+          story.pages.some((page, index) => page.sceneId !== book.pages[index]?.sceneId));
       try {
-        if (!story) {
+        if (!story || stale) {
           story = buildClassicStory(profile, book);
           await createStory(story);
           void autoSync();

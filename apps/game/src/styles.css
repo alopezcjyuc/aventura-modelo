@@ -63,6 +63,11 @@ body {
   pointer-events: auto;
 }
 
+.nickname-panel--right {
+  left: auto;
+  right: max(12px, env(safe-area-inset-right));
+}
+
 .nickname-panel label {
   font-size: 12px;
   font-weight: bold;

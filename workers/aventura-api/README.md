@@ -30,9 +30,9 @@ Los errores usan `{ error: { code, message, details? } }`. Los códigos estables
 
 La portada con Gemini queda pendiente. La narración definitiva es la voz del navegador; `/v1/tts` sigue deshabilitado.
 
-## Mascota
+## Avatar
 
-`POST /v1/mascot/generate` recibe `{ characterId, description }`, llama a PixelLab `generate-image-pixflux` (192×192, fondo transparente) y devuelve `{ image, mime: "image/png", model }`. El cliente guarda el PNG como `mascotImage` en el perfil y solo lo envía dentro del registro cifrado de sincronización.
+`POST /v1/mascot/generate` recibe `{ characterId, description }`, llama a PixelLab `generate-image-pixflux` (192×192, fondo transparente) y devuelve `{ image, mime: "image/png", model }`. El cliente guarda el PNG como `mascotImage` en el perfil y solo lo envía dentro del registro cifrado de sincronización. En la interfaz este personaje se llama «Avatar».
 
 ## Configuración
 

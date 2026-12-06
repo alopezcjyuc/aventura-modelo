@@ -152,7 +152,9 @@ export class CustomizeScene extends Phaser.Scene {
     this.buildOptionRows();
     this.buildConfirm();
 
-    this.nameInput = createNameInput(this.lastDefaultName);
+    this.nameInput = createNameInput(this.lastDefaultName, {
+      placement: this.editing ? 'right' : 'left',
+    });
     this.events.once('shutdown', () => {
       this.nameInput?.destroy();
       this.nameInput = null;
@@ -266,7 +268,7 @@ export class CustomizeScene extends Phaser.Scene {
     this.mascotButton = uiButton(this, 230, 505, {
       width: 196,
       height: 56,
-      label: 'Mascota con IA',
+      label: 'Avatar con IA',
       iconTexture: 'icon-sparkle',
       iconSize: 20,
       fill: COLOR_HEX.blue,
@@ -289,8 +291,8 @@ export class CustomizeScene extends Phaser.Scene {
       .setDepth(50);
     this.setMascotStatus(
       this.pendingMascotImage
-        ? 'Mascota lista. Toca para cambiarla.'
-        : 'Tu mascota aparecerá en los cuentos.',
+        ? 'Avatar listo. Toca para cambiarlo.'
+        : 'Tu avatar aparecerá en los cuentos.',
       COLOR.sky,
     );
   }
@@ -326,7 +328,7 @@ export class CustomizeScene extends Phaser.Scene {
   private invalidateMascot(): void {
     this.pendingMascotImage = null;
     this.clearMascotPreview();
-    this.setMascotStatus('La mascota se actualizará con el nuevo look.', COLOR.sky);
+    this.setMascotStatus('El avatar se actualizará con el nuevo look.', COLOR.sky);
   }
 
   private mascotDescription(): string {
@@ -379,7 +381,7 @@ export class CustomizeScene extends Phaser.Scene {
     this.generatingMascot = true;
     this.mascotButton?.setEnabled(false);
     this.mascotButton?.setLabel('Generando…');
-    this.setMascotStatus('Dibujando tu mascota, puede tardar…', COLOR.yellowPale);
+    this.setMascotStatus('Dibujando tu avatar, puede tardar…', COLOR.yellowPale);
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 90_000);
@@ -396,8 +398,8 @@ export class CustomizeScene extends Phaser.Scene {
       if (!response.ok) {
         this.setMascotStatus(
           response.status === 503
-            ? 'La mascota mágica no está disponible ahora.'
-            : 'No se pudo crear la mascota. Intenta de nuevo.',
+            ? 'El avatar mágico no está disponible ahora.'
+            : 'No se pudo crear el avatar. Intenta de nuevo.',
           COLOR.redPale,
         );
         audio.playSfx('click');
@@ -405,26 +407,26 @@ export class CustomizeScene extends Phaser.Scene {
       }
       const parsed = MascotResponseSchema.safeParse(await response.json());
       if (!parsed.success) {
-        this.setMascotStatus('La mascota llegó incompleta. Intenta de nuevo.', COLOR.redPale);
+        this.setMascotStatus('El avatar llegó incompleto. Intenta de nuevo.', COLOR.redPale);
         return;
       }
       const result: MascotResponse = parsed.data;
       const dataUrl = `data:image/png;base64,${result.image}`;
       if (dataUrl.length > MASCOT_IMAGE_MAX) {
-        this.setMascotStatus('La mascota salió muy grande. Intenta de nuevo.', COLOR.redPale);
+        this.setMascotStatus('El avatar salió muy grande. Intenta de nuevo.', COLOR.redPale);
         return;
       }
       this.pendingMascotImage = dataUrl;
       this.showMascotPreview(dataUrl);
-      this.setMascotStatus('¡Mascota lista! Se guardará con tu perfil.', COLOR.yellowPale);
+      this.setMascotStatus('¡Avatar listo! Se guardará con tu perfil.', COLOR.yellowPale);
       audio.playSfx('celebrate');
     } catch {
-      this.setMascotStatus('Sin conexión con el estudio de mascotas.', COLOR.redPale);
+      this.setMascotStatus('Sin conexión con el estudio de avatares.', COLOR.redPale);
     } finally {
       window.clearTimeout(timeout);
       this.generatingMascot = false;
       this.mascotButton?.setEnabled(true);
-      this.mascotButton?.setLabel('Mascota con IA');
+      this.mascotButton?.setLabel('Avatar con IA');
     }
   }
 
