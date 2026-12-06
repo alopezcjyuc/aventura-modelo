@@ -1,6 +1,6 @@
 import type { StoryMediaRecord, StoryRecord } from '@aventura/story-contracts';
 import { StoryRecordSchema } from '@aventura/story-contracts';
-import { getDb } from './db';
+import { enqueueSyncRecord, getDb } from './db';
 import type { StoryEvent } from './db';
 
 /** Estrellas que se ganan la primera vez que se termina de leer un cuento. */
@@ -15,15 +15,20 @@ export interface StoryStats {
 export async function createStory(story: StoryRecord): Promise<StoryRecord> {
   const parsed = StoryRecordSchema.parse(story);
   const db = getDb();
-  await db.transaction('rw', db.stories, db.storyEvents, async () => {
-    await db.stories.put(parsed);
-    await db.storyEvents.add({
-      storyId: parsed.id,
-      profileId: parsed.profileId,
-      kind: 'created',
-      at: parsed.createdAt,
-    });
-  });
+  await db.transaction(
+    'rw',
+    [db.stories, db.storyEvents, db.syncQueue, db.syncMeta],
+    async () => {
+      await db.stories.put(parsed);
+      await db.storyEvents.add({
+        storyId: parsed.id,
+        profileId: parsed.profileId,
+        kind: 'created',
+        at: parsed.createdAt,
+      });
+      await enqueueSyncRecord(db, 'stories', parsed.id, parsed.createdAt);
+    },
+  );
   return parsed;
 }
 
@@ -83,7 +88,10 @@ export interface StoryReadResult {
  */
 export async function markStoryRead(storyId: string): Promise<StoryReadResult> {
   const db = getDb();
-  return db.transaction('rw', db.stories, db.storyEvents, db.profiles, async () => {
+  return db.transaction(
+    'rw',
+    [db.stories, db.storyEvents, db.profiles, db.syncQueue, db.syncMeta],
+    async () => {
     const story = await db.stories.get(storyId);
     if (!story || story.deletedAt) return { first: false, stars: 0 };
     const previous = await db.storyEvents
@@ -104,6 +112,7 @@ export async function markStoryRead(storyId: string): Promise<StoryReadResult> {
       profile.stars += STORY_READ_STARS;
       profile.updatedAt = at;
     });
+    await enqueueSyncRecord(db, 'profiles', story.profileId, at);
     return { first: true, stars: STORY_READ_STARS };
   });
 }
@@ -118,23 +127,35 @@ export async function listStoryMedia(storyId: string): Promise<StoryMediaRecord[
 
 export async function deleteStory(storyId: string): Promise<void> {
   const db = getDb();
-  await db.transaction('rw', db.stories, db.storyMedia, db.storyEvents, async () => {
-    await db.stories.delete(storyId);
-    await db.storyMedia.where('storyId').equals(storyId).delete();
-    await db.storyEvents.where('storyId').equals(storyId).delete();
-  });
+  const at = Date.now();
+  await db.transaction(
+    'rw',
+    [db.stories, db.storyMedia, db.storyEvents, db.syncQueue, db.syncMeta],
+    async () => {
+      await db.stories.delete(storyId);
+      await db.storyMedia.where('storyId').equals(storyId).delete();
+      await db.storyEvents.where('storyId').equals(storyId).delete();
+      await enqueueSyncRecord(db, 'stories', storyId, at, true);
+    },
+  );
 }
 
 export async function deleteStoriesForProfile(profileId: string): Promise<void> {
   const db = getDb();
-  await db.transaction('rw', db.stories, db.storyMedia, db.storyEvents, async () => {
-    const stories = await db.stories.where('profileId').equals(profileId).toArray();
-    await db.stories.where('profileId').equals(profileId).delete();
-    await db.storyEvents.where('profileId').equals(profileId).delete();
-    for (const story of stories) {
-      await db.storyMedia.where('storyId').equals(story.id).delete();
-    }
-  });
+  const at = Date.now();
+  await db.transaction(
+    'rw',
+    [db.stories, db.storyMedia, db.storyEvents, db.syncQueue, db.syncMeta],
+    async () => {
+      const stories = await db.stories.where('profileId').equals(profileId).toArray();
+      await db.stories.where('profileId').equals(profileId).delete();
+      await db.storyEvents.where('profileId').equals(profileId).delete();
+      for (const story of stories) {
+        await db.storyMedia.where('storyId').equals(story.id).delete();
+        await enqueueSyncRecord(db, 'stories', story.id, at, true);
+      }
+    },
+  );
 }
 
 /** Eventos de lectura para evidencia local (sin datos de red). */

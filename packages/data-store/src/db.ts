@@ -19,7 +19,7 @@ import {
   repairCharacterId,
   repairCustomization,
 } from '@aventura/shared-types';
-import type { StoryMediaRecord, StoryRecord } from '@aventura/story-contracts';
+import type { StoryMediaRecord, StoryRecord, SyncEntity } from '@aventura/story-contracts';
 import {
   starsForAnswer,
   updateSkillProgress,
@@ -33,6 +33,32 @@ export interface StoryEvent {
   at: number;
 }
 
+export interface SyncQueueEntry {
+  id?: number;
+  entity: SyncEntity;
+  recordId: string;
+  at: number;
+  deleted: boolean;
+}
+
+export interface SyncMetaEntry {
+  entity: SyncEntity;
+  recordId: string;
+  updatedAt: number;
+}
+
+export interface LocalSyncState {
+  id: 'family';
+  familyId: string | null;
+  deviceId: string;
+  deviceToken: string | null;
+  code: string | null;
+  codeHash: string | null;
+  lastPulledAt: number;
+  lastPullCheckAt: number;
+  lastPushedAt: number;
+}
+
 export class AventuraDB extends Dexie {
   profiles!: Table<PlayerProfile, string>;
   skillProgress!: Table<SkillProgress, string>;
@@ -44,6 +70,9 @@ export class AventuraDB extends Dexie {
   stories!: Table<StoryRecord, string>;
   storyMedia!: Table<StoryMediaRecord, string>;
   storyEvents!: Table<StoryEvent, number>;
+  syncState!: Table<LocalSyncState, string>;
+  syncQueue!: Table<SyncQueueEntry, number>;
+  syncMeta!: Table<SyncMetaEntry, [SyncEntity, string]>;
 
   constructor() {
     super('aventura-modelo');
@@ -61,7 +90,25 @@ export class AventuraDB extends Dexie {
       storyMedia: 'id, storyId, kind, pageIndex',
       storyEvents: '++id, profileId, storyId, kind, at',
     });
+    this.version(3).stores({
+      syncState: 'id',
+      syncQueue: '++id, [entity+recordId], at',
+      syncMeta: '[entity+recordId]',
+    });
   }
+}
+
+/** Marca un registro local como pendiente de subir y recuerda su marca de tiempo. */
+export async function enqueueSyncRecord(
+  db: AventuraDB,
+  entity: SyncEntity,
+  recordId: string,
+  at: number = Date.now(),
+  deleted = false,
+): Promise<void> {
+  await db.syncQueue.where('[entity+recordId]').equals([entity, recordId]).delete();
+  await db.syncQueue.add({ entity, recordId, at, deleted });
+  await db.syncMeta.put({ entity, recordId, updatedAt: at });
 }
 
 let dbInstance: AventuraDB | null = null;
@@ -135,19 +182,26 @@ export async function createProfile(
   });
 
   const db = getDb();
-  await db.transaction('rw', db.profiles, db.playerMissions, async () => {
-    await db.profiles.add(profile);
-    for (const mission of missions) {
-      await db.playerMissions.put({
-        id: `${profile.id}:${mission.id}`,
-        playerId: profile.id,
-        missionId: mission.id,
-        status: 'active',
-        progress: 0,
-        completedAt: null,
-      });
-    }
-  });
+  await db.transaction(
+    'rw',
+    [db.profiles, db.playerMissions, db.syncQueue, db.syncMeta],
+    async () => {
+      await db.profiles.add(profile);
+      await enqueueSyncRecord(db, 'profiles', profile.id, now);
+      for (const mission of missions) {
+        const missionId = `${profile.id}:${mission.id}`;
+        await db.playerMissions.put({
+          id: missionId,
+          playerId: profile.id,
+          missionId: mission.id,
+          status: 'active',
+          progress: 0,
+          completedAt: null,
+        });
+        await enqueueSyncRecord(db, 'playerMissions', missionId, now);
+      }
+    },
+  );
   return profile;
 }
 
@@ -158,37 +212,54 @@ export async function updateProfile(
   const db = getDb();
   const current = await getProfile(playerId);
   if (!current) throw new Error('Perfil no encontrado');
+  const at = Date.now();
   const next = PlayerProfileSchema.parse({
     ...current,
     ...patch,
-    updatedAt: Date.now(),
+    updatedAt: at,
   });
-  await db.profiles.put(next);
+  await db.transaction('rw', [db.profiles, db.syncQueue, db.syncMeta], async () => {
+    await db.profiles.put(next);
+    await enqueueSyncRecord(db, 'profiles', next.id, at);
+  });
   return next;
 }
 
 export async function markEvaluationCompleted(playerId: string): Promise<void> {
   const db = getDb();
-  await db.profiles.where('id').equals(playerId).modify((profile) => {
-    profile.flags.evaluationCompleted = true;
-    profile.updatedAt = Date.now();
+  const at = Date.now();
+  await db.transaction('rw', [db.profiles, db.syncQueue, db.syncMeta], async () => {
+    await db.profiles.where('id').equals(playerId).modify((profile) => {
+      profile.flags.evaluationCompleted = true;
+      profile.updatedAt = at;
+    });
+    await enqueueSyncRecord(db, 'profiles', playerId, at);
   });
 }
 
 export async function addStars(playerId: string, amount: number): Promise<void> {
   if (amount <= 0) return;
   const db = getDb();
-  await db.profiles.where('id').equals(playerId).modify((profile) => {
-    profile.stars += amount;
-    profile.updatedAt = Date.now();
+  const at = Date.now();
+  await db.transaction('rw', [db.profiles, db.syncQueue, db.syncMeta], async () => {
+    await db.profiles.where('id').equals(playerId).modify((profile) => {
+      profile.stars += amount;
+      profile.updatedAt = at;
+    });
+    await enqueueSyncRecord(db, 'profiles', playerId, at);
   });
 }
 
 export async function addPlaytime(playerId: string, seconds: number): Promise<void> {
   if (seconds <= 0) return;
   const db = getDb();
-  await db.profiles.where('id').equals(playerId).modify((profile) => {
-    profile.playSeconds += Math.round(seconds);
+  const at = Date.now();
+  await db.transaction('rw', [db.profiles, db.syncQueue, db.syncMeta], async () => {
+    await db.profiles.where('id').equals(playerId).modify((profile) => {
+      profile.playSeconds += Math.round(seconds);
+      profile.updatedAt = at;
+    });
+    await enqueueSyncRecord(db, 'profiles', playerId, at);
   });
 }
 
@@ -211,40 +282,47 @@ export async function recordAttempt(input: RecordAttemptInput): Promise<{ stars:
   const now = input.completedAt ?? Date.now();
   const stars = starsForAnswer(input.correct, input.hintsUsed);
 
-  await db.transaction('rw', db.attempts, db.skillProgress, db.profiles, async () => {
-    await db.attempts.add({
-      playerId: input.playerId,
-      activityId: input.activityId,
-      questionKind: input.questionKind,
-      area: input.area,
-      skillIds: input.skillIds,
-      difficulty: input.difficulty,
-      correct: input.correct,
-      hintsUsed: input.hintsUsed,
-      durationMs: Math.max(0, Math.round(input.durationMs)),
-      isEvaluation: input.isEvaluation,
-      completedAt: now,
-    });
-
-    for (const skillId of input.skillIds) {
-      const id = `${input.playerId}:${skillId}`;
-      const previous = await db.skillProgress.get(id);
-      const next = updateSkillProgress(previous, {
+  await db.transaction(
+    'rw',
+    [db.attempts, db.skillProgress, db.profiles, db.syncQueue, db.syncMeta],
+    async () => {
+      const attemptId = await db.attempts.add({
         playerId: input.playerId,
-        skillId,
+        activityId: input.activityId,
+        questionKind: input.questionKind,
+        area: input.area,
+        skillIds: input.skillIds,
+        difficulty: input.difficulty,
         correct: input.correct,
         hintsUsed: input.hintsUsed,
-        difficulty: input.difficulty,
-        at: now,
+        durationMs: Math.max(0, Math.round(input.durationMs)),
+        isEvaluation: input.isEvaluation,
+        completedAt: now,
       });
-      await db.skillProgress.put(next);
-    }
+      await enqueueSyncRecord(db, 'attempts', String(attemptId), now);
 
-    await db.profiles.where('id').equals(input.playerId).modify((profile) => {
-      profile.stars += stars;
-      profile.updatedAt = now;
-    });
-  });
+      for (const skillId of input.skillIds) {
+        const id = `${input.playerId}:${skillId}`;
+        const previous = await db.skillProgress.get(id);
+        const next = updateSkillProgress(previous, {
+          playerId: input.playerId,
+          skillId,
+          correct: input.correct,
+          hintsUsed: input.hintsUsed,
+          difficulty: input.difficulty,
+          at: now,
+        });
+        await db.skillProgress.put(next);
+        await enqueueSyncRecord(db, 'skillProgress', id, now);
+      }
+
+      await db.profiles.where('id').equals(input.playerId).modify((profile) => {
+        profile.stars += stars;
+        profile.updatedAt = now;
+      });
+      await enqueueSyncRecord(db, 'profiles', input.playerId, now);
+    },
+  );
 
   return { stars };
 }
@@ -299,6 +377,7 @@ async function advanceMission(
     playerMission.completedAt = now;
   }
   await db.playerMissions.put(playerMission);
+  await enqueueSyncRecord(db, 'playerMissions', playerMission.id, now);
 
   if (!completed) return false;
 
@@ -306,6 +385,7 @@ async function advanceMission(
     profile.stars += definition.rewards.stars;
     profile.updatedAt = now;
   });
+  await enqueueSyncRecord(db, 'profiles', playerMission.playerId, now);
 
   if (definition.rewards.itemId) {
     const itemId = `${playerMission.playerId}:${definition.rewards.itemId}`;
@@ -318,6 +398,7 @@ async function advanceMission(
         quantity: 1,
         unlockedAt: now,
       });
+      await enqueueSyncRecord(db, 'playerInventory', itemId, now);
     }
   }
   return true;
@@ -332,7 +413,10 @@ async function advanceMissions(
   const now = Date.now();
   const completed: string[] = [];
 
-  await db.transaction('rw', db.playerMissions, db.profiles, db.playerInventory, async () => {
+  await db.transaction(
+    'rw',
+    [db.playerMissions, db.profiles, db.playerInventory, db.syncQueue, db.syncMeta],
+    async () => {
     for (const definition of definitions) {
       if (!predicate(definition)) continue;
       const playerMission = await db.playerMissions.get(`${playerId}:${definition.id}`);
@@ -366,7 +450,8 @@ export async function ensurePlayerMissions(
   definitions: MissionDefinition[],
 ): Promise<void> {
   const db = getDb();
-  await db.transaction('rw', db.playerMissions, async () => {
+  const at = Date.now();
+  await db.transaction('rw', [db.playerMissions, db.syncQueue, db.syncMeta], async () => {
     for (const definition of definitions) {
       const id = `${playerId}:${definition.id}`;
       if (!(await db.playerMissions.get(id))) {
@@ -378,6 +463,7 @@ export async function ensurePlayerMissions(
           progress: 0,
           completedAt: null,
         });
+        await enqueueSyncRecord(db, 'playerMissions', id, at);
       }
     }
   });
@@ -421,6 +507,7 @@ export async function getRecentAttempts(
 
 export async function deletePlayerData(playerId: string): Promise<void> {
   const db = getDb();
+  const at = Date.now();
   await db.transaction(
     'rw',
     [
@@ -432,18 +519,44 @@ export async function deletePlayerData(playerId: string): Promise<void> {
       db.stories,
       db.storyMedia,
       db.storyEvents,
+      db.syncQueue,
+      db.syncMeta,
     ],
     async () => {
+      const [skills, attempts, missions, inventory, stories] = await Promise.all([
+        db.skillProgress.where('playerId').equals(playerId).toArray(),
+        db.attempts.where('playerId').equals(playerId).toArray(),
+        db.playerMissions.where('playerId').equals(playerId).toArray(),
+        db.playerInventory.where('playerId').equals(playerId).toArray(),
+        db.stories.where('profileId').equals(playerId).toArray(),
+      ]);
+
       await db.profiles.delete(playerId);
       await db.skillProgress.where('playerId').equals(playerId).delete();
       await db.attempts.where('playerId').equals(playerId).delete();
       await db.playerMissions.where('playerId').equals(playerId).delete();
       await db.playerInventory.where('playerId').equals(playerId).delete();
-      const stories = await db.stories.where('profileId').equals(playerId).toArray();
       await db.stories.where('profileId').equals(playerId).delete();
       await db.storyEvents.where('profileId').equals(playerId).delete();
       for (const story of stories) {
         await db.storyMedia.where('storyId').equals(story.id).delete();
+      }
+
+      await enqueueSyncRecord(db, 'profiles', playerId, at, true);
+      for (const skill of skills) {
+        await enqueueSyncRecord(db, 'skillProgress', skill.id, at, true);
+      }
+      for (const attempt of attempts) {
+        await enqueueSyncRecord(db, 'attempts', String(attempt.id), at, true);
+      }
+      for (const mission of missions) {
+        await enqueueSyncRecord(db, 'playerMissions', mission.id, at, true);
+      }
+      for (const item of inventory) {
+        await enqueueSyncRecord(db, 'playerInventory', item.id, at, true);
+      }
+      for (const story of stories) {
+        await enqueueSyncRecord(db, 'stories', story.id, at, true);
       }
     },
   );
@@ -464,6 +577,9 @@ export async function clearAllData(): Promise<void> {
       db.stories,
       db.storyMedia,
       db.storyEvents,
+      db.syncState,
+      db.syncQueue,
+      db.syncMeta,
     ],
     async () => {
       await db.profiles.clear();
@@ -476,6 +592,9 @@ export async function clearAllData(): Promise<void> {
       await db.stories.clear();
       await db.storyMedia.clear();
       await db.storyEvents.clear();
+      await db.syncState.clear();
+      await db.syncQueue.clear();
+      await db.syncMeta.clear();
     },
   );
   await initStorage();

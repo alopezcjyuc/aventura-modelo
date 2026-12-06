@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   CoverRequestSchema,
   FamilyCodeSchema,
+  FamilyCreateRequestSchema,
+  FamilyLinkRequestSchema,
+  FamilyRotateRequestSchema,
   GenerateStoryRequestSchema,
   StoryRecordSchema,
   SyncPullQuerySchema,
@@ -198,6 +201,22 @@ describe('contratos de familia, audio y sincronización', () => {
         mascotRef: 'corta',
       }).success,
     ).toBe(false);
+  });
+
+  it('valida las peticiones de familia con el hash del código', () => {
+    expect(
+      FamilyCreateRequestSchema.safeParse({ codeHash: 'a'.repeat(64) }).success,
+    ).toBe(true);
+    expect(
+      FamilyLinkRequestSchema.safeParse({
+        codeHash: 'b'.repeat(64),
+        deviceId: 'c'.repeat(20),
+      }).success,
+    ).toBe(true);
+    expect(
+      FamilyCreateRequestSchema.safeParse({ codeHash: 'corta' }).success,
+    ).toBe(false);
+    expect(FamilyRotateRequestSchema.safeParse({ codeHash: 'd'.repeat(64) }).success).toBe(true);
   });
 
   it('valida el push y el pull cifrado', () => {

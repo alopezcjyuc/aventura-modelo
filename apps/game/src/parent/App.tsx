@@ -16,11 +16,12 @@ import type {
   SkillStatus,
 } from '@aventura/shared-types';
 import { AREA_LABELS, DEFAULT_SETTINGS, SKILL_STATUS_LABELS } from '@aventura/shared-types';
-import type { MissionView, SkillProgressView, StoryStats } from '@aventura/data-store';
+import type { MissionView, SkillProgressView, StoryStats, SyncStatus } from '@aventura/data-store';
 import {
   backupToJson,
   changePin,
   clearAllData,
+  createFamily,
   deletePlayerData,
   deleteStory,
   exportBackup,
@@ -31,17 +32,23 @@ import {
   getSettings,
   getSkillProgressViews,
   getStoryStats,
+  getSyncStatus,
   hasPin,
   importBackup,
   initStorage,
   isValidPin,
+  linkFamily,
   listAllStories,
   listProfiles,
+  rotateFamily,
   setPin as storePin,
+  syncNow,
+  unlinkDevice,
   updateProfile,
   updateSettings,
   verifyPin,
 } from '@aventura/data-store';
+import QRCode from 'qrcode';
 import type { StoryRecord } from '@aventura/story-contracts';
 import {
   STORY_THEME_LABELS,
@@ -61,7 +68,7 @@ import {
 import { iconUrl } from '../icons';
 
 type AuthState = 'loading' | 'setup' | 'locked' | 'unlocked';
-type Tab = 'players' | 'progress' | 'activity' | 'stories' | 'settings';
+type Tab = 'players' | 'progress' | 'activity' | 'stories' | 'sync' | 'settings';
 type NoticeKind = 'success' | 'error' | 'info';
 
 interface Notice {
@@ -96,7 +103,8 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'progress', label: 'Progreso' },
   { id: 'activity', label: 'Actividad' },
   { id: 'stories', label: 'Cuentos' },
-  { id: 'settings', label: 'Ajustes y datos' },
+  { id: 'sync', label: 'Familia' },
+  { id: 'settings', label: 'Ajustes' },
 ];
 
 const STATUS_CLASS: Record<SkillStatus, string> = {
@@ -131,6 +139,10 @@ function formatPlaytime(totalSeconds: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+function familyLink(code: string): string {
+  return `${window.location.origin}${window.location.pathname}?familia=${encodeURIComponent(code)}`;
 }
 
 function errorMessage(error: unknown): string {
@@ -339,6 +351,14 @@ export function App() {
   const [storyReadIds, setStoryReadIds] = useState<string[]>([]);
   const [storyStats, setStoryStats] = useState<StoryStats | null>(null);
   const [storyPreview, setStoryPreview] = useState<StoryRecord | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncInfo, setSyncInfo] = useState<string | null>(null);
+  const [linkCode, setLinkCode] = useState(
+    () => new URLSearchParams(window.location.search).get('familia') ?? '',
+  );
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
   const settingsTimer = useRef<number | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
@@ -371,6 +391,8 @@ export function App() {
     setStoryStats(null);
     setStoryReadIds([]);
     setStoryPreview(null);
+    setSyncInfo(null);
+    setSyncError(null);
   }, []);
 
   useEffect(() => {
@@ -391,6 +413,43 @@ export function App() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (auth !== 'unlocked') return;
+    let active = true;
+    getSyncStatus()
+      .then((status) => {
+        if (active) setSyncStatus(status);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [auth, refreshKey]);
+
+  useEffect(() => {
+    const code = syncStatus?.code;
+    if (!code) {
+      setQrDataUrl(null);
+      return;
+    }
+    let active = true;
+    QRCode.toDataURL(familyLink(code), {
+      width: 480,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#14324e', light: '#fffdf8' },
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [syncStatus?.code]);
 
   useEffect(() => {
     if (!notice) return;
@@ -619,6 +678,110 @@ export function App() {
     } catch (error) {
       setNotice({ kind: 'error', text: errorMessage(error) });
     }
+  };
+
+  const refreshAfterSync = async () => {
+    await loadPlayers();
+    await loadSettings();
+    setRefreshKey((value) => value + 1);
+    setSyncStatus(await getSyncStatus());
+  };
+
+  const handleCreateFamily = async () => {
+    setSyncBusy(true);
+    setSyncError(null);
+    setSyncInfo(null);
+    try {
+      await createFamily();
+      await refreshAfterSync();
+      setSyncInfo(
+        'Familia creada. Comparte el código o el QR con los otros dispositivos de la casa.',
+      );
+    } catch (error) {
+      setSyncError(errorMessage(error));
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleLinkFamily = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSyncBusy(true);
+    setSyncError(null);
+    setSyncInfo(null);
+    try {
+      await linkFamily(linkCode);
+      await refreshAfterSync();
+      setLinkCode('');
+      setSyncInfo('Este dispositivo quedó enlazado y sus datos ya viajan cifrados.');
+    } catch (error) {
+      setSyncError(errorMessage(error));
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleSyncNow = async () => {
+    setSyncBusy(true);
+    setSyncError(null);
+    setSyncInfo(null);
+    try {
+      const result = await syncNow();
+      await refreshAfterSync();
+      setSyncInfo(
+        result.pushed === 0 && result.pulled === 0
+          ? 'Todo estaba al día.'
+          : `Sincronizado: ${result.pushed} datos enviados y ${result.pulled} recibidos.`,
+      );
+    } catch (error) {
+      setSyncError(errorMessage(error));
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const copyFamilyCode = async () => {
+    const code = syncStatus?.code;
+    if (!code) return;
+    setSyncError(null);
+    try {
+      await navigator.clipboard.writeText(code);
+      setSyncInfo('Código copiado al portapapeles.');
+    } catch {
+      setSyncError('No se pudo copiar. Mantén pulsado el código para copiarlo a mano.');
+    }
+  };
+
+  const requestRotateCode = () => {
+    setConfirm({
+      title: '¿Cambiar el código familiar?',
+      message:
+        'Se generará un código nuevo y los otros dispositivos deberán enlazarse otra vez. Los datos locales y de la nube no se borran.',
+      confirmLabel: 'Cambiar código',
+      action: async () => {
+        setSyncError(null);
+        setSyncInfo(null);
+        await rotateFamily();
+        await refreshAfterSync();
+        setSyncInfo('Código actualizado. Vuelve a enlazar los demás dispositivos con el nuevo.');
+      },
+    });
+  };
+
+  const requestUnlinkDevice = () => {
+    setConfirm({
+      title: '¿Desvincular este dispositivo?',
+      message:
+        'Este dispositivo dejará de enviar y recibir datos de la familia. El progreso guardado aquí se queda como está.',
+      confirmLabel: 'Desvincular',
+      action: async () => {
+        setSyncError(null);
+        setSyncInfo(null);
+        await unlinkDevice();
+        await refreshAfterSync();
+        setNotice({ kind: 'success', text: 'Este dispositivo ya no está enlazado a la familia.' });
+      },
+    });
   };
 
   const requestClearAll = () => {
@@ -1350,6 +1513,193 @@ export function App() {
     );
   };
 
+  const renderSyncTab = () => {
+    if (!syncStatus) {
+      return (
+        <section className="tab-panel">
+          <LoadingCard label="Cargando el estado de sincronización…" />
+        </section>
+      );
+    }
+
+    const linked = syncStatus.linked;
+
+    return (
+      <section className="tab-panel">
+        <div className="section-heading">
+          <div>
+            <h2>Sincronización familiar</h2>
+            <p>
+              Une varios dispositivos de la casa con un código familiar. El progreso viaja cifrado
+              desde este navegador; el servidor solo guarda datos cifrados.
+            </p>
+          </div>
+        </div>
+
+        {syncError && (
+          <p className="form-note error" role="alert">
+            {syncError}
+          </p>
+        )}
+        {syncInfo && (
+          <p className="form-note success" role="status">
+            {syncInfo}
+          </p>
+        )}
+
+        {!linked ? (
+          <div className="sync-grid">
+            <section className="card">
+              <h3>Crear una familia</h3>
+              <p className="muted">
+                Genera un código de seis palabras y cuatro dígitos para esta casa. Después podrás
+                enlazar el celular de cada adulto.
+              </p>
+              <div className="button-row">
+                <button
+                  className="button primary"
+                  type="button"
+                  onClick={() => void handleCreateFamily()}
+                  disabled={syncBusy}
+                >
+                  {syncBusy ? 'Creando…' : 'Crear familia'}
+                </button>
+              </div>
+              <p className="fineprint">
+                Solo se necesita internet para crear la familia y enviar el primer cambio.
+              </p>
+            </section>
+
+            <section className="card">
+              <h3>Enlazar este dispositivo</h3>
+              <p className="muted">
+                Si la familia ya existe en otro dispositivo, escribe aquí su código familiar.
+              </p>
+              <form className="sync-form" onSubmit={(event) => void handleLinkFamily(event)}>
+                <label>
+                  <span>Código familiar</span>
+                  <input
+                    value={linkCode}
+                    onChange={(event) => setLinkCode(event.target.value)}
+                    placeholder="foca-luna-verde-sol-nube-paz-4821"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                  />
+                </label>
+                <button
+                  className="button secondary"
+                  type="submit"
+                  disabled={syncBusy || linkCode.trim().length === 0}
+                >
+                  {syncBusy ? 'Enlazando…' : 'Enlazar'}
+                </button>
+              </form>
+              <p className="fineprint">
+                El código nunca se envía al servidor: solo una huella para reconocer a la familia.
+              </p>
+            </section>
+          </div>
+        ) : (
+          <div className="sync-grid">
+            <section className="card">
+              <h3>Tu código familiar</h3>
+              <p className="muted">
+                Quien tenga este código y acceso al panel puede ver el progreso de la familia.
+                Compártelo solo con adultos de confianza.
+              </p>
+              <p className="sync-code">{syncStatus.code}</p>
+              <div className="button-row">
+                <button
+                  className="button secondary"
+                  type="button"
+                  onClick={() => void copyFamilyCode()}
+                >
+                  Copiar código
+                </button>
+                {qrDataUrl && (
+                  <a
+                    className="button secondary"
+                    href={qrDataUrl}
+                    download="familia-aventura.png"
+                  >
+                    Descargar QR
+                  </a>
+                )}
+              </div>
+              {qrDataUrl ? (
+                <img
+                  className="sync-qr"
+                  src={qrDataUrl}
+                  alt="Código QR con el enlace para enlazar otro dispositivo"
+                />
+              ) : (
+                <p className="fineprint">Generando el QR…</p>
+              )}
+              <p className="fineprint">
+                Escanea el QR desde el otro dispositivo para abrir el panel con el código listo.
+              </p>
+            </section>
+
+            <section className="card">
+              <h3>Estado</h3>
+              <ul className="sync-status-list">
+                <li>
+                  <span>Cambios por enviar</span>
+                  <strong>{syncStatus.pending}</strong>
+                </li>
+                <li>
+                  <span>Última sincronización</span>
+                  <strong>
+                    {syncStatus.lastPushedAt ? formatDateTime(syncStatus.lastPushedAt) : 'Nunca'}
+                  </strong>
+                </li>
+                <li>
+                  <span>Última recepción</span>
+                  <strong>
+                    {syncStatus.lastPullCheckAt
+                      ? formatDateTime(syncStatus.lastPullCheckAt)
+                      : 'Nunca'}
+                  </strong>
+                </li>
+              </ul>
+              <div className="button-row">
+                <button
+                  className="button primary"
+                  type="button"
+                  onClick={() => void handleSyncNow()}
+                  disabled={syncBusy}
+                >
+                  {syncBusy ? 'Sincronizando…' : 'Sincronizar ahora'}
+                </button>
+                <button
+                  className="button secondary"
+                  type="button"
+                  onClick={requestRotateCode}
+                  disabled={syncBusy}
+                >
+                  Cambiar código
+                </button>
+                <button
+                  className="button danger-ghost"
+                  type="button"
+                  onClick={requestUnlinkDevice}
+                  disabled={syncBusy}
+                >
+                  Desvincular
+                </button>
+              </div>
+              <p className="fineprint">
+                Sin conexión, los cambios quedan en una cola local y se envían solos al volver la
+                red o al abrir el juego en otro dispositivo.
+              </p>
+            </section>
+          </div>
+        )}
+      </section>
+    );
+  };
+
   const renderSettingsTab = () => (
     <section className="tab-panel">
       <div className="section-heading">
@@ -1596,6 +1946,7 @@ export function App() {
       {tab === 'progress' && renderProgressTab()}
       {tab === 'activity' && renderActivityTab()}
       {tab === 'stories' && renderStoriesTab()}
+      {tab === 'sync' && renderSyncTab()}
       {tab === 'settings' && renderSettingsTab()}
     </>
   );

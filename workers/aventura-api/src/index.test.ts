@@ -49,7 +49,7 @@ describe('aventura-api', () => {
       };
     };
     expect(body.ok).toBe(true);
-    expect(body.phase).toBe(0);
+    expect(body.phase).toBe(3);
     expect(body.story.limits).toMatchObject({ perDay: 1, perWeek: 5 });
     expect(body.story.textProviders.map((provider) => provider.model)).toEqual([
       'gemini-4-hydrogen',
@@ -89,7 +89,7 @@ describe('aventura-api', () => {
     );
     expect(response.status).toBe(501);
     const body = (await response.json()) as { error: { details: { phase: number } } };
-    expect(body.error.details.phase).toBe(0);
+    expect(body.error.details.phase).toBe(3);
   });
 
   it('aplica la cuota diaria antes de generar', async () => {
@@ -165,11 +165,18 @@ describe('aventura-api', () => {
     expect(tts.status).toBe(503);
 
     const family = await worker.fetch(
-      post('/v1/family/create', {}),
+      post('/v1/family/create', { codeHash: 'a'.repeat(64) }),
       env(),
       {} as ExecutionContext,
     );
     expect(family.status).toBe(503);
+
+    const invalidFamily = await worker.fetch(
+      post('/v1/family/create', {}),
+      env(),
+      {} as ExecutionContext,
+    );
+    expect(invalidFamily.status).toBe(400);
 
     const sync = await worker.fetch(
       post('/v1/sync/push', {

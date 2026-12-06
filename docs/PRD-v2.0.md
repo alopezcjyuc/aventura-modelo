@@ -647,12 +647,26 @@ Narración:
 
 Criterio de salida cumplido: un niño puede crear, leer y releer un cuento sin internet (plantillas, escenas y textos viven en el paquete local).
 
-### Fase 3 — Sincronización familiar (2 semanas)
+### Fase 3 — Sincronización familiar (2 semanas) — Completada el 2026-12-06
 
-- Worker de familia y sync, cifrado en cliente.
-- Código familiar, QR, enlace de dispositivos y rotación.
-- Cola offline, conflictos y panel parental.
-- Criterio de salida: dos dispositivos comparten perfiles, progreso y cuentos; el servidor solo ve ciphertext.
+Completado:
+
+- Worker `aventura-api` desplegado en `https://aventura-api.lopezapp.workers.dev` con CORS restringido a `https://aventura-modelo.pages.dev` y los orígenes locales de desarrollo.
+- Base D1 `aventura` (`770547f2-10b1-470b-af05-4ad57d02f726`, binding `DB`) con las migraciones `0001_init.sql` y `0002_sync_sequence.sql` aplicadas en remoto: tablas `families`, `family_devices`, `story_events`, `story_media` y `sync_records`, más `families.sync_seq`.
+- Rutas `/v1/family/create`, `/link`, `/rotate` y `/leave`, y `/v1/sync/push` y `/pull`. La autenticación usa un token de dispositivo de 32 bytes; el servidor solo guarda su SHA-256.
+- Cifrado en cliente en `packages/data-store/src/sync.ts`: código de 6 palabras en español + 4 dígitos (~61 bits), PBKDF2-SHA256 120k iteraciones con sal `aventura-family-v1` hacia AES-GCM-256; cada registro se guarda como base64(iv12 ‖ ciphertext). El servidor recibe únicamente el SHA-256 del código y el ciphertext.
+- Cola offline en Dexie v3 (`syncQueue`, `syncState`, `syncMeta`): cada escritura local encola el registro con su marca de tiempo intrínseca; la sincronización automática corre al volver a la app, al recuperar conexión y al terminar un cuento, con throttle de 15 s y sin bloquear el juego.
+- Push por lotes de hasta 200 registros con upsert LWW (`excluded.updated_at >= sync_records.updated_at`). El Worker reserva `server_at` de forma atómica por familia con `families.sync_seq`, así el cursor de pull es contiguo y no se pierden registros concurrentes.
+- Pull paginado de 500 en 500 por cursor `since` con `hasMore`; los borrados viajan como tombstones y los intentos son append-only deduplicados por ID.
+- Panel parental «Familia»: crear familia, mostrar y copiar el código, QR generado localmente (sin servicios externos) y descargable, enlace por código o enlace profundo `?familia=`, estado de cambios pendientes, última sincronización y última recepción, «Sincronizar ahora», rotación de código y desvinculación del dispositivo.
+- Pruebas: ida y vuelta de cifrado (contenido oculto, IV único, clave incorrecta rechazada), contratos de código familiar y Worker (16 comprobaciones de integración contra D1: crear, enlazar, push/pull, LWW, desajuste de dispositivo, rotación, salida y CORS). Typecheck, 129 pruebas, build, e2e, layout, contraste, movimiento y offline en verde.
+
+Notas:
+
+- Al rotar el código se vuelve a cifrar todo y se revoca el anterior; los demás dispositivos deben volver a enlazarse con el código nuevo.
+- Los datos de prueba creados durante la validación se borraron de D1.
+
+Criterio de salida cumplido: dos dispositivos comparten perfiles, progreso y cuentos; el servidor solo ve ciphertext.
 
 ### Fase 4 — Cuentos con IA (3 semanas)
 

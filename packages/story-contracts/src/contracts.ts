@@ -165,21 +165,24 @@ export const FAMILY_CODE_WORDS = 6;
 export const FAMILY_CODE_DIGITS = 4;
 export const FamilyCodeSchema = z.string().regex(/^[a-z]{3,10}(-[a-z]{3,10}){5}-\d{4}$/);
 
+// El código nunca sale del dispositivo: al Worker solo viaja su hash SHA-256.
+export const FamilyCodeHashSchema = z.string().regex(/^[a-f0-9]{64}$/);
+
 export const FamilyCreateRequestSchema = z.object({
+  codeHash: FamilyCodeHashSchema,
   deviceId: z.string().min(16).max(64).optional(),
 });
 export type FamilyCreateRequest = z.infer<typeof FamilyCreateRequestSchema>;
 
 export const FamilyCreateResponseSchema = z.object({
   familyId: z.string().min(1).max(64),
-  code: FamilyCodeSchema,
   deviceId: z.string().min(16).max(64),
   deviceToken: z.string().min(32).max(256),
 });
 export type FamilyCreateResponse = z.infer<typeof FamilyCreateResponseSchema>;
 
 export const FamilyLinkRequestSchema = z.object({
-  code: FamilyCodeSchema,
+  codeHash: FamilyCodeHashSchema,
   deviceId: z.string().min(16).max(64),
 });
 export type FamilyLinkRequest = z.infer<typeof FamilyLinkRequestSchema>;
@@ -190,6 +193,21 @@ export const FamilyLinkResponseSchema = z.object({
   deviceToken: z.string().min(32).max(256),
 });
 export type FamilyLinkResponse = z.infer<typeof FamilyLinkResponseSchema>;
+
+export const FamilyRotateRequestSchema = z.object({
+  codeHash: FamilyCodeHashSchema,
+});
+export type FamilyRotateRequest = z.infer<typeof FamilyRotateRequestSchema>;
+
+export const FamilyRotateResponseSchema = z.object({
+  rotatedAt: z.number().int(),
+});
+export type FamilyRotateResponse = z.infer<typeof FamilyRotateResponseSchema>;
+
+export const FamilyLeaveResponseSchema = z.object({
+  releasedAt: z.number().int(),
+});
+export type FamilyLeaveResponse = z.infer<typeof FamilyLeaveResponseSchema>;
 
 export const SYNC_ENTITIES = [
   'profiles',

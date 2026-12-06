@@ -1,14 +1,17 @@
 import {
   COVER_MAX_BASE64,
   CoverRequestSchema,
-  FamilyCreateRequestSchema,
-  FamilyLinkRequestSchema,
   GenerateStoryRequestSchema,
   STORY_QUOTA,
-  SyncPullQuerySchema,
-  SyncPushRequestSchema,
   TtsRequestSchema,
 } from '@aventura/story-contracts';
+import {
+  handleFamilyCreate,
+  handleFamilyLeave,
+  handleFamilyLink,
+  handleFamilyRotate,
+} from './family';
+import { handleSyncPull, handleSyncPush } from './sync';
 import {
   coverProviderChain,
   hasCoverProvider,
@@ -18,7 +21,7 @@ import {
   ttsConfig,
 } from './config';
 import { preflight, resolveRequestOrigin } from './cors';
-import { json, problem, queryIssues, readJson } from './http';
+import { json, problem, readJson } from './http';
 import { checkStoryQuota } from './quota-store';
 import type { Env } from './types';
 
@@ -26,11 +29,10 @@ export type { Env } from './types';
 
 const SERVICE = 'aventura-api';
 const VERSION = '0.1.0';
-const PHASE = 0;
+const PHASE = 3;
 
 const JSON_LIMIT = 1_000_000;
 const COVER_LIMIT = COVER_MAX_BASE64 + 100_000;
-const SYNC_LIMIT = 8_000_000;
 
 function health(env: Env, origin: string | null): Response {
   return json(
@@ -148,120 +150,6 @@ async function handleTts(request: Request, env: Env, origin: string | null): Pro
   );
 }
 
-async function handleFamilyCreate(
-  request: Request,
-  env: Env,
-  origin: string | null,
-): Promise<Response> {
-  const parsed = await readJson(request, FamilyCreateRequestSchema, {
-    maxBytes: 10_000,
-    origin,
-  });
-  if (!parsed.ok) return parsed.response;
-  if (!env.DB) {
-    return problem(
-      'storage_not_configured',
-      'La sincronización familiar todavía no está configurada.',
-      503,
-      undefined,
-      origin,
-    );
-  }
-  return problem(
-    'not_implemented',
-    'La sincronización familiar estará disponible en la Fase 3.',
-    501,
-    { phase: PHASE },
-    origin,
-  );
-}
-
-async function handleFamilyLink(
-  request: Request,
-  env: Env,
-  origin: string | null,
-): Promise<Response> {
-  const parsed = await readJson(request, FamilyLinkRequestSchema, {
-    maxBytes: 10_000,
-    origin,
-  });
-  if (!parsed.ok) return parsed.response;
-  if (!env.DB) {
-    return problem(
-      'storage_not_configured',
-      'La sincronización familiar todavía no está configurada.',
-      503,
-      undefined,
-      origin,
-    );
-  }
-  return problem(
-    'not_implemented',
-    'La sincronización familiar estará disponible en la Fase 3.',
-    501,
-    { phase: PHASE },
-    origin,
-  );
-}
-
-async function handleSyncPush(
-  request: Request,
-  env: Env,
-  origin: string | null,
-): Promise<Response> {
-  const parsed = await readJson(request, SyncPushRequestSchema, {
-    maxBytes: SYNC_LIMIT,
-    origin,
-  });
-  if (!parsed.ok) return parsed.response;
-  if (!env.DB) {
-    return problem(
-      'storage_not_configured',
-      'La sincronización todavía no está configurada.',
-      503,
-      undefined,
-      origin,
-    );
-  }
-  return problem(
-    'not_implemented',
-    'La sincronización estará disponible en la Fase 3.',
-    501,
-    { phase: PHASE },
-    origin,
-  );
-}
-
-function handleSyncPull(request: Request, env: Env, origin: string | null): Response {
-  const url = new URL(request.url);
-  const parsed = SyncPullQuerySchema.safeParse(Object.fromEntries(url.searchParams));
-  if (!parsed.success) {
-    return problem(
-      'invalid_request',
-      'Los parámetros de sincronización no son válidos.',
-      400,
-      { issues: queryIssues(parsed.error) },
-      origin,
-    );
-  }
-  if (!env.DB) {
-    return problem(
-      'storage_not_configured',
-      'La sincronización todavía no está configurada.',
-      503,
-      undefined,
-      origin,
-    );
-  }
-  return problem(
-    'not_implemented',
-    'La sincronización estará disponible en la Fase 3.',
-    501,
-    { phase: PHASE },
-    origin,
-  );
-}
-
 const worker = {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const originDecision = resolveRequestOrigin(request, env);
@@ -291,6 +179,12 @@ const worker = {
     }
     if (request.method === 'POST' && url.pathname === '/v1/family/link') {
       return handleFamilyLink(request, env, origin);
+    }
+    if (request.method === 'POST' && url.pathname === '/v1/family/rotate') {
+      return handleFamilyRotate(request, env, origin);
+    }
+    if (request.method === 'POST' && url.pathname === '/v1/family/leave') {
+      return handleFamilyLeave(request, env, origin);
     }
     if (request.method === 'POST' && url.pathname === '/v1/sync/push') {
       return handleSyncPush(request, env, origin);

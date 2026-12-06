@@ -135,9 +135,54 @@ await clickScene(480, 505, 2400);
 await gameShot('04-evaluation');
 console.log('after confirm:', await activeScenes());
 
-for (let index = 0; index < 8; index += 1) {
-  await clickScene(320, 372, 500);
-  await clickScene(480, 484, 2400);
+// La evaluación mezcla preguntas con confirmación y de un solo toque. Se avanza
+// según el estado real de la escena en lugar de suponer un ritmo fijo.
+async function activityState() {
+  const { result } = await gameCdp.send('Runtime.evaluate', {
+    expression: `(() => {
+      const s = window.__aventuraGame && window.__aventuraGame.scene.getScene('Activity');
+      if (!s || !s.scene.isActive()) return null;
+      return {
+        index: s.index,
+        total: s.questions ? s.questions.length : 0,
+        answered: !!s.answered,
+        selected: s.selectedOptionId ?? null,
+        finished: !!s.sessionFinished,
+      };
+    })()`,
+    returnByValue: true,
+  });
+  return result.value;
+}
+
+async function waitForActivity(predicate, timeout = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    const current = await activityState();
+    if (!current) return null;
+    if (predicate(current)) return current;
+    await game.waitForTimeout(200);
+  }
+  return activityState();
+}
+
+for (let step = 0; step < 40; step += 1) {
+  const before = await activityState();
+  if (!before || before.finished) break;
+  if (!before.answered && !before.selected) {
+    await clickScene(320, 372, 300);
+    const picked = await activityState();
+    if (picked && !picked.answered && !picked.selected) {
+      await game.waitForTimeout(400);
+      continue;
+    }
+  }
+  const current = await activityState();
+  if (!current || current.finished) break;
+  if (current.selected) {
+    await clickScene(480, 484, 300);
+  }
+  await waitForActivity((state) => state.finished || state.index > current.index, 9000);
 }
 await waitForSceneText('¡Ya te conozco un poco mejor!');
 await gameShot('05-evaluation-results');
@@ -219,7 +264,7 @@ await parent.getByRole('button', { name: 'Actividad', exact: true }).click();
 await parent.waitForTimeout(700);
 await parent.screenshot({ path: `${ARTIFACTS}/11-parent-activity.png` });
 
-await parent.getByRole('button', { name: 'Ajustes y datos', exact: true }).click();
+await parent.getByRole('button', { name: 'Ajustes', exact: true }).click();
 await parent.waitForTimeout(500);
 await parent.screenshot({ path: `${ARTIFACTS}/12-parent-settings.png` });
 

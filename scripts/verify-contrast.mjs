@@ -182,7 +182,7 @@ await page.locator('.pin-form input').nth(1).fill('1234');
 await page.getByRole('button', { name: 'Crear PIN y entrar' }).click();
 await page.waitForTimeout(600);
 
-for (const tab of ['Jugadores', 'Progreso', 'Actividad', 'Ajustes y datos']) {
+for (const tab of ['Jugadores', 'Progreso', 'Actividad', 'Familia', 'Ajustes']) {
   await page.getByRole('button', { name: tab, exact: true }).first().click().catch(() => {});
   await page.waitForTimeout(300);
   domReports.push({ label: tab, ...(await auditDom()) });

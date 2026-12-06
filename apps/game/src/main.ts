@@ -11,6 +11,7 @@ import { CustomizeScene } from './game/scenes/CustomizeScene';
 import { WorldScene } from './game/scenes/WorldScene';
 import { ActivityScene } from './game/scenes/ActivityScene';
 import { registerServiceWorker } from './pwa';
+import { autoSync } from '@aventura/data-store';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -71,3 +72,11 @@ if (document.fonts?.load) {
 }
 
 registerServiceWorker();
+
+// La cola de sincronización se vacía sola al arrancar, al volver la red y al
+// regresar a la app; nunca bloquea el juego si no hay conexión.
+window.addEventListener('online', () => void autoSync());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void autoSync();
+});
+window.setTimeout(() => void autoSync(), 4000);

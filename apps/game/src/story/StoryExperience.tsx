@@ -20,6 +20,7 @@ import {
 } from '@aventura/story-contracts';
 import type { StoryReadResult } from '@aventura/data-store';
 import {
+  autoSync,
   createStory,
   deleteStory,
   getReadStoryIds,
@@ -155,6 +156,7 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
         await wait(850);
         const story = buildTemplateStory(profile, choice);
         await createStory(story);
+        void autoSync();
         await refresh();
         if (!mounted.current) return;
         setActiveStory(story);
@@ -177,7 +179,11 @@ export function StoryExperience({ profile, avatarFor, onClose }: StoryExperience
   }, []);
 
   const handleRead = useCallback(
-    async (storyId: string): Promise<StoryReadResult> => markStoryRead(storyId),
+    async (storyId: string): Promise<StoryReadResult> => {
+      const result = await markStoryRead(storyId);
+      void autoSync();
+      return result;
+    },
     [],
   );
 
