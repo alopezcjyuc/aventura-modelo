@@ -335,11 +335,20 @@ export const ACTIVITY_KINDS = [
   'count-objects',
   'number-quantity',
   'compare-groups',
+  'finish-pattern',
+  'find-shape',
+  'sum-objects',
+  'sub-objects',
+  'classify-odd',
+  'compare-height',
   'find-color',
   'count-animals',
   'match-word',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
+
+export const SHAPE_IDS = ['circle', 'square', 'triangle', 'rectangle', 'star'] as const;
+export type ShapeId = (typeof SHAPE_IDS)[number];
 
 export interface ActivityDefinition {
   id: string;
@@ -358,6 +367,8 @@ export interface QuestionOption {
   emoji?: string;
   color?: string;
   count?: number;
+  shape?: ShapeId;
+  bars?: number;
 }
 
 export type QuestionDisplay =
@@ -365,6 +376,9 @@ export type QuestionDisplay =
   | { type: 'emoji'; emoji: string; caption?: string }
   | { type: 'group'; emoji: string; count: number; caption?: string }
   | { type: 'color'; color: string; caption?: string }
+  | { type: 'sequence'; items: (ShapeId | null)[]; caption?: string }
+  | { type: 'math'; emoji: string; left: number; op: '+' | '−'; right: number; caption?: string }
+  | { type: 'height'; caption?: string }
   | {
       type: 'compare';
       left: { emoji: string; count: number };

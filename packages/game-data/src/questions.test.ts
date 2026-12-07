@@ -43,7 +43,7 @@ describe('generador de preguntas', () => {
 
   it('expone todas las frases habladas con ids únicos y seguros', () => {
     const lines = questionSpeechLines();
-    expect(lines).toHaveLength(89);
+    expect(lines).toHaveLength(100);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -88,6 +88,59 @@ describe('generador de preguntas', () => {
     for (const question of questions) {
       for (const option of question.options) {
         expect(option.sublabel).toBe(option.id.replace('n-', ''));
+      }
+    }
+  });
+
+  it('los patrones dejan un hueco y ofrecen formas como opciones', () => {
+    const activity = ACTIVITY_BY_ID['mate-patrones'];
+    const questions = generateQuestions(activity, 3, 6, mulberry32(21));
+    for (const question of questions) {
+      expect(question.display.type).toBe('sequence');
+      if (question.display.type !== 'sequence') continue;
+      expect(question.display.items).toContain(null);
+      for (const option of question.options) expect(option.shape).toBeDefined();
+      expect(question.options.map((option) => option.id)).toContain(question.correctOptionId);
+    }
+  });
+
+  it('las sumas y restas muestran objetos concretos y respuesta numérica', () => {
+    for (const id of ['mate-sumas', 'mate-restas']) {
+      const activity = ACTIVITY_BY_ID[id];
+      const questions = generateQuestions(activity, 2, 6, mulberry32(23));
+      for (const question of questions) {
+        expect(question.display.type).toBe('math');
+        if (question.display.type !== 'math') continue;
+        expect(question.display.left).toBeGreaterThan(0);
+        expect(question.display.right).toBeGreaterThan(0);
+        expect(question.correctOptionId).toMatch(/^n-\d+$/);
+      }
+    }
+  });
+
+  it('la clasificación muestra tres objetos de una categoría y uno distinto', () => {
+    const activity = ACTIVITY_BY_ID['mate-clasificar'];
+    const questions = generateQuestions(activity, 2, 6, mulberry32(29));
+    for (const question of questions) {
+      expect(question.display.type).toBe('emoji');
+      expect(question.options).toHaveLength(4);
+      const correct = question.options.find((option) => option.id === question.correctOptionId);
+      expect(correct?.emoji).toBeDefined();
+    }
+  });
+
+  it('la medición elige la torre más alta o más baja según la instrucción', () => {
+    const activity = ACTIVITY_BY_ID['mate-medir'];
+    const questions = generateQuestions(activity, 3, 8, mulberry32(31));
+    for (const question of questions) {
+      const bars = question.options.map((option) => option.bars ?? 0);
+      const correct = question.options.find((option) => option.id === question.correctOptionId);
+      expect(correct?.bars).toBeDefined();
+      expect(question.instruction).toContain('torre');
+      if (question.instruction.includes('alta')) {
+        expect(correct?.bars).toBe(Math.max(...bars));
+      } else {
+        expect(correct?.bars).toBe(Math.min(...bars));
       }
     }
   });

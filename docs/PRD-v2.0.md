@@ -697,7 +697,7 @@ Criterio de salida: 50 cuentos generados y revisados; 0 salidas inseguras; p95 d
 Completado:
 
 - Suite automática en verde: 140 pruebas unitarias, typecheck completo, build, `verify:e2e`, `verify:offline` (55 escenas de cuento sin red), `verify:layout` (todas las pantallas, 0 problemas), `verify:contrast` (51 comprobaciones, 0 incidencias), `verify:audio`, `verify:motion` y `verify:icons`; sin errores de consola en el recorrido completo.
-- Peso bajo presupuesto: audio 13 MB, fondos 3 MB y 55 escenas de cuento re-codificadas a 960 px con calidad 0.74 (5.4 MB); paquete total ~21.4 MB frente al límite de 22 MB. Primera carga del juego: ~661 KB transferidos.
+- Peso bajo presupuesto: audio 11.98 MB, fondos 1.85 MB (re-codificados a calidad 0.82) y 55 escenas de cuento a 960 px con calidad 0.74 (5.17 MB); paquete total 21.39 MB frente al límite de 22 MB. Primera carga del juego: ~661 KB transferidos.
 - Seguridad: sin claves en el bundle ni en el almacenamiento; los secretos viven solo en el Worker. Cuotas 1/día y 5/semana y sincronización cifrada ya cubiertas por pruebas.
 - Personajes: se evaluó PixelLab (4 direcciones consistentes y caminata de 6 cuadros) mediante una ruta temporal del Worker. No se adopta: la generación por perfil con 1 trabajo concurrente tarda minutos, choca con el arranque offline y exigiría pre-generar variantes por peinado/accesorio. Se conserva el arte procedural actual.
 - Salidas de los salones dibujadas y verificadas en el juego real; FLUX.2 dev queda como proveedor primario de portadas.
@@ -709,6 +709,25 @@ Pendiente (requiere personas, no código):
 - Validación de campo de 50 cuentos con presupuesto aprobado.
 
 Criterio de salida: métricas mínimas y lista de verificación completa.
+
+### Fase 6 — Minijuegos de matemáticas visuales — completado el 2026-12-07
+
+Decisiones:
+
+- De los 63 minijuegos del PRD 2.0 se prioriza el paquete de matemáticas visuales, porque reutiliza el motor de actividades y el arte existentes. El resto queda como packs futuros (patio de juegos, lenguaje y ciencia/socioemocional) sobre el mismo marco.
+- PixelLab se adopta de forma híbrida, no por perfil en tiempo de ejecución: reparto fijo pre-generado (docentes y NPC clave), galería de 8 avatares predefinidos y personalización opcional con advertencia de espera y límite de 1 generación por familia. La generación personalizada vivirá en el Worker con cola y caché.
+
+Completado:
+
+- Seis actividades nuevas de matemáticas visuales, además de las tres existentes: `mate-patrones` (secuencia de figuras), `mate-figuras` (reconocer círculo, cuadrado, triángulo, rectángulo y estrella), `mate-sumas` (grupos de objetos con suma), `mate-restas` (quitar objetos, con el grupo retirado atenuado), `mate-clasificar` (el que no pertenece) y `mate-medir` (torres de bloques, más alta/más baja).
+- Nuevas habilidades `mat-patrones`, `mat-figuras`, `mat-suma`, `mat-resta`, `mat-clasificar` y `mat-medir`; las dos estaciones de matemáticas del mapa sirven las nueve actividades.
+- Generadores por nivel 1–4 con opciones numéricas o de figura, voz de respaldo para las 11 instrucciones nuevas y render propio de secuencias, ecuaciones y torres. El selector de actividades pagina de 3 en 3 cuando hay más de seis tarjetas.
+- Verificación: 144 pruebas unitarias, typecheck, build, e2e, offline (55 escenas), layout, contraste, movimiento, audio e iconos en verde; sin errores de consola y paquete en 21.39 MB.
+
+Pendiente:
+
+- Pre-generar el reparto fijo y los 8 avatares de PixelLab (requiere confirmación por consumo de generaciones), normalizarlos a 128×176 y conectarlos a la galería de edición.
+- Cola de generación personalizada en el Worker con rate limit 1 por familia, caché por hash de personalización y aviso de espera de 5–10 minutos.
 
 **Duración estimada:** 12 a 14 semanas con un desarrollador apoyado por IA, sujeta a la disponibilidad de claves y cuentas de proveedores.
 

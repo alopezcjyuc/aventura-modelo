@@ -3,6 +3,7 @@ import type {
   ActivityKind,
   Question,
   QuestionOption,
+  ShapeId,
 } from '@aventura/shared-types';
 import { ACTIVITY_BY_ID } from './activities';
 
@@ -119,6 +120,53 @@ const TOYS: Toy[] = [
   { name: 'flores', emoji: '🌸' },
 ];
 
+interface ShapeWord {
+  id: ShapeId;
+  name: string;
+  article: 'el' | 'la';
+}
+
+const SHAPES: ShapeWord[] = [
+  { id: 'circle', name: 'círculo', article: 'el' },
+  { id: 'square', name: 'cuadrado', article: 'el' },
+  { id: 'triangle', name: 'triángulo', article: 'el' },
+  { id: 'rectangle', name: 'rectángulo', article: 'el' },
+  { id: 'star', name: 'estrella', article: 'la' },
+];
+
+const SHAPE_BY_ID: Record<ShapeId, ShapeWord> = Object.fromEntries(
+  SHAPES.map((shape) => [shape.id, shape]),
+) as Record<ShapeId, ShapeWord>;
+
+const PATTERN_UNITS: Record<number, ShapeId[][]> = {
+  1: [['circle', 'square']],
+  2: [
+    ['circle', 'circle', 'square'],
+    ['circle', 'square', 'square'],
+  ],
+  3: [
+    ['circle', 'square', 'triangle'],
+    ['circle', 'square', 'square'],
+  ],
+  4: [
+    ['circle', 'square', 'triangle'],
+    ['circle', 'circle', 'square', 'square'],
+  ],
+};
+
+interface ClassifyCategory {
+  id: string;
+  items: string[];
+}
+
+const CLASSIFY_CATEGORIES: ClassifyCategory[] = [
+  { id: 'frutas', items: ['🍎', '🍌', '🍇', '🍓', '🍊'] },
+  { id: 'vehiculos', items: ['🚗', '🚌', '🚲', '✈️', '🚂'] },
+  { id: 'animales', items: ['🐱', '🐶', '🐰', '🐟', '🐦'] },
+  { id: 'ropa', items: ['👕', '👖', '🧦', '🧢', '👗'] },
+  { id: 'utiles', items: ['✏️', '📚', '🎒', '🖍️', '📏'] },
+];
+
 interface ColorWord {
   id: string;
   en: string;
@@ -210,6 +258,13 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
   for (const color of COLORS) add('color', `Find the color ${color.en}.`, 'en-US');
   for (const animal of ANIMALS) add('animales', `How many ${animal.enPlural} do you see?`, 'en-US');
   for (const object of ENGLISH_OBJECTS) add('objetos', `Find the ${object.en}.`, 'en-US');
+  add('patron', 'Mira el patrón y toca la figura que sigue.');
+  for (const shape of SHAPES) add('figura', `Toca ${shape.article} ${shape.name}.`);
+  add('sumas', '¿Cuántos hay en total?');
+  add('restas', '¿Cuántos quedan?');
+  add('clasificar', 'Toca el que no pertenece al grupo.');
+  add('medir', 'Toca la torre más alta.');
+  add('medir', 'Toca la torre más baja.');
 
   return lines;
 }
@@ -366,6 +421,141 @@ function generateOne(
           { id: 'right', label: 'Derecha' },
         ],
         correctOptionId: leftWins ? 'left' : 'right',
+      };
+    }
+
+    case 'finish-pattern': {
+      const unit = pick(rng, PATTERN_UNITS[level]);
+      const length = level === 1 ? 5 : level === 2 ? 6 : level === 3 ? 7 : 8;
+      const sequence = Array.from({ length }, (_, index) => unit[index % unit.length]);
+      const blank = level <= 2 ? length - 1 : randomInt(rng, Math.min(2, length - 1), length - 1);
+      const correct = sequence[blank];
+      const optionCount = level === 1 ? 2 : level === 2 ? 3 : 4;
+      const distractors = sample(
+        rng,
+        SHAPES.map((shape) => shape.id).filter((id) => id !== correct),
+        optionCount - 1,
+      );
+      return {
+        ...base,
+        instruction: '¿Qué figura sigue?',
+        speechEs: 'Mira el patrón y toca la figura que sigue.',
+        display: {
+          type: 'sequence',
+          items: sequence.map((shape, index) => (index === blank ? null : shape)),
+          caption: 'Toca la figura que sigue',
+        },
+        options: shuffle(rng, [correct, ...distractors]).map((id) => ({
+          id,
+          shape: id,
+          label: SHAPE_BY_ID[id].name,
+        })),
+        correctOptionId: correct,
+      };
+    }
+
+    case 'find-shape': {
+      const pool = SHAPES.slice(0, level === 1 ? 3 : level === 2 ? 4 : 5);
+      const target = pick(rng, pool);
+      const optionCount = level === 1 ? 3 : level === 2 ? 4 : level === 3 ? 4 : 5;
+      const distractors = sample(
+        rng,
+        pool.filter((shape) => shape.id !== target.id),
+        optionCount - 1,
+      );
+      return {
+        ...base,
+        instruction: `Toca ${target.article} ${target.name}`,
+        speechEs: `Toca ${target.article} ${target.name}.`,
+        display: { type: 'text', text: target.name.toUpperCase(), subtext: 'Elige la figura' },
+        options: shuffle(rng, [target, ...distractors]).map((shape) => ({
+          id: shape.id,
+          shape: shape.id,
+          label: shape.name,
+        })),
+        correctOptionId: target.id,
+      };
+    }
+
+    case 'sum-objects': {
+      const maxTotal = [5, 7, 10, 10][level - 1];
+      const left = randomInt(rng, 1, maxTotal - 1);
+      const right = randomInt(rng, 1, Math.min(maxTotal - left, 5));
+      const total = left + right;
+      const toy = pick(rng, TOYS);
+      const values = numericOptions(rng, total, maxTotal, level === 1 ? 3 : 4);
+      return {
+        ...base,
+        instruction: '¿Cuántos hay en total?',
+        speechEs: '¿Cuántos hay en total?',
+        display: { type: 'math', emoji: toy.emoji, left, op: '+', right, caption: 'Cuenta todos' },
+        options: values.map((value) => ({ id: `n-${value}`, label: `${value}` })),
+        correctOptionId: `n-${total}`,
+      };
+    }
+
+    case 'sub-objects': {
+      const maxStart = [5, 8, 10, 10][level - 1];
+      const start = randomInt(rng, 2, maxStart);
+      const removed = randomInt(rng, 1, start - 1);
+      const remaining = start - removed;
+      const toy = pick(rng, TOYS);
+      const values = numericOptions(rng, remaining, maxStart, level === 1 ? 3 : 4);
+      return {
+        ...base,
+        instruction: '¿Cuántos quedan?',
+        speechEs: '¿Cuántos quedan?',
+        display: {
+          type: 'math',
+          emoji: toy.emoji,
+          left: start,
+          op: '−',
+          right: removed,
+          caption: 'Quita los que se van',
+        },
+        options: values.map((value) => ({ id: `n-${value}`, label: `${value}` })),
+        correctOptionId: `n-${remaining}`,
+      };
+    }
+
+    case 'classify-odd': {
+      const group = pick(rng, CLASSIFY_CATEGORIES);
+      const other = pick(
+        rng,
+        CLASSIFY_CATEGORIES.filter((category) => category.id !== group.id),
+      );
+      const items = sample(rng, group.items, 3);
+      const odd = pick(rng, other.items);
+      const options = shuffle(rng, [
+        ...items.map((emoji, index) => ({ id: `same-${index}`, emoji })),
+        { id: 'odd', emoji: odd },
+      ]);
+      return {
+        ...base,
+        instruction: 'Toca el que no pertenece al grupo',
+        speechEs: 'Toca el que no pertenece al grupo.',
+        display: { type: 'emoji', emoji: '🧺', caption: 'Uno es diferente' },
+        options,
+        correctOptionId: 'odd',
+      };
+    }
+
+    case 'compare-height': {
+      const towerCount = level === 1 ? 2 : 3;
+      const values = sample(rng, [2, 3, 4, 5, 6], towerCount);
+      const askTall = level === 1 ? true : rng() < 0.5;
+      const targetBars = askTall ? Math.max(...values) : Math.min(...values);
+      const targetIndex = values.indexOf(targetBars);
+      return {
+        ...base,
+        instruction: askTall ? 'Toca la torre más alta' : 'Toca la torre más baja',
+        speechEs: askTall ? 'Toca la torre más alta.' : 'Toca la torre más baja.',
+        display: {
+          type: 'height',
+          caption: askTall ? 'Compara las torres' : 'Busca la torre más baja',
+        },
+        options: values.map((bars, index) => ({ id: `tower-${index}`, bars })),
+        correctOptionId: `tower-${targetIndex}`,
       };
     }
 

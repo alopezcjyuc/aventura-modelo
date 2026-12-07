@@ -8,7 +8,7 @@
     "output": "1773x1023",
     "wallBasePx": 303,
     "wallBaseRow": 6.31,
-    "kb": 474
+    "kb": 288
   },
   {
     "zone": "patio",
@@ -19,7 +19,7 @@
     "output": "1684x1022",
     "wallBasePx": 375,
     "wallBaseRow": 7.81,
-    "kb": 336
+    "kb": 185
   },
   {
     "zone": "piso1",
@@ -30,7 +30,7 @@
     "output": "1792x832",
     "wallBasePx": 269,
     "wallBaseRow": 5.6,
-    "kb": 204
+    "kb": 109
   },
   {
     "zone": "salon1",
@@ -41,7 +41,7 @@
     "output": "1440x864",
     "wallBasePx": 208,
     "wallBaseRow": 4.33,
-    "kb": 215
+    "kb": 128
   },
   {
     "zone": "salon2",
@@ -52,7 +52,7 @@
     "output": "1440x864",
     "wallBasePx": 273,
     "wallBaseRow": 5.69,
-    "kb": 198
+    "kb": 119
   },
   {
     "zone": "salon3",
@@ -63,7 +63,7 @@
     "output": "1440x864",
     "wallBasePx": 276,
     "wallBaseRow": 5.75,
-    "kb": 194
+    "kb": 108
   },
   {
     "zone": "salon-primero",
@@ -74,7 +74,7 @@
     "output": "1440x864",
     "wallBasePx": 281,
     "wallBaseRow": 5.85,
-    "kb": 165
+    "kb": 94
   },
   {
     "zone": "artes",
@@ -85,7 +85,7 @@
     "output": "1440x864",
     "wallBasePx": 182,
     "wallBaseRow": 3.79,
-    "kb": 206
+    "kb": 110
   },
   {
     "zone": "salon-ingles",
@@ -96,7 +96,7 @@
     "output": "1440x864",
     "wallBasePx": 185,
     "wallBaseRow": 3.85,
-    "kb": 153
+    "kb": 83
   },
   {
     "zone": "huerto",
@@ -107,6 +107,6 @@
     "output": "1584x1008",
     "wallBasePx": 140,
     "wallBaseRow": 2.92,
-    "kb": 857
+    "kb": 673
   }
 ]

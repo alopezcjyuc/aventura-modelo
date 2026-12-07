@@ -56,6 +56,60 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-comparar', 'mat-conteo'],
   },
   {
+    id: 'mate-patrones',
+    name: 'La secuencia mágica',
+    area: 'matematicas',
+    icon: 'math',
+    description: 'Mira el patrón y descubre qué figura sigue.',
+    kind: 'finish-pattern',
+    skills: ['mat-patrones'],
+  },
+  {
+    id: 'mate-figuras',
+    name: 'Figuras escondidas',
+    area: 'matematicas',
+    icon: 'math',
+    description: 'Reconoce círculos, cuadrados y triángulos.',
+    kind: 'find-shape',
+    skills: ['mat-figuras'],
+  },
+  {
+    id: 'mate-sumas',
+    name: 'Sumas en el patio',
+    area: 'matematicas',
+    icon: 'toy',
+    description: 'Junta los objetos y cuenta cuántos hay en total.',
+    kind: 'sum-objects',
+    skills: ['mat-suma', 'mat-conteo'],
+  },
+  {
+    id: 'mate-restas',
+    name: '¿Cuántos quedan?',
+    area: 'matematicas',
+    icon: 'toy',
+    description: 'Quita objetos y descubre cuántos quedan.',
+    kind: 'sub-objects',
+    skills: ['mat-resta', 'mat-conteo'],
+  },
+  {
+    id: 'mate-clasificar',
+    name: 'El que no pertenece',
+    area: 'matematicas',
+    icon: 'scale',
+    description: 'Encuentra el objeto que no va con los demás.',
+    kind: 'classify-odd',
+    skills: ['mat-clasificar'],
+  },
+  {
+    id: 'mate-medir',
+    name: 'Torres y tamaños',
+    area: 'matematicas',
+    icon: 'scale',
+    description: 'Compara torres y elige la más alta o la más baja.',
+    kind: 'compare-height',
+    skills: ['mat-medir'],
+  },
+  {
     id: 'ingles-colores',
     name: 'Find the color',
     area: 'ingles',
@@ -90,7 +144,17 @@ export const ACTIVITY_BY_ID: Record<string, ActivityDefinition> = Object.fromEnt
 
 export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', string[]> = {
   lectura: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
-  matematicas: ['mate-conteo', 'mate-cantidad', 'mate-comparar'],
+  matematicas: [
+    'mate-conteo',
+    'mate-cantidad',
+    'mate-comparar',
+    'mate-patrones',
+    'mate-figuras',
+    'mate-sumas',
+    'mate-restas',
+    'mate-clasificar',
+    'mate-medir',
+  ],
   ingles: ['ingles-colores', 'ingles-animales', 'ingles-objetos'],
 };
 
@@ -101,6 +165,12 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string> = {
   'count-objects': 'instruccion-contar',
   'number-quantity': 'instruccion-mate-cantidad',
   'compare-groups': 'instruccion-mate-comparar',
+  'finish-pattern': 'instruccion-mate-patrones',
+  'find-shape': 'instruccion-mate-figuras',
+  'sum-objects': 'instruccion-mate-sumas',
+  'sub-objects': 'instruccion-mate-restas',
+  'classify-odd': 'instruccion-mate-clasificar',
+  'compare-height': 'instruccion-mate-medir',
   'find-color': 'instruccion-ingles-colores',
   'count-animals': 'instruccion-ingles-animales',
   'match-word': 'instruccion-ingles-objetos',
@@ -109,6 +179,11 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string> = {
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string {
   if (question.kind === 'compare-groups') {
     return question.instruction.includes('menos') ? 'instruccion-mate-menos' : 'instruccion-mate-mas';
+  }
+  if (question.kind === 'compare-height') {
+    return question.instruction.includes('baja')
+      ? 'instruccion-mate-mas-baja'
+      : 'instruccion-mate-mas-alta';
   }
   return ACTIVITY_INSTRUCTION_AUDIO[question.kind];
 }

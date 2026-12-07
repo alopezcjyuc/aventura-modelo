@@ -19,7 +19,7 @@ import {
   generateQuestions,
   instructionAudioFor,
 } from '@aventura/game-data';
-import type { ActivityDefinition, ActivityKind, MissionDefinition, Area, Question, QuestionOption } from '@aventura/shared-types';
+import type { ActivityDefinition, ActivityKind, MissionDefinition, Area, Question, QuestionOption, ShapeId } from '@aventura/shared-types';
 import type { ZoneId } from '@aventura/game-data';
 import { audio } from '../audio';
 import { iconTextureKey } from '../../icons';
@@ -55,6 +55,15 @@ interface OptionCard {
 type DrawState = 'normal' | 'selected' | 'hint' | 'eliminated' | 'correct' | 'wrong';
 
 const CONFIRM_KINDS: ActivityKind[] = ['count-objects', 'number-quantity', 'count-animals'];
+const PICKER_PAGE_SIZE = 3;
+
+const SHAPE_COLORS: Record<ShapeId, number> = {
+  circle: 0xe63946,
+  square: 0x1d6fd1,
+  triangle: 0x2a9d59,
+  rectangle: 0xf28c28,
+  star: 0xf2c14e,
+};
 
 export class ActivityScene extends Phaser.Scene {
   private mode: 'practice' | 'evaluation' = 'practice';
@@ -76,6 +85,7 @@ export class ActivityScene extends Phaser.Scene {
   private sessionFinished = false;
   private questionShownAt = 0;
   private optionCards: OptionCard[] = [];
+  private pickerPage = 0;
   private pendingMissions: MissionDefinition[] = [];
   private selectedOptionId: string | null = null;
   private eliminatedOptionId: string | null = null;
@@ -209,6 +219,11 @@ export class ActivityScene extends Phaser.Scene {
     this.starsTotal = 0;
     this.correctTotal = 0;
     this.starting = false;
+    this.pickerPage = 0;
+    this.renderPickerPage(true);
+  }
+
+  private renderPickerPage(speak: boolean): void {
     this.refreshStarsPill();
     this.drawBackground(null);
     this.clearScreen();
@@ -218,6 +233,12 @@ export class ActivityScene extends Phaser.Scene {
       : ['lectura-vocales', 'mate-conteo', 'ingles-colores'];
     const cards = ids.map((id) => ACTIVITY_BY_ID[id]).filter(Boolean);
     const englishOnly = cards.length > 0 && cards.every((activity) => activity.area === 'ingles');
+    const pages = Math.max(1, Math.ceil(cards.length / PICKER_PAGE_SIZE));
+    this.pickerPage = Math.min(this.pickerPage, pages - 1);
+    const visible = cards.slice(
+      this.pickerPage * PICKER_PAGE_SIZE,
+      (this.pickerPage + 1) * PICKER_PAGE_SIZE,
+    );
 
     this.screen.add(
       addText(this, 480, 102, englishOnly ? 'Choose an activity' : 'Elige una actividad', 38, UI.ink),
@@ -235,9 +256,51 @@ export class ActivityScene extends Phaser.Scene {
       ),
     );
 
-    cards.forEach((activity, index) => {
-      this.buildPickerCard(activity, 480 + (index - (cards.length - 1) / 2) * 290);
+    visible.forEach((activity, index) => {
+      this.buildPickerCard(activity, 480 + (index - (visible.length - 1) / 2) * 290);
     });
+
+    if (pages > 1) {
+      const prev = uiButton(this, 404, 500, {
+        width: 48,
+        height: 40,
+        label: '‹',
+        fill: COLOR_HEX.white,
+        textColor: UI.ink,
+        fontSize: 24,
+        onClick: () => {
+          if (this.pickerPage === 0) return;
+          this.pickerPage -= 1;
+          audio.playSfx('click');
+          this.renderPickerPage(false);
+        },
+      });
+      const next = uiButton(this, 556, 500, {
+        width: 48,
+        height: 40,
+        label: '›',
+        fill: COLOR_HEX.white,
+        textColor: UI.ink,
+        fontSize: 24,
+        onClick: () => {
+          if (this.pickerPage >= pages - 1) return;
+          this.pickerPage += 1;
+          audio.playSfx('click');
+          this.renderPickerPage(false);
+        },
+      });
+      prev.setEnabled(this.pickerPage > 0);
+      next.setEnabled(this.pickerPage < pages - 1);
+      this.screen.add([prev.container, next.container]);
+
+      const dots = this.add.graphics();
+      const startX = 480 - ((pages - 1) * 16) / 2;
+      for (let page = 0; page < pages; page += 1) {
+        dots.fillStyle(page === this.pickerPage ? COLOR_HEX.blue : 0xdbe4ec, 1);
+        dots.fillCircle(startX + page * 16, 500, page === this.pickerPage ? 5 : 3.5);
+      }
+      this.screen.add(dots);
+    }
 
     const prompt = englishOnly
       ? 'Choose the activity you want to play.'
@@ -262,11 +325,14 @@ export class ActivityScene extends Phaser.Scene {
         ),
     });
     this.screen.add(speaker.container);
-    audio.speakWithFallback(
-      prompt,
-      englishOnly ? [pickerAudio] : [pickerAudio, 'instruccion-practica'],
-      englishOnly ? 'en-US' : 'es-MX',
-    );
+
+    if (speak) {
+      audio.speakWithFallback(
+        prompt,
+        englishOnly ? [pickerAudio] : [pickerAudio, 'instruccion-practica'],
+        englishOnly ? 'en-US' : 'es-MX',
+      );
+    }
   }
 
   private buildPickerCard(activity: ActivityDefinition, cx: number): void {
@@ -489,6 +555,69 @@ export class ActivityScene extends Phaser.Scene {
     this.screen.add(panel);
     const display = question.display;
 
+    if (display.type === 'sequence') {
+      const count = Math.max(1, display.items.length);
+      const spacing = Math.min(72, 500 / count);
+      const startX = 480 - ((count - 1) * spacing) / 2;
+      display.items.forEach((item, index) => {
+        const x = startX + index * spacing;
+        if (item) {
+          this.screen.add(this.makeShape(x, 210, item, 24));
+          return;
+        }
+        const blank = this.add.graphics();
+        blank.fillStyle(0xf1f5f9, 1);
+        blank.fillCircle(x, 210, 28);
+        blank.lineStyle(3, COLOR_HEX.blue, 0.55);
+        blank.strokeCircle(x, 210, 28);
+        const mark = this.add
+          .text(x, 210, '?', {
+            fontFamily: FONT,
+            fontSize: '30px',
+            fontStyle: 'bold',
+            color: UI.ink,
+          })
+          .setOrigin(0.5);
+        this.screen.add([blank, mark]);
+      });
+      if (display.caption) this.screen.add(addText(this, 480, 260, display.caption, 19, UI.muted));
+      return;
+    }
+
+    if (display.type === 'math') {
+      const group = (size: number) => Array.from({ length: size }, () => display.emoji).join(' ');
+      const groupStyle = {
+        fontFamily: FONT,
+        fontSize: '29px',
+        color: UI.ink,
+        align: 'center',
+        wordWrap: { width: 220, useAdvancedWrap: true },
+        lineSpacing: 2,
+      };
+      const left = this.add.text(345, 200, group(display.left), groupStyle).setOrigin(0.5);
+      const op = this.add
+        .text(480, 200, display.op, {
+          fontFamily: FONT,
+          fontSize: '38px',
+          fontStyle: 'bold',
+          color: UI.ink,
+        })
+        .setOrigin(0.5);
+      const right = this.add.text(615, 200, group(display.right), groupStyle).setOrigin(0.5);
+      if (display.op === '−') right.setAlpha(0.45);
+      this.screen.add([left, op, right]);
+      if (display.caption) this.screen.add(addText(this, 480, 258, display.caption, 19, UI.muted));
+      return;
+    }
+
+    if (display.type === 'height') {
+      this.screen.add(
+        this.add.text(480, 205, '📏', { fontFamily: FONT, fontSize: '54px' }).setOrigin(0.5),
+      );
+      if (display.caption) this.screen.add(addText(this, 480, 258, display.caption, 19, UI.muted));
+      return;
+    }
+
     if (display.type === 'text') {
       const text = this.add
         .text(480, display.subtext ? 194 : 213, display.text, {
@@ -552,6 +681,56 @@ export class ActivityScene extends Phaser.Scene {
     if (display.caption) {
       this.screen.add(addText(this, 480, 262, display.caption, 20, UI.muted));
     }
+  }
+
+  private makeShape(x: number, y: number, shape: ShapeId, half: number): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics();
+    g.fillStyle(SHAPE_COLORS[shape], 1);
+    g.lineStyle(3, 0xffffff, 0.95);
+    if (shape === 'circle') {
+      g.fillCircle(x, y, half);
+      g.strokeCircle(x, y, half);
+      return g;
+    }
+    if (shape === 'square') {
+      g.fillRoundedRect(x - half, y - half, half * 2, half * 2, 5);
+      g.strokeRoundedRect(x - half, y - half, half * 2, half * 2, 5);
+      return g;
+    }
+    if (shape === 'rectangle') {
+      const height = half * 0.68;
+      g.fillRoundedRect(x - half, y - height, half * 2, height * 2, 5);
+      g.strokeRoundedRect(x - half, y - height, half * 2, height * 2, 5);
+      return g;
+    }
+    if (shape === 'triangle') {
+      g.fillTriangle(x, y - half, x - half, y + half, x + half, y + half);
+      g.strokeTriangle(x, y - half, x - half, y + half, x + half, y + half);
+      return g;
+    }
+    const points: Phaser.Math.Vector2[] = [];
+    for (let index = 0; index < 10; index += 1) {
+      const radius = index % 2 === 0 ? half : half * 0.44;
+      const angle = -Math.PI / 2 + (index * Math.PI) / 5;
+      points.push(new Phaser.Math.Vector2(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius));
+    }
+    g.fillPoints(points, true);
+    g.strokePoints(points, true);
+    return g;
+  }
+
+  private makeTower(bars: number, height: number): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics();
+    const blockHeight = 14;
+    const gap = 3;
+    const width = 36;
+    const bottom = height / 2 - 20;
+    for (let index = 0; index < bars; index += 1) {
+      const y = bottom - blockHeight - index * (blockHeight + gap);
+      g.fillStyle(index % 2 === 0 ? 0x1d6fd1 : 0x8fc1f0, 1);
+      g.fillRoundedRect(-width / 2, y, width, blockHeight, 4);
+    }
+    return g;
   }
 
   private buildOptions(question: Question): void {
@@ -725,6 +904,28 @@ export class ActivityScene extends Phaser.Scene {
           })
           .setOrigin(0.5),
       );
+      return children;
+    }
+
+    if (option.shape) {
+      children.push(this.makeShape(0, option.label ? -14 : 0, option.shape, 28));
+      if (option.label) {
+        children.push(
+          this.add
+            .text(0, height / 2 - 26, option.label, {
+              fontFamily: FONT,
+              fontSize: '17px',
+              fontStyle: 'bold',
+              color: UI.ink,
+            })
+            .setOrigin(0.5),
+        );
+      }
+      return children;
+    }
+
+    if (option.bars !== undefined) {
+      children.push(this.makeTower(option.bars, height));
       return children;
     }
 

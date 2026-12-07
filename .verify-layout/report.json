@@ -2,9 +2,9 @@
   "states": [
     {
       "label": "01-title",
-      "scene": "Boot",
-      "texts": 2,
-      "interactives": 0,
+      "scene": "Title",
+      "texts": 5,
+      "interactives": 3,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
@@ -58,7 +58,7 @@
     {
       "label": "06-world",
       "scene": "World",
-      "texts": 5,
+      "texts": 6,
       "interactives": 5,
       "outOfCanvas": [],
       "covered": [],
