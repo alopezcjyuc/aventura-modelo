@@ -1,13 +1,94 @@
 import Phaser from 'phaser';
 import { COLOR_HEX } from '@aventura/design-tokens';
-import { HAIR_COLORS, SHIRT_COLORS, SKIN_TONES } from '@aventura/game-data';
+import { characterById, HAIR_COLORS, NPCS, SHIRT_COLORS, SKIN_TONES } from '@aventura/game-data';
 import type { CharacterLook } from '@aventura/game-data';
 
 export interface CharacterTextureSet {
   key: string;
-  down: [string, string, string, string];
-  up: [string, string, string, string];
-  side: [string, string, string, string];
+  down: string[];
+  up: string[];
+  side: string[];
+}
+
+export const PIXELAB_SHEETS = ['mia', 'gael', 'ceci', 'carlitos', 'vale', 'miss-nat'] as const;
+type PixelabSheet = (typeof PIXELAB_SHEETS)[number];
+const PIXELAB_FRAMES = 6;
+const PIXELAB_CELL_W = 128;
+const PIXELAB_CELL_H = 176;
+
+const LOOK_KEYS = [
+  'hairStyle',
+  'hairColor',
+  'shirtColor',
+  'skinTone',
+  'accessory',
+  'topStyle',
+  'bottomStyle',
+] as const;
+
+const PIXELAB_LOOKS: Record<PixelabSheet, CharacterLook> = {
+  mia: { customization: characterById('nina').defaultCustomization, outfit: 'uniform', adult: false },
+  gael: { customization: characterById('nino').defaultCustomization, outfit: 'uniform', adult: false },
+  ceci: NPCS.ceci.look,
+  carlitos: NPCS.carlitos.look,
+  vale: NPCS.vale.look,
+  'miss-nat': NPCS['miss-nat'].look,
+};
+
+function sameLook(left: CharacterLook, right: CharacterLook): boolean {
+  if (left.outfit !== right.outfit || left.adult !== right.adult) return false;
+  return LOOK_KEYS.every((key) => left.customization[key] === right.customization[key]);
+}
+
+export function preloadPixelabSheets(scene: Phaser.Scene): void {
+  for (const id of PIXELAB_SHEETS) {
+    const url = new URL(`assets/characters/${id}.png`, document.baseURI).toString();
+    scene.load.image(`pixelab-${id}-sheet`, url);
+  }
+}
+
+export function registerPixelabSheets(scene: Phaser.Scene): void {
+  const directions = ['down', 'up', 'side'] as const;
+  for (const id of PIXELAB_SHEETS) {
+    const sheetKey = `pixelab-${id}-sheet`;
+    if (!scene.textures.exists(sheetKey)) continue;
+    const source = scene.textures.get(sheetKey).getSourceImage();
+    if (!(source instanceof HTMLImageElement) && !(source instanceof HTMLCanvasElement)) continue;
+    directions.forEach((direction, row) => {
+      for (let frame = 0; frame < PIXELAB_FRAMES; frame += 1) {
+        const key = `pixelab-${id}-${direction}-${frame}`;
+        if (scene.textures.exists(key)) continue;
+        const texture = scene.textures.createCanvas(key, PIXELAB_CELL_W, PIXELAB_CELL_H);
+        const ctx = texture?.getContext();
+        if (!texture || !ctx) continue;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+          source,
+          frame * PIXELAB_CELL_W,
+          row * PIXELAB_CELL_H,
+          PIXELAB_CELL_W,
+          PIXELAB_CELL_H,
+          0,
+          0,
+          PIXELAB_CELL_W,
+          PIXELAB_CELL_H,
+        );
+        texture.refresh();
+      }
+    });
+  }
+}
+
+function pixelabSet(scene: Phaser.Scene, look: CharacterLook): CharacterTextureSet | null {
+  const entry = (Object.entries(PIXELAB_LOOKS) as Array<[PixelabSheet, CharacterLook]>).find(([, preset]) =>
+    sameLook(look, preset),
+  );
+  if (!entry) return null;
+  const id = entry[0];
+  if (!scene.textures.exists(`pixelab-${id}-down-0`)) return null;
+  const frames = (direction: 'down' | 'up' | 'side') =>
+    Array.from({ length: PIXELAB_FRAMES }, (_, frame) => `pixelab-${id}-${direction}-${frame}`);
+  return { key: `pixelab-${id}`, down: frames('down'), up: frames('up'), side: frames('side') };
 }
 
 type Direction = 'down' | 'up' | 'side';
@@ -586,6 +667,12 @@ export function ensureCharacterTextures(
   scene: Phaser.Scene,
   look: CharacterLook,
 ): CharacterTextureSet {
+  const preset = pixelabSet(scene, look);
+  if (preset) {
+    ensureAnimations(scene, preset);
+    return preset;
+  }
+
   const key = `char-${hashLook(look)}`;
   const cached = textureCache.get(key);
   if (cached && scene.textures.exists(cached.down[0])) {

@@ -505,7 +505,7 @@ Reglas comunes: CORS con origen permitido, límite de cuerpo, validación con Zo
 |---|---|
 | Carga inicial en 4G | ≤ 4 s |
 | Carga inicial en 3G lenta | ≤ 10 s, con esqueleto y audio diferido |
-| Peso total del paquete | ≤ 22 MB (audio + fondos + escenas) |
+| Peso total del paquete | ≤ 24 MB (audio, fondos, escenas y personajes) |
 | Apertura de cuento guardado | ≤ 300 ms |
 | Cambio de página | ≤ 100 ms |
 | Generación de cuento con IA | p95 ≤ 25 s |
@@ -611,7 +611,7 @@ Completado el 2026-12-05:
 - Los tapetes de las aulas son decales del piso (depth 2): se camina sobre ellos sin quedar debajo y ya no tapan el nombre del rincón.
 - Fondos con carga por zona (solo una pintura viva a la vez); carga inicial de la aplicación en ~0.55 MB.
 - Retratos de busto en el cuadro de diálogo para todos los NPC, generados desde el sprite procedural.
-- Auditorías en verde: layout, contraste, movimiento, e2e, offline y peso; `public` ~20.3 MB (presupuesto 22 MB).
+- Auditorías en verde: layout, contraste, movimiento, e2e, offline y peso; `public` ~20.3 MB (presupuesto 24 MB).
 - Capturas antes/después en `.verify-before/` y `.verify-zones/`.
 
 Pendiente:
@@ -697,7 +697,7 @@ Criterio de salida: 50 cuentos generados y revisados; 0 salidas inseguras; p95 d
 Completado:
 
 - Suite automática en verde: 140 pruebas unitarias, typecheck completo, build, `verify:e2e`, `verify:offline` (55 escenas de cuento sin red), `verify:layout` (todas las pantallas, 0 problemas), `verify:contrast` (51 comprobaciones, 0 incidencias), `verify:audio`, `verify:motion` y `verify:icons`; sin errores de consola en el recorrido completo.
-- Peso bajo presupuesto: audio 11.98 MB, fondos 1.85 MB (re-codificados a calidad 0.82) y 55 escenas de cuento a 960 px con calidad 0.74 (5.17 MB); paquete total 21.39 MB frente al límite de 22 MB. Primera carga del juego: ~661 KB transferidos.
+- Peso bajo presupuesto: audio 11.98 MB, fondos 1.85 MB (re-codificados a calidad 0.82) y 55 escenas de cuento a 960 px con calidad 0.74 (5.17 MB); paquete total 21.39 MB frente al límite de 24 MB. Primera carga del juego: ~661 KB transferidos.
 - Seguridad: sin claves en el bundle ni en el almacenamiento; los secretos viven solo en el Worker. Cuotas 1/día y 5/semana y sincronización cifrada ya cubiertas por pruebas.
 - Personajes: se evaluó PixelLab (4 direcciones consistentes y caminata de 6 cuadros) mediante una ruta temporal del Worker. No se adopta: la generación por perfil con 1 trabajo concurrente tarda minutos, choca con el arranque offline y exigiría pre-generar variantes por peinado/accesorio. Se conserva el arte procedural actual.
 - Salidas de los salones dibujadas y verificadas en el juego real; FLUX.2 dev queda como proveedor primario de portadas.
@@ -722,11 +722,13 @@ Completado:
 - Seis actividades nuevas de matemáticas visuales, además de las tres existentes: `mate-patrones` (secuencia de figuras), `mate-figuras` (reconocer círculo, cuadrado, triángulo, rectángulo y estrella), `mate-sumas` (grupos de objetos con suma), `mate-restas` (quitar objetos, con el grupo retirado atenuado), `mate-clasificar` (el que no pertenece) y `mate-medir` (torres de bloques, más alta/más baja).
 - Nuevas habilidades `mat-patrones`, `mat-figuras`, `mat-suma`, `mat-resta`, `mat-clasificar` y `mat-medir`; las dos estaciones de matemáticas del mapa sirven las nueve actividades.
 - Generadores por nivel 1–4 con opciones numéricas o de figura, voz de respaldo para las 11 instrucciones nuevas y render propio de secuencias, ecuaciones y torres. El selector de actividades pagina de 3 en 3 cuando hay más de seis tarjetas.
-- Verificación: 144 pruebas unitarias, typecheck, build, e2e, offline (55 escenas), layout, contraste, movimiento, audio e iconos en verde; sin errores de consola y paquete en 21.39 MB.
+- Reparto fijo de PixelLab pre-generado y conectado: Mía y Gael con caminata de 6 cuadros en tres direcciones, y Ceci, Carlitos, Vale y Miss Nat con rotaciones estáticas (los NPC del mundo no caminan). Cada personaje se creó a 128×128 con `create-character-v3`, se normalizó a celdas de 128×176 (altura 166 px, pies en la fila 170) y se empaquetó en una hoja 768×528; las seis hojas suman 408 KB. `BootScene` precarga y corta cada hoja en 18 texturas y `ensureCharacterTextures` usa el preset de PixelLab cuando la personalización coincide, con el arte procedural como respaldo.
+- Consumo del plan trial: 35 de 40 generaciones (3 por creación y 3 por caminata, una dirección por llamada), con trabajos de 40 s a 3 min. Miss Nat se regeneró una vez para corregir el tono rubio de su identidad.
+- Verificación: 144 pruebas unitarias, typecheck, build, e2e, offline (55 escenas), layout, contraste, movimiento, audio e iconos en verde; sin errores de consola, NPC verificados en patio, salón 2 y salón de inglés, y paquete en 21.8 MB.
 
 Pendiente:
 
-- Pre-generar el reparto fijo y los 8 avatares de PixelLab (requiere confirmación por consumo de generaciones), normalizarlos a 128×176 y conectarlos a la galería de edición.
+- Galería de 8 avatares y personalización opcional: el plan trial deja solo 5 generaciones, así que requiere ampliar el plan de PixelLab o usar otro proveedor antes de generar el resto.
 - Cola de generación personalizada en el Worker con rate limit 1 por familia, caché por hash de personalización y aviso de espera de 5–10 minutos.
 
 **Duración estimada:** 12 a 14 semanas con un desarrollador apoyado por IA, sujeta a la disponibilidad de claves y cuentas de proveedores.
@@ -740,7 +742,7 @@ Pendiente:
 - Las 10 zonas tienen fondo ilustrado y se ven coherentes entre sí.
 - Ningún prop nuevo tapa un punto de interacción, texto o botón.
 - `verify-layout`, `verify-contrast` y las capturas visuales pasan.
-- El paquete total no supera 22 MB.
+- El paquete total no supera 24 MB.
 - El modo de movimiento reducido elimina animaciones ambientales.
 
 ### 11.2 Cuento

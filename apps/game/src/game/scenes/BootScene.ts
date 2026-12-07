@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import { initStorage } from '@aventura/data-store';
+import { preloadPixelabSheets, registerPixelabSheets } from '../art/characters';
 import { buildWorldTextures } from '../art/textures';
 import { audio } from '../audio';
 import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
@@ -54,10 +55,12 @@ export class BootScene extends Phaser.Scene {
       const url = new URL(`icons/ui/${file}.svg`, document.baseURI).toString();
       this.load.svg(key, url, { width: 32, height: 32 });
     });
+    preloadPixelabSheets(this);
   }
 
   create(): void {
     this.cameras.main.setBackgroundColor(COLOR_HEX.page);
+    registerPixelabSheets(this);
     buildWorldTextures(this);
 
     const glow = this.add.graphics();

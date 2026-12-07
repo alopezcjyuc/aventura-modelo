@@ -31,3 +31,6 @@ test-results/
 .verify-zones/
 vibe_images/
 
+
+# Estado y ZIP crudos de la generación PixelLab (reproducible con scripts/pixellab-*).
+.pixellab/

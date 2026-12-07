@@ -2,9 +2,9 @@
   "states": [
     {
       "label": "01-title",
-      "scene": "Title",
-      "texts": 5,
-      "interactives": 3,
+      "scene": "Boot",
+      "texts": 3,
+      "interactives": 0,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
@@ -35,9 +35,9 @@
     },
     {
       "label": "04-evaluation",
-      "scene": "Activity",
-      "texts": 12,
-      "interactives": 6,
+      "scene": "Customize",
+      "texts": 23,
+      "interactives": 16,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
