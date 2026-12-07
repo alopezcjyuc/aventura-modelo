@@ -325,6 +325,17 @@ export class WorldScene extends Phaser.Scene {
         const atBottomEdge = point.y > this.map.height - 1.5;
         if (point.hideDoorSprite || hasStairs) {
           // La puerta o la escalera ya están pintadas en el fondo.
+        } else if (point.showDoorSprite) {
+          // Salida de un salón: marco en la pared del frente con la puerta azul.
+          const frame = this.add.graphics();
+          frame.fillStyle(COLOR_HEX.inkDeep, 0.1);
+          frame.fillEllipse(px, py + 4, 74, 14);
+          frame.fillStyle(COLOR_HEX.cream, 1);
+          frame.fillRoundedRect(px - 38, py - 84, 76, 92, 10);
+          frame.lineStyle(3, COLOR_HEX.gold, 0.5);
+          frame.strokeRoundedRect(px - 38, py - 84, 76, 92, 10);
+          frame.setDepth(py + 1);
+          this.add.image(px, py + 2, 'prop-door').setOrigin(0.5, 0.95).setDepth(py + 2);
         } else if (atBottomEdge) {
           const mat = this.add.graphics();
           mat.fillStyle(COLOR_HEX.cream, 0.96);

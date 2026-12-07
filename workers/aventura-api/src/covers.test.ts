@@ -41,39 +41,37 @@ describe('portadas de cuento', () => {
     expect(prompt.toLowerCase()).not.toContain('no people');
   });
 
-  it('entrega la imagen del primer proveedor configurado', async () => {
-    const image = `iVBOR${'B'.repeat(200)}`;
-    vi.stubGlobal('fetch', vi.fn(async () => pngPayload(image)));
-
+  it('entrega la imagen del primer proveedor configurado (FLUX.2)', async () => {
+    const run = vi.fn(async () => ({ image: `iVBOR${'B'.repeat(200)}` }));
     const response = await handleCover(
       coverRequest(),
-      { GEMINI_API_KEY: 'test-key' } as Env,
+      { AI: { run } as unknown as Ai } as Env,
       null,
     );
     expect(response.status).toBe(200);
     const result = (await response.json()) as { image: string; mime: string; model: string };
     expect(result).toMatchObject({
-      image,
+      image: `iVBOR${'B'.repeat(200)}`,
       mime: 'image/png',
-      model: 'gemini-nano-banana-2.1',
+      model: '@cf/black-forest-labs/flux-2-dev',
     });
   });
 
-  it('cae a Cloudflare si Gemini falla', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('nope', { status: 500 })),
-    );
-    const run = vi.fn(async () => ({ image: `iVBOR${'C'.repeat(200)}` }));
+  it('cae a Gemini si Cloudflare falla', async () => {
+    const image = `iVBOR${'D'.repeat(200)}`;
+    vi.stubGlobal('fetch', vi.fn(async () => pngPayload(image)));
+    const run = vi.fn(async () => {
+      throw new Error('ai down');
+    });
     const response = await handleCover(
       coverRequest(),
       { GEMINI_API_KEY: 'test-key', AI: { run } as unknown as Ai } as Env,
       null,
     );
     expect(response.status).toBe(200);
-    const result = (await response.json()) as { model: string };
-    expect(result.model).toBe('@cf/black-forest-labs/flux-2-dev');
-    expect(run).toHaveBeenCalledOnce();
+    const result = (await response.json()) as { image: string; model: string };
+    expect(result.image).toBe(image);
+    expect(result.model).toBe('gemini-nano-banana-2.1');
   });
 
   it('rechaza escenas que no existen', async () => {

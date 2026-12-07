@@ -50,6 +50,8 @@ export interface MapPoint {
   icon?: UiIconId;
   /** La puerta ya está pintada en el fondo; no dibujar el prop encima. */
   hideDoorSprite?: boolean;
+  /** Dibujar la puerta de salida sobre el borde inferior del mapa (salones). */
+  showDoorSprite?: boolean;
   /** Los cuentos generados son un easter egg: sin burbuja ni letrero. */
   hideMarker?: boolean;
   /** 'workshop' abre el taller; 'classics' abre la repisa de cuentos clásicos. */
@@ -399,6 +401,7 @@ function buildSalonPrimero(): GameMap {
       {
         id: 'primero-door-patio',
         kind: 'door',
+        showDoorSprite: true,
         x: 9.5,
         y: 11.2,
         label: 'Salir al patio',
@@ -467,6 +470,7 @@ function buildSalon1(): GameMap {
       {
         id: 'salon1-door-piso1',
         kind: 'door',
+        showDoorSprite: true,
         x: 9.5,
         y: 11.2,
         label: 'Salir al pasillo',
@@ -535,6 +539,7 @@ function buildSalon2(): GameMap {
       {
         id: 'salon2-door-piso1',
         kind: 'door',
+        showDoorSprite: true,
         x: 9.5,
         y: 11.2,
         label: 'Salir al pasillo',
@@ -599,6 +604,7 @@ function buildSalon3(): GameMap {
       {
         id: 'salon3-door-piso1',
         kind: 'door',
+        showDoorSprite: true,
         x: 9.5,
         y: 11.2,
         label: 'Salir al pasillo',
@@ -644,6 +650,7 @@ function buildArtes(): GameMap {
       {
         id: 'artes-door-patio',
         kind: 'door',
+        showDoorSprite: true,
         x: 9.5,
         y: 11.2,
         label: 'Salir al patio',
@@ -726,6 +733,7 @@ function buildSalonIngles(): GameMap {
       {
         id: 'ingles-door-piso1',
         kind: 'door',
+        showDoorSprite: true,
         x: 9.5,
         y: 11.2,
         label: 'Salir al pasillo',

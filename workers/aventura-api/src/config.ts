@@ -53,22 +53,22 @@ export function textProviderChain(env: Env): ProviderConfig[] {
 export function coverProviderChain(env: Env): ProviderConfig[] {
   return [
     {
+      id: 'cloudflare',
+      model: env.CLOUDFLARE_IMAGE_MODEL ?? DEFAULT_MODELS.cloudflareImage,
+      role: 'primary',
+      configured: Boolean(env.AI),
+    },
+    {
       id: 'gemini',
       model: env.GEMINI_IMAGE_MODEL ?? DEFAULT_MODELS.geminiImage,
-      role: 'primary',
+      role: 'secondary',
       configured: Boolean(env.GEMINI_API_KEY),
     },
     {
       id: 'gemini',
       model: env.GEMINI_IMAGE_FALLBACK_MODEL ?? DEFAULT_MODELS.geminiImageFallback,
-      role: 'secondary',
-      configured: Boolean(env.GEMINI_API_KEY),
-    },
-    {
-      id: 'cloudflare',
-      model: env.CLOUDFLARE_IMAGE_MODEL ?? DEFAULT_MODELS.cloudflareImage,
       role: 'fallback',
-      configured: Boolean(env.AI),
+      configured: Boolean(env.GEMINI_API_KEY),
     },
   ];
 }

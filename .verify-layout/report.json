@@ -3,7 +3,7 @@
     {
       "label": "01-title",
       "scene": "Boot",
-      "texts": 3,
+      "texts": 2,
       "interactives": 0,
       "outOfCanvas": [],
       "covered": [],
@@ -102,8 +102,8 @@
     {
       "label": "10-customize-edit",
       "scene": "Customize",
-      "texts": 23,
-      "interactives": 17,
+      "texts": 25,
+      "interactives": 18,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],

@@ -171,7 +171,7 @@ La estrategia recomendada es un **banco de escenas ilustradas con IA + mascota c
 - La Factory genera y cura 30 escenas base (6 temas × 5 escenas), sin texto, con zonas seguras para colocar al personaje.
 - El servidor elige una secuencia de escenas del banco y escribe el texto para que coincida con ellas.
 - En cada página, el juego compone al personaje del jugador (PNG transparente 512×512, poses idle/feliz/caminando) sobre la escena, con sombra y grano de papel para integrarlo.
-- La **portada** se genera con IA en tiempo real usando la referencia visual del personaje (`gemini-nano-banana-2.1`, con respaldo `gemini-3.1-flash-image` y Cloudflare FLUX.2 dev). Es una sola imagen por cuento, se guarda en caché y se reutiliza al releer.
+- La **portada** se genera con IA en tiempo real usando la referencia visual del personaje (Cloudflare FLUX.2 dev como primario, con respaldo `gemini-nano-banana-2.1` y `gemini-3.1-flash-image`). Es una sola imagen por cuento, se guarda en caché y se reutiliza al releer.
 - Modo “Estudio” (P2): ilustración única por página con IA y referencia del personaje. Se ofrece como opción limitada por costo y latencia, no como camino por defecto.
 
 Esta decisión garantiza tres cosas: el personaje siempre es el del jugador, el cuento abre rápido y el costo por cuento es bajo. La IA sí genera las escenas y la portada; la mascota se integra de forma determinista para no perder su identidad.
@@ -473,7 +473,7 @@ Reglas comunes: CORS con origen permitido, límite de cuerpo, validación con Zo
 |---|---|---|
 | Texto de cuento | Gemini `gemini-4-hydrogen` → Gemini `gemini-3.8-flash` → Cloudflare `@cf/meta/llama-4-scout-17b-16e-instruct` → Groq `openai/gpt-oss-120b` | Salida JSON estricta; validar siempre; si todo falla, plantilla |
 | Escenas de cuento | Factory con Scenario o Gemini → Cloudflare FLUX / Pollinations | Se generan y curan antes de publicar; no en runtime |
-| Portada con mascota | Gemini `gemini-nano-banana-2.1` → `gemini-3.1-flash-image` → Cloudflare `@cf/black-forest-labs/flux-2-dev` | Una imagen por cuento; caché |
+| Portada con mascota | Cloudflare `@cf/black-forest-labs/flux-2-dev` → Gemini `gemini-nano-banana-2.1` → `gemini-3.1-flash-image` | Una imagen por cuento; caché |
 | Decoración del mundo | Scenario/Gemini → PixelLab (piloto) | PixelLab solo si pasa la prueba de estilo |
 | Fondos de zona | Scenario/Gemini → Cloudflare | Pre-generados y empaquetados |
 | Narración | ElevenLabs `eleven_multilingual_v2` → voz del navegador | Clave en Worker; caché por hash |
@@ -668,7 +668,7 @@ Notas:
 
 Criterio de salida cumplido: dos dispositivos comparten perfiles, progreso y cuentos; el servidor solo ve ciphertext.
 
-### Fase 4 — Cuentos con IA (en implementación, 2026-12-06)
+### Fase 4 — Cuentos con IA (completada el 2026-12-06; validación de campo pendiente)
 
 Completado:
 
@@ -680,7 +680,7 @@ Completado:
 - 8 clásicos escritos a mano (`caperucita`, `pedro-lobo`, `musicos`, `ricitos`, `patito-feo`, `liebre`, `gato-botas`, `pulgarcito`), 7 páginas cada uno, con texto largo para lectura compartida.
 - Las 12 plantillas se ampliaron a 30–75 palabras por página. El lector usa texto desplazable y tipografía adaptada.
 - Mascota generada con PixelLab (`/v1/mascot/generate`, 192×192, fondo transparente) desde el menú Editar. El PNG se guarda en el perfil y se usa en la portada, páginas y cierre de los cuentos; si la personalización cambia, la mascota se invalida y se puede regenerar.
-- Se eliminaron las puertas azules de planta baja y primer piso; se usan las puertas pintadas en los fondos.
+- Se eliminaron las puertas azules de planta baja y primer piso; se usan las puertas pintadas en los fondos. Los seis salones conservan su salida con una puerta azul y marco de crema sobre el borde inferior del aula.
 - Secretos solo en el Worker: `GEMINI_API_KEY`, `GROQ_API_KEY`, `PIXELLAB_API_KEY` y `ELEVENLABS_API_KEY`; `.dev.vars` y `.env*` están ignorados por git.
 
 Pendiente:
@@ -688,16 +688,27 @@ Pendiente:
 - TTS con ElevenLabs en el Worker; la voz del navegador sigue siendo la narración definitiva.
 - Validación de campo: 50 cuentos generados y revisados, 0 salidas inseguras y p95 dentro del objetivo.
 
-Portadas (2026-12-06): el Worker pinta la portada con la cadena Gemini Nano Banana 2.1 → Gemini 3.1 Flash Image → FLUX.2 dev en Workers AI. FLUX.2 recibe el avatar como imagen de referencia (`input_image_0`) y conserva su ropa y cabello en estilo gouache; la cuota de Gemini Image del plan actual responde 429, así que FLUX.2 es el proveedor efectivo (~11 s). La portada se guarda como data URL en IndexedDB (`storyMedia`) y se lee sin conexión; si falla, el lector mantiene la portada compuesta con escena y avatar.
+Portadas (2026-12-06): el Worker pinta la portada con la cadena Cloudflare FLUX.2 dev (primario) → Gemini Nano Banana 2.1 → Gemini 3.1 Flash Image. FLUX.2 recibe el avatar como imagen de referencia (`input_image_0`) y conserva su ropa y cabello en estilo gouache (~11 s); la cuota de Gemini Image del plan actual responde 429. La portada se guarda como data URL en IndexedDB (`storyMedia`) y se lee sin conexión; si falla, el lector mantiene la portada compuesta con escena y avatar.
 
 Criterio de salida: 50 cuentos generados y revisados; 0 salidas inseguras; p95 dentro de objetivo.
 
-### Fase 5 — Calidad y piloto (2 semanas)
+### Fase 5 — Calidad y piloto (2 semanas) — verificación automática completada el 2026-12-06
 
-- Pruebas E2E, offline, accesibilidad, seguridad y rendimiento.
+Completado:
+
+- Suite automática en verde: 140 pruebas unitarias, typecheck completo, build, `verify:e2e`, `verify:offline` (55 escenas de cuento sin red), `verify:layout` (todas las pantallas, 0 problemas), `verify:contrast` (51 comprobaciones, 0 incidencias), `verify:audio`, `verify:motion` y `verify:icons`; sin errores de consola en el recorrido completo.
+- Peso bajo presupuesto: audio 13 MB, fondos 3 MB y 55 escenas de cuento re-codificadas a 960 px con calidad 0.74 (5.4 MB); paquete total ~21.4 MB frente al límite de 22 MB. Primera carga del juego: ~661 KB transferidos.
+- Seguridad: sin claves en el bundle ni en el almacenamiento; los secretos viven solo en el Worker. Cuotas 1/día y 5/semana y sincronización cifrada ya cubiertas por pruebas.
+- Personajes: se evaluó PixelLab (4 direcciones consistentes y caminata de 6 cuadros) mediante una ruta temporal del Worker. No se adopta: la generación por perfil con 1 trabajo concurrente tarda minutos, choca con el arranque offline y exigiría pre-generar variantes por peinado/accesorio. Se conserva el arte procedural actual.
+- Salidas de los salones dibujadas y verificadas en el juego real; FLUX.2 dev queda como proveedor primario de portadas.
+
+Pendiente (requiere personas, no código):
+
 - Piloto con 5 familias.
-- Ajustes de contenido, costos y UX.
-- Criterio de salida: métricas mínimas y lista de verificación completa.
+- Ajustes de contenido, costos y UX derivados del piloto.
+- Validación de campo de 50 cuentos con presupuesto aprobado.
+
+Criterio de salida: métricas mínimas y lista de verificación completa.
 
 **Duración estimada:** 12 a 14 semanas con un desarrollador apoyado por IA, sujeta a la disponibilidad de claves y cuentas de proveedores.
 
@@ -828,7 +839,7 @@ Las cifras son objetivos de planificación, no precios garantizados; se ajustan 
 6. **PixelLab es experimental y limitado a decoración.** Los fondos son Scenario/Gemini/Cloudflare.
 7. **La v2.0 prioriza calidad sobre cantidad.** El catálogo masivo de minijuegos queda para después.
 8. **Proveedor de texto:** Gemini 4 Hydrogen → Gemini 3.8 Flash → Cloudflare Llama 4 Scout → Groq GPT-OSS 120B, en ese orden.
-9. **La portada con IA está activa desde el lanzamiento.** Se genera una vez por cuento con Gemini Nano Banana 2.1 y respaldos, se cachea y se reutiliza; regenerarla queda como acción posterior (P2).
+9. **La portada con IA está activa desde el lanzamiento.** Se genera una vez por cuento con Cloudflare FLUX.2 dev y respaldos de Gemini, se cachea y se reutiliza; regenerarla queda como acción posterior (P2).
 10. **Cuota de IA:** 1 cuento por día y 5 por semana por perfil, en calendario de `America/Mexico_City`; las plantillas offline no consumen cuota.
 
 ### Pendientes de confirmar antes de la Fase 4
