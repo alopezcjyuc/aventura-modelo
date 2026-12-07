@@ -42,6 +42,8 @@ export const StoryRecordSchema = z.object({
 });
 export type StoryRecord = z.infer<typeof StoryRecordSchema>;
 
+export const STORY_MEDIA_MAX_DATA_URL = 8_100_000;
+
 export const StoryMediaRecordSchema = z.object({
   id: z.string().min(1).max(128),
   storyId: z.string().min(1).max(64),
@@ -49,6 +51,12 @@ export const StoryMediaRecordSchema = z.object({
   pageIndex: z.number().int().min(0).max(6).nullable(),
   mime: z.string().min(1).max(80),
   createdAt: z.number().int(),
+  // Portadas generadas: data URL guardada solo en este dispositivo.
+  dataUrl: z
+    .string()
+    .max(STORY_MEDIA_MAX_DATA_URL)
+    .regex(/^data:image\/(png|jpeg);base64,/)
+    .optional(),
 });
 export type StoryMediaRecord = z.infer<typeof StoryMediaRecordSchema>;
 
@@ -140,7 +148,7 @@ export type CoverRequest = z.infer<typeof CoverRequestSchema>;
 
 export const CoverResponseSchema = z.object({
   image: z.string().min(100).max(COVER_MAX_BASE64),
-  mime: z.literal('image/png'),
+  mime: z.enum(['image/png', 'image/jpeg']),
   model: z.string().min(1).max(120),
 });
 export type CoverResponse = z.infer<typeof CoverResponseSchema>;

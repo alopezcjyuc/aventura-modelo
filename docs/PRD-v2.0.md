@@ -685,9 +685,10 @@ Completado:
 
 Pendiente:
 
-- Portada generada con Gemini Nano Banana 2.1 y respaldos (hoy la portada compone escena + mascota local).
 - TTS con ElevenLabs en el Worker; la voz del navegador sigue siendo la narración definitiva.
 - Validación de campo: 50 cuentos generados y revisados, 0 salidas inseguras y p95 dentro del objetivo.
+
+Portadas (2026-12-06): el Worker pinta la portada con la cadena Gemini Nano Banana 2.1 → Gemini 3.1 Flash Image → FLUX.2 dev en Workers AI. FLUX.2 recibe el avatar como imagen de referencia (`input_image_0`) y conserva su ropa y cabello en estilo gouache; la cuota de Gemini Image del plan actual responde 429, así que FLUX.2 es el proveedor efectivo (~11 s). La portada se guarda como data URL en IndexedDB (`storyMedia`) y se lee sin conexión; si falla, el lector mantiene la portada compuesta con escena y avatar.
 
 Criterio de salida: 50 cuentos generados y revisados; 0 salidas inseguras; p95 dentro de objetivo.
 

@@ -125,6 +125,28 @@ export async function listStoryMedia(storyId: string): Promise<StoryMediaRecord[
   return getDb().storyMedia.where('storyId').equals(storyId).toArray();
 }
 
+function coverMediaId(storyId: string): string {
+  return `cover-${storyId}`.slice(0, 128);
+}
+
+/** La portada generada queda solo en este dispositivo; si falta, se usa la escena. */
+export async function saveStoryCover(storyId: string, dataUrl: string): Promise<void> {
+  await addStoryMedia({
+    id: coverMediaId(storyId),
+    storyId,
+    kind: 'image',
+    pageIndex: null,
+    mime: dataUrl.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png',
+    createdAt: Date.now(),
+    dataUrl,
+  });
+}
+
+export async function getStoryCover(storyId: string): Promise<string | null> {
+  const media = await getDb().storyMedia.get(coverMediaId(storyId));
+  return media?.dataUrl ?? null;
+}
+
 export async function deleteStory(storyId: string): Promise<void> {
   const db = getDb();
   const at = Date.now();

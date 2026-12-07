@@ -9,6 +9,7 @@ import type {
   StoryTemplate,
 } from '@aventura/story-contracts';
 import {
+  CoverResponseSchema,
   GenerateStoryResponseSchema,
   STORY_PAGE_COUNT,
   STORY_SCENES,
@@ -24,6 +25,7 @@ import { storyCompanionById } from '@aventura/game-data';
 
 const FALLBACK_API_URL = 'https://aventura-api.lopezapp.workers.dev';
 const AI_TIMEOUT_MS = 65_000;
+const COVER_TIMEOUT_MS = 50_000;
 
 export interface StoryChoice {
   theme: StoryTheme;
@@ -278,4 +280,42 @@ export async function requestAiStory(
     createdAt: now,
     updatedAt: now,
   });
+}
+
+/**
+ * Pide la portada ilustrada al Worker. Es opcional: si falla, el lector
+ * conserva la portada compuesta con la escena y el avatar.
+ */
+export async function requestStoryCover(
+  story: StoryRecord,
+  mascotSrc: string,
+): Promise<string | null> {
+  if (story.source === 'classic') return null;
+  const prefix = 'data:image/png;base64,';
+  if (!mascotSrc.startsWith(prefix)) return null;
+  const mascotRef = mascotSrc.slice(prefix.length);
+  if (mascotRef.length < 100) return null;
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), COVER_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${storyApiUrl()}/v1/story/cover`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        storyId: story.id,
+        theme: story.theme,
+        sceneId: story.pages[0]?.sceneId ?? 'jardin-flores',
+        mascotRef,
+      }),
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    const data = CoverResponseSchema.parse(await response.json());
+    return `data:${data.mime};base64,${data.image}`;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
 }

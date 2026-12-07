@@ -26,9 +26,11 @@ import {
   createStory,
   deleteStory,
   getReadStoryIds,
+  getStoryCover,
   getSyncStatus,
   listStories,
   markStoryRead,
+  saveStoryCover,
 } from '@aventura/data-store';
 import {
   STORY_COMPANIONS,
@@ -41,6 +43,7 @@ import {
   buildTemplateStory,
   classicStoryId,
   requestAiStory,
+  requestStoryCover,
 } from './create';
 import type { StoryChoice } from './create';
 
@@ -124,9 +127,11 @@ export function StoryExperience({
   const [activeStory, setActiveStory] = useState<StoryRecord | null>(null);
   const [creating, setCreating] = useState(false);
   const [confirmStory, setConfirmStory] = useState<StoryRecord | null>(null);
+  const [coverSrc, setCoverSrc] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
   const introDone = useRef(false);
+  const coverAttempts = useRef(new Set<string>());
   const classics = classicBooksForShelf(salonId);
   const libraryStories = stories.filter((story) => story.source !== 'classic');
 
@@ -182,6 +187,40 @@ export function StoryExperience({
     },
     [avatarFor, profile.customization, profile.mascotImage],
   );
+
+  // Portada ilustrada: primero la copia local; si no existe, se pide una vez.
+  useEffect(() => {
+    if (view !== 'reader' || !activeStory) return;
+    const story = activeStory;
+    setCoverSrc(null);
+    if (story.source === 'classic') return;
+    let active = true;
+    void (async () => {
+      try {
+        const cached = await getStoryCover(story.id);
+        if (!active) return;
+        if (cached) {
+          setCoverSrc(cached);
+          return;
+        }
+        if (coverAttempts.current.has(story.id)) return;
+        coverAttempts.current.add(story.id);
+        const generated = await requestStoryCover(story, avatarForStory(story));
+        if (!active || !generated) return;
+        try {
+          await saveStoryCover(story.id, generated);
+        } catch {
+          // La portada es un extra; si no se puede guardar, igual se muestra.
+        }
+        if (active) setCoverSrc(generated);
+      } catch {
+        // Sin portada generada se mantiene la composición con escena y avatar.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [activeStory, avatarForStory, view]);
 
   const handleCreate = useCallback(
     async (choice: StoryChoice) => {
@@ -330,6 +369,7 @@ export function StoryExperience({
         story={activeStory}
         profile={profile}
         mascotSrc={avatarForStory(activeStory)}
+        coverSrc={coverSrc}
         onRead={handleRead}
         onReadFinished={handleReadFinished}
         onExit={backToOrigin}
@@ -698,6 +738,7 @@ interface StoryReaderProps {
   story: StoryRecord;
   profile: PlayerProfile;
   mascotSrc: string;
+  coverSrc: string | null;
   onRead: (storyId: string) => Promise<StoryReadResult>;
   onReadFinished: (storyId: string, result: StoryReadResult) => void;
   onExit: () => void;
@@ -709,6 +750,7 @@ function StoryReader({
   story,
   profile,
   mascotSrc,
+  coverSrc,
   onRead,
   onReadFinished,
   onExit,
@@ -776,7 +818,7 @@ function StoryReader({
   if (step === 0) {
     return (
       <div className="story-cover">
-        <img className="story-cover-bg" src={sceneUrl(sceneId)} alt="" aria-hidden="true" />
+        <img className="story-cover-bg" src={coverSrc ?? sceneUrl(sceneId)} alt="" aria-hidden="true" />
         <div className="story-cover-shade" aria-hidden="true" />
         <div className="story-cover-content">
           <p className="story-kicker">
@@ -791,7 +833,7 @@ function StoryReader({
             Comenzar
           </button>
         </div>
-        {!isClassic && scene && (
+        {!isClassic && !coverSrc && scene && (
           <img
             className="story-character story-character-cover"
             src={mascotSrc}

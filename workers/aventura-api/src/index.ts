@@ -1,6 +1,4 @@
 import {
-  COVER_MAX_BASE64,
-  CoverRequestSchema,
   GenerateStoryRequestSchema,
   STORY_QUOTA,
   TtsRequestSchema,
@@ -14,7 +12,6 @@ import {
 import { handleSyncPull, handleSyncPush } from './sync';
 import {
   coverProviderChain,
-  hasCoverProvider,
   hasTextProvider,
   hasTtsProvider,
   mascotConfig,
@@ -22,6 +19,7 @@ import {
   ttsConfig,
 } from './config';
 import { preflight, resolveRequestOrigin } from './cors';
+import { handleCover } from './covers';
 import { buildFallbackStory, composeStory, resolveScenes } from './generation';
 import { json, problem, readJson } from './http';
 import { handleMascot } from './mascot';
@@ -35,7 +33,6 @@ const VERSION = '0.1.0';
 const PHASE = 4;
 
 const JSON_LIMIT = 1_000_000;
-const COVER_LIMIT = COVER_MAX_BASE64 + 100_000;
 
 function health(env: Env, origin: string | null): Response {
   return json(
@@ -137,30 +134,6 @@ async function handleGenerate(request: Request, env: Env, origin: string | null)
       quota: quota.decision,
     },
     { origin },
-  );
-}
-
-async function handleCover(request: Request, env: Env, origin: string | null): Promise<Response> {
-  const parsed = await readJson(request, CoverRequestSchema, {
-    maxBytes: COVER_LIMIT,
-    origin,
-  });
-  if (!parsed.ok) return parsed.response;
-  if (!hasCoverProvider(env)) {
-    return problem(
-      'provider_not_configured',
-      'La generación de portadas todavía no está configurada.',
-      503,
-      undefined,
-      origin,
-    );
-  }
-  return problem(
-    'not_implemented',
-    'La generación de portadas llegará en una próxima fase.',
-    501,
-    { phase: PHASE },
-    origin,
   );
 }
 
