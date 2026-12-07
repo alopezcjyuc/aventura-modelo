@@ -22,8 +22,12 @@ interface ChatCompletionResponse {
   choices?: Array<{ message?: { content?: string } }>;
 }
 
-const GEMINI_TIMEOUT_MS = 20_000;
-const FALLBACK_TIMEOUT_MS = 12_000;
+const GEMINI_TIMEOUT_MS = 40_000;
+const FALLBACK_TIMEOUT_MS = 40_000;
+// Gemini 4 y 3.8 piensan por defecto en nivel alto; para un cuento corto eso solo
+// agrega latencia y consume el presupuesto de salida (los tokens de pensamiento
+// cuentan dentro de maxOutputTokens).
+const GEMINI_THINKING_CONFIG = { thinkingLevel: 'low' } as const;
 
 async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
   const controller = new AbortController();
@@ -53,8 +57,9 @@ async function callGemini(env: Env, model: string, userPrompt: string): Promise<
         contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
         generationConfig: {
           temperature: 0.95,
-          maxOutputTokens: 4096,
+          maxOutputTokens: 8192,
           responseMimeType: 'application/json',
+          thinkingConfig: GEMINI_THINKING_CONFIG,
         },
       }),
     },
@@ -183,19 +188,39 @@ export async function composeStory(
 
   for (const provider of textProviderChain(env)) {
     if (!provider.configured) continue;
+    const startedAt = Date.now();
     try {
       const raw = await attemptProvider(env, provider, userPrompt);
       const story = parseStory(raw);
-      if (!story) continue;
+      if (!story) {
+        console.warn('story_provider_invalid_json', provider.id, provider.model, Date.now() - startedAt);
+        continue;
+      }
       const issues = validateGeneratedStory(story, {
         length: body.length,
         sceneIds: body.sceneIds,
         hasCompanion,
       });
-      if (issues.length > 0) continue;
+      if (issues.length > 0) {
+        console.warn(
+          'story_provider_invalid_story',
+          provider.id,
+          provider.model,
+          issues.map((issue) => issue.code).join(','),
+          Date.now() - startedAt,
+        );
+        continue;
+      }
+      console.log('story_provider_ok', provider.id, provider.model, Date.now() - startedAt);
       return { story, provider: provider.id, model: provider.model };
-    } catch {
-      // El siguiente proveedor de la cadena toma el relevo.
+    } catch (error) {
+      console.warn(
+        'story_provider_failed',
+        provider.id,
+        provider.model,
+        error instanceof Error ? error.message : 'unknown',
+        Date.now() - startedAt,
+      );
     }
   }
   return null;
