@@ -482,7 +482,8 @@ export class WorldScene extends Phaser.Scene {
       const set = ensureCharacterTextures(this, npc.look);
       const px = placement.x * TILE;
       const py = placement.y * TILE;
-      const scale = npc.look.adult ? 1.12 : 0.98;
+      // Las texturas se generan al doble de resolución; 0.5 restaura el tamaño.
+      const scale = (npc.look.adult ? 1.12 : 0.98) * 0.5;
       const sprite = this.add
         .image(px, py, idleTexture(set, 'down'))
         .setOrigin(0.5, 0.9)
@@ -570,11 +571,13 @@ export class WorldScene extends Phaser.Scene {
     this.player = this.physics.add
       .sprite(px, py, idleTexture(this.characterSet, 'down'))
       .setOrigin(0.5, 0.9)
-      .setDepth(py);
+      .setDepth(py)
+      .setScale(0.5);
     this.player.setCollideWorldBounds(true);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
-    body.setSize(22, 16);
-    body.setOffset(21, 68);
+    // Tamaño y desplazamiento se expresan en píxeles de la textura (128x176).
+    body.setSize(44, 32);
+    body.setOffset(42, 136);
     this.player.setMaxVelocity(240, 240);
     this.facing = 'down';
   }
@@ -599,7 +602,7 @@ export class WorldScene extends Phaser.Scene {
       radius: 20,
       stroke: COLOR_HEX.gold,
     });
-    const avatar = this.add.image(54, 50, idleTexture(this.characterSet, 'down')).setScale(0.62);
+    const avatar = this.add.image(54, 50, idleTexture(this.characterSet, 'down')).setScale(0.31);
     const nameText = this.add
       .text(92, 36, this.profile.nickname, {
         fontFamily: FONT,

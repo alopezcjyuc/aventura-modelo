@@ -25,7 +25,7 @@ export function characterDataUrl(
   const set = ensureCharacterTextures(scene, look);
   const source = scene.textures.get(set.down[0]).getSourceImage();
   if (typeof document === 'undefined') return '';
-  const height = Math.round((width * 88) / 64);
+  const height = Math.round((width * 176) / 128);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;

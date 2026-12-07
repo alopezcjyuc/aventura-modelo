@@ -194,7 +194,7 @@ export class CustomizeScene extends Phaser.Scene {
         adult: false,
       };
       const set = ensureCharacterTextures(this, look);
-      const avatar = this.add.image(78, y + 10, set.down[0]).setScale(0.9);
+      const avatar = this.add.image(78, y + 10, set.down[0]).setScale(0.45);
       const name = this.add
         .text(122, y - 18, character.name, {
           fontFamily: FONT,
@@ -258,7 +258,7 @@ export class CustomizeScene extends Phaser.Scene {
     this.preview = this.add
       .image(470, 370, idleTexture(set, 'down'))
       .setOrigin(0.5, 0.9)
-      .setScale(2.2);
+      .setScale(1.1);
     this.previewName = addText(this, 470, 452, '', 20, COLOR.yellowPale);
     this.refreshPreview();
     if (this.pendingMascotImage) this.showMascotPreview(this.pendingMascotImage);
