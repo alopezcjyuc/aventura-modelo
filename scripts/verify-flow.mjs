@@ -80,6 +80,15 @@ async function activeScenes() {
   return result.value;
 }
 
+async function waitForScene(key, timeout = 30000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if ((await activeScenes()).includes(key)) return true;
+    await game.waitForTimeout(250);
+  }
+  return false;
+}
+
 async function waitForSceneText(text, timeout = 12000) {
   const start = Date.now();
   const needle = JSON.stringify(text);
@@ -118,20 +127,23 @@ async function worldModal() {
 
 await game.goto(GAME_URL, { waitUntil: 'networkidle' });
 await game.waitForSelector('canvas');
-await game.waitForTimeout(2500);
+await waitForScene('Title', 60000);
 await gameShot('01-title');
 console.log('after load:', await activeScenes());
 
-await clickScene(480, 380, 1800);
+await clickScene(480, 380, 300);
+await waitForScene('Profiles');
 await gameShot('02-profiles');
 console.log('after play:', await activeScenes());
 
-await clickScene(480, 450, 1600);
+await clickScene(480, 450, 300);
+await waitForScene('Customize');
 await gameShot('03-customize');
 console.log('after create:', await activeScenes());
 
 await game.locator('#nickname-input').fill('Niña');
-await clickScene(480, 505, 2400);
+await clickScene(480, 505, 300);
+await waitForScene('Activity');
 await gameShot('04-evaluation');
 console.log('after confirm:', await activeScenes());
 

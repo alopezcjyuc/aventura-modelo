@@ -46,6 +46,84 @@ const CHARACTERS = {
     description:
       'Chibi English teacher woman, adult, big head and small body, slightly robust build, medium skin, brown hair in a ponytail, blue short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
   },
+  fer: {
+    static: true,
+    name: 'Fer',
+    description:
+      'Chibi kindergarten teacher woman, adult, big head and small body, light skin, blonde hair with straight bangs, blue short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  yuyi: {
+    static: true,
+    name: 'Yuyi',
+    description:
+      'Chibi kindergarten teacher woman, adult, big head and small body, tan skin, black hair in two long braids with a small hair bow, blue short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  wendy: {
+    static: true,
+    name: 'Wendy',
+    description:
+      'Chibi kindergarten teacher woman, adult, big head and small body, tan skin, brown hair in two long braids, blue short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  karlita: {
+    static: true,
+    name: 'Karlita',
+    description:
+      'Chibi kindergarten teacher woman, adult, big head and small body, medium skin, black hair in a ponytail with a small hair bow, blue short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  jesi: {
+    static: true,
+    name: 'Jesi',
+    description:
+      'Chibi kindergarten teacher woman, adult, big head and small body, tan skin, brown hair in two long braids, round glasses, white short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  diane: {
+    static: true,
+    name: 'Diane',
+    description:
+      'Chibi kindergarten teacher woman, adult, big head and small body, light tan skin, brown hair with straight bangs, white short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  aranza: {
+    static: true,
+    name: 'Aranza',
+    description:
+      'Chibi art teacher woman, adult, big head and small body, light skin, brown hair in a high ponytail, white short-sleeve blouse, blue knee-length skirt, black shoes, cheerful smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  julia: {
+    static: true,
+    name: 'Julia',
+    description:
+      'Chibi art teacher woman, adult, big head and small body, light tan skin, black hair with straight bangs, white short-sleeve blouse, blue knee-length skirt, black shoes, warm smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  'alumno-1': {
+    static: true,
+    name: 'Sofia',
+    description:
+      'Chibi kindergarten girl, six years old, big head and small body, medium skin, brown hair in two braids with a small hair bow, white short-sleeve school blouse, blue pleated skirt, white socks, black Mary Jane shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  'alumno-2': {
+    static: true,
+    name: 'Diego',
+    description:
+      'Chibi kindergarten boy, six years old, big head and small body, tan skin, short black hair, white short-sleeve t-shirt, blue shorts, white socks, black sneakers, cheerful smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  'alumno-3': {
+    static: true,
+    name: 'Valeria',
+    description:
+      'Chibi kindergarten girl, six years old, big head and small body, light skin, blonde hair in a high ponytail with a small blue hair bow, blue short-sleeve t-shirt, blue pleated skirt, white socks, black Mary Jane shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  'alumno-4': {
+    static: true,
+    name: 'Mateo',
+    description:
+      'Chibi kindergarten boy, six years old, big head and small body, medium skin, brown hair with straight bangs, round glasses, white short-sleeve t-shirt, blue shorts, white socks, black sneakers, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  'alumno-5': {
+    static: true,
+    name: 'Camila',
+    description:
+      'Chibi kindergarten girl, six years old, big head and small body, tan skin, black hair in a ponytail, blue short-sleeve blouse, blue pleated skirt, white socks, black Mary Jane shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
   'miss-nat': {
     static: true,
     name: 'Miss Nat',

@@ -11,7 +11,28 @@ export interface CharacterTextureSet {
   side: string[];
 }
 
-export const PIXELAB_SHEETS = ['mia', 'gael', 'ceci', 'carlitos', 'vale', 'miss-nat', 'cristy'] as const;
+export const PIXELAB_SHEETS = [
+  'mia',
+  'gael',
+  'ceci',
+  'carlitos',
+  'vale',
+  'miss-nat',
+  'cristy',
+  'fer',
+  'yuyi',
+  'wendy',
+  'karlita',
+  'jesi',
+  'diane',
+  'aranza',
+  'julia',
+  'alumno-1',
+  'alumno-2',
+  'alumno-3',
+  'alumno-4',
+  'alumno-5',
+] as const;
 type PixelabSheet = (typeof PIXELAB_SHEETS)[number];
 const PIXELAB_FRAMES = 6;
 const PIXELAB_CELL_W = 128;
@@ -35,6 +56,19 @@ const PIXELAB_LOOKS: Record<PixelabSheet, CharacterLook> = {
   vale: NPCS.vale.look,
   'miss-nat': NPCS['miss-nat'].look,
   cristy: NPCS.cristy.look,
+  fer: NPCS.fer.look,
+  yuyi: NPCS.yuyi.look,
+  wendy: NPCS.wendy.look,
+  karlita: NPCS.karlita.look,
+  jesi: NPCS.jesi.look,
+  diane: NPCS.diane.look,
+  aranza: NPCS.aranza.look,
+  julia: NPCS.julia.look,
+  'alumno-1': NPCS['alumno-1'].look,
+  'alumno-2': NPCS['alumno-2'].look,
+  'alumno-3': NPCS['alumno-3'].look,
+  'alumno-4': NPCS['alumno-4'].look,
+  'alumno-5': NPCS['alumno-5'].look,
 };
 
 // Mía y Gael son el reparto fijo: el perfil manda aunque la personalización haya
