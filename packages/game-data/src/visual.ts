@@ -243,7 +243,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       adult: true,
       customization: {
         hairStyle: 'coleta',
-        hairColor: 'rubio',
+        hairColor: 'castano',
         shirtColor: 'azul',
         skinTone: 'media',
         accessory: 'ninguno',
@@ -269,7 +269,7 @@ export const NPCS: Record<string, NpcDefinition> = {
       adult: true,
       customization: {
         hairStyle: 'fleco',
-        hairColor: 'castano',
+        hairColor: 'rubio',
         shirtColor: 'azul',
         skinTone: 'clara',
         accessory: 'ninguno',
@@ -319,9 +319,9 @@ export const NPCS: Record<string, NpcDefinition> = {
       adult: true,
       customization: {
         hairStyle: 'fleco',
-        hairColor: 'rubio',
+        hairColor: 'castano',
         shirtColor: 'blanco',
-        skinTone: 'clara',
+        skinTone: 'media',
         accessory: 'ninguno',
         topStyle: 'blusa',
         bottomStyle: 'falda',

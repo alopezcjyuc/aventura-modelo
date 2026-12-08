@@ -690,9 +690,9 @@ function buildHuerto(): GameMap {
   return builder.finish({
     id: 'huerto',
     name: 'Huerto escolar · Planta baja',
-    spawn: { x: 2.5, y: 8.5 },
+    spawn: { x: 11, y: 4.6 },
     props: [],
-    npcs: [{ npcId: 'alumno-3', x: 17.5, y: 5.5 }],
+    npcs: [{ npcId: 'alumno-3', x: 10.5, y: 10.3 }],
     points: [
       {
         id: 'huerto-count',

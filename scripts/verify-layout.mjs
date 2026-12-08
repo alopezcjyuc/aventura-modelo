@@ -251,7 +251,11 @@ async function waitForScene(key, timeout = 15000) {
 
 await page.goto(BASE_URL, { waitUntil: 'networkidle' });
 await page.waitForSelector('canvas');
-await page.waitForTimeout(2600);
+for (let index = 0; index < 60; index += 1) {
+  const active = await page.evaluate(() => window.__aventuraGame?.scene?.isActive?.('Title') ?? false);
+  if (active) break;
+  await page.waitForTimeout(300);
+}
 await capture('01-title', 'Title');
 
 await clickScene(480, 380, 1800);

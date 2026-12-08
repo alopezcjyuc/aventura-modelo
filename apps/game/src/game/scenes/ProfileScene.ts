@@ -105,7 +105,7 @@ export class ProfileScene extends Phaser.Scene {
       outfit: 'uniform' as const,
       adult: false,
     };
-    const set = ensureCharacterTextures(this, look);
+    const set = ensureCharacterTextures(this, look, profile.characterId);
     const avatar = this.add.image(cx, top + 132, set.down[0]).setScale(1);
     const avatarShadow = this.add.image(cx, top + 214, 'soft-shadow').setScale(2.1);
 

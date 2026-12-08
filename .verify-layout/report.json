@@ -2,9 +2,9 @@
   "states": [
     {
       "label": "01-title",
-      "scene": "Boot",
-      "texts": 3,
-      "interactives": 0,
+      "scene": "Title",
+      "texts": 5,
+      "interactives": 3,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
@@ -25,8 +25,8 @@
     {
       "label": "03-customize",
       "scene": "Customize",
-      "texts": 23,
-      "interactives": 17,
+      "texts": 11,
+      "interactives": 3,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
@@ -35,9 +35,9 @@
     },
     {
       "label": "04-evaluation",
-      "scene": "Customize",
-      "texts": 23,
-      "interactives": 16,
+      "scene": "Activity",
+      "texts": 12,
+      "interactives": 6,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
@@ -102,8 +102,8 @@
     {
       "label": "10-customize-edit",
       "scene": "Customize",
-      "texts": 25,
-      "interactives": 18,
+      "texts": 13,
+      "interactives": 4,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],

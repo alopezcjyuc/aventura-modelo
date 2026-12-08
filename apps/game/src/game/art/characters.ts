@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLOR_HEX } from '@aventura/design-tokens';
 import { characterById, HAIR_COLORS, NPCS, SHIRT_COLORS, SKIN_TONES } from '@aventura/game-data';
 import type { CharacterLook } from '@aventura/game-data';
+import type { CharacterId } from '@aventura/shared-types';
 
 export interface CharacterTextureSet {
   key: string;
@@ -10,7 +11,7 @@ export interface CharacterTextureSet {
   side: string[];
 }
 
-export const PIXELAB_SHEETS = ['mia', 'gael', 'ceci', 'carlitos', 'vale', 'miss-nat'] as const;
+export const PIXELAB_SHEETS = ['mia', 'gael', 'ceci', 'carlitos', 'vale', 'miss-nat', 'cristy'] as const;
 type PixelabSheet = (typeof PIXELAB_SHEETS)[number];
 const PIXELAB_FRAMES = 6;
 const PIXELAB_CELL_W = 128;
@@ -33,7 +34,12 @@ const PIXELAB_LOOKS: Record<PixelabSheet, CharacterLook> = {
   carlitos: NPCS.carlitos.look,
   vale: NPCS.vale.look,
   'miss-nat': NPCS['miss-nat'].look,
+  cristy: NPCS.cristy.look,
 };
+
+// Mía y Gael son el reparto fijo: el perfil manda aunque la personalización haya
+// cambiado, porque su arte de PixelLab no se puede recolorear.
+const PIXELAB_PLAYER: Record<CharacterId, PixelabSheet> = { nina: 'mia', nino: 'gael' };
 
 function sameLook(left: CharacterLook, right: CharacterLook): boolean {
   if (left.outfit !== right.outfit || left.adult !== right.adult) return false;
@@ -79,16 +85,22 @@ export function registerPixelabSheets(scene: Phaser.Scene): void {
   }
 }
 
-function pixelabSet(scene: Phaser.Scene, look: CharacterLook): CharacterTextureSet | null {
-  const entry = (Object.entries(PIXELAB_LOOKS) as Array<[PixelabSheet, CharacterLook]>).find(([, preset]) =>
-    sameLook(look, preset),
-  );
-  if (!entry) return null;
-  const id = entry[0];
+function sheetSet(scene: Phaser.Scene, id: PixelabSheet): CharacterTextureSet | null {
   if (!scene.textures.exists(`pixelab-${id}-down-0`)) return null;
   const frames = (direction: 'down' | 'up' | 'side') =>
     Array.from({ length: PIXELAB_FRAMES }, (_, frame) => `pixelab-${id}-${direction}-${frame}`);
   return { key: `pixelab-${id}`, down: frames('down'), up: frames('up'), side: frames('side') };
+}
+
+function pixelabSet(scene: Phaser.Scene, look: CharacterLook): CharacterTextureSet | null {
+  const entry = (Object.entries(PIXELAB_LOOKS) as Array<[PixelabSheet, CharacterLook]>).find(([, preset]) =>
+    sameLook(look, preset),
+  );
+  return entry ? sheetSet(scene, entry[0]) : null;
+}
+
+export function playerSheetSet(scene: Phaser.Scene, characterId: CharacterId): CharacterTextureSet | null {
+  return sheetSet(scene, PIXELAB_PLAYER[characterId]);
 }
 
 type Direction = 'down' | 'up' | 'side';
@@ -666,8 +678,9 @@ function uniformDarkBand(color: number): number {
 export function ensureCharacterTextures(
   scene: Phaser.Scene,
   look: CharacterLook,
+  characterId?: CharacterId,
 ): CharacterTextureSet {
-  const preset = pixelabSet(scene, look);
+  const preset = (characterId ? playerSheetSet(scene, characterId) : null) ?? pixelabSet(scene, look);
   if (preset) {
     ensureAnimations(scene, preset);
     return preset;

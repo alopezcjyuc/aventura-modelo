@@ -40,6 +40,12 @@ const CHARACTERS = {
     description:
       'Chibi kindergarten teacher woman, adult, big head and small body, medium skin, black hair in a ponytail, round glasses, white short-sleeve blouse, blue knee-length skirt, black shoes, kind smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
   },
+  cristy: {
+    static: true,
+    name: 'Miss Cristy',
+    description:
+      'Chibi English teacher woman, adult, big head and small body, slightly robust build, medium skin, brown hair in a ponytail, blue short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
   'miss-nat': {
     static: true,
     name: 'Miss Nat',

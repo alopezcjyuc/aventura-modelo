@@ -576,7 +576,7 @@ export class WorldScene extends Phaser.Scene {
       outfit: 'uniform' as const,
       adult: false,
     };
-    this.characterSet = ensureCharacterTextures(this, look);
+    this.characterSet = ensureCharacterTextures(this, look, this.profile.characterId);
     const px = this.spawnPoint.x * TILE;
     const py = this.spawnPoint.y * TILE;
     this.player = this.physics.add
