@@ -296,7 +296,7 @@ function buildPiso1(): GameMap {
     id: 'piso1',
     name: 'Pasillo · Primer piso',
     spawn: { x: 14, y: 10.5 },
-    props: [],
+    props: [{ kind: 'stairs', x: 14, y: 11.75, scale: 1.6 }],
     npcs: [],
     points: [
       {
@@ -307,7 +307,6 @@ function buildPiso1(): GameMap {
         label: 'Bajar al patio',
         targetZone: 'patio',
         targetSpawn: { x: 25.8, y: 8.6 },
-        showDoorSprite: true,
       },
       {
         id: 'piso1-door-salon1',

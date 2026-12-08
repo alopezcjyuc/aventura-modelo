@@ -135,22 +135,36 @@ export function buildWorldTextures(scene: Phaser.Scene): void {
     g.fillRect(4, 75, 48, 3);
   });
 
-  generate(scene, 'prop-stairs', 64, 56, (g) => {
-    g.fillStyle(0xb9c3cf, 1);
-    g.fillRect(0, 30, 64, 26);
-    g.fillStyle(0xd7dee7, 1);
-    g.fillRect(4, 8, 56, 8);
-    g.fillStyle(0xc9d2dd, 1);
-    g.fillRect(8, 16, 48, 8);
-    g.fillStyle(0xbcc7d3, 1);
-    g.fillRect(12, 24, 40, 8);
-    g.fillStyle(0xe7edf4, 1);
-    g.fillRect(4, 8, 56, 2);
-    g.fillRect(8, 16, 48, 2);
-    g.fillRect(12, 24, 40, 2);
-    g.fillStyle(0x8fa0b2, 1);
-    g.fillRect(4, 34, 3, 18);
-    g.fillRect(57, 34, 3, 18);
+  generate(scene, 'prop-stairs', 88, 72, (g) => {
+    g.fillStyle(COLOR_HEX.navy, 0.14);
+    g.fillEllipse(44, 67, 74, 8);
+    // Hueco de la planta baja: por aquí se baja al patio.
+    g.fillStyle(0x244a75, 1);
+    g.fillRoundedRect(8, 46, 72, 20, 5);
+    g.fillStyle(0x1d3f64, 1);
+    g.fillRoundedRect(12, 51, 64, 13, 4);
+    const steps = [
+      { x: 27, y: 6, w: 34 },
+      { x: 20, y: 19, w: 48 },
+      { x: 13, y: 32, w: 62 },
+    ];
+    steps.forEach(({ x, y, w }) => {
+      g.fillStyle(0xd9e2ec, 1);
+      g.fillRoundedRect(x, y, w, 13, 2);
+      g.fillStyle(0xeef3f8, 1);
+      g.fillRect(x + 1, y + 1, w - 2, 4);
+      g.lineStyle(1.5, 0x8fa0b3, 0.9);
+      g.strokeRoundedRect(x, y, w, 13, 2);
+      g.fillStyle(0xa7b6c6, 1);
+      g.fillRect(x + 1, y + 10, w - 2, 3);
+    });
+    g.fillStyle(0xf2c14e, 1);
+    g.fillCircle(44, 58, 9);
+    g.lineStyle(2, COLOR_HEX.navy, 0.85);
+    g.strokeCircle(44, 58, 9);
+    g.fillStyle(COLOR_HEX.navy, 1);
+    g.fillRect(42.6, 52, 2.8, 7);
+    g.fillTriangle(44, 66, 38.6, 58, 49.4, 58);
   });
 
   generate(scene, 'prop-tree', 96, 120, (g) => {

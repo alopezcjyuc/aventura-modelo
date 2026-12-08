@@ -36,10 +36,10 @@ El resultado esperado: una versión 3.0 que duplica la variedad educativa, abre 
 | Cuentos | Taller de cuentos con plantillas, 55 recursos de historia offline, ilustraciones y narración con TTS del navegador |
 | Sincronización | Código familiar, D1 + AES-GCM, respaldo/restauración JSON |
 | Panel parental | PIN, perfiles, progreso por habilidad, actividad, ajustes y respaldo |
-| PWA | Service worker v24, precarga de `offline-manifest.json`, navegación network-first |
+| PWA | Service worker v26, precarga de `offline-manifest.json`, navegación network-first |
 | Verificación | 144 pruebas, typecheck, build, e2e, offline, layout, contraste, movimiento, audio e iconos en verde |
 | Paquete | 23.55 MB: audio 11.98, cuentos 5.17, fondos 1.85, personajes 1.07, código 2.2, resto 1.3 |
-| Navegación | Corrección entregada: la puerta «Bajar al patio» del pasillo ahora se dibuja con marco y puerta azul, igual que las salidas de los salones |
+| Navegación | Corrección entregada: la salida «Bajar al patio» del pasillo se marca con una escalera descendente (peldaños, hueco de planta baja y flecha), coherente con la acción |
 
 ### 2.1 Restricciones vigentes
 
