@@ -32,6 +32,7 @@ export const PIXELAB_SHEETS = [
   'alumno-3',
   'alumno-4',
   'alumno-5',
+  'alumno-6',
 ] as const;
 type PixelabSheet = (typeof PIXELAB_SHEETS)[number];
 const PIXELAB_FRAMES = 6;
@@ -69,6 +70,7 @@ const PIXELAB_LOOKS: Record<PixelabSheet, CharacterLook> = {
   'alumno-3': NPCS['alumno-3'].look,
   'alumno-4': NPCS['alumno-4'].look,
   'alumno-5': NPCS['alumno-5'].look,
+  'alumno-6': NPCS['alumno-6'].look,
 };
 
 // Mía y Gael son el reparto fijo: el perfil manda aunque la personalización haya

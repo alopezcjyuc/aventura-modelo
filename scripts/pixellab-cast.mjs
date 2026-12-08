@@ -74,7 +74,7 @@ const CHARACTERS = {
     static: true,
     name: 'Jesi',
     description:
-      'Chibi kindergarten teacher woman, adult, big head and small body, tan skin, brown hair in two long braids, round glasses, white short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+      'Chibi kindergarten teacher woman, adult, big head and small body, slightly robust build, tan skin, brown hair in two long braids, round glasses, white short-sleeve blouse, blue knee-length skirt, black shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
   },
   diane: {
     static: true,
@@ -123,6 +123,12 @@ const CHARACTERS = {
     name: 'Camila',
     description:
       'Chibi kindergarten girl, six years old, big head and small body, tan skin, black hair in a ponytail, blue short-sleeve blouse, blue pleated skirt, white socks, black Mary Jane shoes, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
+  },
+  'alumno-6': {
+    static: true,
+    name: 'Leo',
+    description:
+      'Chibi kindergarten boy, six years old, big head and small body, light skin, short red hair, white short-sleeve t-shirt, blue shorts, white socks, black sneakers, friendly smile, standing front view, full body, centered, transparent background, clean dark outlines, 16-bit pixel art, bright cheerful palette.',
   },
   'miss-nat': {
     static: true,

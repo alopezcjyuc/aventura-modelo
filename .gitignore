@@ -34,3 +34,5 @@ vibe_images/
 
 # Estado y ZIP crudos de la generación PixelLab (reproducible con scripts/pixellab-*).
 .pixellab/
+# Estado de las generaciones con Retro Diffusion (scripts/retrodiffusion-cast.mjs).
+.retro/
