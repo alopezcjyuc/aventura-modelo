@@ -1,4 +1,4 @@
-const VERSION = 'v24';
+const VERSION = 'v25';
 const CORE_CACHE = `aventura-core-${VERSION}`;
 const RUNTIME_CACHE = `aventura-runtime-${VERSION}`;
 // El paquete de assets se pide con `?v=<n>`; se guarda bajo su ruta canónica para

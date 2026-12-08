@@ -876,6 +876,8 @@ Las cifras son objetivos de planificación, no precios garantizados; se ajustan 
 
 ## 16. Backlog posterior (P2)
 
+Este backlog y el catálogo de expansión se detallan, con análisis de factibilidad y fases, en `docs/PRD-v3.0.md`.
+
 - Ilustración única por página con IA y referencia del personaje.
 - Preguntas de comprensión con voz y opciones ilustradas.
 - Más temas y escenas; cuentos de temporada.

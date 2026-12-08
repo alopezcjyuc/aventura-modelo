@@ -1,0 +1,445 @@
+# PRD — Aventura Modelo 3.0
+
+**Producto:** Aventura Modelo, videojuego educativo de exploración para kínder (4 a 6 años).
+**Versión del documento:** 3.0.
+**Fecha:** 8 de diciembre de 2026.
+**Estado:** Propuesta para aprobación e inicio de implementación.
+**Dependencia:** PRD 2.0 (`docs/PRD-v2.0.md`, fases 0–6 completadas) y el anexo de expansión educativa "aventura-modelo_v2" (58 minijuegos y 8 características generales).
+**Alcance:** roadmap de la siguiente etapa: motor de minijuegos, paquetes de contenido, lenguaje y matemáticas ampliados, ciencia, naturaleza y comunidad, patio recreativo, colecciones y publicaciones.
+
+---
+
+## 1. Resumen ejecutivo
+
+La versión 2.0 cumplió su promesa: calidad visual, biblioteca de cuentos con IA segura, sincronización familiar y el paquete de matemáticas visuales. Hoy el juego está publicado, verificado y con un reparto de personajes completo.
+
+La v3.0 toma el catálogo propuesto en el anexo de expansión —58 minijuegos educativos y recreativos, ocho características generales y un motor adaptativo ampliado— y lo convierte en un roadmap ejecutable. El análisis concluye que **el catálogo es viable**, pero no de golpe:
+
+1. **58 minijuegos no caben en el paquete actual.** El build ya pesa 23.55 MB de un presupuesto de 24 MB (audio 11.98 MB, cuentos 5.17 MB, fondos 1.85 MB, personajes 1.07 MB). La v3.0 introduce **paquetes de contenido descargables** con caché offline, para que el núcleo no crezca y cada área se instale a demanda.
+2. **La mayoría del catálogo reutiliza lo que ya existe.** 22 de los 58 juegos se resuelven con los 15 tipos de pregunta actuales más contenido nuevo; 28 requieren un renderizador nuevo pero comparten el marco de actividades; solo 8 exigen una escena propia (principalmente el patio recreativo).
+3. **El patio recreativo es la apuesta nueva de mayor valor.** Es la única zona que no depende de completar actividades educativas y equilibra la experiencia, tal como pidió el anexo.
+4. **La producción de arte cambia de estrategia.** PixelLab quedó sin generaciones y Retro Diffusion exige saldo en USD; la v3.0 estandariza el pipeline local de ImageGen (fondo magenta → reducción en bloque → hojas 768×528) y deja la galería de avatares supeditada a un proveedor con saldo.
+
+El resultado esperado: una versión 3.0 que duplica la variedad educativa, abre el juego libre en el patio y mantiene el paquete base bajo el presupuesto, con el mismo estándar de verificación que las fases anteriores.
+
+---
+
+## 2. Estado actual verificado (2026-12-08)
+
+| Área | Estado |
+|---|---|
+| Mundo | 10 zonas: exterior, patio, piso 1, salones 2.º C, 2.º B, 3.º, 1.º de kínder, artes, huerto y English corner |
+| Actividades | 15: lectura (letras, sonidos, imágenes), matemáticas (conteo, cantidad, comparación, patrones, figuras, sumas, restas, clasificación, medición) e inglés (colores, animales, objetos) |
+| Tipos de pregunta | 15 renderizadores en `ActivityScene` (selección de letra, sonido inicial, palabra-imagen, conteo, cantidad, comparación, patrón, figura, suma, resta, clasificación, altura, color, animales, vocabulario) |
+| Habilidades | 18 en `skills.ts`; estados `descubrir` / `practica` / `dominada`, puntaje de dominio y repaso espaciado (`nextReviewAt`) ya implementados |
+| Personajes | 21 hojas PixelLab, reparto fijo completo (Mía, Gael, 19 NPC); Leo y Jesi robusta generados con ImageGen local |
+| Cuentos | Taller de cuentos con plantillas, 55 recursos de historia offline, ilustraciones y narración con TTS del navegador |
+| Sincronización | Código familiar, D1 + AES-GCM, respaldo/restauración JSON |
+| Panel parental | PIN, perfiles, progreso por habilidad, actividad, ajustes y respaldo |
+| PWA | Service worker v24, precarga de `offline-manifest.json`, navegación network-first |
+| Verificación | 144 pruebas, typecheck, build, e2e, offline, layout, contraste, movimiento, audio e iconos en verde |
+| Paquete | 23.55 MB: audio 11.98, cuentos 5.17, fondos 1.85, personajes 1.07, código 2.2, resto 1.3 |
+| Navegación | Corrección entregada: la puerta «Bajar al patio» del pasillo ahora se dibuja con marco y puerta azul, igual que las salidas de los salones |
+
+### 2.1 Restricciones vigentes
+
+- **Presupuesto:** 24 MB para el paquete instalado. Quedan ~0.45 MB; cualquier contenido nuevo debe vivir en paquetes descargables o ahorrar peso en el núcleo.
+- **Proveedores:** PixelLab sin generaciones disponibles (una hoja cuesta 3), Retro Diffusion con `balance: 0` (créditos gratuitos solo web). ImageGen local es el respaldo operativo.
+- **Audio:** narración de cuentos por TTS del navegador es decisión final; no se producirán clips narrados de cuentos. Los diálogos y reacciones siguen siendo clips grabados.
+- **Seguridad infantil:** sin cuentas de menores, sin chat, sin cámara ni micrófono, sin compras, sin publicidad y sin IA generativa en tiempo de ejecución del juego.
+- **Plataformas:** web instalable (PWA) hoy; Android y Windows empaquetados siguen en el roadmap de distribución.
+
+---
+
+## 3. Análisis de factibilidad del catálogo propuesto
+
+### 3.1 Resumen
+
+De los 58 minijuegos del anexo:
+
+| Veredicto | Cantidad | Significado |
+|---|---|---|
+| **Directo** | 22 | Reutiliza un tipo de pregunta existente con banco de contenido nuevo (días, no semanas) |
+| **Adaptación** | 28 | Requiere un renderizador nuevo dentro del marco de actividades; comparte introducción, feedback, resultados y audio |
+| **Escena nueva** | 8 | Requiere una escena propia fuera de `ActivityScene` (física, música, construcción o mundo abierto) |
+| **Con revisión externa** | 7 de los anteriores | Contenido cultural, fauna regional o socioemocional que exige validación pedagógica antes de publicar (cruza con los otros veredictos) |
+
+### 3.2 Lenguajes (LM)
+
+| ID | Juego | Base reutilizable | Veredicto | Esfuerzo | Fase |
+|---|---|---|---|---|---|
+| LM-01 | Detective de sonidos | `initial-sound` + banco de palabras y pistas | Directo | S | 8 |
+| LM-02 | Fábrica de sílabas | Nuevo renderizador de sílabas arrastrables | Adaptación | M | 8 |
+| LM-03 | Construye la palabra | Nuevo renderizador de letras + palabra objetivo | Adaptación | M | 8 |
+| LM-04 | Ordena la historia | Nuevo renderizador de secuencia con escenas del taller | Adaptación | M | 8 |
+| LM-05 | Mensaje misterioso | Sistema de diálogo + elección de acción | Adaptación | S | 8 |
+| LM-06 | Biblioteca de palabras | `image-word` + categorías y banco ampliado | Directo | S | 8 |
+| LM-07 | Escritor de mensajes | Plantillas del taller de cuentos + sellos y letras | Adaptación | M | 8 |
+| LM-08 | ¿Qué quiso decir? | Reutiliza LM-05 con instrucciones espaciales | Directo | S | 8 |
+| LM-09 | Cuentacuentos | Taller de cuentos ya existente; solo se conecta como estación | Directo | S | 8 |
+| LM-10 | Palabras que riman | Nuevo renderizador de parejas con audio | Adaptación | M | 8 |
+
+Notas: LM-02 y LM-03 necesitan banco silábico y de imágenes curado por nivel; LM-04 reutiliza las 55 escenas de historia ya ilustradas; LM-09 no genera texto nuevo, usa plantillas deterministas.
+
+### 3.3 Matemáticas (MT)
+
+| ID | Juego | Base reutilizable | Veredicto | Esfuerzo | Fase |
+|---|---|---|---|---|---|
+| MT-01 | Mercado de la escuela | Nuevo renderizador de tienda (contar y entregar) | Adaptación | M | 9 |
+| MT-02 | Constructor de números | `number-quantity` + número-símbolo | Directo | S | 9 |
+| MT-03 | Sumas en movimiento | `mate-sumas` existente; variante animada | Directo | S | 9 |
+| MT-04 | Restas en movimiento | `mate-restas` existente | Directo | S | 9 |
+| MT-05 | Detective de patrones | `mate-patrones` existente; más reglas (AAB, ABC) | Directo | S | 9 |
+| MT-06 | Figuras en construcción | `find-shape` + composición de figuras | Adaptación | M | 9 |
+| MT-07 | Medimos el mundo | `compare-height` + peso y capacidad simulados | Adaptación | M | 9 |
+| MT-08 | Mapa matemático | Nuevo renderizador de recorridos con flechas | Adaptación | M | 9 |
+| MT-09 | Fábrica de clasificaciones | `classify-odd` + canastas por criterio | Adaptación | M | 9 |
+| MT-10 | Reloj de actividades | Nuevo renderizador de secuencia temporal | Adaptación | S | 9 |
+
+Notas: el mercado no introduce dinero real; usa trueques y cantidades. MT-07 evita instrumentos de medición convencionales en esta fase.
+
+### 3.4 Ciencia y exploración (CI)
+
+| ID | Juego | Base reutilizable | Veredicto | Esfuerzo | Fase |
+|---|---|---|---|---|---|
+| CI-01 | Laboratorio de colores | Simulación simple de mezcla con predicción | Adaptación | M | 9 |
+| CI-02 | ¿Qué material es? | Clasificación + asociación de texturas | Directo | S | 9 |
+| CI-03 | Flota o se hunde | Simulación de predicción y resultado | Adaptación | M | 9 |
+| CI-04 | El clima de hoy | Clasificación + vestir personaje | Adaptación | M | 9 |
+| CI-05 | Pequeños investigadores | Marco de predicción reutilizable de CI-03 | Directo | S | 9 |
+| CI-06 | Construye una máquina | Constructor simple de piezas; v1 como predicción | Adaptación | M–L | 9 / P2 |
+| CI-07 | Cadena de la naturaleza | Parejas de animales y hábitats | Directo | S | 9 |
+
+Notas: todas las simulaciones son lúdicas y no representan experimentos peligrosos. CI-06 inicia como predicción de mecanismos y la construcción libre queda para el paquete de patio (PT-08).
+
+### 3.5 Ética, Naturaleza y Sociedades (NS)
+
+| ID | Juego | Base reutilizable | Veredicto | Esfuerzo | Fase |
+|---|---|---|---|---|---|
+| NS-01 | Guardianes del jardín | Clasificación de residuos + riego simulado | Adaptación | M | 11 |
+| NS-02 | Animales regionales | `image-word` + banco de fauna de Yucatán | Directo | S + arte | 11 |
+| NS-03 | Exploradores de Yucatán | Álbum + secuencia + ilustraciones | Adaptación | M–L | 11 |
+| NS-04 | Mi comunidad | Asociación de oficios y lugares | Directo | S | 11 |
+| NS-05 | Todos somos diferentes | Diálogo con elecciones respetuosas | Directo | S | 11 |
+| NS-06 | La ciudad limpia | Clasificación con canastas de reciclaje | Adaptación | S | 11 |
+| NS-07 | Historia de mi comunidad | Secuencia narrativa + álbum | Adaptación | M | 11 |
+
+Revisión externa obligatoria antes de publicar: NS-02, NS-03 y NS-07 (fauna, cultura maya e historia local) requieren fuentes y validación de contenido, no solo revisión de código.
+
+### 3.6 De lo Humano y lo Comunitario (HC)
+
+| ID | Juego | Base reutilizable | Veredicto | Esfuerzo | Fase |
+|---|---|---|---|---|---|
+| HC-01 | Mapa de las emociones | Asociación situación-emoción con caras | Adaptación | M | 11 |
+| HC-02 | ¿Qué harías? | Diálogo con consecuencias | Directo | S | 11 |
+| HC-03 | Trabajamos juntos | Cooperación alterna (primer paso) | Adaptación | M | 11 |
+| HC-04 | Mi cuerpo en movimiento | Posturas del avatar por secuencia | Adaptación | M | 11 |
+| HC-05 | Cuido de mí | Secuencia de rutinas | Directo | S | 11 |
+| HC-06 | Aprendo a pedir ayuda | Diálogo con elecciones seguras | Directo | S | 11 |
+
+Revisión externa obligatoria: HC-02, HC-05 y HC-06 (lenguaje claro, no alarmista, apropiado para la edad).
+
+### 3.7 Patio recreativo (PT)
+
+| ID | Juego | Naturaleza técnica | Veredicto | Esfuerzo | Fase |
+|---|---|---|---|---|---|
+| PT-01 | Carrera de obstáculos | Escena con física arcade y circuito | Escena nueva | L | 10 |
+| PT-02 | Carrera de relevos | Dos personajes por turnos | Escena nueva | L | P2 |
+| PT-03 | La pelota viajera | Lanzamiento con apuntado simple | Escena nueva | M–L | 10 |
+| PT-04 | Rayuela mágica | Rejilla + saltos por turno | Escena nueva | M | 10 |
+| PT-05 | Baile de colores | Ritmo con música propia | Escena nueva | M | 10 |
+| PT-06 | El escondite | Objetos ocultos en zonas (exploración) | Adaptación | M | 10 |
+| PT-07 | Burbujas mágicas | Generador y reventado sin fracaso | Escena nueva | S–M | 10 |
+| PT-08 | Construye tu castillo | Constructor de bloques | Escena nueva | L | 10 / P2 |
+| PT-09 | Búsqueda del tesoro | Pistas visuales + objetos ocultos | Adaptación | M | 10 |
+| PT-10 | Estatuas | Música + posturas congeladas | Adaptación | M | 10 |
+| PT-11 | Circuito de bicicletas | Pista cenital con giros | Escena nueva | L | P2 |
+| PT-12 | Jardineros por diversión | Plantar y decorar (editor simple) | Adaptación | M | 11 |
+| PT-13 | Música en el patio | Secuenciador de instrumentos | Escena nueva | M | P2 |
+| PT-14 | Escenario de talentos | Vestuario + movimientos | Escena nueva | M–L | P2 |
+| PT-15 | Juego de persecución | IA sencilla sin eliminar | Escena nueva | M–L | P2 |
+| PT-16 | La torre más alta | Apilado con física o reglas | Escena nueva | M | 10 |
+| PT-17 | Carrera de animales | Imitación de movimientos | Adaptación | M | P2 |
+| PT-18 | El mundo de arena | Dibujo/construcción libre | Adaptación | M–L | P2 |
+
+La fase 10 entrega **6 juegos y 2 estaciones** (movimiento, pelotas, tradicionales, burbujas, construcción ligera); el resto se conecta como estación sin tocar el núcleo.
+
+### 3.8 Características generales
+
+| Característica | Veredicto | Esfuerzo | Notas |
+|---|---|---|---|
+| 7.1 Actividades de dos jugadores | Viable con turnos alternos primero; luego dos punteros | M–L | Sin comparar hermanos; cooperación, no competencia |
+| 7.2 Sistema de colección | Viable; extiende `playerInventory` existente | M | Categorías con datos, no solo estrellas |
+| 7.3 Álbum de descubrimientos | Viable; requiere fichas ilustradas y audio | M–L | Comparte ficha con el banco de palabras y fauna |
+| 7.4 Diario de aventuras | Viable; el diario actual se amplía | M | Reutiliza datos de misiones, zonas y cuentos |
+| 7.5 Personalización ampliada | Bloqueada por proveedor de arte | L | Galería de 8 avatares primero; conjuntos después |
+| 7.6 Mascota o compañero | Viable; sprite que sigue al jugador | M | Sin necesidades ni castigos por ausencia |
+| 7.7 Fotografía ficticia | Viable; captura de escena con `RenderTexture` | S–M | Galería local en IndexedDB; nunca cámara real |
+| 7.8 Editor de dibujos | Viable; lienzo con paleta y guardado local | M–L | Reutilizable por PT-12 y PT-18 |
+| Audio contextual y música | Viable pero caro en peso | M–L | Requiere decidir formato comprimido y presupuesto de packs |
+| Recomendaciones y repaso | Ya existe la base (`nextReviewAt`, dominio); falta el recomendador | M | Determinista y explicable |
+| Panel parental 2.0 | Viable; secciones nuevas sobre datos existentes | M | Sin diagnósticos ni calificaciones |
+| Asset Factory 2.0 | Viable por lotes; el pipeline local ya funciona | M–L | Consolidar ImageGen + validación + licencias |
+
+### 3.9 Qué no se hará
+
+- IA de lenguaje en tiempo de ejecución del juego (los cuentos siguen con plantillas + proxy seguro).
+- Chat, cuentas de menores, multijugador en red, compras, publicidad, cámara o micrófono.
+- Temporizadores coercitivos, vidas, eliminación permanente o comparación entre hermanos.
+- Narración grabada de cuentos: se mantiene el TTS del navegador.
+- Los 58 juegos en una sola entrega; el catálogo se publica por paquetes.
+
+---
+
+## 4. Decisiones de arquitectura 3.0
+
+### 4.1 Paquetes de contenido descargables
+
+El paquete base conserva: mundo, 15 actividades actuales, reparto, cuentos y audio de instrucciones. El contenido nuevo viaja en packs:
+
+```text
+apps/game/public/packs/
+  lenguaje-2/        (banco de palabras, sílabas, rimas, escenas)
+  mate-2/            (mercado, mapa, reloj, figuras compuestas)
+  ciencia/           (laboratorio, materiales, clima, predicción)
+  mundo-vivo/        (fauna, comunidad, emociones, álbum)
+  patio/             (circuitos, pelota, rayuela, burbujas, construcción)
+```
+
+Cada pack incluye `pack.json` (versión, peso, hash, recursos, audio, licencias) y sus assets. El `ServiceWorker` los cachea al instalarse y los sirve offline; el juego muestra un avance de descarga breve y permite jugar lo ya descargado. El paquete base no supera los 24 MB.
+
+### 4.2 Framework de minijuegos
+
+Contrato único inspirado en el anexo, adaptado a lo que ya existe:
+
+```typescript
+interface MinigameDefinition {
+  id: string;
+  title: string;
+  category: 'educational' | 'recreational';
+  area: Area | 'recreacion';
+  skills: string[];
+  renderer: QuestionKind | 'scene';
+  sceneKey?: string;
+  pack?: string;
+  levels: 1 | 2 | 3 | 4;
+  assets: string[];
+  audio: string[];
+}
+```
+
+- Los minijuegos educativos se resuelven como tipos de pregunta dentro de `ActivityScene` (introducción, instrucción sonora opcional, ronda, feedback, salida y resultados ya existen).
+- Los recreativos usan escenas propias registradas en el catálogo, con salida simple y sin condición de fracaso.
+- Cada sesión guarda resultado por habilidad (`SkillEvidence`) con el mismo motor actual.
+
+### 4.3 Progresión 2.0
+
+El estado actual tiene tres estados. La v3.0 adopta cinco (no explorada, introducida, en práctica, en consolidación, dominada) **mapeando los datos existentes** sin perder progreso:
+
+| Actual | Nuevo |
+|---|---|
+| `descubrir` | no explorada / introducida según intentos |
+| `practica` | en práctica / en consolidación según dominio y variedad |
+| `dominada` | dominada |
+
+El criterio de dominio exige evidencias en actividades distintas y en sesiones diferentes, como pide el anexo; repetir la misma pregunta no domina.
+
+### 4.4 Persistencia nueva (Dexie)
+
+- `minigameSessions` (jugador, minijuego, inicio, fin, resultado, configuración).
+- `discoveries` (tipo, referencia, fecha).
+- `collectionItems` sobre `playerInventory`.
+- `creations` (dibujos, fotos ficticias, castillos) con blob local.
+- `packState` (packs descargados, versión, tamaño).
+
+### 4.5 Audio y peso
+
+- Instrucciones nuevas: clips cortos grabados solo para lo esencial; el resto usa el respaldo de voz del navegador ya existente.
+- Música del patio: piezas cortas y en bucle, en formato comprimido; presupuesto por pack.
+- Se evaluará comprimir el audio de voz actual (WAV) a un formato con soporte en Chromium y Firefox; si la calidad o compatibilidad falla, se mantiene WAV y se recorta el alcance.
+- Nunca se precargan packs no usados en la primera visita.
+
+### 4.6 Arte
+
+- Reparto fijo cerrado; nuevas poses o animales usan el pipeline ImageGen → magenta → bloque → hoja, con revisión visual 2.5×.
+- Galería de 8 avatares: se retoma cuando exista proveedor con saldo (PixelLab o Retro Diffusion). Mientras tanto, la personalización actual sigue oculta para Mía y Gael.
+- Cada pack declara sus recursos y licencias en `pack.json`.
+
+---
+
+## 5. Roadmap por fases
+
+Cada fase termina con commit, push a `main`, despliegue automático en Cloudflare Pages y verificación en vivo (SW, bundle, assets), como en las fases anteriores.
+
+### Fase 7 — Framework de minijuegos y paquetes (2 a 3 semanas)
+
+Entregables:
+
+- Contrato `MinigameDefinition`, catálogo ampliado y registro de renderizadores.
+- Ciclo de sesión completo: entrada, instrucción, rondas, feedback, salida y resultados.
+- Evidencias por habilidad y progresión de cinco estados con migración.
+- Pipeline de packs: build, `pack.json`, hash, carga perezosa, caché y estado offline.
+- Guardián de presupuesto en CI: el paquete base falla si supera 24 MB; cada pack tiene su tope.
+- Plantilla de minijuego de prueba con un juego piloto (LM-06 «Biblioteca de palabras»).
+
+Criterios de aceptación: un minijuego nuevo se agrega sin tocar el núcleo; se puede salir y volver; los resultados se guardan; el juego funciona offline tras descargar el pack; la batería de verificación sigue en verde.
+
+### Fase 8 — Lenguaje II (2 a 3 semanas)
+
+Juegos: LM-01 a LM-10, con prioridad en fábrica de sílabas, construye la palabra, ordena la historia y rimas.
+
+Requiere: banco de palabras por nivel, sílabas, pares de rima, escenas reutilizadas, clips cortos para instrucciones nuevas y revisión de contenido.
+
+Criterios: dificultad configurable, resultados por habilidad, instrucciones accesibles con audio apagado, salida sencilla.
+
+### Fase 9 — Matemáticas II y Ciencia I (2 a 3 semanas)
+
+Juegos: MT-01 a MT-10 y CI-01 a CI-07. El mercado, el mapa y el reloj son los renderizadores nuevos; el resto reutiliza o adapta.
+
+Criterios: representación visual, predicción y comparación en ciencia, progresión por habilidad, sin contenido peligroso ni dinero real.
+
+### Fase 10 — Patio recreativo v1 (3 a 4 semanas)
+
+Estaciones: movimiento, pelotas, tradicionales, creatividad y burbujas. Juegos: PT-01, PT-03, PT-04, PT-05, PT-07, PT-10 y PT-16, más PT-06/PT-09 como exploración en el mundo.
+
+Reglas de diseño: sin fracaso, sin eliminación, sin temporizadores obligatorios, recompensas opcionales (decoraciones del patio y accesorios). El acceso no depende de actividades educativas.
+
+Criterios: cada juego se sale con un botón, funciona offline en el pack, no penaliza y no compara jugadores.
+
+### Fase 11 — Mundo vivo, colecciones y creación (3 semanas)
+
+- NS-01 a NS-07 y HC-01 a HC-06 con revisión pedagógica y cultural previa a publicación.
+- Álbum de descubrimientos, diario ampliado y colecciones.
+- Fotografía ficticia y editor de dibujos (compartido con PT-12/PT-18).
+- Mascota compañera y primeras actividades cooperativas por turnos.
+
+Criterios: fichas con imagen, nombre, descripción breve y audio; creaciones guardadas localmente; sin datos fuera del dispositivo.
+
+### Fase 12 — Calidad, pedagogía y publicación (2 a 3 semanas)
+
+- Recomendador determinista y repaso espaciado visible en el panel.
+- Panel parental 2.0: progreso por campo formativo, exploración, recreación y sugerencias para casa.
+- Pruebas de accesibilidad, rendimiento en Android/Windows, revisión pedagógica y de contenidos.
+- Publicación de la versión 3.0 y actualización de packs.
+
+Criterios: batería completa en verde, packs verificados, sin errores bloqueantes, documentación de versión.
+
+**Duración total estimada:** 14 a 19 semanas con un desarrollador apoyado por IA, sujeta a la disponibilidad de proveedores de arte y a la revisión pedagógica externa.
+
+---
+
+## 6. Priorización
+
+### P0 — Núcleo de la expansión
+
+- Framework de minijuegos y paquetes de contenido.
+- Progresión de cinco estados con migración y evidencias.
+- Lenguaje II (LM-01 a LM-10).
+- Matemáticas II (MT-01 a MT-10) y Ciencia I (CI-01 a CI-07).
+- Patio recreativo v1 (6 juegos y estaciones).
+- Compatibilidad offline por pack.
+
+### P1 — Importante
+
+- Naturaleza, comunidad y socioemocional (NS/HC).
+- Álbum, diario y colecciones.
+- Cooperación por turnos.
+- Panel parental 2.0 y recomendaciones.
+- Fotografía ficticia y editor de dibujos.
+- Mascota.
+
+### P2 — Futuro
+
+- Resto del patio (PT-02, 08, 11, 13, 14, 15, 17, 18).
+- Galería de 8 avatares y personalización ampliada (sujeta a proveedor).
+- Misiones de temporada y paquetes culturales.
+- Nuevos mundos, personajes y packs educativos.
+- Asset Factory 2.0 completa con generación por lotes y control de consistencia.
+
+---
+
+## 7. Presupuesto de contenido
+
+| Paquete | Tope | Contenido |
+|---|---|---|
+| Base | 24 MB | Mundo, 15 actividades, reparto, cuentos, audio esencial |
+| `lenguaje-2` | 2.5 MB | Bancos de palabras, sílabas, rimas, escenas, audio de instrucciones |
+| `mate-2` | 1.5 MB | Mercado, mapa, reloj, figuras compuestas |
+| `ciencia` | 2.5 MB | Laboratorio, materiales, clima, predicciones, audio |
+| `mundo-vivo` | 3.5 MB | Fauna, comunidad, emociones, fichas de álbum, audio |
+| `patio` | 3.5 MB | Circuitos, pelota, rayuela, burbujas, música, construcción |
+
+Reglas: ningún pack se precarga sin uso; el instalado total puede llegar a ~38 MB, pero la primera carga se mantiene bajo 24 MB. El CI bloquea cualquier crecimiento del paquete base.
+
+---
+
+## 8. Riesgos y mitigaciones
+
+| Riesgo | Mitigación |
+|---|---|
+| El paquete base supera 24 MB | Pipeline de packs y guardián de tamaño en CI |
+| Audio desborda presupuesto | Clips cortos, TTS de respaldo, evaluación de compresión, música solo en patio |
+| 58 juegos generan scope creep | Entregas por pack; P0 primero; el resto queda como estación futura |
+| Proveedores de arte sin saldo | Pipeline ImageGen local ya probado; galería de avatares condicionada |
+| Contenido cultural o pedagógico incorrecto | Revisión externa obligatoria para NS-02, NS-03, NS-07, HC-02, HC-05 y HC-06 |
+| Dificultad excesiva | Progresión por habilidad y niveles 1–4 ya existentes |
+| Rendimiento en Android | Escenas recreativas ligeras, packs a demanda, presupuesto por escena |
+| Descargas que rompen el offline | `pack.json` con hash y versión; el SW sirve solo packs completos |
+| Comparación entre hermanos | Progreso individual, cooperación y sin clasificaciones |
+
+---
+
+## 9. Métricas de éxito
+
+- Habilidades practicadas y consolidadas por variedad de actividades, no por repetición.
+- Recuperación de habilidades previas en repasos.
+- Variedad de packs usados y juegos favoritos.
+- Exploración del patio y participación voluntaria.
+- Comprensión de instrucciones con audio apagado.
+- Carga inicial ≤ 24 MB; instalación completa ≤ 40 MB.
+- Funcionamiento offline después de descargar un pack.
+- Cero errores bloqueantes y batería de verificación en verde.
+
+---
+
+## 10. Definición de terminado (por minijuego)
+
+1. Contrato `MinigameDefinition` con área, habilidades, nivel, pack, recursos y audio.
+2. Renderizador con introducción, instrucción visual, ronda, feedback y salida.
+3. Resultados por habilidad guardados y visibles en el panel.
+4. Funciona sin conexión tras descargar su pack.
+5. Instrucciones comprensibles con audio apagado.
+6. Sin fracaso, castigos ni temporizadores obligatorios en actividades recreativas.
+7. Recursos con licencia y validación visual.
+8. Pruebas unitarias y de recorrido.
+9. Revisión de contenido (pedagógica y cultural cuando aplique).
+10. Dentro del presupuesto de su pack.
+
+---
+
+## 11. Anexo A — Asignación de fases
+
+| Fase | Juegos y entregables |
+|---|---|
+| 7 | Framework, packs, progresión 2.0, piloto LM-06 |
+| 8 | LM-01 a LM-10 |
+| 9 | MT-01 a MT-10, CI-01 a CI-07 |
+| 10 | PT-01, PT-03, PT-04, PT-05, PT-06, PT-07, PT-09, PT-10, PT-16 |
+| 11 | NS-01 a NS-07, HC-01 a HC-06, álbum, diario, colecciones, foto, dibujo, mascota, cooperación |
+| 12 | Recomendador, panel 2.0, accesibilidad, rendimiento, publicación |
+| P2 | PT-02, PT-08, PT-11, PT-13, PT-14, PT-15, PT-17, PT-18; galería de avatares; temporadas |
+
+---
+
+## 12. Referencias pedagógicas
+
+Las mismas del anexo de expansión:
+
+1. SEP. Programa de Estudio para la Educación Preescolar: Programa Sintético de la Fase 2, 2024.
+2. SEP. Materiales de apoyo para la apropiación del Plan y Programas de Estudio 2022.
+3. SEP y UNICEF. Materiales de Habilidades para la Vida.
+4. American Academy of Pediatrics. Recursos de desarrollo infantil y juego.
+
+Cada minijuego registrará campo formativo, contenido, proceso de desarrollo de aprendizaje, habilidad, objetivo, mecánica y criterio de evaluación.
+
+**Nota de alcance:** este documento es una guía de diseño de producto y no sustituye la planeación docente ni una evaluación profesional del desarrollo infantil.

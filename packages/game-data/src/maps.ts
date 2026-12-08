@@ -307,7 +307,7 @@ function buildPiso1(): GameMap {
         label: 'Bajar al patio',
         targetZone: 'patio',
         targetSpawn: { x: 25.8, y: 8.6 },
-        hideDoorSprite: true,
+        showDoorSprite: true,
       },
       {
         id: 'piso1-door-salon1',
