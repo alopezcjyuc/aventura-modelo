@@ -3,6 +3,8 @@ import {
   CharacterIdSchema,
   DEFAULT_SETTINGS,
   MinigameSessionSchema,
+  PackManifestSchema,
+  PackStateSchema,
   PlayerProfileSchema,
   SKILL_STATUS_LABELS,
   SettingsSchema,
@@ -111,5 +113,42 @@ describe('sesiones de minijuego', () => {
     expect(MinigameSessionSchema.safeParse({ ...session, rounds: 0 }).success).toBe(false);
     expect(MinigameSessionSchema.safeParse({ ...session, correct: -1 }).success).toBe(false);
     expect(MinigameSessionSchema.safeParse({ ...session, gameId: '' }).success).toBe(false);
+  });
+});
+
+describe('manifiesto de packs', () => {
+  const manifest = {
+    id: 'lenguaje-2',
+    name: 'Lenguaje II · Palabras nuevas',
+    version: '1.0.0',
+    bytes: 352,
+    hash: 'd173f7dcbdc6cd108a6cefcc0a63e5a151737ac6d00fd04372838f422fe1d05d',
+    games: ['mg-lectura-biblioteca'],
+    assets: [],
+    audio: [],
+    licenses: ['Contenido interno'],
+  };
+
+  it('acepta un manifiesto compilado', () => {
+    expect(PackManifestSchema.parse(manifest)).toEqual(manifest);
+  });
+
+  it('rechaza ids de carpeta inseguros y hashes inválidos', () => {
+    expect(PackManifestSchema.safeParse({ ...manifest, id: 'Lenguaje 2' }).success).toBe(false);
+    expect(PackManifestSchema.safeParse({ ...manifest, id: '../fuera' }).success).toBe(false);
+    expect(PackManifestSchema.safeParse({ ...manifest, hash: 'zz' }).success).toBe(false);
+    expect(PackManifestSchema.safeParse({ ...manifest, bytes: -1 }).success).toBe(false);
+  });
+
+  it('valida el estado local de un pack descargado', () => {
+    const state = {
+      id: 'lenguaje-2',
+      version: '1.0.0',
+      bytes: 352,
+      hash: manifest.hash,
+      downloadedAt: 1_767_000_000_000,
+    };
+    expect(PackStateSchema.parse(state)).toEqual(state);
+    expect(PackStateSchema.safeParse({ ...state, downloadedAt: 'ayer' }).success).toBe(false);
   });
 });

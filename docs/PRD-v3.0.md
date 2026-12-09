@@ -207,7 +207,7 @@ apps/game/public/packs/
   patio/             (circuitos, pelota, rayuela, burbujas, construcción)
 ```
 
-Cada pack incluye `pack.json` (versión, peso, hash, recursos, audio, licencias) y sus assets. El `ServiceWorker` los cachea al instalarse y los sirve offline; el juego muestra un avance de descarga breve y permite jugar lo ya descargado. El paquete base no supera los 24 MB.
+Cada pack incluye `pack.json` (versión, peso, hash, recursos, audio, licencias) y sus assets. El `ServiceWorker` los guarda al descargarse y los sirve offline; el panel de adultos muestra el estado de cada pack y permite descargarlo o actualizarlo. El paquete base no supera los 24 MB.
 
 ### 4.2 Framework de minijuegos
 
@@ -285,7 +285,7 @@ Entregables:
 
 Criterios de aceptación: un minijuego nuevo se agrega sin tocar el núcleo; se puede salir y volver; los resultados se guardan; el juego funciona offline tras descargar el pack; la batería de verificación sigue en verde.
 
-Avance (2026-12-09): contrato `MinigameDefinition` y `PackManifest` en `shared-types`; registro `MINIGAMES` en `game-data` que expone las tareas vivas con su renderizador y `assertMinigameCatalog()` como validador. Sesiones `minigameSessions` en Dexie (v4) con `recordMinigameSession()` y `getRecentMinigameSessions()`; `ActivityScene` registra cada práctica al cerrar y el respaldo las exporta/importa. Piloto LM-06 «Biblioteca de palabras» (`lectura-biblioteca`) publicado con banco de 20 palabras dividido en tres niveles. Progresión de cinco estados publicada: el motor clasifica no explorada → introducida → en práctica → en consolidación → dominada exigiendo actividades distintas y días distintos para el dominio; los registros antiguos de tres estados se migran en lectura, respaldo y sincronización. Siguiente corte: pipeline de packs (build, `pack.json`, hash, carga perezosa y caché offline).
+Avance (2026-12-09): contrato `MinigameDefinition` y `PackManifest` en `shared-types`; registro `MINIGAMES` en `game-data` que expone las tareas vivas con su renderizador y `assertMinigameCatalog()` como validador. Sesiones `minigameSessions` en Dexie (v4) con `recordMinigameSession()` y `getRecentMinigameSessions()`; `ActivityScene` registra cada práctica al cerrar y el respaldo las exporta/importa. Piloto LM-06 «Biblioteca de palabras» (`lectura-biblioteca`) publicado con banco de 20 palabras dividido en tres niveles. Progresión de cinco estados publicada: el motor clasifica no explorada → introducida → en práctica → en consolidación → dominada exigiendo actividades distintas y días distintos para el dominio; los registros antiguos de tres estados se migran en lectura, respaldo y sincronización. Pipeline de packs publicado: `scripts/build-pack.mjs` compila `packs-src/<id>/pack.json` con peso y hash, aplica el tope de 3.5 MB por pack y `pnpm verify:packs` falla si el manifiesto publicado está desactualizado; los packs quedan fuera de `offline-manifest.json` y se descargan bajo demanda. Primera entrega real: pack `lenguaje-2` (diez palabras nuevas que amplían el banco de imágenes a 30), cargado en Biblioteca y Prueba divertida, con estado en Dexie (v5 `packState`), descarga manual desde Ajustes y disponibilidad offline verificada. Siguiente corte: guardián del paquete base en CI y plantilla de minijuego sobre el pipeline.
 
 ### Fase 8 — Lenguaje II (2 a 3 semanas)
 

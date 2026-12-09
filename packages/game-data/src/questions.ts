@@ -86,12 +86,12 @@ const SOUND_WORDS: SoundWord[] = [
   { letter: 'R', word: 'ratón', emoji: '🐭' },
 ];
 
-interface ImageWord {
+export interface ImageWord {
   word: string;
   emoji: string;
 }
 
-const IMAGE_WORDS: ImageWord[] = [
+const BASE_IMAGE_WORDS: ImageWord[] = [
   { word: 'sol', emoji: '☀️' },
   { word: 'luna', emoji: '🌙' },
   { word: 'casa', emoji: '🏠' },
@@ -114,6 +114,27 @@ const IMAGE_WORDS: ImageWord[] = [
   { word: 'mochila', emoji: '🎒' },
   { word: 'tijeras', emoji: '✂️' },
 ];
+
+// Palabras que llegan con packs descargables; se suman sin duplicar.
+const packImageWords: ImageWord[] = [];
+
+export function registerImageWords(words: ImageWord[]): number {
+  const known = new Set([...BASE_IMAGE_WORDS, ...packImageWords].map((entry) => entry.word));
+  let added = 0;
+  for (const entry of words) {
+    const word = entry.word.trim();
+    const emoji = entry.emoji.trim();
+    if (!word || !emoji || known.has(word)) continue;
+    packImageWords.push({ word, emoji });
+    known.add(word);
+    added += 1;
+  }
+  return added;
+}
+
+export function imageWordBank(): readonly ImageWord[] {
+  return packImageWords.length > 0 ? [...BASE_IMAGE_WORDS, ...packImageWords] : BASE_IMAGE_WORDS;
+}
 
 interface Toy {
   name: string;
@@ -256,7 +277,7 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
 
   for (const letter of ALL_LETTERS) add('letra', `Encuentra la letra ${letter}`);
   for (const entry of SOUND_WORDS) add('sonido', `¿Con qué letra empieza ${entry.word}?`);
-  for (const entry of IMAGE_WORDS) add('imagen', `Toca la imagen de ${entry.word}`);
+  for (const entry of imageWordBank()) add('imagen', `Toca la imagen de ${entry.word}`);
   add('conteo', '¿Cuántos hay?');
   for (const toy of TOYS) add('conteo', `¿Cuántos ${toy.name} hay?`);
   for (let target = 2; target <= 15; target += 1) {
@@ -358,13 +379,14 @@ function generateOne(
     }
 
     case 'image-word': {
+      const bank = imageWordBank();
       const words =
-        level === 1 ? IMAGE_WORDS.slice(0, 6) : level === 2 ? IMAGE_WORDS.slice(0, 12) : IMAGE_WORDS;
+        level === 1 ? bank.slice(0, 6) : level === 2 ? bank.slice(0, 12) : bank;
       const target = pick(rng, words);
       const optionCount = level <= 2 ? 3 : 4;
       const distractors = sample(
         rng,
-        IMAGE_WORDS.filter((entry) => entry.word !== target.word),
+        bank.filter((entry) => entry.word !== target.word),
         optionCount - 1,
       );
       const choices = shuffle(rng, [target, ...distractors]);

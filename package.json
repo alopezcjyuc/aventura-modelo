@@ -22,6 +22,8 @@
     "verify:audio": "node scripts/verify-audio-fallback.mjs",
     "verify:motion": "node scripts/verify-motion.mjs",
     "verify:icons": "node scripts/verify-icons.mjs",
+    "packs:build": "node scripts/build-pack.mjs",
+    "verify:packs": "node scripts/build-pack.mjs --check",
     "audio:batch": "node scripts/generate-audio-batch.mjs",
     "audio:export": "node scripts/export-audio-pack.mjs",
     "audio:optimize": "node scripts/optimize-audio-pack.mjs",

@@ -1,0 +1,60 @@
+{
+  "id": "lenguaje-2",
+  "name": "Lenguaje II · Palabras nuevas",
+  "version": "1.0.0",
+  "bytes": 352,
+  "hash": "d173f7dcbdc6cd108a6cefcc0a63e5a151737ac6d00fd04372838f422fe1d05d",
+  "games": [
+    "mg-lectura-biblioteca",
+    "mg-lectura-imagenes"
+  ],
+  "assets": [],
+  "audio": [],
+  "licenses": [
+    "Contenido interno · Escuela Modelo de Mérida"
+  ],
+  "content": {
+    "imageWords": [
+      {
+        "word": "tortuga",
+        "emoji": "🐢"
+      },
+      {
+        "word": "vaca",
+        "emoji": "🐮"
+      },
+      {
+        "word": "zanahoria",
+        "emoji": "🥕"
+      },
+      {
+        "word": "pan",
+        "emoji": "🍞"
+      },
+      {
+        "word": "sandía",
+        "emoji": "🍉"
+      },
+      {
+        "word": "cuaderno",
+        "emoji": "📓"
+      },
+      {
+        "word": "regla",
+        "emoji": "📏"
+      },
+      {
+        "word": "computadora",
+        "emoji": "💻"
+      },
+      {
+        "word": "silla",
+        "emoji": "🪑"
+      },
+      {
+        "word": "cama",
+        "emoji": "🛏️"
+      }
+    ]
+  }
+}

@@ -57,6 +57,12 @@ const cacheDump = await game.evaluate(async () => {
 });
 console.log('cache entries:', JSON.stringify(cacheDump, null, 2));
 
+// Descarga del pack en línea: es lo que hace el juego al abrir la Biblioteca.
+const packOnline = await game.evaluate(async () => {
+  const response = await fetch('./packs/lenguaje-2/pack.json', { cache: 'no-store' });
+  return response.ok ? (await response.json()).id : null;
+});
+
 await context.setOffline(true);
 
 let reloadError = '';
@@ -94,6 +100,14 @@ const storyOffline = await game.evaluate(async () => {
 console.log('offline reload:', { reloadError, gameTitle, canvasCount, body: gameBody.slice(0, 300), problems });
 console.log('offline story scenes:', storyOffline);
 
+const packOffline = await game.evaluate(async () => {
+  const response = await fetch('./packs/lenguaje-2/pack.json', { cache: 'no-store' }).catch(
+    () => null,
+  );
+  return response && response.ok ? (await response.json()).id : null;
+});
+console.log('offline pack:', { packOnline, packOffline });
+
 const parent = await context.newPage();
 watch(parent, 'parent');
 await parent.goto(new URL('parent.html', BASE_URL).toString(), { waitUntil: 'domcontentloaded' });
@@ -112,6 +126,8 @@ console.log(
       canvasCount,
       parentHasHeading: parentText.includes('Aventura Modelo'),
       storyOffline,
+      packOnline,
+      packOffline,
       problems,
     },
     null,
@@ -125,6 +141,8 @@ if (!controlled) failures.push('service worker did not take control');
 if (gameTitle !== 'Aventura Modelo') failures.push(`game did not load offline (title: ${gameTitle})`);
 if (canvasCount !== 1) failures.push(`expected 1 canvas offline, found ${canvasCount}`);
 if (!parentText.includes('Aventura Modelo')) failures.push('parent panel did not load offline');
+if (packOnline !== 'lenguaje-2') failures.push(`pack unavailable online (${packOnline})`);
+if (packOffline !== 'lenguaje-2') failures.push(`pack unavailable offline (${packOffline})`);
 if (storyOffline.total < 30 || storyOffline.failed > 0) {
   failures.push(
     `story scenes unavailable offline (${storyOffline.total} cached, ${storyOffline.failed} failed)`,

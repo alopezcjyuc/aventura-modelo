@@ -24,6 +24,7 @@ import type { ActivityDefinition, ActivityKind, MissionDefinition, Area, Questio
 import type { ZoneId } from '@aventura/game-data';
 import { audio } from '../audio';
 import { iconTextureKey } from '../../icons';
+import { loadWordPack } from '../../packs';
 import { FADE, motionDuration } from '../motion';
 import { requireProfile, setCurrentProfile } from '../state';
 import {
@@ -182,7 +183,7 @@ export class ActivityScene extends Phaser.Scene {
     });
 
     if (this.mode === 'evaluation') {
-      this.startEvaluation();
+      void this.startEvaluation();
     } else {
       this.renderPicker();
     }
@@ -438,6 +439,10 @@ export class ActivityScene extends Phaser.Scene {
       console.warn(error);
     }
     if (!this.scene.isActive()) return;
+    if (activity.kind === 'image-word') {
+      await loadWordPack();
+      if (!this.scene.isActive()) return;
+    }
     this.questions = generateQuestions(activity, level, 5);
     this.index = 0;
     this.introAudioPending = true;
@@ -445,7 +450,9 @@ export class ActivityScene extends Phaser.Scene {
     this.renderQuestion();
   }
 
-  private startEvaluation(): void {
+  private async startEvaluation(): Promise<void> {
+    await loadWordPack();
+    if (!this.scene.isActive()) return;
     this.questions = generateEvaluationQuestions();
     this.index = 0;
     this.starsTotal = 0;

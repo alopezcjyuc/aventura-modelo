@@ -12,6 +12,8 @@ const RUNTIME_ONLY = new Set(['assets/manifest.json']);
 function publicFiles(dir: string, prefix = ''): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    // Los packs se descargan bajo demanda; precargarlos rompería el arranque ligero.
+    if (relative === 'packs' || relative.startsWith('packs/')) return [];
     if (entry.isDirectory()) return publicFiles(r(`./public/${relative}`), relative);
     return RUNTIME_ONLY.has(relative) ? [] : [relative];
   });

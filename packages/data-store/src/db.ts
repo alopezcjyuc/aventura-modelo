@@ -5,6 +5,7 @@ import type {
   MissionDefinition,
   MissionObjective,
   ParentAuth,
+  PackState,
   PlayerInventory,
   PlayerMission,
   PlayerProfile,
@@ -76,6 +77,7 @@ export class AventuraDB extends Dexie {
   syncState!: Table<LocalSyncState, string>;
   syncQueue!: Table<SyncQueueEntry, number>;
   syncMeta!: Table<SyncMetaEntry, [SyncEntity, string]>;
+  packState!: Table<PackState, string>;
 
   constructor() {
     super('aventura-modelo');
@@ -100,6 +102,9 @@ export class AventuraDB extends Dexie {
     });
     this.version(4).stores({
       minigameSessions: '++id, playerId, gameId, completedAt',
+    });
+    this.version(5).stores({
+      packState: 'id',
     });
   }
 }
@@ -567,6 +572,18 @@ export async function getRecentMinigameSessions(
   return sessions.sort((a, b) => b.completedAt - a.completedAt).slice(0, limit);
 }
 
+export async function getPackState(id: string): Promise<PackState | undefined> {
+  return getDb().packState.get(id);
+}
+
+export async function getPackStates(): Promise<PackState[]> {
+  return getDb().packState.toArray();
+}
+
+export async function savePackState(state: PackState): Promise<void> {
+  await getDb().packState.put(state);
+}
+
 export async function deletePlayerData(playerId: string): Promise<void> {
   const db = getDb();
   const at = Date.now();
@@ -645,6 +662,7 @@ export async function clearAllData(): Promise<void> {
       db.syncState,
       db.syncQueue,
       db.syncMeta,
+      db.packState,
     ],
     async () => {
       await db.profiles.clear();
@@ -661,6 +679,7 @@ export async function clearAllData(): Promise<void> {
       await db.syncState.clear();
       await db.syncQueue.clear();
       await db.syncMeta.clear();
+      await db.packState.clear();
     },
   );
   await initStorage();

@@ -35,9 +35,9 @@
     },
     {
       "label": "04-evaluation",
-      "scene": "Customize",
-      "texts": 39,
-      "interactives": 18,
+      "scene": "Activity",
+      "texts": 2,
+      "interactives": 1,
       "outOfCanvas": [],
       "covered": [],
       "textOverlaps": [],
@@ -58,7 +58,7 @@
     {
       "label": "06-world",
       "scene": "World",
-      "texts": 6,
+      "texts": 5,
       "interactives": 5,
       "outOfCanvas": [],
       "covered": [],

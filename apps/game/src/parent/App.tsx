@@ -9,6 +9,7 @@ import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import type {
   ActivityAttempt,
   Area,
+  PackState,
   PlayerInventory,
   PlayerProfile,
   RestoreSummary,
@@ -27,6 +28,7 @@ import {
   exportBackup,
   getInventory,
   getMissionViews,
+  getPackStates,
   getReadStoryIds,
   getRecentAttempts,
   getSettings,
@@ -60,12 +62,14 @@ import {
   HAIR_COLORS,
   ITEM_BY_ID,
   MISSIONS,
+  PACK_CATALOG,
   SHIRT_COLORS,
   SKIN_TONES,
   SKILLS,
   characterById,
 } from '@aventura/game-data';
 import { iconUrl } from '../icons';
+import { ensurePack } from '../packs';
 
 type AuthState = 'loading' | 'setup' | 'locked' | 'unlocked';
 type Tab = 'players' | 'progress' | 'activity' | 'stories' | 'sync' | 'settings';
@@ -361,6 +365,8 @@ export function App() {
     () => new URLSearchParams(window.location.search).get('familia') ?? '',
   );
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [packStates, setPackStates] = useState<PackState[]>([]);
+  const [packBusy, setPackBusy] = useState<string | null>(null);
 
   const settingsTimer = useRef<number | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
@@ -422,6 +428,19 @@ export function App() {
     getSyncStatus()
       .then((status) => {
         if (active) setSyncStatus(status);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [auth, refreshKey]);
+
+  useEffect(() => {
+    if (auth !== 'unlocked') return;
+    let active = true;
+    getPackStates()
+      .then((states) => {
+        if (active) setPackStates(states);
       })
       .catch(() => undefined);
     return () => {
@@ -844,6 +863,29 @@ export function App() {
     void updateSettings(patch).catch((error) => {
       setNotice({ kind: 'error', text: errorMessage(error) });
     });
+  };
+
+  const handleDownloadPack = async (id: string) => {
+    if (packBusy) return;
+    setPackBusy(id);
+    try {
+      const result = await ensurePack(id);
+      setPackStates(await getPackStates());
+      setNotice({
+        kind: 'success',
+        text: result.downloaded
+          ? 'Paquete descargado. Ya funciona sin conexión en este dispositivo.'
+          : 'El paquete ya estaba actualizado.',
+      });
+    } catch (error) {
+      console.warn(error);
+      setNotice({
+        kind: 'error',
+        text: 'No se pudo descargar el paquete. Revisa la conexión e inténtalo de nuevo.',
+      });
+    } finally {
+      setPackBusy(null);
+    }
   };
 
   const handleExport = async () => {
@@ -1789,6 +1831,37 @@ export function App() {
               onChange={(event) => handleToggle('reducedMotion', event.target.checked)}
             />
           </label>
+        </section>
+
+        <section className="card">
+          <h3>Paquetes de contenido</h3>
+          <p className="muted">
+            Contenido extra que se guarda en este dispositivo. Una vez descargado funciona sin
+            conexión.
+          </p>
+          {PACK_CATALOG.map((pack) => {
+            const state = packStates.find((entry) => entry.id === pack.id);
+            return (
+              <div className="pack-row" key={pack.id}>
+                <span>
+                  <strong>{pack.name}</strong>
+                  <small>
+                    {state
+                      ? `Descargado · ${Math.max(1, Math.round(state.bytes / 1024))} KB · ${formatDate(state.downloadedAt)}`
+                      : pack.description}
+                  </small>
+                </span>
+                <button
+                  className="button secondary small"
+                  type="button"
+                  disabled={packBusy !== null}
+                  onClick={() => void handleDownloadPack(pack.id)}
+                >
+                  {packBusy === pack.id ? 'Descargando…' : state ? 'Actualizar' : 'Descargar'}
+                </button>
+              </div>
+            );
+          })}
         </section>
 
         <section className="card">

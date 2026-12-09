@@ -437,17 +437,31 @@ export interface MinigameDefinition {
   audio: string[];
 }
 
-export interface PackManifest {
-  id: string;
-  name: string;
-  version: string;
-  bytes: number;
-  hash: string;
-  games: string[];
-  assets: string[];
-  audio: string[];
-  licenses: string[];
-}
+export const PACK_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const PackManifestSchema = z.object({
+  id: z.string().regex(PACK_ID_PATTERN),
+  name: z.string().min(1),
+  version: z.string().min(1),
+  bytes: z.number().int().min(0),
+  hash: z.string().regex(/^[a-f0-9]{16,64}$/),
+  games: z.array(z.string().min(1)),
+  assets: z.array(z.string().min(1)),
+  audio: z.array(z.string().min(1)),
+  licenses: z.array(z.string().min(1)),
+  // Cada pack define su contenido; game-data valida el bloque que conoce.
+  content: z.record(z.string(), z.unknown()).optional(),
+});
+export type PackManifest = z.infer<typeof PackManifestSchema>;
+
+export const PackStateSchema = z.object({
+  id: z.string().min(1),
+  version: z.string().min(1),
+  bytes: z.number().int().min(0),
+  hash: z.string().min(1),
+  downloadedAt: z.number(),
+});
+export type PackState = z.infer<typeof PackStateSchema>;
 
 export interface Question {
   id: string;
