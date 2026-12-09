@@ -33,7 +33,7 @@ El resultado esperado: una versión 3.0 que duplica la variedad educativa, abre 
 | Tipos de pregunta | 15 renderizadores en `ActivityScene` (selección de letra, sonido inicial, palabra-imagen, conteo, cantidad, comparación, patrón, figura, suma, resta, clasificación, altura, color, animales, vocabulario) |
 | Habilidades | 18 en `skills.ts`; estados `descubrir` / `practica` / `dominada`, puntaje de dominio y repaso espaciado (`nextReviewAt`) ya implementados |
 | Personajes | 21 hojas PixelLab, reparto fijo completo (Mía, Gael, 19 NPC); Leo y Jesi robusta generados con ImageGen local |
-| Avatares | Personalización completa activa: 5 peinados, 7 colores de cabello, 2 prendas, 7 colores de ropa, 3 partes de abajo, 4 tonos de piel y 5 accesorios con personaje procedural animado; el diseño oficial de Niña y Niño (hojas PixelLab) se usa solo con el look intacto y hay retratos ImageGen para las tarjetas |
+| Avatares | Personalización completa activa: 5 peinados, 7 colores de cabello, 2 prendas, 2 colores de ropa institucionales (azul y blanco), 3 partes de abajo, 4 tonos de piel y 5 accesorios con personaje procedural animado; el diseño oficial de Niña y Niño (hojas PixelLab) se usa solo con el look intacto y hay retratos ImageGen para las tarjetas |
 | Cuentos | Taller de cuentos con plantillas, 55 recursos de historia offline, ilustraciones y narración con TTS del navegador |
 | Sincronización | Código familiar, D1 + AES-GCM, respaldo/restauración JSON |
 | Panel parental | PIN, perfiles, progreso por habilidad, actividad, ajustes y respaldo |

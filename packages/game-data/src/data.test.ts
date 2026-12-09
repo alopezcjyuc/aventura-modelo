@@ -122,9 +122,8 @@ describe('mapas', () => {
     }
   });
 
-  it('mantiene el uniforme de los alumnos en azul o blanco y amplía las opciones del jugador', () => {
-    expect(Object.keys(SHIRT_COLORS)).toEqual(expect.arrayContaining(['azul', 'blanco']));
-    expect(Object.keys(SHIRT_COLORS).length).toBeGreaterThan(2);
+  it('mantiene el uniforme institucional en azul o blanco y conserva las demás opciones', () => {
+    expect(Object.keys(SHIRT_COLORS).sort()).toEqual(['azul', 'blanco']);
     expect(HAIR_STYLES.map((style) => style.id)).toContain('dos-coletas');
     expect(BOTTOM_STYLES.map((style) => style.id)).toContain('pantalon');
     for (const character of CHARACTERS) {

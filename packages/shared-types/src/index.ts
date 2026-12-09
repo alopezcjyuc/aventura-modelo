@@ -65,16 +65,8 @@ export type HairStyle = z.infer<typeof HairStyleSchema>;
 export const HairColorIdSchema = z.enum(['castano', 'negro', 'rubio', 'rojo', 'azul', 'violeta', 'rosa']);
 export type HairColorId = z.infer<typeof HairColorIdSchema>;
 
-// El reparto escolar conserva azul y blanco; el jugador puede elegir más colores.
-export const ShirtColorIdSchema = z.enum([
-  'blanco',
-  'azul',
-  'verde',
-  'amarillo',
-  'rosa',
-  'morado',
-  'naranja',
-]);
+// El uniforme escolar es institucional: solo azul y blanco.
+export const ShirtColorIdSchema = z.enum(['blanco', 'azul']);
 export type ShirtColorId = z.infer<typeof ShirtColorIdSchema>;
 
 export const TopStyleSchema = z.enum(['blusa', 'playera']);

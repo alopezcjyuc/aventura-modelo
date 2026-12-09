@@ -27,15 +27,10 @@ export const HAIR_COLORS: Record<HairColorId, Swatch> = {
   rosa: { name: 'Rosa', hex: '#e070a8', dark: '#bd5589' },
 };
 
-// El reparto escolar usa azul y blanco; el jugador puede elegir más colores.
+// El uniforme escolar es institucional: solo azul y blanco.
 export const SHIRT_COLORS: Record<ShirtColorId, Swatch> = {
   blanco: { name: 'Blanco', hex: '#f8fbff', dark: '#d7e4f0' },
   azul: { name: 'Azul', hex: '#3f7edb', dark: '#2f5fa8' },
-  verde: { name: 'Verde', hex: '#4fae6a', dark: '#3b8550' },
-  amarillo: { name: 'Amarillo', hex: '#f5c542', dark: '#c99f2e' },
-  rosa: { name: 'Rosa', hex: '#ef8bb4', dark: '#c76a8f' },
-  morado: { name: 'Morado', hex: '#8f6bd6', dark: '#6f50ad' },
-  naranja: { name: 'Naranja', hex: '#f08b4a', dark: '#c56b33' },
 };
 
 export const SKIN_TONES: Record<SkinTone, Swatch> = {

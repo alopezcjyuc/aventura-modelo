@@ -374,11 +374,6 @@ export class CustomizeScene extends Phaser.Scene {
     const shirtColors: Record<ShirtColorId, string> = {
       blanco: 'white',
       azul: 'blue',
-      verde: 'green',
-      amarillo: 'yellow',
-      rosa: 'pink',
-      morado: 'purple',
-      naranja: 'orange',
     };
     const tops: Record<TopStyle, string> = { blusa: 'blouse', playera: 't-shirt' };
     const bottoms: Record<BottomStyle, string> = {
