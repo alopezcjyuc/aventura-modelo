@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Backup, PlayerProfile, RestoreSummary } from '@aventura/shared-types';
-import { BackupSchema, DEFAULT_SETTINGS } from '@aventura/shared-types';
+import { BackupSchema, DEFAULT_SETTINGS, MinigameSessionSchema } from '@aventura/shared-types';
 import {
   StoryMediaRecordSchema,
   StoryRecordSchema,
@@ -40,6 +40,7 @@ export async function exportBackup(): Promise<Backup> {
     profiles,
     skillProgress,
     attempts,
+    minigameSessions,
     playerMissions,
     playerInventory,
     settings,
@@ -50,6 +51,7 @@ export async function exportBackup(): Promise<Backup> {
     db.profiles.toArray(),
     db.skillProgress.toArray(),
     db.attempts.toArray(),
+    db.minigameSessions.toArray(),
     db.playerMissions.toArray(),
     db.playerInventory.toArray(),
     db.settings.toArray(),
@@ -65,6 +67,7 @@ export async function exportBackup(): Promise<Backup> {
     profiles,
     skillProgress,
     attempts,
+    minigameSessions,
     playerMissions,
     playerInventory,
     settings,
@@ -83,6 +86,7 @@ export async function importBackup(raw: unknown): Promise<RestoreSummary> {
   const stories = z.array(StoryRecordSchema).parse(backup.stories ?? []);
   const storyMedia = z.array(StoryMediaRecordSchema).parse(backup.storyMedia ?? []);
   const storyEvents = z.array(StoryEventBackupSchema).parse(backup.storyEvents ?? []);
+  const minigameSessions = z.array(MinigameSessionSchema).parse(backup.minigameSessions ?? []);
   const db = getDb();
 
   await db.transaction(
@@ -91,6 +95,7 @@ export async function importBackup(raw: unknown): Promise<RestoreSummary> {
       db.profiles,
       db.skillProgress,
       db.attempts,
+      db.minigameSessions,
       db.playerMissions,
       db.playerInventory,
       db.settings,
@@ -102,6 +107,7 @@ export async function importBackup(raw: unknown): Promise<RestoreSummary> {
       await db.profiles.clear();
       await db.skillProgress.clear();
       await db.attempts.clear();
+      await db.minigameSessions.clear();
       await db.playerMissions.clear();
       await db.playerInventory.clear();
       await db.settings.clear();
@@ -112,6 +118,7 @@ export async function importBackup(raw: unknown): Promise<RestoreSummary> {
       if (backup.profiles.length > 0) await db.profiles.bulkAdd(backup.profiles);
       if (backup.skillProgress.length > 0) await db.skillProgress.bulkAdd(backup.skillProgress);
       if (backup.attempts.length > 0) await db.attempts.bulkAdd(backup.attempts);
+      if (minigameSessions.length > 0) await db.minigameSessions.bulkAdd(minigameSessions);
       if (backup.playerMissions.length > 0) await db.playerMissions.bulkAdd(backup.playerMissions);
       if (backup.playerInventory.length > 0) await db.playerInventory.bulkAdd(backup.playerInventory);
       if (stories.length > 0) await db.stories.bulkAdd(stories);

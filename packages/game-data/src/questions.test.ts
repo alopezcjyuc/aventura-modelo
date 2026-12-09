@@ -43,7 +43,8 @@ describe('generador de preguntas', () => {
 
   it('expone todas las frases habladas con ids únicos y seguros', () => {
     const lines = questionSpeechLines();
-    expect(lines).toHaveLength(100);
+    // 92 frases del banco base + 8 palabras nuevas del piloto LM-06.
+    expect(lines).toHaveLength(108);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {

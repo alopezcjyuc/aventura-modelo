@@ -29,6 +29,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['lec-imagenes', 'lec-palabras'],
   },
   {
+    // PRD 3.0 LM-06: banco ampliado de palabras con categorías del aula.
+    id: 'lectura-biblioteca',
+    name: 'Biblioteca de palabras',
+    area: 'lectura',
+    icon: 'book',
+    description: 'Encuentra imágenes de animales, comida y útiles de la escuela.',
+    kind: 'image-word',
+    skills: ['lec-palabras', 'lec-imagenes'],
+  },
+  {
     id: 'mate-conteo',
     name: 'Cuenta los juguetes',
     area: 'matematicas',
@@ -143,7 +153,7 @@ export const ACTIVITY_BY_ID: Record<string, ActivityDefinition> = Object.fromEnt
 );
 
 export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', string[]> = {
-  lectura: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
+  lectura: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes', 'lectura-biblioteca'],
   matematicas: [
     'mate-conteo',
     'mate-cantidad',

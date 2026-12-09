@@ -18,6 +18,7 @@ import {
   SHIRT_COLORS,
 } from './visual';
 import { EDUCATIONAL_MINIGAMES, MINIGAMES, assertMinigameCatalog, minigameById } from './minigames';
+import { generateQuestions, mulberry32, questionSpeechLines } from './questions';
 
 describe('mapas', () => {
   it('tiene filas con el ancho correcto', () => {
@@ -222,6 +223,37 @@ describe('contenido', () => {
     for (const ids of Object.values(STATION_ACTIVITIES)) {
       for (const id of ids) expect(ACTIVITY_BY_ID[id]).toBeDefined();
     }
+  });
+});
+
+describe('piloto LM-06', () => {
+  it('publica la biblioteca de palabras dentro de lectura', () => {
+    const activity = ACTIVITY_BY_ID['lectura-biblioteca'];
+    expect(activity).toBeDefined();
+    expect(activity.area).toBe('lectura');
+    expect(activity.kind).toBe('image-word');
+    expect(STATION_ACTIVITIES.lectura).toContain('lectura-biblioteca');
+    expect(minigameById('mg-lectura-biblioteca')).toBeDefined();
+  });
+
+  it('amplía el banco de imágenes con palabras únicas', () => {
+    const words = questionSpeechLines()
+      .filter((line) => line.id.startsWith('pregunta-imagen-'))
+      .map((line) => line.text);
+    expect(new Set(words).size).toBe(words.length);
+    expect(words.length).toBeGreaterThan(12);
+  });
+
+  it('el nivel 3 sortea palabras del banco ampliado', () => {
+    const targets = new Set<string>();
+    const rng = mulberry32(7);
+    const activity = ACTIVITY_BY_ID['lectura-biblioteca'];
+    for (let round = 0; round < 200; round += 1) {
+      for (const question of generateQuestions(activity, 3, 5, rng)) {
+        targets.add(question.correctOptionId);
+      }
+    }
+    expect(targets.size).toBeGreaterThan(12);
   });
 });
 

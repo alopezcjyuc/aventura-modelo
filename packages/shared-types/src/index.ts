@@ -303,6 +303,20 @@ export const AssetRecordSchema = z.object({
 });
 export type AssetRecord = z.infer<typeof AssetRecordSchema>;
 
+export const MinigameSessionSchema = z.object({
+  id: z.number().int().optional(),
+  playerId: z.string().min(1),
+  gameId: z.string().min(1),
+  area: AreaSchema,
+  rounds: z.number().int().min(1),
+  correct: z.number().int().min(0),
+  hints: z.number().int().min(0),
+  stars: z.number().int().min(0),
+  durationMs: z.number().int().min(0),
+  completedAt: z.number(),
+});
+export type MinigameSession = z.infer<typeof MinigameSessionSchema>;
+
 export const BackupSchema = z.object({
   app: z.literal('aventura-modelo'),
   version: z.literal(1),
@@ -317,6 +331,7 @@ export const BackupSchema = z.object({
   stories: z.array(z.unknown()).optional(),
   storyMedia: z.array(z.unknown()).optional(),
   storyEvents: z.array(z.unknown()).optional(),
+  minigameSessions: z.array(MinigameSessionSchema).optional(),
 });
 export type Backup = z.infer<typeof BackupSchema>;
 

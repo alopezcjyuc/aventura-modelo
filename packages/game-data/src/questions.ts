@@ -104,6 +104,15 @@ const IMAGE_WORDS: ImageWord[] = [
   { word: 'estrella', emoji: '⭐' },
   { word: 'manzana', emoji: '🍎' },
   { word: 'libro', emoji: '📚' },
+  // PRD 3.0 LM-06: banco ampliado (animales, comida y escuela).
+  { word: 'perro', emoji: '🐶' },
+  { word: 'conejo', emoji: '🐰' },
+  { word: 'pájaro', emoji: '🐦' },
+  { word: 'plátano', emoji: '🍌' },
+  { word: 'uva', emoji: '🍇' },
+  { word: 'lápiz', emoji: '✏️' },
+  { word: 'mochila', emoji: '🎒' },
+  { word: 'tijeras', emoji: '✂️' },
 ];
 
 interface Toy {
@@ -349,7 +358,8 @@ function generateOne(
     }
 
     case 'image-word': {
-      const words = IMAGE_WORDS.slice(0, level === 1 ? 6 : level === 2 ? 9 : 12);
+      const words =
+        level === 1 ? IMAGE_WORDS.slice(0, 6) : level === 2 ? IMAGE_WORDS.slice(0, 12) : IMAGE_WORDS;
       const target = pick(rng, words);
       const optionCount = level <= 2 ? 3 : 4;
       const distractors = sample(

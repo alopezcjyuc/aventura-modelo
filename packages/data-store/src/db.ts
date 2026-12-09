@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type {
   ActivityAttempt,
+  MinigameSession,
   MissionDefinition,
   MissionObjective,
   ParentAuth,
@@ -63,6 +64,7 @@ export class AventuraDB extends Dexie {
   profiles!: Table<PlayerProfile, string>;
   skillProgress!: Table<SkillProgress, string>;
   attempts!: Table<ActivityAttempt, number>;
+  minigameSessions!: Table<MinigameSession, number>;
   playerMissions!: Table<PlayerMission, string>;
   playerInventory!: Table<PlayerInventory, string>;
   settings!: Table<Settings, string>;
@@ -94,6 +96,9 @@ export class AventuraDB extends Dexie {
       syncState: 'id',
       syncQueue: '++id, [entity+recordId], at',
       syncMeta: '[entity+recordId]',
+    });
+    this.version(4).stores({
+      minigameSessions: '++id, playerId, gameId, completedAt',
     });
   }
 }
@@ -510,6 +515,41 @@ export async function getRecentAttempts(
   return attempts.sort((a, b) => b.completedAt - a.completedAt).slice(0, limit);
 }
 
+export interface RecordMinigameSessionInput {
+  playerId: string;
+  gameId: string;
+  area: Area;
+  rounds: number;
+  correct: number;
+  hints: number;
+  stars: number;
+  durationMs: number;
+  completedAt?: number;
+}
+
+/** Cierra una sesión de minijuego con sus totales; no altera estrellas ni habilidades. */
+export async function recordMinigameSession(input: RecordMinigameSessionInput): Promise<number> {
+  return getDb().minigameSessions.add({
+    playerId: input.playerId,
+    gameId: input.gameId,
+    area: input.area,
+    rounds: Math.max(1, Math.round(input.rounds)),
+    correct: Math.max(0, Math.round(input.correct)),
+    hints: Math.max(0, Math.round(input.hints)),
+    stars: Math.max(0, Math.round(input.stars)),
+    durationMs: Math.max(0, Math.round(input.durationMs)),
+    completedAt: input.completedAt ?? Date.now(),
+  });
+}
+
+export async function getRecentMinigameSessions(
+  playerId: string,
+  limit = 20,
+): Promise<MinigameSession[]> {
+  const sessions = await getDb().minigameSessions.where('playerId').equals(playerId).toArray();
+  return sessions.sort((a, b) => b.completedAt - a.completedAt).slice(0, limit);
+}
+
 export async function deletePlayerData(playerId: string): Promise<void> {
   const db = getDb();
   const at = Date.now();
@@ -519,6 +559,7 @@ export async function deletePlayerData(playerId: string): Promise<void> {
       db.profiles,
       db.skillProgress,
       db.attempts,
+      db.minigameSessions,
       db.playerMissions,
       db.playerInventory,
       db.stories,
@@ -539,6 +580,7 @@ export async function deletePlayerData(playerId: string): Promise<void> {
       await db.profiles.delete(playerId);
       await db.skillProgress.where('playerId').equals(playerId).delete();
       await db.attempts.where('playerId').equals(playerId).delete();
+      await db.minigameSessions.where('playerId').equals(playerId).delete();
       await db.playerMissions.where('playerId').equals(playerId).delete();
       await db.playerInventory.where('playerId').equals(playerId).delete();
       await db.stories.where('profileId').equals(playerId).delete();
@@ -575,6 +617,7 @@ export async function clearAllData(): Promise<void> {
       db.profiles,
       db.skillProgress,
       db.attempts,
+      db.minigameSessions,
       db.playerMissions,
       db.playerInventory,
       db.settings,
@@ -590,6 +633,7 @@ export async function clearAllData(): Promise<void> {
       await db.profiles.clear();
       await db.skillProgress.clear();
       await db.attempts.clear();
+      await db.minigameSessions.clear();
       await db.playerMissions.clear();
       await db.playerInventory.clear();
       await db.settings.clear();

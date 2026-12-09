@@ -7,6 +7,7 @@ import {
   getSkillProgress,
   markEvaluationCompleted,
   recordAttempt,
+  recordMinigameSession,
 } from '@aventura/data-store';
 import {
   ACTIVITIES,
@@ -79,6 +80,8 @@ export class ActivityScene extends Phaser.Scene {
   private starsTotal = 0;
   private correctTotal = 0;
   private hintsUsed = 0;
+  private hintsTotal = 0;
+  private sessionStartedAt = 0;
   private hintUsed = false;
   private answered = false;
   private starting = false;
@@ -116,6 +119,8 @@ export class ActivityScene extends Phaser.Scene {
     this.starsTotal = 0;
     this.correctTotal = 0;
     this.hintsUsed = 0;
+    this.hintsTotal = 0;
+    this.sessionStartedAt = 0;
     this.hintUsed = false;
     this.answered = false;
     this.starting = false;
@@ -419,6 +424,8 @@ export class ActivityScene extends Phaser.Scene {
     this.answered = false;
     this.hintUsed = false;
     this.hintsUsed = 0;
+    this.hintsTotal = 0;
+    this.sessionStartedAt = Date.now();
     this.refreshStarsPill();
     this.starting = false;
 
@@ -1083,6 +1090,7 @@ export class ActivityScene extends Phaser.Scene {
     if (!question) return;
     const correct = optionId === question.correctOptionId;
     const duration = performance.now() - this.questionShownAt;
+    this.hintsTotal += this.hintsUsed;
 
     this.optionCards.forEach((card) => {
       if (card.optionId === optionId) {
@@ -1222,10 +1230,25 @@ export class ActivityScene extends Phaser.Scene {
         await markEvaluationCompleted(this.playerId);
         this.pendingMissions = [];
       } else if (this.activity) {
-        const result = await completeActivityForMissions(this.playerId, this.activity.area, MISSIONS);
+        const activity = this.activity;
+        const result = await completeActivityForMissions(this.playerId, activity.area, MISSIONS);
         this.pendingMissions = result.completed
           .map((id) => MISSION_BY_ID[id])
           .filter((mission): mission is MissionDefinition => Boolean(mission));
+        try {
+          await recordMinigameSession({
+            playerId: this.playerId,
+            gameId: `mg-${activity.id}`,
+            area: activity.area,
+            rounds: this.questions.length,
+            correct: this.correctTotal,
+            hints: this.hintsTotal,
+            stars: this.starsTotal,
+            durationMs: Date.now() - this.sessionStartedAt,
+          });
+        } catch (error) {
+          console.warn('No se pudo registrar la sesión del minijuego.', error);
+        }
       }
       const fresh = await getProfile(this.playerId);
       if (fresh) setCurrentProfile(fresh);

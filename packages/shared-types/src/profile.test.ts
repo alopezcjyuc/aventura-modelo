@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CharacterIdSchema,
   DEFAULT_SETTINGS,
+  MinigameSessionSchema,
   PlayerProfileSchema,
   SettingsSchema,
   repairCharacterId,
@@ -59,5 +60,30 @@ describe('identidad de los personajes base', () => {
     expect(profile.characterId).toBe('nina');
     expect(profile.customization.shirtColor).toBe('azul');
     expect(profile.customization.accessory).toBe('mono');
+  });
+});
+
+describe('sesiones de minijuego', () => {
+  const session = {
+    playerId: 'p1',
+    gameId: 'mg-lectura-biblioteca',
+    area: 'lectura',
+    rounds: 5,
+    correct: 4,
+    hints: 1,
+    stars: 8,
+    durationMs: 90_000,
+    completedAt: 1_767_000_000_000,
+  };
+
+  it('acepta una sesión completa del piloto LM-06', () => {
+    expect(MinigameSessionSchema.parse(session)).toEqual(session);
+  });
+
+  it('rechaza áreas y conteos inválidos', () => {
+    expect(MinigameSessionSchema.safeParse({ ...session, area: 'arte' }).success).toBe(false);
+    expect(MinigameSessionSchema.safeParse({ ...session, rounds: 0 }).success).toBe(false);
+    expect(MinigameSessionSchema.safeParse({ ...session, correct: -1 }).success).toBe(false);
+    expect(MinigameSessionSchema.safeParse({ ...session, gameId: '' }).success).toBe(false);
   });
 });

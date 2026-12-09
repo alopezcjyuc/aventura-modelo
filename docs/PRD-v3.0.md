@@ -196,7 +196,7 @@ La fase 10 entrega **6 juegos y 2 estaciones** (movimiento, pelotas, tradicional
 
 ### 4.1 Paquetes de contenido descargables
 
-El paquete base conserva: mundo, 15 actividades actuales, reparto, cuentos y audio de instrucciones. El contenido nuevo viaja en packs:
+El paquete base conserva: mundo, 16 actividades actuales (incluye el piloto LM-06), reparto, cuentos y audio de instrucciones. El contenido nuevo viaja en packs:
 
 ```text
 apps/game/public/packs/
@@ -285,7 +285,7 @@ Entregables:
 
 Criterios de aceptación: un minijuego nuevo se agrega sin tocar el núcleo; se puede salir y volver; los resultados se guardan; el juego funciona offline tras descargar el pack; la batería de verificación sigue en verde.
 
-Avance (2026-12-08): contrato `MinigameDefinition` y `PackManifest` en `shared-types`; registro `MINIGAMES` en `game-data` que expone las 15 actividades vivas con su renderizador y `assertMinigameCatalog()` como validador. Siguiente corte: sesiones `minigameSessions` en Dexie y el piloto LM-06.
+Avance (2026-12-09): contrato `MinigameDefinition` y `PackManifest` en `shared-types`; registro `MINIGAMES` en `game-data` que expone las tareas vivas con su renderizador y `assertMinigameCatalog()` como validador. Sesiones `minigameSessions` en Dexie (v4) con `recordMinigameSession()` y `getRecentMinigameSessions()`; `ActivityScene` registra cada práctica al cerrar y el respaldo las exporta/importa. Piloto LM-06 «Biblioteca de palabras» (`lectura-biblioteca`) publicado con banco de 20 palabras dividido en tres niveles. Siguiente corte: evidencias por habilidad con progresión de cinco estados y pipeline de packs.
 
 ### Fase 8 — Lenguaje II (2 a 3 semanas)
 
@@ -365,7 +365,7 @@ Criterios: batería completa en verde, packs verificados, sin errores bloqueante
 
 | Paquete | Tope | Contenido |
 |---|---|---|
-| Base | 24 MB | Mundo, 15 actividades, reparto, cuentos, audio esencial |
+| Base | 24 MB | Mundo, 16 actividades, reparto, cuentos, audio esencial |
 | `lenguaje-2` | 2.5 MB | Bancos de palabras, sílabas, rimas, escenas, audio de instrucciones |
 | `mate-2` | 1.5 MB | Mercado, mapa, reloj, figuras compuestas |
 | `ciencia` | 2.5 MB | Laboratorio, materiales, clima, predicciones, audio |
