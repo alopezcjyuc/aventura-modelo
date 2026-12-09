@@ -108,8 +108,10 @@ const TABS: Array<{ id: Tab; label: string }> = [
 ];
 
 const STATUS_CLASS: Record<SkillStatus, string> = {
-  descubrir: 'status-discover',
+  'no-explorada': 'status-discover',
+  introducida: 'status-introduced',
   practica: 'status-practice',
+  consolidacion: 'status-consolidating',
   dominada: 'status-mastered',
 };
 
@@ -1152,7 +1154,7 @@ export function App() {
                 </header>
                 <div className="skill-list">
                   {entries.map(({ skill, progress }) => {
-                    const status = progress?.status ?? 'descubrir';
+                    const status = progress?.status ?? 'no-explorada';
                     const mastery = Math.round((progress?.masteryScore ?? 0) * 100);
                     const skillAttempts = progress?.attempts ?? 0;
                     return (
@@ -1203,9 +1205,11 @@ export function App() {
         <div className="card callout">
           <h3>Cómo leer esta información</h3>
           <p>
-            “Por descubrir” significa que la habilidad aún no se practicó. “En práctica” indica que
-            se está aprendiendo. “Dominada” se alcanza con aciertos y repasos constantes. La
-            dificultad se adapta al ritmo de cada niño y nunca resta estrellas por un error.
+            “No explorada” significa que la habilidad aún no se practicó. “Introducida” es el primer
+            contacto. “En práctica” indica que se está aprendiendo. “En consolidación” se alcanza
+            con aciertos en actividades distintas y “Dominada” exige además días distintos de
+            práctica. La dificultad se adapta al ritmo de cada niño y nunca resta estrellas por un
+            error.
           </p>
         </div>
       </section>

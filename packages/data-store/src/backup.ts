@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import type { Backup, PlayerProfile, RestoreSummary } from '@aventura/shared-types';
-import { BackupSchema, DEFAULT_SETTINGS, MinigameSessionSchema } from '@aventura/shared-types';
+import { BackupSchema, DEFAULT_SETTINGS, MinigameSessionSchema, repairSkillStatus } from '@aventura/shared-types';
 import {
   StoryMediaRecordSchema,
   StoryRecordSchema,
 } from '@aventura/story-contracts';
-import { getDb, initStorage } from './db';
+import { getDb, initStorage, normalizeSkillProgress } from './db';
 
 const StoryEventBackupSchema = z.object({
   id: z.number().int().optional(),
@@ -30,6 +30,27 @@ function migrateLegacyCharacters(raw: unknown): unknown {
         return profile;
       }
       return { ...profile, characterId: legacy[characterId] };
+    }),
+  };
+}
+
+// Los respaldos anteriores guardaban tres estados de habilidad y sin estos arreglos.
+function migrateLegacySkillStatuses(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const backup = raw as { skillProgress?: unknown };
+  if (!Array.isArray(backup.skillProgress)) return raw;
+  return {
+    ...backup,
+    skillProgress: backup.skillProgress.map((entry) => {
+      if (!entry || typeof entry !== 'object') return entry;
+      const row = entry as Record<string, unknown>;
+      const attempts = typeof row.attempts === 'number' ? row.attempts : 0;
+      return {
+        sessionDates: [],
+        recentAttempts: [],
+        ...row,
+        status: repairSkillStatus(row.status, attempts),
+      };
     }),
   };
 }
@@ -65,7 +86,7 @@ export async function exportBackup(): Promise<Backup> {
     version: 1,
     exportedAt: Date.now(),
     profiles,
-    skillProgress,
+    skillProgress: skillProgress.map(normalizeSkillProgress),
     attempts,
     minigameSessions,
     playerMissions,
@@ -82,7 +103,7 @@ export function backupToJson(backup: Backup): string {
 }
 
 export async function importBackup(raw: unknown): Promise<RestoreSummary> {
-  const backup = BackupSchema.parse(migrateLegacyCharacters(raw));
+  const backup = BackupSchema.parse(migrateLegacySkillStatuses(migrateLegacyCharacters(raw)));
   const stories = z.array(StoryRecordSchema).parse(backup.stories ?? []);
   const storyMedia = z.array(StoryMediaRecordSchema).parse(backup.storyMedia ?? []);
   const storyEvents = z.array(StoryEventBackupSchema).parse(backup.storyEvents ?? []);

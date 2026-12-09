@@ -19,6 +19,7 @@ import {
   SettingsSchema,
   repairCharacterId,
   repairCustomization,
+  repairSkillStatus,
 } from '@aventura/shared-types';
 import type { StoryMediaRecord, StoryRecord, SyncEntity } from '@aventura/story-contracts';
 import {
@@ -320,6 +321,7 @@ export async function recordAttempt(input: RecordAttemptInput): Promise<{ stars:
           correct: input.correct,
           hintsUsed: input.hintsUsed,
           difficulty: input.difficulty,
+          activityId: input.activityId,
           at: now,
         });
         await db.skillProgress.put(next);
@@ -337,8 +339,23 @@ export async function recordAttempt(input: RecordAttemptInput): Promise<{ stars:
   return { stars };
 }
 
+/**
+ * Migra filas guardadas con los tres estados anteriores al modelo de cinco,
+ * y repara campos que falten en datos muy antiguos.
+ */
+export function normalizeSkillProgress(raw: SkillProgress): SkillProgress {
+  const attempts = typeof raw.attempts === 'number' ? raw.attempts : 0;
+  return {
+    ...raw,
+    status: repairSkillStatus(raw.status, attempts),
+    sessionDates: Array.isArray(raw.sessionDates) ? raw.sessionDates : [],
+    recentAttempts: Array.isArray(raw.recentAttempts) ? raw.recentAttempts : [],
+  };
+}
+
 export async function getSkillProgress(playerId: string): Promise<SkillProgress[]> {
-  return getDb().skillProgress.where('playerId').equals(playerId).toArray();
+  const rows = await getDb().skillProgress.where('playerId').equals(playerId).toArray();
+  return rows.map(normalizeSkillProgress);
 }
 
 export interface SkillProgressView {

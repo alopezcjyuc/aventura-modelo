@@ -11,8 +11,19 @@ import type { RecentAttempt } from '@aventura/shared-types';
 
 const at = new Date('2026-05-10T12:00:00').getTime();
 
-function attempt(correct: boolean, hintsUsed = 0, dayOffset = 0): RecentAttempt {
-  return { correct, hintsUsed, difficulty: 1, at: at + dayOffset * DAY_MS };
+function attempt(
+  correct: boolean,
+  hintsUsed = 0,
+  dayOffset = 0,
+  activityId?: string,
+): RecentAttempt {
+  return {
+    correct,
+    hintsUsed,
+    difficulty: 1,
+    at: at + dayOffset * DAY_MS,
+    ...(activityId ? { activityId } : {}),
+  };
 }
 
 describe('nextDifficulty', () => {
@@ -39,22 +50,28 @@ describe('nextDifficulty', () => {
 });
 
 describe('classifyProgress', () => {
-  it('sin intentos queda por descubrir', () => {
+  it('sin intentos queda sin explorar', () => {
     expect(classifyProgress([], [], at)).toEqual({
-      status: 'descubrir',
+      status: 'no-explorada',
       masteryScore: 0,
       nextReviewAt: null,
     });
   });
 
-  it('con un intento queda en práctica', () => {
-    const result = classifyProgress([attempt(true)], ['2026-05-10'], at);
-    expect(result.status).toBe('practica');
+  it('con pocos intentos queda introducida', () => {
+    const result = classifyProgress([attempt(true, 0, 0, 'a')], ['2026-05-10'], at);
+    expect(result.status).toBe('introducida');
     expect(result.nextReviewAt).toBe(at + DAY_MS);
   });
 
-  it('domina con 80% de precisión en dos días distintos', () => {
-    const recent = [attempt(true), attempt(true), attempt(true), attempt(true), attempt(false)];
+  it('domina con 80% de precisión, dos días y dos actividades', () => {
+    const recent = [
+      attempt(true, 0, 0, 'a'),
+      attempt(true, 0, 0, 'b'),
+      attempt(true, 0, 0, 'a'),
+      attempt(true, 0, 1, 'b'),
+      attempt(false, 0, 1, 'a'),
+    ];
     const result = classifyProgress(recent, ['2026-05-09', '2026-05-10'], at);
     expect(result.status).toBe('dominada');
     expect(result.masteryScore).toBe(0.8);
@@ -62,15 +79,51 @@ describe('classifyProgress', () => {
   });
 
   it('no domina con evidencia de un solo día', () => {
-    const recent = [attempt(true), attempt(true), attempt(true), attempt(true), attempt(true)];
+    const recent = [
+      attempt(true, 0, 0, 'a'),
+      attempt(true, 0, 0, 'b'),
+      attempt(true, 0, 0, 'a'),
+      attempt(true, 0, 0, 'b'),
+      attempt(true, 0, 0, 'a'),
+    ];
     const result = classifyProgress(recent, ['2026-05-10'], at);
+    expect(result.status).toBe('consolidacion');
+    expect(result.nextReviewAt).toBe(at + 2 * DAY_MS);
+  });
+
+  it('no domina repitiendo la misma actividad', () => {
+    const recent = [
+      attempt(true, 0, 0, 'a'),
+      attempt(true, 0, 0, 'a'),
+      attempt(true, 0, 1, 'a'),
+      attempt(true, 0, 1, 'a'),
+      attempt(true, 0, 1, 'a'),
+    ];
+    const result = classifyProgress(recent, ['2026-05-09', '2026-05-10'], at);
     expect(result.status).toBe('practica');
   });
 
   it('no domina con precisión menor a 80%', () => {
-    const recent = [attempt(true), attempt(true), attempt(true), attempt(false), attempt(false)];
+    const recent = [
+      attempt(true, 0, 0, 'a'),
+      attempt(true, 0, 0, 'b'),
+      attempt(true, 0, 1, 'a'),
+      attempt(false, 0, 1, 'b'),
+      attempt(false, 0, 1, 'a'),
+    ];
     const result = classifyProgress(recent, ['2026-05-09', '2026-05-10'], at);
     expect(result.status).toBe('practica');
+  });
+
+  it('consolida con variedad de actividades y 70% de precisión', () => {
+    const recent = [
+      attempt(true, 0, 0, 'a'),
+      attempt(true, 0, 0, 'b'),
+      attempt(false, 0, 0, 'a'),
+      attempt(true, 0, 0, 'b'),
+    ];
+    const result = classifyProgress(recent, ['2026-05-10'], at);
+    expect(result.status).toBe('consolidacion');
   });
 });
 
@@ -93,6 +146,7 @@ describe('updateSkillProgress', () => {
       correct: true,
       hintsUsed: 0,
       difficulty: 1,
+      activityId: 'lectura-vocales',
       at,
     });
 
@@ -100,8 +154,9 @@ describe('updateSkillProgress', () => {
     expect(first.attempts).toBe(1);
     expect(first.correct).toBe(1);
     expect(first.streak).toBe(1);
-    expect(first.status).toBe('practica');
+    expect(first.status).toBe('introducida');
     expect(first.sessionDates).toEqual(['2026-05-10']);
+    expect(first.recentAttempts[0].activityId).toBe('lectura-vocales');
 
     const second = updateSkillProgress(first, {
       playerId: 'p1',
@@ -109,6 +164,7 @@ describe('updateSkillProgress', () => {
       correct: true,
       hintsUsed: 0,
       difficulty: 1,
+      activityId: 'lectura-sonidos',
       at: at + DAY_MS,
     });
 

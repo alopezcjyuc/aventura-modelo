@@ -32,27 +32,46 @@ export function dayKey(timestamp: number): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/**
+ * Cinco estados (PRD 3.0 §4.3). La variedad de actividades y los días
+ * distintos evitan que repetir la misma pregunta cuente como dominio.
+ */
 export function classifyProgress(
   recent: RecentAttempt[],
   sessionDates: string[],
   now: number,
 ): { status: SkillStatus; masteryScore: number; nextReviewAt: number | null } {
-  const lastFive = recent.slice(-5);
-  if (lastFive.length === 0) {
-    return { status: 'descubrir', masteryScore: 0, nextReviewAt: null };
+  if (recent.length === 0) {
+    return { status: 'no-explorada', masteryScore: 0, nextReviewAt: null };
   }
 
+  const lastFive = recent.slice(-5);
   const precision = lastFive.filter((attempt) => attempt.correct).length / lastFive.length;
   const distinctDays = new Set(sessionDates).size;
-  const dominant = lastFive.length >= 5 && precision >= 0.8 && distinctDays >= 2;
-  const status: SkillStatus = dominant ? 'dominada' : 'practica';
-  const nextReviewAt = now + (status === 'dominada' ? 3 : 1) * DAY_MS;
+  const distinctActivities = new Set(
+    lastFive.map((attempt) => attempt.activityId).filter((id): id is string => Boolean(id)),
+  ).size;
+  const masteryScore = Math.round(precision * 100) / 100;
 
-  return {
-    status,
-    masteryScore: Math.round(precision * 100) / 100,
-    nextReviewAt,
-  };
+  if (recent.length < 3) {
+    return { status: 'introducida', masteryScore, nextReviewAt: now + DAY_MS };
+  }
+
+  const dominant =
+    lastFive.length >= 5 &&
+    precision >= 0.8 &&
+    distinctDays >= 2 &&
+    distinctActivities >= 2;
+  if (dominant) {
+    return { status: 'dominada', masteryScore, nextReviewAt: now + 3 * DAY_MS };
+  }
+
+  const consolidating = lastFive.length >= 4 && precision >= 0.7 && distinctActivities >= 2;
+  if (consolidating) {
+    return { status: 'consolidacion', masteryScore, nextReviewAt: now + 2 * DAY_MS };
+  }
+
+  return { status: 'practica', masteryScore, nextReviewAt: now + DAY_MS };
 }
 
 export function starsForAnswer(correct: boolean, hintsUsed: number): number {
@@ -66,6 +85,7 @@ export interface ProgressUpdate {
   correct: boolean;
   hintsUsed: number;
   difficulty: number;
+  activityId?: string;
   at: number;
 }
 
@@ -74,7 +94,7 @@ export function createInitialSkillProgress(playerId: string, skillId: string): S
     id: `${playerId}:${skillId}`,
     playerId,
     skillId,
-    status: 'descubrir',
+    status: 'no-explorada',
     difficulty: 1,
     masteryScore: 0,
     attempts: 0,
@@ -98,9 +118,12 @@ export function updateSkillProgress(
     hintsUsed: update.hintsUsed,
     difficulty: update.difficulty,
     at: update.at,
+    ...(update.activityId ? { activityId: update.activityId } : {}),
   };
-  const recentAttempts = [...base.recentAttempts, attempt].slice(-10);
-  const sessionDates = Array.from(new Set([...base.sessionDates, dayKey(update.at)])).slice(-90);
+  const recentAttempts = [...(base.recentAttempts ?? []), attempt].slice(-10);
+  const sessionDates = Array.from(new Set([...(base.sessionDates ?? []), dayKey(update.at)])).slice(
+    -90,
+  );
   const classification = classifyProgress(recentAttempts, sessionDates, update.at);
 
   return {
@@ -124,7 +147,7 @@ export function suggestedDifficulty(progress: SkillProgress | undefined): number
 }
 
 export function isDueForReview(progress: SkillProgress | undefined, now: number): boolean {
-  if (!progress || progress.status === 'descubrir') return false;
+  if (!progress || progress.status === 'no-explorada') return false;
   return progress.nextReviewAt !== null && progress.nextReviewAt <= now;
 }
 

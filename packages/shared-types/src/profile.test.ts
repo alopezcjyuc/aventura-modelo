@@ -4,9 +4,12 @@ import {
   DEFAULT_SETTINGS,
   MinigameSessionSchema,
   PlayerProfileSchema,
+  SKILL_STATUS_LABELS,
   SettingsSchema,
+  SkillStatusSchema,
   repairCharacterId,
   repairCustomization,
+  repairSkillStatus,
 } from './index';
 
 describe('identidad de los personajes base', () => {
@@ -60,6 +63,29 @@ describe('identidad de los personajes base', () => {
     expect(profile.characterId).toBe('nina');
     expect(profile.customization.shirtColor).toBe('azul');
     expect(profile.customization.accessory).toBe('mono');
+  });
+});
+
+describe('progresión de cinco estados', () => {
+  it('solo acepta los cinco estados nuevos', () => {
+    expect(SkillStatusSchema.options).toEqual([
+      'no-explorada',
+      'introducida',
+      'practica',
+      'consolidacion',
+      'dominada',
+    ]);
+    expect(SkillStatusSchema.safeParse('descubrir').success).toBe(false);
+    expect(Object.keys(SKILL_STATUS_LABELS)).toHaveLength(5);
+  });
+
+  it('traduce los estados anteriores sin perder progreso', () => {
+    expect(repairSkillStatus('descubrir', 0)).toBe('no-explorada');
+    expect(repairSkillStatus('descubrir', 3)).toBe('introducida');
+    expect(repairSkillStatus('practica', 8)).toBe('practica');
+    expect(repairSkillStatus('dominada', 20)).toBe('dominada');
+    expect(repairSkillStatus('otro', 0)).toBe('no-explorada');
+    expect(repairSkillStatus('otro', 1)).toBe('introducida');
   });
 });
 

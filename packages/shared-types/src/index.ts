@@ -9,14 +9,32 @@ export const AREA_LABELS: Record<Area, string> = {
   ingles: 'Inglés',
 };
 
-export const SkillStatusSchema = z.enum(['descubrir', 'practica', 'dominada']);
+export const SkillStatusSchema = z.enum([
+  'no-explorada',
+  'introducida',
+  'practica',
+  'consolidacion',
+  'dominada',
+]);
 export type SkillStatus = z.infer<typeof SkillStatusSchema>;
 
 export const SKILL_STATUS_LABELS: Record<SkillStatus, string> = {
-  descubrir: 'Por descubrir',
+  'no-explorada': 'No explorada',
+  introducida: 'Introducida',
   practica: 'En práctica',
+  consolidacion: 'En consolidación',
   dominada: 'Dominada',
 };
+
+/**
+ * Los datos anteriores usaban tres estados (descubrir/practica/dominada).
+ * Se traducen en lectura: con intentos previos la habilidad ya fue introducida.
+ */
+export function repairSkillStatus(value: unknown, attempts: number): SkillStatus {
+  const parsed = SkillStatusSchema.safeParse(value);
+  if (parsed.success) return parsed.data;
+  return attempts > 0 ? 'introducida' : 'no-explorada';
+}
 
 export const MAX_DIFFICULTY = 4;
 
@@ -159,6 +177,8 @@ export const RecentAttemptSchema = z.object({
   hintsUsed: z.number().int().min(0),
   difficulty: z.number().int().min(1).max(MAX_DIFFICULTY),
   at: z.number(),
+  // Permite exigir variedad de actividades para dominar una habilidad.
+  activityId: z.string().min(1).max(80).optional(),
 });
 export type RecentAttempt = z.infer<typeof RecentAttemptSchema>;
 

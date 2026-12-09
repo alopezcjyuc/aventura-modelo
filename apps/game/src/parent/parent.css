@@ -1118,9 +1118,19 @@
   color: #5b6f83;
 }
 
+.status-introduced {
+  background: #e7f0fb;
+  color: #1d5c9e;
+}
+
 .status-practice {
   background: #fff3d6;
   color: #96620f;
+}
+
+.status-consolidating {
+  background: #eef7dc;
+  color: #4c6b12;
 }
 
 .status-mastered {

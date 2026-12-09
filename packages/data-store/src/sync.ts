@@ -4,6 +4,7 @@ import {
   PlayerMissionSchema,
   PlayerProfileSchema,
   SkillProgressSchema,
+  type SkillProgress,
 } from '@aventura/shared-types';
 import {
   FamilyCreateResponseSchema,
@@ -24,6 +25,7 @@ import {
   enqueueSyncRecord,
   getDb,
   newId,
+  normalizeSkillProgress,
   type AventuraDB,
   type LocalSyncState,
 } from './db';
@@ -515,7 +517,9 @@ async function putRow(entity: SyncEntity, value: unknown): Promise<void> {
       await db.profiles.put(PlayerProfileSchema.parse(value));
       return;
     case 'skillProgress':
-      await db.skillProgress.put(SkillProgressSchema.parse(value));
+      await db.skillProgress.put(
+        SkillProgressSchema.parse(normalizeSkillProgress(value as SkillProgress)),
+      );
       return;
     case 'attempts':
       await db.attempts.put(ActivityAttemptSchema.parse(value));
