@@ -23,18 +23,26 @@ export const HAIR_COLORS: Record<HairColorId, Swatch> = {
   rubio: { name: 'Rubio', hex: '#e6c169', dark: '#c49f46' },
   rojo: { name: 'Rojo', hex: '#c94f2d', dark: '#a33c1f' },
   azul: { name: 'Azul', hex: '#3a63a8', dark: '#2b4a80' },
+  violeta: { name: 'Violeta', hex: '#8a5bc8', dark: '#6c44a3' },
+  rosa: { name: 'Rosa', hex: '#e070a8', dark: '#bd5589' },
 };
 
-// Uniforme escolar: el alumno solo puede vestir azul o blanco.
+// El reparto escolar usa azul y blanco; el jugador puede elegir más colores.
 export const SHIRT_COLORS: Record<ShirtColorId, Swatch> = {
   blanco: { name: 'Blanco', hex: '#f8fbff', dark: '#d7e4f0' },
   azul: { name: 'Azul', hex: '#3f7edb', dark: '#2f5fa8' },
+  verde: { name: 'Verde', hex: '#4fae6a', dark: '#3b8550' },
+  amarillo: { name: 'Amarillo', hex: '#f5c542', dark: '#c99f2e' },
+  rosa: { name: 'Rosa', hex: '#ef8bb4', dark: '#c76a8f' },
+  morado: { name: 'Morado', hex: '#8f6bd6', dark: '#6f50ad' },
+  naranja: { name: 'Naranja', hex: '#f08b4a', dark: '#c56b33' },
 };
 
 export const SKIN_TONES: Record<SkinTone, Swatch> = {
   clara: { name: 'Clara', hex: '#ffdbc1', dark: '#eec3a3' },
   media: { name: 'Media', hex: '#e8b48a', dark: '#cf9871' },
   morena: { name: 'Morena', hex: '#a97149', dark: '#8b5736' },
+  bronce: { name: 'Bronce', hex: '#82502f', dark: '#663d24' },
 };
 
 export const HAIR_STYLES: Array<{ id: HairStyle; name: string }> = [
@@ -42,6 +50,7 @@ export const HAIR_STYLES: Array<{ id: HairStyle; name: string }> = [
   { id: 'coleta', name: 'Coleta' },
   { id: 'trenzas', name: 'Trenzas' },
   { id: 'fleco', name: 'Flequillo' },
+  { id: 'dos-coletas', name: 'Dos coletas' },
 ];
 
 export const ACCESSORIES: Array<{ id: Accessory; name: string }> = [
@@ -60,6 +69,7 @@ export const TOP_STYLES: Array<{ id: TopStyle; name: string }> = [
 export const BOTTOM_STYLES: Array<{ id: BottomStyle; name: string }> = [
   { id: 'falda', name: 'Falda azul' },
   { id: 'short', name: 'Short azul' },
+  { id: 'pantalon', name: 'Pantalón azul' },
 ];
 
 export interface CharacterDefinition {

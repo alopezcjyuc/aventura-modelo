@@ -354,6 +354,7 @@ export class CustomizeScene extends Phaser.Scene {
       coleta: 'a ponytail',
       trenzas: 'braids',
       fleco: 'hair with bangs',
+      'dos-coletas': 'two low pigtails',
     };
     const hairColors: Record<HairColorId, string> = {
       castano: 'brown',
@@ -361,16 +362,29 @@ export class CustomizeScene extends Phaser.Scene {
       rubio: 'blonde',
       rojo: 'red',
       azul: 'blue',
+      violeta: 'violet',
+      rosa: 'pink',
     };
     const skinTones: Record<SkinTone, string> = {
       clara: 'light',
       media: 'medium',
       morena: 'tan',
+      bronce: 'bronze',
+    };
+    const shirtColors: Record<ShirtColorId, string> = {
+      blanco: 'white',
+      azul: 'blue',
+      verde: 'green',
+      amarillo: 'yellow',
+      rosa: 'pink',
+      morado: 'purple',
+      naranja: 'orange',
     };
     const tops: Record<TopStyle, string> = { blusa: 'blouse', playera: 't-shirt' };
     const bottoms: Record<BottomStyle, string> = {
       falda: 'blue skirt',
       short: 'blue shorts',
+      pantalon: 'blue trousers',
     };
     const accessories: Record<Accessory, string> = {
       ninguno: '',
@@ -385,7 +399,7 @@ export class CustomizeScene extends Phaser.Scene {
       `Full body child mascot for a Mexican kindergarten storybook game: a cheerful ${who}`,
       `with ${hairStyles[this.customization.hairStyle]} in ${hairColors[this.customization.hairColor]}`,
       `and ${skinTones[this.customization.skinTone]} skin,`,
-      `wearing a ${this.customization.shirtColor === 'blanco' ? 'white' : 'blue'} ${tops[this.customization.topStyle]}`,
+      `wearing a ${shirtColors[this.customization.shirtColor]} ${tops[this.customization.topStyle]}`,
       `and ${bottoms[this.customization.bottomStyle]}${accessory ? `, ${accessory}` : ''}.`,
       'Standing and facing the viewer, friendly smile, big eyes,',
       'soft gouache picture-book style with gentle outlines,',

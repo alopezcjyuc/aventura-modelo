@@ -894,6 +894,25 @@
   right: -8%;
 }
 
+.avatar-hair.hair-dos-coletas::before,
+.avatar-hair.hair-dos-coletas::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.avatar-hair.hair-dos-coletas::before {
+  left: -16%;
+}
+
+.avatar-hair.hair-dos-coletas::after {
+  right: -16%;
+}
+
 .avatar-hair.hair-fleco::after {
   content: '';
   position: absolute;

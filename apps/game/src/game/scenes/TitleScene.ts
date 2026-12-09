@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import { getSettings, updateSettings } from '@aventura/data-store';
 import type { Settings } from '@aventura/shared-types';
-import { addPackTexture, findPackEntry } from '../assetPack';
 import { audio } from '../audio';
 import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
 import { addPanel, addText, FONT, uiButton, uiIconButton, UI, UI_HEX } from '../ui';
@@ -21,7 +20,6 @@ export class TitleScene extends Phaser.Scene {
     this.buildTitle();
     this.buildButtons();
     this.buildSoundToggle();
-    void this.buildPackMascot();
 
     this.input.once('pointerdown', () => {
       audio.unlock();
@@ -130,50 +128,6 @@ export class TitleScene extends Phaser.Scene {
       bushes.fillCircle(x, 484, 26);
       bushes.fillStyle(0x54b274, 1);
       bushes.fillCircle(x + 12, 476, 18);
-    }
-  }
-
-  private async buildPackMascot(): Promise<void> {
-    const entry = await findPackEntry('personaje-nina');
-    if (!entry) return;
-    let key: string | null = null;
-    try {
-      key = await addPackTexture(this, entry);
-    } catch {
-      key = null;
-    }
-    if (!key || !this.scene.isActive()) return;
-    this.add.ellipse(168, 452, 68, 14, 0x1f3d2a, 0.14);
-    // Halo cálido detrás del avatar para separarlo del edificio.
-    const halo = this.add.graphics().setDepth(4);
-    halo.fillStyle(COLOR_HEX.yellow, 0.16);
-    halo.fillCircle(168, 402, 74);
-    halo.fillStyle(COLOR_HEX.yellow, 0.1);
-    halo.fillCircle(168, 402, 92);
-    if (shouldAnimate()) {
-      this.tweens.add({
-        targets: halo,
-        alpha: 0.55,
-        duration: MOTION.duration.bob * 1.4,
-        yoyo: true,
-        repeat: -1,
-        ease: MOTION.ease.standard,
-      });
-    }
-    const mascot = this.add
-      .image(168, 452, key)
-      .setOrigin(0.5, 1)
-      .setDepth(5);
-    mascot.setScale(116 / Math.max(1, mascot.height));
-    if (shouldAnimate()) {
-      this.tweens.add({
-        targets: mascot,
-        y: 449,
-        duration: MOTION.duration.bob,
-        yoyo: true,
-        repeat: -1,
-        ease: MOTION.ease.standard,
-      });
     }
   }
 

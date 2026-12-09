@@ -4,7 +4,7 @@ import type { ZoneId } from './maps';
 import { ACTIVITY_BY_ID, ACTIVITIES, STATION_ACTIVITIES } from './activities';
 import { ITEMS, MISSIONS, ITEM_BY_ID } from './content';
 import { SKILLS } from './skills';
-import { CHARACTERS, NPCS, SHIRT_COLORS } from './visual';
+import { BOTTOM_STYLES, CHARACTERS, HAIR_STYLES, NPCS, SHIRT_COLORS } from './visual';
 import { EDUCATIONAL_MINIGAMES, MINIGAMES, assertMinigameCatalog, minigameById } from './minigames';
 
 describe('mapas', () => {
@@ -122,8 +122,11 @@ describe('mapas', () => {
     }
   });
 
-  it('restringe el uniforme de los alumnos a azul o blanco', () => {
-    expect(Object.keys(SHIRT_COLORS).sort()).toEqual(['azul', 'blanco']);
+  it('mantiene el uniforme de los alumnos en azul o blanco y amplía las opciones del jugador', () => {
+    expect(Object.keys(SHIRT_COLORS)).toEqual(expect.arrayContaining(['azul', 'blanco']));
+    expect(Object.keys(SHIRT_COLORS).length).toBeGreaterThan(2);
+    expect(HAIR_STYLES.map((style) => style.id)).toContain('dos-coletas');
+    expect(BOTTOM_STYLES.map((style) => style.id)).toContain('pantalon');
     for (const character of CHARACTERS) {
       expect(['azul', 'blanco']).toContain(character.defaultCustomization.shirtColor);
       expect(['blusa', 'playera']).toContain(character.defaultCustomization.topStyle);

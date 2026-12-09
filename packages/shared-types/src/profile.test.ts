@@ -42,7 +42,7 @@ describe('identidad de los personajes base', () => {
 
   it('valida un perfil migrado sin perder la personalización', () => {
     // Simula un perfil guardado con un color que ya no es válido.
-    const legacyCustomization = { shirtColor: 'amarillo', accessory: 'mono' } as unknown as Parameters<
+    const legacyCustomization = { shirtColor: 'fucsia', accessory: 'mono' } as unknown as Parameters<
       typeof repairCustomization
     >[0];
     const profile = PlayerProfileSchema.parse({

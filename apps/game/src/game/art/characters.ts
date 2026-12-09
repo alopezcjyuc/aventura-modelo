@@ -236,6 +236,7 @@ function drawCharacter(
   const adultTrousers = look.outfit === 'uniform' && adult;
   const skirt = !dress && !adultTrousers && look.customization.bottomStyle === 'falda';
   const shorts = !dress && !adultTrousers && look.customization.bottomStyle === 'short';
+  const trousers = !dress && !adultTrousers && look.customization.bottomStyle === 'pantalon';
 
   const headY = (adult ? 25 : 27) + bob;
   const headR = adult ? 13.4 : 14.2;
@@ -263,7 +264,7 @@ function drawCharacter(
     g.fillRoundedRect(backX - 3.6, legTop, 7.2, footY - 6 - legTop, 3.2);
     g.fillStyle(skin, 1);
     g.fillRoundedRect(frontX - 3.8, legTop, 7.6, footY - 6 - legTop, 3.2);
-    if (!adultTrousers) {
+    if (!adultTrousers && !trousers) {
       g.fillStyle(sock, 1);
       g.fillRoundedRect(backX - 3.6, footY - 9, 7.2, 5, 2);
       g.fillRoundedRect(frontX - 3.8, footY - 9, 7.6, 5, 2);
@@ -283,7 +284,7 @@ function drawCharacter(
     g.fillRoundedRect(legR, legTop, 7.6, footY - 6 + liftR - legTop, 3.4);
     g.fillStyle(skin, 1);
     g.fillRoundedRect(legL, legTop, 7.6, footY - 6 + liftL - legTop, 3.4);
-    if (!adultTrousers) {
+    if (!adultTrousers && !trousers) {
       g.fillStyle(sock, 1);
       g.fillRoundedRect(legL, footY - 9 + liftL, 7.6, 5, 2);
       g.fillRoundedRect(legR, footY - 9 + liftR, 7.6, 5, 2);
@@ -320,6 +321,29 @@ function drawCharacter(
     g.fillRect(22, 58 + bob, 20, 1.6);
     g.lineStyle(1.6, uniformOutline, 0.8);
     g.strokeRoundedRect(19.5, 56 + bob, 25, 11, 4);
+  }
+
+  if (trousers) {
+    const top = 56 + bob;
+    const legs: Array<[number, number, number]> =
+      direction === 'side'
+        ? [
+            [34 + pose.back - 3.6, 7.2, 0],
+            [31 + pose.front - 3.8, 7.6, 0],
+          ]
+        : [
+            [34 + (pose.back < 0 ? pose.back : 0), 7.6, pose.back > 0 ? -2.8 : 0],
+            [22 + (pose.front < 0 ? pose.front : 0), 7.6, pose.front > 0 ? -2.8 : 0],
+          ];
+    for (const [x, width, lift] of legs) {
+      const height = footY - 7 + lift - top;
+      g.fillStyle(uniform, 1);
+      g.fillRoundedRect(x - 0.4, top, width + 0.8, height, 3);
+      g.fillStyle(uniformLight, 0.25);
+      g.fillRect(x + 1.3, top + 2, 1.4, Math.max(2, height - 9));
+      g.lineStyle(1.6, uniformOutline, 0.85);
+      g.strokeRoundedRect(x - 0.4, top, width + 0.8, height, 3);
+    }
   }
 
   // --- Torso -------------------------------------------------------------
@@ -488,6 +512,14 @@ function drawCharacter(
     g.strokePath();
     g.lineStyle(1.8, hairDark, 0.9);
     g.strokeCircle(32, headY - 1, headR + 1.2);
+    if (look.customization.hairStyle === 'dos-coletas') {
+      g.fillStyle(hairDark, 1);
+      g.fillCircle(13, headY + 6.4, 7);
+      g.fillCircle(51, headY + 6.4, 7);
+      g.fillStyle(hair, 1);
+      g.fillCircle(13, headY + 6, 6);
+      g.fillCircle(51, headY + 6, 6);
+    }
   } else {
     // Melena base.
     g.fillStyle(hair, 1);
@@ -536,6 +568,29 @@ function drawCharacter(
         g.fillCircle(43.4, headY - 9, 2.6);
         g.fillStyle(bowKnot, 1);
         g.fillCircle(43.4, headY - 9, 1.1);
+      }
+    } else if (look.customization.hairStyle === 'dos-coletas') {
+      // Dos coletas bajas con moños a los lados.
+      g.fillStyle(hairDark, 1);
+      g.fillCircle(13, headY + 6.4, 7);
+      g.fillCircle(51, headY + 6.4, 7);
+      g.fillStyle(hair, 1);
+      g.fillCircle(13, headY + 6, 6);
+      g.fillCircle(51, headY + 6, 6);
+      g.fillStyle(hairLight, 0.3);
+      g.fillCircle(11.6, headY + 4, 2.2);
+      g.fillCircle(49.6, headY + 4, 2.2);
+      g.fillStyle(hair, 1);
+      g.fillEllipse(32, headY - 7.6, headR * 2.1, headR * 1.08);
+      g.lineStyle(1.6, hairDark, 0.8);
+      g.strokeEllipse(32, headY - 7.6, headR * 2.1, headR * 1.08);
+      if (look.customization.accessory !== 'mono') {
+        g.fillStyle(bow, 1);
+        g.fillCircle(15.4, headY + 4.6, 2.4);
+        g.fillCircle(48.6, headY + 4.6, 2.4);
+        g.fillStyle(bowKnot, 1);
+        g.fillCircle(15.4, headY + 4.6, 1);
+        g.fillCircle(48.6, headY + 4.6, 1);
       }
     } else {
       // Trenzas a los lados con ligas.

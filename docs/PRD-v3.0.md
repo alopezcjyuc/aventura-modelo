@@ -33,7 +33,7 @@ El resultado esperado: una versión 3.0 que duplica la variedad educativa, abre 
 | Tipos de pregunta | 15 renderizadores en `ActivityScene` (selección de letra, sonido inicial, palabra-imagen, conteo, cantidad, comparación, patrón, figura, suma, resta, clasificación, altura, color, animales, vocabulario) |
 | Habilidades | 18 en `skills.ts`; estados `descubrir` / `practica` / `dominada`, puntaje de dominio y repaso espaciado (`nextReviewAt`) ya implementados |
 | Personajes | 21 hojas PixelLab, reparto fijo completo (Mía, Gael, 19 NPC); Leo y Jesi robusta generados con ImageGen local |
-| Avatares | Personalización completa activa: peinado, cabello, prenda, ropa, parte de abajo, piel y accesorio con personaje procedural animado; el diseño oficial de Niña y Niño (hojas PixelLab) se usa solo con el look intacto y hay retratos ImageGen para las tarjetas |
+| Avatares | Personalización completa activa: 5 peinados, 7 colores de cabello, 2 prendas, 7 colores de ropa, 3 partes de abajo, 4 tonos de piel y 5 accesorios con personaje procedural animado; el diseño oficial de Niña y Niño (hojas PixelLab) se usa solo con el look intacto y hay retratos ImageGen para las tarjetas |
 | Cuentos | Taller de cuentos con plantillas, 55 recursos de historia offline, ilustraciones y narración con TTS del navegador |
 | Sincronización | Código familiar, D1 + AES-GCM, respaldo/restauración JSON |
 | Panel parental | PIN, perfiles, progreso por habilidad, actividad, ajustes y respaldo |
@@ -263,7 +263,7 @@ El criterio de dominio exige evidencias en actividades distintas y en sesiones d
 ### 4.6 Arte
 
 - Reparto fijo cerrado; nuevas poses o animales usan el pipeline ImageGen → magenta → bloque → hoja, con revisión visual 2.5×.
-- Galería de 8 avatares adicionales: se retoma cuando exista proveedor con saldo (PixelLab o Retro Diffusion). Mientras tanto la personalización está activa con el personaje procedural y el diseño oficial de Niña y Niño se conserva como opción base.
+- Galería de 8 avatares adicionales: se retoma cuando exista proveedor con saldo (PixelLab o Retro Diffusion). Mientras tanto la personalización está activa con el personaje procedural y el diseño oficial de Niña y Niño se conserva como opción base. La pantalla de inicio ya no muestra la mascota flotante de Mía; el personaje aparece solo dentro del flujo de perfiles y del mundo.
 - Cada pack declara sus recursos y licencias en `pack.json`.
 
 ---
