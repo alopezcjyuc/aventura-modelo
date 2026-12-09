@@ -296,9 +296,9 @@ export class WorldScene extends Phaser.Scene {
       const image = this.add
         .image(px, py, texture)
         .setOrigin(0.5, 0.92)
-        // El tapete es un decal del piso: siempre debajo de props y personajes
-        // para poder caminar sobre él sin quedar escondido.
-        .setDepth(prop.kind === 'rug' ? 2 : py);
+        // Tapete y escalera son decales del piso: siempre debajo de props y
+        // personajes para poder caminar sobre ellos sin quedar escondido.
+        .setDepth(prop.kind === 'rug' || prop.kind === 'stairs' ? 2 : py);
       if (prop.scale) image.setScale(prop.scale);
       if (prop.kind === 'rug') image.setAlpha(0.96);
       if (!prop.solid) return;

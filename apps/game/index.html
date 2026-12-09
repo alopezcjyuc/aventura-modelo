@@ -20,6 +20,27 @@
     <div id="app">
       <div id="game-root" role="application" aria-label="Aventura Modelo"></div>
       <div id="dom-layer"></div>
+      <div id="rotate-hint" role="status">
+        <div class="rotate-hint__card">
+          <svg
+            class="rotate-hint__icon"
+            viewBox="0 0 48 48"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="14" y="4" width="20" height="34" rx="4" />
+            <line x1="20" y1="33" x2="28" y2="33" />
+            <path d="M38 30a9 9 0 0 0 4-6" />
+            <path d="M42 18v6h-6" />
+          </svg>
+          <p>Gira tu teléfono</p>
+          <span>El juego se disfruta mejor en horizontal</span>
+        </div>
+      </div>
     </div>
     <noscript>Aventura Modelo necesita JavaScript para funcionar.</noscript>
     <script type="module" src="/src/main.ts"></script>

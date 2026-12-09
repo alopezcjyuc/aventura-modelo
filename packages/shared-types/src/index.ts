@@ -385,6 +385,35 @@ export type QuestionDisplay =
       right: { emoji: string; count: number };
     };
 
+export type MinigameCategory = 'educational' | 'recreational';
+export type MinigameRenderer = ActivityKind | 'scene';
+
+export interface MinigameDefinition {
+  id: string;
+  title: string;
+  category: MinigameCategory;
+  area: Area | 'recreacion';
+  skills: string[];
+  renderer: MinigameRenderer;
+  sceneKey?: string;
+  pack?: string;
+  levels: 1 | 2 | 3 | 4;
+  assets: string[];
+  audio: string[];
+}
+
+export interface PackManifest {
+  id: string;
+  name: string;
+  version: string;
+  bytes: number;
+  hash: string;
+  games: string[];
+  assets: string[];
+  audio: string[];
+  licenses: string[];
+}
+
 export interface Question {
   id: string;
   kind: ActivityKind;

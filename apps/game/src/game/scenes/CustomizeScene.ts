@@ -2,8 +2,15 @@ import Phaser from 'phaser';
 import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import { createProfile, updateProfile } from '@aventura/data-store';
 import {
+  ACCESSORIES,
+  BOTTOM_STYLES,
   CHARACTERS,
+  HAIR_COLORS,
+  HAIR_STYLES,
   MISSIONS,
+  SHIRT_COLORS,
+  SKIN_TONES,
+  TOP_STYLES,
   characterById,
 } from '@aventura/game-data';
 import {
@@ -20,6 +27,7 @@ import type {
   Customization,
   HairColorId,
   HairStyle,
+  ShirtColorId,
   SkinTone,
   TopStyle,
 } from '@aventura/shared-types';
@@ -28,6 +36,14 @@ import { audio } from '../audio';
 import { FADE, motionDuration, shouldAnimate } from '../motion';
 import { appState, savePosition, setCurrentProfile } from '../state';
 import { addPanel, addText, createNameInput, FONT, uiButton, UI, UI_HEX } from '../ui';
+
+interface OptionRowSpec {
+  label: string;
+  value: () => string;
+  swatch: () => string | undefined;
+  prev: () => void;
+  next: () => void;
+}
 
 interface CustomizeData {
   editing?: boolean;
@@ -45,6 +61,7 @@ export class CustomizeScene extends Phaser.Scene {
   private customization!: Customization;
   private preview!: Phaser.GameObjects.Image;
   private previewName!: Phaser.GameObjects.Text;
+  private statusText!: Phaser.GameObjects.Text;
   private rowsContainer!: Phaser.GameObjects.Container;
   private characterCards!: Phaser.GameObjects.Container;
   private characterPanels: Phaser.GameObjects.Graphics[] = [];
@@ -100,8 +117,8 @@ export class CustomizeScene extends Phaser.Scene {
       480,
       88,
       this.editing
-        ? 'Mía y Gael tienen su diseño oficial'
-        : 'Elige entre Mía y Gael',
+        ? 'Cambia el look y el nombre cuando quieras'
+        : 'Elige un estilo y personalízalo a tu gusto',
       18,
       COLOR.sky,
     );
@@ -177,8 +194,12 @@ export class CustomizeScene extends Phaser.Scene {
         outfit: 'uniform' as const,
         adult: false,
       };
-      const set = ensureCharacterTextures(this, look, character.id);
-      const avatar = this.add.image(78, y + 10, set.down[0]).setScale(0.45);
+      const portraitKey = `avatar-${character.id}`;
+      const avatar = this.textures.exists(portraitKey)
+        ? this.add.image(82, y + 52, portraitKey).setOrigin(0.5, 1).setScale(0.74)
+        : this.add
+            .image(78, y + 10, ensureCharacterTextures(this, look, character.id).down[0])
+            .setScale(0.45);
       const name = this.add
         .text(122, y - 18, character.name, {
           fontFamily: FONT,
@@ -248,6 +269,14 @@ export class CustomizeScene extends Phaser.Scene {
       .setOrigin(0.5, 0.9)
       .setScale(1.1);
     this.previewName = addText(this, 470, 452, '', 20, COLOR.yellowPale);
+    this.statusText = addText(this, 470, 150, '', 15, COLOR.sky).setOrigin(0.5, 0);
+    // Zona de toque de 44 px de alto aunque el texto sea pequeño.
+    this.statusText.setInteractive(
+      new Phaser.Geom.Rectangle(-130, -12, 260, 44),
+      Phaser.Geom.Rectangle.Contains,
+    );
+    if (this.statusText.input) this.statusText.input.cursor = 'pointer';
+    this.statusText.on('pointerup', () => this.resetToOfficial());
     this.refreshPreview();
     if (this.pendingMascotImage) this.showMascotPreview(this.pendingMascotImage);
   }
@@ -427,6 +456,7 @@ export class CustomizeScene extends Phaser.Scene {
     const set = ensureCharacterTextures(this, look, this.characterId);
     this.preview.setTexture(idleTexture(set, 'down'));
     this.previewName.setText(characterById(this.characterId).name);
+    this.refreshStatus();
     this.tweens.killTweensOf(this.preview);
     this.preview.setY(370);
     if (shouldAnimate()) {
@@ -458,24 +488,203 @@ export class CustomizeScene extends Phaser.Scene {
     this.confirmButton.container.setDepth(50);
   }
 
+  private isOfficialLook(): boolean {
+    const official = characterById(this.characterId).defaultCustomization;
+    return (Object.keys(official) as Array<keyof Customization>).every(
+      (key) => official[key] === this.customization[key],
+    );
+  }
+
+  private refreshStatus(): void {
+    const official = this.isOfficialLook();
+    this.statusText
+      .setText(official ? 'Diseño oficial' : 'Tu diseño · toca para volver al oficial')
+      .setColor(official ? COLOR.sky : COLOR.yellowPale);
+  }
+
+  private resetToOfficial(): void {
+    if (this.isOfficialLook()) return;
+    audio.playSfx('click');
+    this.customization = { ...characterById(this.characterId).defaultCustomization };
+    this.invalidateMascot();
+    this.refreshPreview();
+    this.buildOptionRows();
+  }
+
   private buildOptionRows(): void {
     this.rowsContainer.removeAll(true);
-    const panel = addPanel(this, 696, 108, 250, 214, {
+
+    const hairStyleIds = HAIR_STYLES.map((style) => style.id);
+    const hairColorIds = Object.keys(HAIR_COLORS) as HairColorId[];
+    const topStyleIds = TOP_STYLES.map((style) => style.id);
+    const shirtColorIds = Object.keys(SHIRT_COLORS) as ShirtColorId[];
+    const bottomStyleIds = BOTTOM_STYLES.map((style) => style.id);
+    const skinToneIds = Object.keys(SKIN_TONES) as SkinTone[];
+    const accessoryIds = ACCESSORIES.map((accessory) => accessory.id);
+    const accessoryNames = new Map(ACCESSORIES.map((accessory) => [accessory.id, accessory.name]));
+
+    const specs: OptionRowSpec[] = [
+      {
+        label: 'Peinado',
+        value: () => HAIR_STYLES.find((style) => style.id === this.customization.hairStyle)?.name ?? '',
+        swatch: () => HAIR_COLORS[this.customization.hairColor].hex,
+        prev: () => this.cycleHairStyle(hairStyleIds, -1),
+        next: () => this.cycleHairStyle(hairStyleIds, 1),
+      },
+      {
+        label: 'Color de cabello',
+        value: () => HAIR_COLORS[this.customization.hairColor].name,
+        swatch: () => HAIR_COLORS[this.customization.hairColor].hex,
+        prev: () => this.cycleHairColor(hairColorIds, -1),
+        next: () => this.cycleHairColor(hairColorIds, 1),
+      },
+      {
+        label: 'Prenda',
+        value: () => TOP_STYLES.find((style) => style.id === this.customization.topStyle)?.name ?? '',
+        swatch: () => undefined,
+        prev: () => this.cycleTopStyle(topStyleIds, -1),
+        next: () => this.cycleTopStyle(topStyleIds, 1),
+      },
+      {
+        label: 'Color de ropa',
+        value: () => SHIRT_COLORS[this.customization.shirtColor].name,
+        swatch: () => SHIRT_COLORS[this.customization.shirtColor].hex,
+        prev: () => this.cycleShirt(shirtColorIds, -1),
+        next: () => this.cycleShirt(shirtColorIds, 1),
+      },
+      {
+        label: 'Parte de abajo',
+        value: () => BOTTOM_STYLES.find((style) => style.id === this.customization.bottomStyle)?.name ?? '',
+        swatch: () => SHIRT_COLORS.azul.dark,
+        prev: () => this.cycleBottomStyle(bottomStyleIds, -1),
+        next: () => this.cycleBottomStyle(bottomStyleIds, 1),
+      },
+      {
+        label: 'Tono de piel',
+        value: () => SKIN_TONES[this.customization.skinTone].name,
+        swatch: () => SKIN_TONES[this.customization.skinTone].hex,
+        prev: () => this.cycleSkin(skinToneIds, -1),
+        next: () => this.cycleSkin(skinToneIds, 1),
+      },
+      {
+        label: 'Accesorio',
+        value: () => accessoryNames.get(this.customization.accessory) ?? 'Ninguno',
+        swatch: () => undefined,
+        prev: () => this.cycleAccessory(accessoryIds, -1),
+        next: () => this.cycleAccessory(accessoryIds, 1),
+      },
+    ];
+
+    const startY = 108;
+    specs.forEach((spec, index) => {
+      const y = startY + index * 54;
+      this.rowsContainer.add(this.buildOptionRow(spec, y));
+    });
+  }
+
+  private buildOptionRow(spec: OptionRowSpec, top: number): Phaser.GameObjects.GameObject[] {
+    const left = 696;
+    const width = 250;
+    const height = 44;
+    const panel = addPanel(this, left, top, width, height, {
       fill: UI_HEX.cream,
-      radius: 18,
+      radius: 14,
       shadow: true,
     });
-    const title = addText(this, 821, 128, 'Diseño oficial', 18, UI.ink, { bold: true }).setOrigin(0.5, 0);
-    const body = addText(
-      this,
-      821,
-      160,
-      'Mía y Gael ya usan su arte de PixelLab. Muy pronto podrás elegir más avatares y personalizar su ropa y cabello.',
-      15,
-      COLOR.muted,
-      { wrap: 214 },
-    ).setOrigin(0.5, 0);
-    this.rowsContainer.add([panel, title, body]);
+
+    const label = this.add
+      .text(left + 14, top + 8, spec.label, {
+        fontFamily: FONT,
+        fontSize: '12px',
+        color: COLOR.muted,
+        fontStyle: 'bold',
+      })
+      .setOrigin(0, 0.5);
+
+    const swatch = this.add.graphics();
+    const swatchHex = spec.swatch();
+    if (swatchHex) {
+      swatch.fillStyle(parseInt(swatchHex.replace('#', ''), 16), 1);
+      swatch.fillCircle(left + 21, top + 29, 6);
+      swatch.lineStyle(2, 0xffffff, 0.9);
+      swatch.strokeCircle(left + 21, top + 29, 6);
+    }
+
+    const value = this.add
+      .text(left + 32, top + 29, spec.value(), {
+        fontFamily: FONT,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: UI.ink,
+      })
+      .setOrigin(0, 0.5);
+
+    const prev = uiButton(this, left + 202, top + 23, {
+      width: 28,
+      height: 28,
+      label: '‹',
+      fill: COLOR_HEX.blue,
+      fontSize: 20,
+      onClick: spec.prev,
+    });
+    const next = uiButton(this, left + 234, top + 23, {
+      width: 28,
+      height: 28,
+      label: '›',
+      fill: COLOR_HEX.blue,
+      fontSize: 20,
+      onClick: spec.next,
+    });
+
+    return [panel, label, swatch, value, prev.container, next.container];
+  }
+
+  private cycleHairStyle(ids: HairStyle[], delta: number): void {
+    const index = ids.indexOf(this.customization.hairStyle);
+    this.customization.hairStyle = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleHairColor(ids: HairColorId[], delta: number): void {
+    const index = ids.indexOf(this.customization.hairColor);
+    this.customization.hairColor = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleTopStyle(ids: TopStyle[], delta: number): void {
+    const index = ids.indexOf(this.customization.topStyle);
+    this.customization.topStyle = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleShirt(ids: ShirtColorId[], delta: number): void {
+    const index = ids.indexOf(this.customization.shirtColor);
+    this.customization.shirtColor = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleBottomStyle(ids: BottomStyle[], delta: number): void {
+    const index = ids.indexOf(this.customization.bottomStyle);
+    this.customization.bottomStyle = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleSkin(ids: SkinTone[], delta: number): void {
+    const index = ids.indexOf(this.customization.skinTone);
+    this.customization.skinTone = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private cycleAccessory(ids: Accessory[], delta: number): void {
+    const index = ids.indexOf(this.customization.accessory);
+    this.customization.accessory = ids[(index + delta + ids.length) % ids.length];
+    this.afterOptionChange();
+  }
+
+  private afterOptionChange(): void {
+    this.invalidateMascot();
+    this.refreshPreview();
+    this.buildOptionRows();
   }
 
   private async confirm(): Promise<void> {

@@ -33,13 +33,14 @@ El resultado esperado: una versión 3.0 que duplica la variedad educativa, abre 
 | Tipos de pregunta | 15 renderizadores en `ActivityScene` (selección de letra, sonido inicial, palabra-imagen, conteo, cantidad, comparación, patrón, figura, suma, resta, clasificación, altura, color, animales, vocabulario) |
 | Habilidades | 18 en `skills.ts`; estados `descubrir` / `practica` / `dominada`, puntaje de dominio y repaso espaciado (`nextReviewAt`) ya implementados |
 | Personajes | 21 hojas PixelLab, reparto fijo completo (Mía, Gael, 19 NPC); Leo y Jesi robusta generados con ImageGen local |
+| Avatares | Personalización completa activa: peinado, cabello, prenda, ropa, parte de abajo, piel y accesorio con personaje procedural animado; el diseño oficial de Niña y Niño (hojas PixelLab) se usa solo con el look intacto y hay retratos ImageGen para las tarjetas |
 | Cuentos | Taller de cuentos con plantillas, 55 recursos de historia offline, ilustraciones y narración con TTS del navegador |
 | Sincronización | Código familiar, D1 + AES-GCM, respaldo/restauración JSON |
 | Panel parental | PIN, perfiles, progreso por habilidad, actividad, ajustes y respaldo |
-| PWA | Service worker v26, precarga de `offline-manifest.json`, navegación network-first |
-| Verificación | 144 pruebas, typecheck, build, e2e, offline, layout, contraste, movimiento, audio e iconos en verde |
+| PWA | Service worker v27, precarga de `offline-manifest.json`, navegación network-first, manifiesto fijado en horizontal y aviso «Gira tu teléfono» en portrait táctil |
+| Verificación | 146 pruebas, typecheck, build, e2e, offline, layout, contraste, movimiento, audio e iconos en verde |
 | Paquete | 23.55 MB: audio 11.98, cuentos 5.17, fondos 1.85, personajes 1.07, código 2.2, resto 1.3 |
-| Navegación | Corrección entregada: la salida «Bajar al patio» del pasillo se marca con una escalera descendente (peldaños, hueco de planta baja y flecha), coherente con la acción |
+| Navegación | Corrección entregada: la salida «Bajar al patio» del pasillo se marca con una escalera descendente (peldaños, hueco de planta baja y flecha); el marcador vive en el piso (depth 2) y el personaje camina por encima sin quedar tapado |
 
 ### 2.1 Restricciones vigentes
 
@@ -262,7 +263,7 @@ El criterio de dominio exige evidencias en actividades distintas y en sesiones d
 ### 4.6 Arte
 
 - Reparto fijo cerrado; nuevas poses o animales usan el pipeline ImageGen → magenta → bloque → hoja, con revisión visual 2.5×.
-- Galería de 8 avatares: se retoma cuando exista proveedor con saldo (PixelLab o Retro Diffusion). Mientras tanto, la personalización actual sigue oculta para Mía y Gael.
+- Galería de 8 avatares adicionales: se retoma cuando exista proveedor con saldo (PixelLab o Retro Diffusion). Mientras tanto la personalización está activa con el personaje procedural y el diseño oficial de Niña y Niño se conserva como opción base.
 - Cada pack declara sus recursos y licencias en `pack.json`.
 
 ---
@@ -283,6 +284,8 @@ Entregables:
 - Plantilla de minijuego de prueba con un juego piloto (LM-06 «Biblioteca de palabras»).
 
 Criterios de aceptación: un minijuego nuevo se agrega sin tocar el núcleo; se puede salir y volver; los resultados se guardan; el juego funciona offline tras descargar el pack; la batería de verificación sigue en verde.
+
+Avance (2026-12-08): contrato `MinigameDefinition` y `PackManifest` en `shared-types`; registro `MINIGAMES` en `game-data` que expone las 15 actividades vivas con su renderizador y `assertMinigameCatalog()` como validador. Siguiente corte: sesiones `minigameSessions` en Dexie y el piloto LM-06.
 
 ### Fase 8 — Lenguaje II (2 a 3 semanas)
 

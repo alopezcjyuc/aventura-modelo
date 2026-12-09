@@ -56,6 +56,10 @@ export class BootScene extends Phaser.Scene {
       this.load.svg(key, url, { width: 32, height: 32 });
     });
     preloadPixelabSheets(this);
+    for (const id of ['nina', 'nino']) {
+      const url = new URL(`assets/avatars/${id}.png`, document.baseURI).toString();
+      this.load.image(`avatar-${id}`, url);
+    }
   }
 
   create(): void {

@@ -97,6 +97,71 @@ body {
   box-shadow: 0 0 0 4px rgba(29, 111, 209, 0.18);
 }
 
+#rotate-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--am-navy);
+  color: var(--am-cream-light);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.rotate-hint__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 320px;
+}
+
+.rotate-hint__icon {
+  width: 64px;
+  height: 64px;
+  color: var(--am-gold);
+  animation: rotate-hint-tilt 2.4s ease-in-out infinite;
+}
+
+.rotate-hint__card p {
+  margin: 0;
+  font-family: var(--am-font-display);
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.rotate-hint__card span {
+  font-size: 16px;
+  opacity: 0.85;
+}
+
+@keyframes rotate-hint-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-90deg);
+  }
+}
+
+/* En teléfonos en vertical el juego queda tapado hasta girar; tablet y
+   escritorio conservan el lienzo 16:9 centrado. */
+@media (orientation: portrait) and (pointer: coarse) {
+  #rotate-hint {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-hint__icon {
+    animation: none;
+  }
+}
+
 .fatal-error {
   position: absolute;
   inset: 0;

@@ -73,8 +73,8 @@ const PIXELAB_LOOKS: Record<PixelabSheet, CharacterLook> = {
   'alumno-6': NPCS['alumno-6'].look,
 };
 
-// Mía y Gael son el reparto fijo: el perfil manda aunque la personalización haya
-// cambiado, porque su arte de PixelLab no se puede recolorear.
+// Mía y Gael son el diseño oficial: su hoja solo se usa cuando el look del
+// perfil sigue intacto. Un look personalizado se dibuja por procedimiento.
 const PIXELAB_PLAYER: Record<CharacterId, PixelabSheet> = { nina: 'mia', nino: 'gael' };
 
 function sameLook(left: CharacterLook, right: CharacterLook): boolean {
@@ -133,10 +133,6 @@ function pixelabSet(scene: Phaser.Scene, look: CharacterLook): CharacterTextureS
     sameLook(look, preset),
   );
   return entry ? sheetSet(scene, entry[0]) : null;
-}
-
-export function playerSheetSet(scene: Phaser.Scene, characterId: CharacterId): CharacterTextureSet | null {
-  return sheetSet(scene, PIXELAB_PLAYER[characterId]);
 }
 
 type Direction = 'down' | 'up' | 'side';
@@ -716,7 +712,9 @@ export function ensureCharacterTextures(
   look: CharacterLook,
   characterId?: CharacterId,
 ): CharacterTextureSet {
-  const preset = (characterId ? playerSheetSet(scene, characterId) : null) ?? pixelabSet(scene, look);
+  const officialId = characterId ? PIXELAB_PLAYER[characterId] : null;
+  const official = officialId && sameLook(look, PIXELAB_LOOKS[officialId]) ? sheetSet(scene, officialId) : null;
+  const preset = official ?? pixelabSet(scene, look);
   if (preset) {
     ensureAnimations(scene, preset);
     return preset;

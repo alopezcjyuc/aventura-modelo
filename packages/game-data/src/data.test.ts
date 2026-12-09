@@ -5,6 +5,7 @@ import { ACTIVITY_BY_ID, ACTIVITIES, STATION_ACTIVITIES } from './activities';
 import { ITEMS, MISSIONS, ITEM_BY_ID } from './content';
 import { SKILLS } from './skills';
 import { CHARACTERS, NPCS, SHIRT_COLORS } from './visual';
+import { EDUCATIONAL_MINIGAMES, MINIGAMES, assertMinigameCatalog, minigameById } from './minigames';
 
 describe('mapas', () => {
   it('tiene filas con el ancho correcto', () => {
@@ -179,6 +180,27 @@ describe('contenido', () => {
   it('las estaciones usan actividades del catálogo', () => {
     for (const ids of Object.values(STATION_ACTIVITIES)) {
       for (const id of ids) expect(ACTIVITY_BY_ID[id]).toBeDefined();
+    }
+  });
+});
+
+describe('minijuegos', () => {
+  it('expone cada actividad viva con un id propio y su renderizador', () => {
+    expect(EDUCATIONAL_MINIGAMES).toHaveLength(ACTIVITIES.length);
+    for (const activity of ACTIVITIES) {
+      const game = minigameById(`mg-${activity.id}`);
+      expect(game).toBeDefined();
+      expect(game?.renderer).toBe(activity.kind);
+      expect(game?.skills).toEqual(activity.skills);
+      expect(game?.pack).toBe('base');
+    }
+    assertMinigameCatalog();
+  });
+
+  it('no mezcla categorías ni escenas sin renderizador', () => {
+    for (const game of MINIGAMES) {
+      if (game.category === 'recreational') expect(game.sceneKey).toBeTruthy();
+      if (game.renderer === 'scene') expect(game.sceneKey).toBeTruthy();
     }
   });
 });
