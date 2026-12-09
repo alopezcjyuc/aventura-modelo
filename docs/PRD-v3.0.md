@@ -18,7 +18,7 @@ La v3.0 toma el catálogo propuesto en el anexo de expansión —58 minijuegos e
 1. **58 minijuegos no caben en el paquete actual.** El build ya pesa 23.55 MB de un presupuesto de 24 MB (audio 11.98 MB, cuentos 5.17 MB, fondos 1.85 MB, personajes 1.07 MB). La v3.0 introduce **paquetes de contenido descargables** con caché offline, para que el núcleo no crezca y cada área se instale a demanda.
 2. **La mayoría del catálogo reutiliza lo que ya existe.** 22 de los 58 juegos se resuelven con los 15 tipos de pregunta actuales más contenido nuevo; 28 requieren un renderizador nuevo pero comparten el marco de actividades; solo 8 exigen una escena propia (principalmente el patio recreativo).
 3. **El patio recreativo es la apuesta nueva de mayor valor.** Es la única zona que no depende de completar actividades educativas y equilibra la experiencia, tal como pidió el anexo.
-4. **La producción de arte cambia de estrategia.** PixelLab quedó sin generaciones y Retro Diffusion exige saldo en USD; la v3.0 estandariza el pipeline local de ImageGen (fondo magenta → reducción en bloque → hojas 768×528) y deja la galería de avatares supeditada a un proveedor con saldo.
+4. **La producción de arte cambia de estrategia.** PixelLab quedó sin generaciones y Retro Diffusion exige saldo en USD; la v3.0 estandariza el pipeline local de ImageGen (fondo magenta → reducción en bloque → hojas 768×528). Con ese pipeline se generó la primera **galería curada de 8 avatares** (4 niñas, 4 niños) con uniforme institucional, disponible desde el personalizador.
 
 El resultado esperado: una versión 3.0 que duplica la variedad educativa, abre el juego libre en el patio y mantiene el paquete base bajo el presupuesto, con el mismo estándar de verificación que las fases anteriores.
 
@@ -33,7 +33,7 @@ El resultado esperado: una versión 3.0 que duplica la variedad educativa, abre 
 | Tipos de pregunta | 15 renderizadores en `ActivityScene` (selección de letra, sonido inicial, palabra-imagen, conteo, cantidad, comparación, patrón, figura, suma, resta, clasificación, altura, color, animales, vocabulario) |
 | Habilidades | 18 en `skills.ts`; estados `descubrir` / `practica` / `dominada`, puntaje de dominio y repaso espaciado (`nextReviewAt`) ya implementados |
 | Personajes | 21 hojas PixelLab, reparto fijo completo (Mía, Gael, 19 NPC); Leo y Jesi robusta generados con ImageGen local |
-| Avatares | Personalización completa activa: 5 peinados, 7 colores de cabello, 2 prendas, 2 colores de ropa institucionales (azul y blanco), 3 partes de abajo, 4 tonos de piel y 5 accesorios con personaje procedural animado; el diseño oficial de Niña y Niño (hojas PixelLab) se usa solo con el look intacto y hay retratos ImageGen para las tarjetas |
+| Avatares | Personalización completa activa: 5 peinados, 7 colores de cabello, 2 prendas, 2 colores de ropa institucionales (azul y blanco), 3 partes de abajo, 4 tonos de piel y 5 accesorios con personaje procedural animado; el diseño oficial de Niña y Niño (hojas PixelLab) se usa solo con el look intacto, hay retratos ImageGen para las tarjetas y una **galería de 8 diseños ImageGen** (4 niñas y 4 niños) con hojas propias y botón «Galería» en el personalizador |
 | Cuentos | Taller de cuentos con plantillas, 55 recursos de historia offline, ilustraciones y narración con TTS del navegador |
 | Sincronización | Código familiar, D1 + AES-GCM, respaldo/restauración JSON |
 | Panel parental | PIN, perfiles, progreso por habilidad, actividad, ajustes y respaldo |
@@ -173,7 +173,7 @@ La fase 10 entrega **6 juegos y 2 estaciones** (movimiento, pelotas, tradicional
 | 7.2 Sistema de colección | Viable; extiende `playerInventory` existente | M | Categorías con datos, no solo estrellas |
 | 7.3 Álbum de descubrimientos | Viable; requiere fichas ilustradas y audio | M–L | Comparte ficha con el banco de palabras y fauna |
 | 7.4 Diario de aventuras | Viable; el diario actual se amplía | M | Reutiliza datos de misiones, zonas y cuentos |
-| 7.5 Personalización ampliada | Bloqueada por proveedor de arte | L | Galería de 8 avatares primero; conjuntos después |
+| 7.5 Personalización ampliada | Galería de 8 avatares publicada; conjuntos pendientes | L | Los conjuntos de ropa siguen supeditados a proveedor con saldo |
 | 7.6 Mascota o compañero | Viable; sprite que sigue al jugador | M | Sin necesidades ni castigos por ausencia |
 | 7.7 Fotografía ficticia | Viable; captura de escena con `RenderTexture` | S–M | Galería local en IndexedDB; nunca cámara real |
 | 7.8 Editor de dibujos | Viable; lienzo con paleta y guardado local | M–L | Reutilizable por PT-12 y PT-18 |
@@ -263,7 +263,7 @@ El criterio de dominio exige evidencias en actividades distintas y en sesiones d
 ### 4.6 Arte
 
 - Reparto fijo cerrado; nuevas poses o animales usan el pipeline ImageGen → magenta → bloque → hoja, con revisión visual 2.5×.
-- Galería de 8 avatares adicionales: se retoma cuando exista proveedor con saldo (PixelLab o Retro Diffusion). Mientras tanto la personalización está activa con el personaje procedural y el diseño oficial de Niña y Niño se conserva como opción base. La pantalla de inicio ya no muestra la mascota flotante de Mía; el personaje aparece solo dentro del flujo de perfiles y del mundo.
+- Galería de 8 avatares (4 niñas y 4 niños) generada con ImageGen y el pipeline estándar: cada diseño es un look completo con uniforme institucional, se elige desde el botón «Galería» del personalizador y usa su propia hoja. Son estáticos (sin caminata propia): al cambiar cualquier opción se vuelve al personaje procedural. Los conjuntos de ropa adicionales siguen supeditados a un proveedor con saldo (PixelLab o Retro Diffusion). La pantalla de inicio ya no muestra la mascota flotante de Mía; el personaje aparece solo dentro del flujo de perfiles y del mundo.
 - Cada pack declara sus recursos y licencias en `pack.json`.
 
 ---
@@ -354,7 +354,7 @@ Criterios: batería completa en verde, packs verificados, sin errores bloqueante
 ### P2 — Futuro
 
 - Resto del patio (PT-02, 08, 11, 13, 14, 15, 17, 18).
-- Galería de 8 avatares y personalización ampliada (sujeta a proveedor).
+- Conjuntos de ropa adicionales para la galería (sujetos a proveedor).
 - Misiones de temporada y paquetes culturales.
 - Nuevos mundos, personajes y packs educativos.
 - Asset Factory 2.0 completa con generación por lotes y control de consistencia.
@@ -383,7 +383,7 @@ Reglas: ningún pack se precarga sin uso; el instalado total puede llegar a ~38 
 | El paquete base supera 24 MB | Pipeline de packs y guardián de tamaño en CI |
 | Audio desborda presupuesto | Clips cortos, TTS de respaldo, evaluación de compresión, música solo en patio |
 | 58 juegos generan scope creep | Entregas por pack; P0 primero; el resto queda como estación futura |
-| Proveedores de arte sin saldo | Pipeline ImageGen local ya probado; galería de avatares condicionada |
+| Proveedores de arte sin saldo | Pipeline ImageGen local probado y galería de 8 avatares publicada; conjuntos pendientes |
 | Contenido cultural o pedagógico incorrecto | Revisión externa obligatoria para NS-02, NS-03, NS-07, HC-02, HC-05 y HC-06 |
 | Dificultad excesiva | Progresión por habilidad y niveles 1–4 ya existentes |
 | Rendimiento en Android | Escenas recreativas ligeras, packs a demanda, presupuesto por escena |
@@ -430,7 +430,7 @@ Reglas: ningún pack se precarga sin uso; el instalado total puede llegar a ~38 
 | 10 | PT-01, PT-03, PT-04, PT-05, PT-06, PT-07, PT-09, PT-10, PT-16 |
 | 11 | NS-01 a NS-07, HC-01 a HC-06, álbum, diario, colecciones, foto, dibujo, mascota, cooperación |
 | 12 | Recomendador, panel 2.0, accesibilidad, rendimiento, publicación |
-| P2 | PT-02, PT-08, PT-11, PT-13, PT-14, PT-15, PT-17, PT-18; galería de avatares; temporadas |
+| P2 | PT-02, PT-08, PT-11, PT-13, PT-14, PT-15, PT-17, PT-18; conjuntos de galería; temporadas |
 
 ---
 

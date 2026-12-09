@@ -1,7 +1,17 @@
 import Phaser from 'phaser';
 import { COLOR_HEX } from '@aventura/design-tokens';
-import { characterById, HAIR_COLORS, NPCS, SHIRT_COLORS, SKIN_TONES } from '@aventura/game-data';
-import type { CharacterLook } from '@aventura/game-data';
+import {
+  characterById,
+  GALLERY_AVATAR_IDS,
+  GALLERY_AVATARS,
+  galleryLook,
+  HAIR_COLORS,
+  NPCS,
+  sameLook,
+  SHIRT_COLORS,
+  SKIN_TONES,
+} from '@aventura/game-data';
+import type { CharacterLook, GalleryAvatarId } from '@aventura/game-data';
 import type { CharacterId } from '@aventura/shared-types';
 
 export interface CharacterTextureSet {
@@ -33,23 +43,16 @@ export const PIXELAB_SHEETS = [
   'alumno-4',
   'alumno-5',
   'alumno-6',
+  ...GALLERY_AVATAR_IDS,
 ] as const;
 type PixelabSheet = (typeof PIXELAB_SHEETS)[number];
 const PIXELAB_FRAMES = 6;
 const PIXELAB_CELL_W = 128;
 const PIXELAB_CELL_H = 176;
 
-const LOOK_KEYS = [
-  'hairStyle',
-  'hairColor',
-  'shirtColor',
-  'skinTone',
-  'accessory',
-  'topStyle',
-  'bottomStyle',
-] as const;
+type BasePixelabSheet = Exclude<PixelabSheet, GalleryAvatarId>;
 
-const PIXELAB_LOOKS: Record<PixelabSheet, CharacterLook> = {
+const BASE_LOOKS: Record<BasePixelabSheet, CharacterLook> = {
   mia: { customization: characterById('nina').defaultCustomization, outfit: 'uniform', adult: false },
   gael: { customization: characterById('nino').defaultCustomization, outfit: 'uniform', adult: false },
   ceci: NPCS.ceci.look,
@@ -73,14 +76,16 @@ const PIXELAB_LOOKS: Record<PixelabSheet, CharacterLook> = {
   'alumno-6': NPCS['alumno-6'].look,
 };
 
+const PIXELAB_LOOKS: Record<PixelabSheet, CharacterLook> = {
+  ...BASE_LOOKS,
+  ...(Object.fromEntries(
+    GALLERY_AVATARS.map((avatar) => [avatar.id, galleryLook(avatar)]),
+  ) as Record<GalleryAvatarId, CharacterLook>),
+};
+
 // Mía y Gael son el diseño oficial: su hoja solo se usa cuando el look del
 // perfil sigue intacto. Un look personalizado se dibuja por procedimiento.
 const PIXELAB_PLAYER: Record<CharacterId, PixelabSheet> = { nina: 'mia', nino: 'gael' };
-
-function sameLook(left: CharacterLook, right: CharacterLook): boolean {
-  if (left.outfit !== right.outfit || left.adult !== right.adult) return false;
-  return LOOK_KEYS.every((key) => left.customization[key] === right.customization[key]);
-}
 
 export function preloadPixelabSheets(scene: Phaser.Scene): void {
   for (const id of PIXELAB_SHEETS) {

@@ -12,6 +12,9 @@ import {
   SKIN_TONES,
   TOP_STYLES,
   characterById,
+  galleryAvatarsFor,
+  galleryLook,
+  matchGalleryAvatar,
 } from '@aventura/game-data';
 import {
   MascotResponseSchema,
@@ -19,7 +22,7 @@ import {
 } from '@aventura/story-contracts';
 import { MASCOT_IMAGE_MAX } from '@aventura/shared-types';
 import { storyApiUrl } from '../../story/create';
-import type { ZoneId } from '@aventura/game-data';
+import type { GalleryAvatar, ZoneId } from '@aventura/game-data';
 import type {
   Accessory,
   BottomStyle,
@@ -74,6 +77,8 @@ export class CustomizeScene extends Phaser.Scene {
   private mascotButton: ReturnType<typeof uiButton> | null = null;
   private mascotStatus: Phaser.GameObjects.Text | null = null;
   private generatingMascot = false;
+  private galleryContainer: Phaser.GameObjects.Container | null = null;
+  private galleryEscHandler: (() => void) | null = null;
 
   constructor() {
     super('Customize');
@@ -94,6 +99,8 @@ export class CustomizeScene extends Phaser.Scene {
     this.mascotPreview = null;
     this.mascotButton = null;
     this.mascotStatus = null;
+    this.galleryContainer = null;
+    this.galleryEscHandler = null;
     const profile = this.editing ? appState.profile : null;
     if (profile) {
       this.characterId = profile.characterId;
@@ -151,12 +158,14 @@ export class CustomizeScene extends Phaser.Scene {
     if (this.editing) this.buildMascotControls();
     this.rowsContainer = this.add.container(0, 0);
     this.buildOptionRows();
+    this.buildGalleryButton();
     this.buildConfirm();
 
     this.nameInput = createNameInput(this.lastDefaultName, {
       placement: this.editing ? 'right' : 'left',
     });
     this.events.once('shutdown', () => {
+      this.closeGallery(true);
       this.nameInput?.destroy();
       this.nameInput = null;
     });
@@ -272,7 +281,7 @@ export class CustomizeScene extends Phaser.Scene {
     this.statusText = addText(this, 470, 150, '', 15, COLOR.sky).setOrigin(0.5, 0);
     // Zona de toque de 44 px de alto aunque el texto sea pequeño.
     this.statusText.setInteractive(
-      new Phaser.Geom.Rectangle(-130, -12, 260, 44),
+      new Phaser.Geom.Rectangle(-190, -12, 380, 44),
       Phaser.Geom.Rectangle.Contains,
     );
     if (this.statusText.input) this.statusText.input.cursor = 'pointer';
@@ -505,10 +514,156 @@ export class CustomizeScene extends Phaser.Scene {
   }
 
   private refreshStatus(): void {
+    const gallery = matchGalleryAvatar({
+      customization: this.customization,
+      outfit: 'uniform',
+      adult: false,
+    });
+    if (gallery) {
+      this.statusText
+        .setText(`Galería: ${gallery.name} · toca para volver al oficial`)
+        .setColor(COLOR.yellowPale);
+      return;
+    }
     const official = this.isOfficialLook();
     this.statusText
       .setText(official ? 'Diseño oficial' : 'Tu diseño · toca para volver al oficial')
       .setColor(official ? COLOR.sky : COLOR.yellowPale);
+  }
+
+  private buildGalleryButton(): void {
+    const button = uiButton(this, 811, 46, {
+      width: 250,
+      height: 56,
+      label: 'Galería',
+      iconTexture: 'icon-palette',
+      iconSize: 20,
+      fill: COLOR_HEX.blue,
+      textColor: UI.cream,
+      fontSize: 19,
+      onClick: () => this.openGallery(),
+    });
+    button.container.setDepth(50);
+  }
+
+  private openGallery(): void {
+    if (this.galleryContainer) return;
+    this.nameInput?.setVisible(false);
+    const activeId =
+      matchGalleryAvatar({
+        customization: this.customization,
+        outfit: 'uniform',
+        adult: false,
+      })?.id ?? null;
+    const official = this.isOfficialLook();
+    const options = galleryAvatarsFor(this.characterId);
+
+    const container = this.add.container(0, 0).setDepth(120);
+    const backdrop = this.add
+      .rectangle(480, 270, 960, 540, COLOR_HEX.navy, 0.82)
+      .setInteractive();
+    backdrop.on('pointerup', () => this.closeGallery());
+    const panel = addPanel(this, 80, 66, 800, 368, {
+      fill: UI_HEX.cream,
+      radius: 26,
+      stroke: COLOR_HEX.yellow,
+    });
+    panel.setInteractive(new Phaser.Geom.Rectangle(0, 0, 800, 368), Phaser.Geom.Rectangle.Contains);
+    const title = addText(this, 480, 100, 'Galería de diseños', 26, UI.ink);
+    const subtitle = addText(
+      this,
+      480,
+      130,
+      'Looks completos ya dibujados. Elige uno y ajusta lo que quieras después.',
+      14,
+      COLOR.muted,
+    );
+    const close = uiButton(this, 838, 100, {
+      width: 44,
+      height: 44,
+      label: '',
+      iconTexture: 'icon-close',
+      iconSize: 18,
+      fill: COLOR_HEX.blue,
+      textColor: UI.cream,
+      fontSize: 14,
+      onClick: () => this.closeGallery(true),
+    });
+    container.add([backdrop, panel, title, subtitle, close.container]);
+
+    const tiles: Array<GalleryAvatar | null> = [null, ...options];
+    tiles.forEach((avatar, index) => {
+      const width = 140;
+      const height = 224;
+      const x = 98 + index * 156;
+      const y = 148;
+      const selected = avatar ? avatar.id === activeId : official;
+      const tile = addPanel(this, x, y, width, height, {
+        fill: selected ? UI_HEX.yellowSoft : UI_HEX.white,
+        radius: 18,
+        stroke: selected ? COLOR_HEX.yellow : UI_HEX.line,
+        shadow: true,
+      });
+      const tileLook = avatar
+        ? galleryLook(avatar)
+        : {
+            customization: characterById(this.characterId).defaultCustomization,
+            outfit: 'uniform' as const,
+            adult: false,
+          };
+      const set = ensureCharacterTextures(this, tileLook, this.characterId);
+      const portrait = this.add
+        .image(x + width / 2, y + 188, idleTexture(set, 'down'))
+        .setOrigin(0.5, 1)
+        .setScale(0.92);
+      const name = this.add
+        .text(x + width / 2, y + 196, avatar ? avatar.name : 'Oficial', {
+          fontFamily: FONT,
+          fontSize: '15px',
+          fontStyle: 'bold',
+          color: selected ? COLOR.yellowDeep : UI.ink,
+          align: 'center',
+          wordWrap: { width: width - 12 },
+        })
+        .setOrigin(0.5, 0);
+      const zone = this.add
+        .zone(x + width / 2, y + height / 2, width, height)
+        .setInteractive({ useHandCursor: true });
+      zone.on('pointerup', () => {
+        if (avatar) {
+          this.applyGalleryAvatar(avatar);
+        } else {
+          this.resetToOfficial();
+          this.closeGallery(true);
+        }
+      });
+      container.add([tile, portrait, name, zone]);
+    });
+
+    this.galleryContainer = container;
+    this.galleryEscHandler = () => this.closeGallery();
+    this.input.keyboard?.on('keydown-ESC', this.galleryEscHandler);
+  }
+
+  private closeGallery(silent = false): void {
+    if (!this.galleryContainer) return;
+    if (this.galleryEscHandler) {
+      this.input.keyboard?.off('keydown-ESC', this.galleryEscHandler);
+      this.galleryEscHandler = null;
+    }
+    this.galleryContainer.destroy();
+    this.galleryContainer = null;
+    this.nameInput?.setVisible(true);
+    if (!silent) audio.playSfx('click');
+  }
+
+  private applyGalleryAvatar(avatar: GalleryAvatar): void {
+    audio.playSfx('click');
+    this.customization = { ...avatar.customization };
+    this.invalidateMascot();
+    this.refreshPreview();
+    this.buildOptionRows();
+    this.closeGallery(true);
   }
 
   private resetToOfficial(): void {

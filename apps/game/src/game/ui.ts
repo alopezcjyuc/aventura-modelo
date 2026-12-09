@@ -764,6 +764,7 @@ export function createNameInput(
 ): {
   getValue: () => string;
   setValue: (value: string) => void;
+  setVisible: (visible: boolean) => void;
   destroy: () => void;
 } {
   const layer = document.getElementById('dom-layer');
@@ -788,6 +789,9 @@ export function createNameInput(
     getValue: () => input.value.trim().slice(0, 12),
     setValue: (value: string) => {
       input.value = value.slice(0, 12);
+    },
+    setVisible: (visible: boolean) => {
+      wrapper.style.visibility = visible ? '' : 'hidden';
     },
     destroy: () => {
       wrapper.remove();

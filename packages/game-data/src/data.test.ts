@@ -4,7 +4,19 @@ import type { ZoneId } from './maps';
 import { ACTIVITY_BY_ID, ACTIVITIES, STATION_ACTIVITIES } from './activities';
 import { ITEMS, MISSIONS, ITEM_BY_ID } from './content';
 import { SKILLS } from './skills';
-import { BOTTOM_STYLES, CHARACTERS, HAIR_STYLES, NPCS, SHIRT_COLORS } from './visual';
+import {
+  BOTTOM_STYLES,
+  CHARACTERS,
+  GALLERY_AVATARS,
+  GALLERY_AVATAR_IDS,
+  galleryAvatarsFor,
+  galleryLook,
+  HAIR_STYLES,
+  matchGalleryAvatar,
+  NPCS,
+  sameLook,
+  SHIRT_COLORS,
+} from './visual';
 import { EDUCATIONAL_MINIGAMES, MINIGAMES, assertMinigameCatalog, minigameById } from './minigames';
 
 describe('mapas', () => {
@@ -156,6 +168,33 @@ describe('mapas', () => {
       for (const point of map.points) {
         if (point.icon) expect(point.icon, point.id).toMatch(semantic);
       }
+    }
+  });
+});
+
+describe('galería de avatares', () => {
+  it('ofrece diseños únicos por personaje con uniforme institucional', () => {
+    expect(GALLERY_AVATARS.map((avatar) => avatar.id).sort()).toEqual([...GALLERY_AVATAR_IDS].sort());
+    expect(new Set(GALLERY_AVATARS.map((avatar) => avatar.id)).size).toBe(GALLERY_AVATARS.length);
+    expect(galleryAvatarsFor('nina')).toHaveLength(4);
+    expect(galleryAvatarsFor('nino')).toHaveLength(4);
+    for (const avatar of GALLERY_AVATARS) {
+      expect(['azul', 'blanco']).toContain(avatar.customization.shirtColor);
+      expect(matchGalleryAvatar(galleryLook(avatar))?.id).toBe(avatar.id);
+    }
+  });
+
+  it('no reutiliza looks de NPCs ni de los protagonistas', () => {
+    const reserved = [
+      ...Object.values(NPCS).map((npc) => npc.look),
+      ...CHARACTERS.map((character) => ({
+        customization: character.defaultCustomization,
+        outfit: 'uniform' as const,
+        adult: false,
+      })),
+    ];
+    for (const avatar of GALLERY_AVATARS) {
+      expect(reserved.some((look) => sameLook(galleryLook(avatar), look)), avatar.id).toBe(false);
     }
   });
 });

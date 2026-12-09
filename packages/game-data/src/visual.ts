@@ -115,6 +115,177 @@ export interface CharacterLook {
   adult: boolean;
 }
 
+const LOOK_KEYS = [
+  'hairStyle',
+  'hairColor',
+  'shirtColor',
+  'skinTone',
+  'accessory',
+  'topStyle',
+  'bottomStyle',
+] as const;
+
+export function sameLook(left: CharacterLook, right: CharacterLook): boolean {
+  if (left.outfit !== right.outfit || left.adult !== right.adult) return false;
+  return LOOK_KEYS.every((key) => left.customization[key] === right.customization[key]);
+}
+
+export const GALLERY_AVATAR_IDS = [
+  'gal-coletas',
+  'gal-trenzas',
+  'gal-lentes',
+  'gal-corona',
+  'gal-fleco',
+  'gal-gorra',
+  'gal-coleta',
+  'gal-oscuro',
+] as const;
+export type GalleryAvatarId = (typeof GALLERY_AVATAR_IDS)[number];
+
+/**
+ * Looks completos dibujados con IA para la galería del personalizador. Cada id
+ * corresponde a una hoja en assets/characters/<id>.png y es estático: elegirlo
+ * aplica toda la personalización, y cambiar cualquier opción vuelve al dibujo
+ * por procedimiento.
+ */
+export interface GalleryAvatar {
+  id: GalleryAvatarId;
+  name: string;
+  characterId: CharacterId;
+  customization: Customization;
+}
+
+export const GALLERY_AVATARS: GalleryAvatar[] = [
+  {
+    id: 'gal-coletas',
+    name: 'Coletas',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'dos-coletas',
+      hairColor: 'castano',
+      shirtColor: 'blanco',
+      skinTone: 'media',
+      accessory: 'ninguno',
+      topStyle: 'blusa',
+      bottomStyle: 'falda',
+    },
+  },
+  {
+    id: 'gal-trenzas',
+    name: 'Trenzas',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'trenzas',
+      hairColor: 'negro',
+      shirtColor: 'azul',
+      skinTone: 'morena',
+      accessory: 'ninguno',
+      topStyle: 'playera',
+      bottomStyle: 'short',
+    },
+  },
+  {
+    id: 'gal-lentes',
+    name: 'Lentes',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'fleco',
+      hairColor: 'rojo',
+      shirtColor: 'blanco',
+      skinTone: 'morena',
+      accessory: 'lentes',
+      topStyle: 'blusa',
+      bottomStyle: 'pantalon',
+    },
+  },
+  {
+    id: 'gal-corona',
+    name: 'Corona',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'fleco',
+      hairColor: 'violeta',
+      shirtColor: 'azul',
+      skinTone: 'media',
+      accessory: 'corona',
+      topStyle: 'playera',
+      bottomStyle: 'falda',
+    },
+  },
+  {
+    id: 'gal-fleco',
+    name: 'Flequillo',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'fleco',
+      hairColor: 'castano',
+      shirtColor: 'azul',
+      skinTone: 'media',
+      accessory: 'ninguno',
+      topStyle: 'playera',
+      bottomStyle: 'pantalon',
+    },
+  },
+  {
+    id: 'gal-gorra',
+    name: 'Gorra',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'corto',
+      hairColor: 'azul',
+      shirtColor: 'blanco',
+      skinTone: 'clara',
+      accessory: 'gorra',
+      topStyle: 'playera',
+      bottomStyle: 'short',
+    },
+  },
+  {
+    id: 'gal-coleta',
+    name: 'Coleta',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'coleta',
+      hairColor: 'negro',
+      shirtColor: 'blanco',
+      skinTone: 'morena',
+      accessory: 'ninguno',
+      topStyle: 'playera',
+      bottomStyle: 'short',
+    },
+  },
+  {
+    id: 'gal-oscuro',
+    name: 'Lentes negros',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'corto',
+      hairColor: 'negro',
+      shirtColor: 'azul',
+      skinTone: 'clara',
+      accessory: 'lentes',
+      topStyle: 'playera',
+      bottomStyle: 'pantalon',
+    },
+  },
+];
+
+export function galleryLook(avatar: GalleryAvatar): CharacterLook {
+  return { customization: avatar.customization, outfit: 'uniform', adult: false };
+}
+
+export function galleryAvatarsFor(characterId: CharacterId): GalleryAvatar[] {
+  return GALLERY_AVATARS.filter((avatar) => avatar.characterId === characterId);
+}
+
+export function galleryAvatarById(id: string): GalleryAvatar | undefined {
+  return GALLERY_AVATARS.find((avatar) => avatar.id === id);
+}
+
+export function matchGalleryAvatar(look: CharacterLook): GalleryAvatar | undefined {
+  return GALLERY_AVATARS.find((avatar) => sameLook(look, galleryLook(avatar)));
+}
+
 export interface NpcDefinition {
   id: string;
   name: string;
