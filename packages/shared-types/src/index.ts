@@ -379,6 +379,7 @@ export const ACTIVITY_KINDS = [
   'find-color',
   'count-animals',
   'match-word',
+  'rhyme-pair',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 

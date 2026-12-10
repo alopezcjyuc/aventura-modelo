@@ -1,0 +1,56 @@
+{
+  "state": {
+    "index": 0,
+    "total": 5,
+    "activity": "lectura-rimas",
+    "instruction": "¿Qué rima con «tortuga»?",
+    "display": {
+      "type": "emoji",
+      "emoji": "🐢",
+      "caption": "tortuga"
+    },
+    "options": [
+      {
+        "id": "cuaderno",
+        "label": "cuaderno",
+        "emoji": "📓"
+      },
+      {
+        "id": "oruga",
+        "label": "oruga",
+        "emoji": "🐛"
+      },
+      {
+        "id": "regla",
+        "label": "regla",
+        "emoji": "📏"
+      }
+    ],
+    "correct": "oruga",
+    "cards": [
+      {
+        "id": "cuaderno",
+        "x": 224,
+        "y": 406
+      },
+      {
+        "id": "oruga",
+        "x": 480,
+        "y": 406
+      },
+      {
+        "id": "regla",
+        "x": 736,
+        "y": 406
+      }
+    ]
+  },
+  "after": {
+    "index": 0,
+    "answered": true,
+    "correctTotal": 1,
+    "selected": null,
+    "texts": []
+  },
+  "problems": []
+}

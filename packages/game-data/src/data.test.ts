@@ -257,6 +257,26 @@ describe('piloto LM-06', () => {
   });
 });
 
+describe('plantilla de minijuego (Fase 7)', () => {
+  it('suma un juego de rimas a lectura sin tocar el núcleo', () => {
+    const activity = ACTIVITY_BY_ID['lectura-rimas'];
+    expect(activity).toBeDefined();
+    expect(activity.area).toBe('lectura');
+    expect(activity.kind).toBe('rhyme-pair');
+    expect(activity.skills).toEqual(['lec-sonidos', 'lec-palabras']);
+    expect(STATION_ACTIVITIES.lectura).toContain('lectura-rimas');
+    expect(minigameById('mg-lectura-rimas')?.renderer).toBe('rhyme-pair');
+  });
+
+  it('mantiene alcanzable el dominio de sus habilidades', () => {
+    const activity = ACTIVITY_BY_ID['lectura-rimas'];
+    for (const skillId of activity.skills) {
+      const practiced = ACTIVITIES.filter((entry) => entry.skills.includes(skillId));
+      expect(practiced.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+});
+
 describe('minijuegos', () => {
   it('expone cada actividad viva con un id propio y su renderizador', () => {
     expect(EDUCATIONAL_MINIGAMES).toHaveLength(ACTIVITIES.length);

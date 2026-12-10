@@ -249,6 +249,28 @@ const ENGLISH_OBJECTS: EnglishObject[] = [
   { en: 'star', es: 'estrella', emoji: '⭐' },
 ];
 
+interface RhymePair {
+  word: string;
+  emoji: string;
+  rhyme: string;
+  rhymeEmoji: string;
+}
+
+// Pares de rima consonante para prelectores; el segundo término es la respuesta.
+const RHYME_PAIRS: RhymePair[] = [
+  { word: 'gato', emoji: '🐱', rhyme: 'pato', rhymeEmoji: '🦆' },
+  { word: 'sol', emoji: '☀️', rhyme: 'caracol', rhymeEmoji: '🐌' },
+  { word: 'ratón', emoji: '🐭', rhyme: 'botón', rhymeEmoji: '🔘' },
+  { word: 'manzana', emoji: '🍎', rhyme: 'campana', rhymeEmoji: '🔔' },
+  { word: 'caballo', emoji: '🐴', rhyme: 'gallo', rhymeEmoji: '🐓' },
+  { word: 'flor', emoji: '🌸', rhyme: 'tambor', rhymeEmoji: '🥁' },
+  { word: 'oso', emoji: '🐻', rhyme: 'queso', rhymeEmoji: '🧀' },
+  { word: 'casa', emoji: '🏠', rhyme: 'taza', rhymeEmoji: '☕' },
+  { word: 'abeja', emoji: '🐝', rhyme: 'oveja', rhymeEmoji: '🐑' },
+  { word: 'tortuga', emoji: '🐢', rhyme: 'oruga', rhymeEmoji: '🐛' },
+  { word: 'dragón', emoji: '🐉', rhyme: 'camión', rhymeEmoji: '🚚' },
+];
+
 export interface QuestionSpeechLine {
   id: string;
   text: string;
@@ -295,6 +317,7 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
   add('clasificar', 'Toca el que no pertenece al grupo.');
   add('medir', 'Toca la torre más alta.');
   add('medir', 'Toca la torre más baja.');
+  for (const pair of RHYME_PAIRS) add('rima', `¿Qué rima con ${pair.word}?`);
 
   return lines;
 }
@@ -649,6 +672,29 @@ function generateOne(
         display: { type: 'text', text: target.en },
         options: choices.map((entry) => ({ id: entry.en, emoji: entry.emoji })),
         correctOptionId: target.en,
+      };
+    }
+
+    case 'rhyme-pair': {
+      const pair = pick(rng, RHYME_PAIRS);
+      const optionCount = level <= 2 ? 3 : 4;
+      const taken = new Set([pair.word, pair.rhyme]);
+      const distractors = sample(
+        rng,
+        imageWordBank().filter((entry) => !taken.has(entry.word)),
+        optionCount - 1,
+      );
+      const options = shuffle(rng, [
+        { id: pair.rhyme, label: pair.rhyme, emoji: pair.rhymeEmoji },
+        ...distractors.map((entry) => ({ id: entry.word, label: entry.word, emoji: entry.emoji })),
+      ]);
+      return {
+        ...base,
+        instruction: `¿Qué rima con «${pair.word}»?`,
+        speechEs: `¿Qué rima con ${pair.word}?`,
+        display: { type: 'emoji', emoji: pair.emoji, caption: pair.word },
+        options,
+        correctOptionId: pair.rhyme,
       };
     }
 

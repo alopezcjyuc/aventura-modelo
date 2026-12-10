@@ -43,8 +43,8 @@ describe('generador de preguntas', () => {
 
   it('expone todas las frases habladas con ids únicos y seguros', () => {
     const lines = questionSpeechLines();
-    // 92 frases del banco base + 8 palabras nuevas del piloto LM-06.
-    expect(lines).toHaveLength(108);
+    // 92 frases del banco base + 8 del piloto LM-06 + 11 de rimas (Fase 7).
+    expect(lines).toHaveLength(119);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -144,5 +144,33 @@ describe('generador de preguntas', () => {
         expect(correct?.bars).toBe(Math.min(...bars));
       }
     }
+  });
+
+  it('las rimas muestran la palabra objetivo y opciones con imagen y texto', () => {
+    const activity = ACTIVITY_BY_ID['lectura-rimas'];
+    for (const [level, optionCount] of [
+      [1, 3],
+      [3, 4],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 8, mulberry32(41 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('emoji');
+        if (question.display.type !== 'emoji') continue;
+        expect(question.display.caption?.length).toBeGreaterThan(0);
+        expect(question.instruction).toContain('rima con');
+        expect(question.options).toHaveLength(optionCount);
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct?.emoji).toBeDefined();
+        expect(correct?.label).toBe(question.correctOptionId);
+        for (const option of question.options) {
+          expect(option.emoji).toBeDefined();
+          expect(option.label?.length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('las rimas usan la voz del navegador al no tener clip grabado', () => {
+    expect(instructionAudioFor({ kind: 'rhyme-pair', instruction: '¿Qué rima con gato?' })).toBeNull();
   });
 });

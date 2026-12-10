@@ -39,6 +39,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['lec-palabras', 'lec-imagenes'],
   },
   {
+    // Fase 7: plantilla de minijuego nuevo sobre el pipeline (primer juego de Lenguaje II).
+    id: 'lectura-rimas',
+    name: 'Rimas divertidas',
+    area: 'lectura',
+    icon: 'chat',
+    description: 'Escucha una palabra y encuentra la que rima con ella.',
+    kind: 'rhyme-pair',
+    skills: ['lec-sonidos', 'lec-palabras'],
+  },
+  {
     id: 'mate-conteo',
     name: 'Cuenta los juguetes',
     area: 'matematicas',
@@ -153,7 +163,13 @@ export const ACTIVITY_BY_ID: Record<string, ActivityDefinition> = Object.fromEnt
 );
 
 export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', string[]> = {
-  lectura: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes', 'lectura-biblioteca'],
+  lectura: [
+    'lectura-vocales',
+    'lectura-sonidos',
+    'lectura-imagenes',
+    'lectura-biblioteca',
+    'lectura-rimas',
+  ],
   matematicas: [
     'mate-conteo',
     'mate-cantidad',
@@ -168,7 +184,8 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
   ingles: ['ingles-colores', 'ingles-animales', 'ingles-objetos'],
 };
 
-export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string> = {
+// null = sin clip grabado; se usa la voz del navegador con el texto de la pregunta.
+export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'find-letter': 'instruccion-lectura-letra',
   'initial-sound': 'instruccion-lectura-sonido',
   'image-word': 'instruccion-lectura-imagen',
@@ -184,9 +201,10 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string> = {
   'find-color': 'instruccion-ingles-colores',
   'count-animals': 'instruccion-ingles-animales',
   'match-word': 'instruccion-ingles-objetos',
+  'rhyme-pair': null,
 };
 
-export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string {
+export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {
   if (question.kind === 'compare-groups') {
     return question.instruction.includes('menos') ? 'instruccion-mate-menos' : 'instruccion-mate-mas';
   }

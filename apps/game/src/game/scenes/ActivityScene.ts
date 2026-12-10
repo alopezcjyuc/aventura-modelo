@@ -1059,7 +1059,7 @@ export class ActivityScene extends Phaser.Scene {
       audio.speakAfterAsset(instructionAudio, text, lang);
       return;
     }
-    audio.speakWithFallback(text, [instructionAudio], lang);
+    audio.speakWithFallback(text, instructionAudio, lang);
   }
 
   private useHint(): void {
