@@ -277,6 +277,18 @@ describe('plantilla de minijuego (Fase 7)', () => {
   });
 });
 
+describe('Fase 8 Lenguaje II', () => {
+  it('publica la fábrica de sílabas dentro de lectura', () => {
+    const activity = ACTIVITY_BY_ID['lectura-silabas'];
+    expect(activity).toBeDefined();
+    expect(activity.area).toBe('lectura');
+    expect(activity.kind).toBe('syllable-next');
+    expect(activity.skills).toEqual(['lec-sonidos', 'lec-letras']);
+    expect(STATION_ACTIVITIES.lectura).toContain('lectura-silabas');
+    expect(minigameById('mg-lectura-silabas')?.renderer).toBe('syllable-next');
+  });
+});
+
 describe('minijuegos', () => {
   it('expone cada actividad viva con un id propio y su renderizador', () => {
     expect(EDUCATIONAL_MINIGAMES).toHaveLength(ACTIVITIES.length);

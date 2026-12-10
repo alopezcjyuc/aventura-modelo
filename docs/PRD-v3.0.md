@@ -295,6 +295,8 @@ Requiere: banco de palabras por nivel, sílabas, pares de rima, escenas reutiliz
 
 Criterios: dificultad configurable, resultados por habilidad, instrucciones accesibles con audio apagado, salida sencilla.
 
+Avance (2026-12-10): LM-10 «Rimas divertidas» (`lectura-rimas`, tipo `rhyme-pair`) publicado en Fase 7. LM-02 «Fábrica de sílabas» (`lectura-silabas`, tipo `syllable-next`) estrena el renderizador de sílabas en modo tocar: banco curado de 25 palabras con separación silábica y emoji, cuatro chips con un hueco por completar, opciones de sílabas sueltas (3 en niveles 1–2 y 4 en 3–4) y distractores únicos tomados del banco; nivel 1 usa palabras de dos sílabas y las de cuatro aparecen desde el nivel 3. Voz del navegador como respaldo de audio. Siguiente: LM-05 «Mensaje misterioso» o LM-04 «Ordena la historia».
+
 ### Fase 9 — Matemáticas II y Ciencia I (2 a 3 semanas)
 
 Juegos: MT-01 a MT-10 y CI-01 a CI-07. El mercado, el mapa y el reloj son los renderizadores nuevos; el resto reutiliza o adapta.

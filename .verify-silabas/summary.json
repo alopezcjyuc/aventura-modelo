@@ -1,0 +1,55 @@
+{
+  "state": {
+    "index": 0,
+    "total": 5,
+    "activity": "lectura-silabas",
+    "instruction": "Completa la palabra «uva»",
+    "display": {
+      "type": "syllables",
+      "items": [
+        "u",
+        null
+      ],
+      "caption": "uva",
+      "emoji": "🍇"
+    },
+    "options": [
+      {
+        "id": "va",
+        "label": "va"
+      },
+      {
+        "id": "es",
+        "label": "es"
+      },
+      {
+        "id": "so",
+        "label": "so"
+      }
+    ],
+    "correct": "va",
+    "cards": [
+      {
+        "id": "va",
+        "x": 224,
+        "y": 406
+      },
+      {
+        "id": "es",
+        "x": 480,
+        "y": 406
+      },
+      {
+        "id": "so",
+        "x": 736,
+        "y": 406
+      }
+    ]
+  },
+  "after": {
+    "index": 0,
+    "answered": true,
+    "correctTotal": 1
+  },
+  "problems": []
+}

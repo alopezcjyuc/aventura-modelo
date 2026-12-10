@@ -271,6 +271,41 @@ const RHYME_PAIRS: RhymePair[] = [
   { word: 'dragón', emoji: '🐉', rhyme: 'camión', rhymeEmoji: '🚚' },
 ];
 
+interface SyllableWord {
+  word: string;
+  emoji: string;
+  syllables: string[];
+}
+
+// Banco silábico curado para LM-02; se agrupa por número de sílabas en el generador.
+const SYLLABLE_WORDS: SyllableWord[] = [
+  { word: 'sol', emoji: '☀️', syllables: ['sol'] },
+  { word: 'pan', emoji: '🍞', syllables: ['pan'] },
+  { word: 'pez', emoji: '🐟', syllables: ['pez'] },
+  { word: 'flor', emoji: '🌸', syllables: ['flor'] },
+  { word: 'tren', emoji: '🚂', syllables: ['tren'] },
+  { word: 'gato', emoji: '🐱', syllables: ['ga', 'to'] },
+  { word: 'pato', emoji: '🦆', syllables: ['pa', 'to'] },
+  { word: 'casa', emoji: '🏠', syllables: ['ca', 'sa'] },
+  { word: 'luna', emoji: '🌙', syllables: ['lu', 'na'] },
+  { word: 'perro', emoji: '🐶', syllables: ['pe', 'rro'] },
+  { word: 'uva', emoji: '🍇', syllables: ['u', 'va'] },
+  { word: 'oso', emoji: '🐻', syllables: ['o', 'so'] },
+  { word: 'libro', emoji: '📚', syllables: ['li', 'bro'] },
+  { word: 'pelota', emoji: '⚽', syllables: ['pe', 'lo', 'ta'] },
+  { word: 'manzana', emoji: '🍎', syllables: ['man', 'za', 'na'] },
+  { word: 'conejo', emoji: '🐰', syllables: ['co', 'ne', 'jo'] },
+  { word: 'tortuga', emoji: '🐢', syllables: ['tor', 'tu', 'ga'] },
+  { word: 'zapato', emoji: '👟', syllables: ['za', 'pa', 'to'] },
+  { word: 'caballo', emoji: '🐴', syllables: ['ca', 'ba', 'llo'] },
+  { word: 'estrella', emoji: '⭐', syllables: ['es', 'tre', 'lla'] },
+  { word: 'ventana', emoji: '🪟', syllables: ['ven', 'ta', 'na'] },
+  { word: 'mariposa', emoji: '🦋', syllables: ['ma', 'ri', 'po', 'sa'] },
+  { word: 'elefante', emoji: '🐘', syllables: ['e', 'le', 'fan', 'te'] },
+  { word: 'bicicleta', emoji: '🚲', syllables: ['bi', 'ci', 'cle', 'ta'] },
+  { word: 'dinosaurio', emoji: '🦕', syllables: ['di', 'no', 'sau', 'rio'] },
+];
+
 export interface QuestionSpeechLine {
   id: string;
   text: string;
@@ -318,6 +353,7 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
   add('medir', 'Toca la torre más alta.');
   add('medir', 'Toca la torre más baja.');
   for (const pair of RHYME_PAIRS) add('rima', `¿Qué rima con ${pair.word}?`);
+  for (const entry of SYLLABLE_WORDS) add('silaba', `Completa la palabra ${entry.word}`);
 
   return lines;
 }
@@ -343,6 +379,14 @@ function soundsForLevel(level: number): SoundWord[] {
     return SOUND_WORDS.filter((entry) => [...VOWELS, 'M', 'P', 'S', 'L'].includes(entry.letter));
   }
   return SOUND_WORDS;
+}
+
+function syllableWordsForLevel(level: number): SyllableWord[] {
+  if (level === 4) return SYLLABLE_WORDS;
+  return SYLLABLE_WORDS.filter((entry) => {
+    const count = entry.syllables.length;
+    return level === 1 ? count === 2 : level === 2 ? count >= 2 && count <= 3 : count >= 3;
+  });
 }
 
 function generateOne(
@@ -695,6 +739,36 @@ function generateOne(
         display: { type: 'emoji', emoji: pair.emoji, caption: pair.word },
         options,
         correctOptionId: pair.rhyme,
+      };
+    }
+
+    case 'syllable-next': {
+      const entry = pick(rng, syllableWordsForLevel(level));
+      const blank =
+        level === 1
+          ? entry.syllables.length - 1
+          : randomInt(rng, 0, entry.syllables.length - 1);
+      const correct = entry.syllables[blank];
+      const optionCount = level <= 2 ? 3 : 4;
+      const used = new Set(entry.syllables);
+      const pool = [...new Set(SYLLABLE_WORDS.flatMap((word) => word.syllables))].filter(
+        (syllable) => !used.has(syllable),
+      );
+      const options = shuffle(rng, [correct, ...sample(rng, pool, optionCount - 1)]).map(
+        (syllable) => ({ id: syllable, label: syllable }),
+      );
+      return {
+        ...base,
+        instruction: `Completa la palabra «${entry.word}»`,
+        speechEs: `Completa la palabra ${entry.word}`,
+        display: {
+          type: 'syllables',
+          items: entry.syllables.map((syllable, index) => (index === blank ? null : syllable)),
+          caption: entry.word,
+          emoji: entry.emoji,
+        },
+        options,
+        correctOptionId: correct,
       };
     }
 

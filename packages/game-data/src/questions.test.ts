@@ -43,8 +43,8 @@ describe('generador de preguntas', () => {
 
   it('expone todas las frases habladas con ids únicos y seguros', () => {
     const lines = questionSpeechLines();
-    // 92 frases del banco base + 8 del piloto LM-06 + 11 de rimas (Fase 7).
-    expect(lines).toHaveLength(119);
+    // 119 frases previas (base, LM-06 y rimas) + 25 de sílabas (Fase 8).
+    expect(lines).toHaveLength(144);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -172,5 +172,36 @@ describe('generador de preguntas', () => {
 
   it('las rimas usan la voz del navegador al no tener clip grabado', () => {
     expect(instructionAudioFor({ kind: 'rhyme-pair', instruction: '¿Qué rima con gato?' })).toBeNull();
+  });
+
+  it('las sílabas muestran el hueco y ofrecen la sílaba que falta', () => {
+    const activity = ACTIVITY_BY_ID['lectura-silabas'];
+    for (const [level, optionCount] of [
+      [1, 3],
+      [3, 4],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 10, mulberry32(51 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('syllables');
+        if (question.display.type !== 'syllables') continue;
+        expect(question.instruction).toContain('Completa la palabra');
+        expect(question.options).toHaveLength(optionCount);
+        const blanks = question.display.items.filter((item) => item === null);
+        expect(blanks).toHaveLength(1);
+        const blankIndex = question.display.items.indexOf(null);
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct?.label).toBe(question.correctOptionId);
+        const rebuilt = question.display.items
+          .map((item, index) => (index === blankIndex ? question.correctOptionId : item))
+          .join('');
+        expect(rebuilt).toBe(question.display.caption);
+      }
+    }
+  });
+
+  it('las sílabas usan la voz del navegador al no tener clip grabado', () => {
+    expect(
+      instructionAudioFor({ kind: 'syllable-next', instruction: 'Completa la palabra gato' }),
+    ).toBeNull();
   });
 });

@@ -598,6 +598,51 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
 
+    if (display.type === 'syllables') {
+      const count = Math.max(1, display.items.length);
+      const chipWidth = 72;
+      const gap = 14;
+      const total = count * chipWidth + (count - 1) * gap;
+      const startX = 480 - total / 2 + chipWidth / 2;
+      display.items.forEach((item, index) => {
+        const x = startX + index * (chipWidth + gap);
+        const chip = this.add.graphics();
+        chip.fillStyle(item ? 0xeef4fb : 0xf1f5f9, 1);
+        chip.fillRoundedRect(x - chipWidth / 2, 176, chipWidth, 58, 14);
+        chip.lineStyle(item ? 2 : 3, COLOR_HEX.blue, item ? 0.35 : 0.55);
+        chip.strokeRoundedRect(x - chipWidth / 2, 176, chipWidth, 58, 14);
+        this.screen.add(chip);
+        if (item) {
+          this.screen.add(
+            this.add
+              .text(x, 204, item, {
+                fontFamily: FONT,
+                fontSize: '32px',
+                fontStyle: 'bold',
+                color: UI.ink,
+              })
+              .setOrigin(0.5),
+          );
+          return;
+        }
+        this.screen.add(
+          this.add
+            .text(x, 202, '?', {
+              fontFamily: FONT,
+              fontSize: '30px',
+              fontStyle: 'bold',
+              color: UI.ink,
+            })
+            .setOrigin(0.5),
+        );
+      });
+      if (display.caption) {
+        const caption = display.emoji ? `${display.emoji} ${display.caption}` : display.caption;
+        this.screen.add(addText(this, 480, 258, caption, 20, UI.muted));
+      }
+      return;
+    }
+
     if (display.type === 'math') {
       const group = (size: number) => Array.from({ length: size }, () => display.emoji).join(' ');
       const groupStyle = {

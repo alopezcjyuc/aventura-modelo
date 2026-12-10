@@ -49,6 +49,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['lec-sonidos', 'lec-palabras'],
   },
   {
+    // Fase 8 LM-02: fábrica de sílabas en modo tocar (hueco por completar).
+    id: 'lectura-silabas',
+    name: 'Fábrica de sílabas',
+    area: 'lectura',
+    icon: 'letters',
+    description: 'Descubre la sílaba que completa la palabra.',
+    kind: 'syllable-next',
+    skills: ['lec-sonidos', 'lec-letras'],
+  },
+  {
     id: 'mate-conteo',
     name: 'Cuenta los juguetes',
     area: 'matematicas',
@@ -169,6 +179,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'lectura-imagenes',
     'lectura-biblioteca',
     'lectura-rimas',
+    'lectura-silabas',
   ],
   matematicas: [
     'mate-conteo',
@@ -202,6 +213,7 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'count-animals': 'instruccion-ingles-animales',
   'match-word': 'instruccion-ingles-objetos',
   'rhyme-pair': null,
+  'syllable-next': null,
 };
 
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {

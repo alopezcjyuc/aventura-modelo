@@ -380,6 +380,7 @@ export const ACTIVITY_KINDS = [
   'count-animals',
   'match-word',
   'rhyme-pair',
+  'syllable-next',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -413,6 +414,7 @@ export type QuestionDisplay =
   | { type: 'group'; emoji: string; count: number; caption?: string }
   | { type: 'color'; color: string; caption?: string }
   | { type: 'sequence'; items: (ShapeId | null)[]; caption?: string }
+  | { type: 'syllables'; items: (string | null)[]; caption?: string; emoji?: string }
   | { type: 'math'; emoji: string; left: number; op: '+' | '−'; right: number; caption?: string }
   | { type: 'height'; caption?: string }
   | {
