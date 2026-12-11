@@ -328,6 +328,18 @@ describe('Fase 8 Lenguaje II', () => {
     expect(STATION_ACTIVITIES.lectura).toContain('lectura-escribir');
     expect(minigameById('mg-lectura-escribir')?.renderer).toBe('message-compose');
   });
+
+  it('publica ¿qué quiso decir? dentro de lectura', () => {
+    const activity = ACTIVITY_BY_ID['lectura-intencion'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('¿Qué quiso decir?');
+    expect(activity.area).toBe('lectura');
+    expect(activity.kind).toBe('message-choice');
+    expect(activity.icon).toBe('compass');
+    expect(activity.skills).toEqual(['lec-palabras', 'lec-imagenes']);
+    expect(STATION_ACTIVITIES.lectura).toContain('lectura-intencion');
+    expect(minigameById('mg-lectura-intencion')?.renderer).toBe('message-choice');
+  });
 });
 
 describe('minijuegos', () => {

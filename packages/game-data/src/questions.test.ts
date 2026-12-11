@@ -46,8 +46,8 @@ describe('generador de preguntas', () => {
     const lines = questionSpeechLines();
     // 144 frases previas (base, LM-06, rimas y sílabas) + 25 de letras +
     // 42 de historias (14 secuencias por 3 posiciones) + 14 de mensajes +
-    // 16 de escritura de mensajes de la Fase 8.
-    expect(lines).toHaveLength(241);
+    // 16 de escritura de mensajes + 16 de instrucciones espaciales de la Fase 8.
+    expect(lines).toHaveLength(257);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -366,5 +366,33 @@ describe('generador de preguntas', () => {
     );
     expect(new Set(speakers).size).toBe(speakers.length);
     expect(speakers).not.toContain('');
+  });
+
+  it('¿qué quiso decir? usa pistas de lugar con su propia instrucción', () => {
+    const activity = ACTIVITY_BY_ID['lectura-intencion'];
+    for (const [level, optionCount] of [
+      [1, 3],
+      [2, 3],
+      [4, 4],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 12, mulberry32(131 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('message');
+        if (question.display.type !== 'message') continue;
+        expect(question.display.speaker.length).toBeGreaterThan(0);
+        expect(question.display.text).toMatch(
+          /arriba|abajo|dentro|debajo|junto|derecha|izquierda|detrás|entre|encima|fuera/,
+        );
+        expect(question.instruction).toBe('Escucha el mensaje y elige qué quiso decir.');
+        expect(question.speechEs).toBe(`${question.display.speaker} dice: ${question.display.text}`);
+        expect(question.options).toHaveLength(optionCount);
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct?.label?.length).toBeGreaterThan(0);
+        expect(correct?.emoji).toBeDefined();
+        const labels = question.options.map((option) => option.label);
+        expect(new Set(labels).size).toBe(labels.length);
+        for (const option of question.options) expect(option.emoji).toBeDefined();
+      }
+    }
   });
 });

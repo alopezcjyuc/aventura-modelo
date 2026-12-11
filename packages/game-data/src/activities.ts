@@ -99,6 +99,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['lec-letras', 'lec-palabras'],
   },
   {
+    // Fase 8 LM-08: pistas de lugar en el mensaje y elección de la interpretación.
+    id: 'lectura-intencion',
+    name: '¿Qué quiso decir?',
+    area: 'lectura',
+    icon: 'compass',
+    description: 'Escucha las pistas de lugar y elige qué quiso decir.',
+    kind: 'message-choice',
+    skills: ['lec-palabras', 'lec-imagenes'],
+  },
+  {
     id: 'mate-conteo',
     name: 'Cuenta los juguetes',
     area: 'matematicas',
@@ -224,6 +234,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'lectura-historia',
     'lectura-mensaje',
     'lectura-escribir',
+    'lectura-intencion',
   ],
   matematicas: [
     'mate-conteo',

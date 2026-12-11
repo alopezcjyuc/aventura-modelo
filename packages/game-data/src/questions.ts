@@ -623,6 +623,206 @@ function messagePromptsForLevel(level: number): MessagePrompt[] {
   return MESSAGE_PROMPTS.filter((prompt) => prompt.level <= level);
 }
 
+// LM-08: alguien da una pista de lugar y el niño elige qué quiso decir.
+const SPATIAL_PROMPTS: MessagePrompt[] = [
+  {
+    speaker: 'Miss Nat',
+    speakerEmoji: '🧑‍🏫',
+    message: 'Guarden los colores dentro de la caja.',
+    answer: { label: 'Dentro de la caja', emoji: '📦' },
+    wrong: [
+      { label: 'Sobre la mesa', emoji: '🪑' },
+      { label: 'En el suelo', emoji: '👟' },
+      { label: 'En la ventana', emoji: '🪟' },
+    ],
+    level: 1,
+  },
+  {
+    speaker: 'Gael',
+    speakerEmoji: '👦',
+    message: 'El cuento verde está arriba del estante.',
+    answer: { label: 'Tomar el de arriba', emoji: '📚' },
+    wrong: [
+      { label: 'Tomar el de abajo', emoji: '📕' },
+      { label: 'Tomar el del suelo', emoji: '📙' },
+      { label: 'Tomar el de la caja', emoji: '📦' },
+    ],
+    level: 1,
+  },
+  {
+    speaker: 'Mía',
+    speakerEmoji: '👧',
+    message: 'La pelota está debajo de la mesa.',
+    answer: { label: 'Buscarla debajo de la mesa', emoji: '⚽' },
+    wrong: [
+      { label: 'Buscarla dentro de la caja', emoji: '📦' },
+      { label: 'Buscarla sobre la silla', emoji: '🪑' },
+      { label: 'Buscarla detrás de la puerta', emoji: '🚪' },
+    ],
+    level: 1,
+  },
+  {
+    speaker: 'Ceci',
+    speakerEmoji: '🧒',
+    message: 'Pon la mochila junto a la puerta.',
+    answer: { label: 'Junto a la puerta', emoji: '🚪' },
+    wrong: [
+      { label: 'Dentro de la caja', emoji: '📦' },
+      { label: 'Sobre la mesa', emoji: '🪑' },
+      { label: 'Bajo la cama', emoji: '🛏️' },
+    ],
+    level: 1,
+  },
+  {
+    speaker: 'Miss Cristy',
+    speakerEmoji: '🧑‍🏫',
+    message: 'El libro azul está a la derecha del rojo.',
+    answer: { label: 'Tomar el libro de la derecha', emoji: '📘' },
+    wrong: [
+      { label: 'Tomar el libro de la izquierda', emoji: '📕' },
+      { label: 'Tomar el libro de arriba', emoji: '📗' },
+      { label: 'Tomar el libro de abajo', emoji: '📙' },
+    ],
+    level: 2,
+  },
+  {
+    speaker: 'Carlitos',
+    speakerEmoji: '🧒',
+    message: 'El lápiz se cayó detrás del escritorio.',
+    answer: { label: 'Recogerlo detrás del escritorio', emoji: '✏️' },
+    wrong: [
+      { label: 'Recogerlo encima del escritorio', emoji: '🖊️' },
+      { label: 'Recogerlo dentro del cajón', emoji: '🗄️' },
+      { label: 'Recogerlo bajo la silla', emoji: '🪑' },
+    ],
+    level: 2,
+  },
+  {
+    speaker: 'Vale',
+    speakerEmoji: '👧',
+    message: 'La regadera está en el estante de abajo.',
+    answer: { label: 'Buscar en el estante de abajo', emoji: '🚿' },
+    wrong: [
+      { label: 'Buscar en el estante de arriba', emoji: '🧹' },
+      { label: 'Buscar en el cajón', emoji: '🗄️' },
+      { label: 'Buscar junto a la ventana', emoji: '🪟' },
+    ],
+    level: 2,
+  },
+  {
+    speaker: 'Yuyi',
+    speakerEmoji: '🧒',
+    message: 'Pon el vaso a la izquierda del plato.',
+    answer: { label: 'A la izquierda del plato', emoji: '🥛' },
+    wrong: [
+      { label: 'A la derecha del plato', emoji: '🥤' },
+      { label: 'Encima del plato', emoji: '🍽️' },
+      { label: 'Debajo de la mesa', emoji: '🪑' },
+    ],
+    level: 2,
+  },
+  {
+    speaker: 'Wendy',
+    speakerEmoji: '🧒',
+    message: 'Mi mochila quedó entre las dos sillas.',
+    answer: { label: 'Buscar entre las sillas', emoji: '🎒' },
+    wrong: [
+      { label: 'Buscar sobre la mesa', emoji: '🪑' },
+      { label: 'Buscar dentro del armario', emoji: '🗄️' },
+      { label: 'Buscar fuera del salón', emoji: '🚪' },
+    ],
+    level: 3,
+  },
+  {
+    speaker: 'Fer',
+    speakerEmoji: '🧑‍🏫',
+    message: 'Las tijeras están junto a la ventana.',
+    answer: { label: 'Buscarlas junto a la ventana', emoji: '✂️' },
+    wrong: [
+      { label: 'Buscarlas junto a la puerta', emoji: '🚪' },
+      { label: 'Buscarlas bajo la alfombra', emoji: '🧶' },
+      { label: 'Buscarlas en el estante', emoji: '📚' },
+    ],
+    level: 3,
+  },
+  {
+    speaker: 'Karlita',
+    speakerEmoji: '👧',
+    message: 'El gatito se escondió debajo de la cama.',
+    answer: { label: 'Asomarse debajo de la cama', emoji: '🐱' },
+    wrong: [
+      { label: 'Asomarse encima de la cama', emoji: '🛏️' },
+      { label: 'Asomarse dentro del armario', emoji: '🗄️' },
+      { label: 'Asomarse fuera de la casa', emoji: '🌳' },
+    ],
+    level: 3,
+  },
+  {
+    speaker: 'Julia',
+    speakerEmoji: '👧',
+    message: 'Mi dibujo está en la carpeta de la derecha.',
+    answer: { label: 'Abrir la carpeta de la derecha', emoji: '📁' },
+    wrong: [
+      { label: 'Abrir la carpeta de la izquierda', emoji: '📂' },
+      { label: 'Abrir la carpeta de arriba', emoji: '🗂️' },
+      { label: 'Abrir la carpeta del fondo', emoji: '📚' },
+    ],
+    level: 3,
+  },
+  {
+    speaker: 'Miss Nat',
+    speakerEmoji: '🧑‍🏫',
+    message: 'Pon el vaso entre la jarra y el plato.',
+    answer: { label: 'Entre la jarra y el plato', emoji: '🥛' },
+    wrong: [
+      { label: 'Sobre la jarra', emoji: '🏺' },
+      { label: 'Junto al plato', emoji: '🍽️' },
+      { label: 'Detrás de la jarra', emoji: '🫗' },
+    ],
+    level: 4,
+  },
+  {
+    speaker: 'Diego',
+    speakerEmoji: '🧒',
+    message: 'El balón rodó hasta la esquina, junto a la puerta.',
+    answer: { label: 'Buscarlo junto a la puerta', emoji: '⚽' },
+    wrong: [
+      { label: 'Buscarlo en el centro del patio', emoji: '🏟️' },
+      { label: 'Buscarlo bajo el árbol', emoji: '🌳' },
+      { label: 'Buscarlo dentro del salón', emoji: '🚪' },
+    ],
+    level: 4,
+  },
+  {
+    speaker: 'La abuela',
+    speakerEmoji: '👵',
+    message: 'El paraguas está detrás de la puerta de entrada.',
+    answer: { label: 'Tomarlo detrás de la puerta', emoji: '☂️' },
+    wrong: [
+      { label: 'Tomarlo sobre la mesa', emoji: '🪑' },
+      { label: 'Tomarlo debajo de la cama', emoji: '🛏️' },
+      { label: 'Tomarlo fuera de la casa', emoji: '🌳' },
+    ],
+    level: 4,
+  },
+  {
+    speaker: 'Miss Cristy',
+    speakerEmoji: '🧑‍🏫',
+    message: 'Primero el cuaderno arriba y luego la regla abajo.',
+    answer: { label: 'Cuaderno arriba y regla abajo', emoji: '📓' },
+    wrong: [
+      { label: 'Cuaderno abajo y regla arriba', emoji: '📏' },
+      { label: 'Los dos arriba', emoji: '📚' },
+      { label: 'Los dos abajo', emoji: '🗄️' },
+    ],
+    level: 4,
+  },
+];
+
+function spatialPromptsForLevel(level: number): MessagePrompt[] {
+  return SPATIAL_PROMPTS.filter((prompt) => prompt.level <= level);
+}
+
 interface ComposeWord {
   text: string;
   emoji?: string;
@@ -984,6 +1184,7 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
     }
   }
   for (const prompt of MESSAGE_PROMPTS) add('mensaje', `${prompt.speaker} dice: ${prompt.message}`);
+  for (const prompt of SPATIAL_PROMPTS) add('intencion', `${prompt.speaker} dice: ${prompt.message}`);
   for (const prompt of COMPOSE_PROMPTS) add('escribir', `Completa el mensaje: ${prompt.speech}`);
 
   return lines;
@@ -1496,7 +1697,8 @@ function generateOne(
     }
 
     case 'message-choice': {
-      const prompt = pick(rng, messagePromptsForLevel(level));
+      const intent = activity.id === 'lectura-intencion';
+      const prompt = pick(rng, intent ? spatialPromptsForLevel(level) : messagePromptsForLevel(level));
       const optionCount = level <= 2 ? 3 : 4;
       const distractors = sample(rng, prompt.wrong, optionCount - 1);
       const options: QuestionOption[] = shuffle(rng, [
@@ -1509,7 +1711,9 @@ function generateOne(
       ]);
       return {
         ...base,
-        instruction: 'Escucha el mensaje y elige qué hacer.',
+        instruction: intent
+          ? 'Escucha el mensaje y elige qué quiso decir.'
+          : 'Escucha el mensaje y elige qué hacer.',
         speechEs: `${prompt.speaker} dice: ${prompt.message}`,
         display: {
           type: 'message',

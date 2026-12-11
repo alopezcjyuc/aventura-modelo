@@ -1,0 +1,215 @@
+{
+  "first": {
+    "index": 0,
+    "instruction": "Escucha el mensaje y elige qué quiso decir.",
+    "speechEs": "Miss Nat dice: Guarden los colores dentro de la caja.",
+    "display": {
+      "type": "message",
+      "speaker": "Miss Nat",
+      "emoji": "🧑‍🏫",
+      "text": "Guarden los colores dentro de la caja."
+    },
+    "options": [
+      {
+        "id": "otra-1",
+        "label": "En el suelo",
+        "emoji": "👟"
+      },
+      {
+        "id": "respuesta",
+        "label": "Dentro de la caja",
+        "emoji": "📦"
+      },
+      {
+        "id": "otra-2",
+        "label": "En la ventana",
+        "emoji": "🪟"
+      }
+    ],
+    "correct": "respuesta",
+    "optionRects": [
+      {
+        "id": "otra-1",
+        "x": 224,
+        "y": 406
+      },
+      {
+        "id": "respuesta",
+        "x": 480,
+        "y": 406
+      },
+      {
+        "id": "otra-2",
+        "x": 736,
+        "y": 406
+      }
+    ]
+  },
+  "second": {
+    "index": 1,
+    "instruction": "Escucha el mensaje y elige qué quiso decir.",
+    "speechEs": "Gael dice: El cuento verde está arriba del estante.",
+    "display": {
+      "type": "message",
+      "speaker": "Gael",
+      "emoji": "👦",
+      "text": "El cuento verde está arriba del estante."
+    },
+    "options": [
+      {
+        "id": "otra-2",
+        "label": "Tomar el del suelo",
+        "emoji": "📙"
+      },
+      {
+        "id": "respuesta",
+        "label": "Tomar el de arriba",
+        "emoji": "📚"
+      },
+      {
+        "id": "otra-1",
+        "label": "Tomar el de la caja",
+        "emoji": "📦"
+      }
+    ],
+    "correct": "respuesta",
+    "optionRects": [
+      {
+        "id": "otra-2",
+        "x": 224,
+        "y": 406
+      },
+      {
+        "id": "respuesta",
+        "x": 480,
+        "y": 406
+      },
+      {
+        "id": "otra-1",
+        "x": 736,
+        "y": 406
+      }
+    ]
+  },
+  "afterFeedbackIndex": 5,
+  "final": {
+    "index": 5,
+    "total": 5,
+    "finished": true
+  },
+  "leveled": [
+    {
+      "index": 0,
+      "instruction": "Escucha el mensaje y elige qué quiso decir.",
+      "speechEs": "Yuyi dice: Pon el vaso a la izquierda del plato.",
+      "display": {
+        "type": "message",
+        "speaker": "Yuyi",
+        "emoji": "🧒",
+        "text": "Pon el vaso a la izquierda del plato."
+      },
+      "options": [
+        {
+          "id": "otra-3",
+          "label": "A la derecha del plato",
+          "emoji": "🥤"
+        },
+        {
+          "id": "otra-1",
+          "label": "Encima del plato",
+          "emoji": "🍽️"
+        },
+        {
+          "id": "otra-2",
+          "label": "Debajo de la mesa",
+          "emoji": "🪑"
+        },
+        {
+          "id": "respuesta",
+          "label": "A la izquierda del plato",
+          "emoji": "🥛"
+        }
+      ],
+      "correct": "respuesta",
+      "optionRects": [
+        {
+          "id": "otra-3",
+          "x": 144,
+          "y": 406
+        },
+        {
+          "id": "otra-1",
+          "x": 368,
+          "y": 406
+        },
+        {
+          "id": "otra-2",
+          "x": 592,
+          "y": 406
+        },
+        {
+          "id": "respuesta",
+          "x": 816,
+          "y": 406
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "instruction": "Escucha el mensaje y elige qué quiso decir.",
+      "speechEs": "Miss Cristy dice: El libro azul está a la derecha del rojo.",
+      "display": {
+        "type": "message",
+        "speaker": "Miss Cristy",
+        "emoji": "🧑‍🏫",
+        "text": "El libro azul está a la derecha del rojo."
+      },
+      "options": [
+        {
+          "id": "otra-2",
+          "label": "Tomar el libro de arriba",
+          "emoji": "📗"
+        },
+        {
+          "id": "respuesta",
+          "label": "Tomar el libro de la derecha",
+          "emoji": "📘"
+        },
+        {
+          "id": "otra-1",
+          "label": "Tomar el libro de abajo",
+          "emoji": "📙"
+        },
+        {
+          "id": "otra-3",
+          "label": "Tomar el libro de la izquierda",
+          "emoji": "📕"
+        }
+      ],
+      "correct": "respuesta",
+      "optionRects": [
+        {
+          "id": "otra-2",
+          "x": 144,
+          "y": 406
+        },
+        {
+          "id": "respuesta",
+          "x": 368,
+          "y": 406
+        },
+        {
+          "id": "otra-1",
+          "x": 592,
+          "y": 406
+        },
+        {
+          "id": "otra-3",
+          "x": 816,
+          "y": 406
+        }
+      ]
+    }
+  ],
+  "problems": []
+}
