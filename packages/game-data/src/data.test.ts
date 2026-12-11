@@ -84,6 +84,21 @@ describe('mapas', () => {
     expect(MAPS.salon2.name).toContain('2.º B');
   });
 
+  it('conecta el taller de cuentos como estación visible en los salones', () => {
+    for (const zone of ['salon-primero', 'salon1', 'salon2', 'salon3'] as const) {
+      const story = MAPS[zone].points.find(
+        (point) => point.kind === 'story' && point.mode === 'workshop',
+      );
+      expect(story?.label).toBe('Cuentacuentos');
+      expect(story?.icon).toBe('journal');
+    }
+    const classics = MAP_LIST.flatMap((map) =>
+      map.points.filter((point) => point.mode === 'classics'),
+    );
+    expect(classics).toHaveLength(4);
+    for (const point of classics) expect(point.label).toBe('Cuentos clásicos');
+  });
+
   it('incluye a las maestras Aranza y Julia en el salón de artes', () => {
     const ids = MAPS.artes.npcs.map((npc) => npc.npcId);
     expect(ids).toContain('aranza');

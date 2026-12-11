@@ -422,35 +422,44 @@ export class WorldScene extends Phaser.Scene {
           point,
         });
       } else if (point.kind === 'story') {
-        if (!point.hideMarker) {
-          const bubble = this.add.graphics();
-          bubble.fillStyle(COLOR_HEX.white, 0.92);
-          bubble.fillCircle(px, py - 26, 20);
-          bubble.setDepth(py + 1);
-          const icon = this.add
-            .image(px, py - 26, iconTextureKey('book'))
-            .setDisplaySize(24, 24)
-            .setDepth(py + 2);
-          if (shouldAnimate()) {
-            this.tweens.add({
-              targets: icon,
-              y: py - 31,
-              duration: MOTION.duration.bob,
-              yoyo: true,
-              repeat: -1,
-              ease: MOTION.ease.standard,
-            });
-          }
+        const bubble = this.add.graphics();
+        bubble.fillStyle(COLOR_HEX.white, 0.92);
+        bubble.fillCircle(px, py - 26, 20);
+        bubble.setDepth(py + 1);
+        const icon = this.add
+          .image(px, py - 26, iconTextureKey(point.icon ?? 'book'))
+          .setDisplaySize(24, 24)
+          .setDepth(py + 2);
+        if (shouldAnimate()) {
+          this.tweens.add({
+            targets: icon,
+            y: py - 31,
+            duration: MOTION.duration.bob,
+            yoyo: true,
+            repeat: -1,
+            ease: MOTION.ease.standard,
+          });
         }
+        this.add
+          .text(px, py + 34, point.label, {
+            fontFamily: FONT,
+            fontSize: '14px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            backgroundColor: COLOR.cream,
+            padding: { x: 9, y: 4 },
+          })
+          .setOrigin(0.5)
+          .setDepth(py + 3);
 
         this.interactables.push({
           id: point.id,
           kind: 'story',
           x: px,
           y: py,
-          // Ambos libreros exigen estar junto a ellos: el taller no tiene
-          // marcador y el clásico solo anuncia su icono, sin texto fijo.
-          radius: 32,
+          // Ambos libreros exigen acercarse: el radio es menor que el de las
+          // estaciones de actividad para no robar interacción al salón.
+          radius: 56,
           label: point.label,
           point,
         });

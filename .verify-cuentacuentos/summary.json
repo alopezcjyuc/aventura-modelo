@@ -1,0 +1,51 @@
+{
+  "atWorkshop": {
+    "zone": "salon1",
+    "prompt": "Cuentacuentos",
+    "nearest": {
+      "id": "salon1-story",
+      "label": "Cuentacuentos"
+    },
+    "stories": [
+      {
+        "id": "salon1-story",
+        "label": "Cuentacuentos",
+        "radius": 56
+      },
+      {
+        "id": "salon1-classics",
+        "label": "Cuentos clásicos",
+        "radius": 56
+      }
+    ]
+  },
+  "overlay": {
+    "open": true,
+    "hasWorkshopTitle": true
+  },
+  "afterClose": {
+    "id": "salon1-story",
+    "label": "Cuentacuentos"
+  },
+  "atClassics": {
+    "zone": "salon1",
+    "prompt": "Cuentos clásicos",
+    "nearest": {
+      "id": "salon1-classics",
+      "label": "Cuentos clásicos"
+    },
+    "stories": [
+      {
+        "id": "salon1-story",
+        "label": "Cuentacuentos",
+        "radius": 56
+      },
+      {
+        "id": "salon1-classics",
+        "label": "Cuentos clásicos",
+        "radius": 56
+      }
+    ]
+  },
+  "problems": []
+}

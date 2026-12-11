@@ -52,8 +52,6 @@ export interface MapPoint {
   hideDoorSprite?: boolean;
   /** Dibujar la puerta de salida sobre el borde inferior del mapa (salones). */
   showDoorSprite?: boolean;
-  /** Los cuentos generados son un easter egg: sin burbuja ni letrero. */
-  hideMarker?: boolean;
   /** 'workshop' abre el taller; 'classics' abre la repisa de cuentos clásicos. */
   mode?: 'workshop' | 'classics';
 }
@@ -389,14 +387,14 @@ function buildSalonPrimero(): GameMap {
     ],
     points: [
       {
+        // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
         id: 'primero-story',
         kind: 'story',
         x: 3.5,
         y: 6.9,
-        label: 'Crear un cuento',
-        icon: 'book',
+        label: 'Cuentacuentos',
+        icon: 'journal',
         mode: 'workshop',
-        hideMarker: true,
       },
       {
         id: 'primero-classics',
@@ -458,14 +456,14 @@ function buildSalon1(): GameMap {
         icon: 'book',
       },
       {
+        // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
         id: 'salon1-story',
         kind: 'story',
         x: 3.5,
         y: 4.5,
-        label: 'Crear un cuento',
-        icon: 'book',
+        label: 'Cuentacuentos',
+        icon: 'journal',
         mode: 'workshop',
-        hideMarker: true,
       },
       {
         id: 'salon1-classics',
@@ -537,14 +535,14 @@ function buildSalon2(): GameMap {
         icon: 'math',
       },
       {
+        // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
         id: 'salon2-story',
         kind: 'story',
         x: 3.5,
         y: 6.75,
-        label: 'Crear un cuento',
-        icon: 'book',
+        label: 'Cuentacuentos',
+        icon: 'journal',
         mode: 'workshop',
-        hideMarker: true,
       },
       {
         id: 'salon2-classics',
@@ -602,14 +600,14 @@ function buildSalon3(): GameMap {
         icon: 'book',
       },
       {
+        // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
         id: 'salon3-story',
         kind: 'story',
         x: 3.5,
         y: 6.8,
-        label: 'Crear un cuento',
-        icon: 'book',
+        label: 'Cuentacuentos',
+        icon: 'journal',
         mode: 'workshop',
-        hideMarker: true,
       },
       {
         id: 'salon3-classics',
