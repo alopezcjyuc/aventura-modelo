@@ -297,6 +297,16 @@ describe('Fase 8 Lenguaje II', () => {
     expect(STATION_ACTIVITIES.lectura).toContain('lectura-construye');
     expect(minigameById('mg-lectura-construye')?.renderer).toBe('letter-next');
   });
+
+  it('publica ordena la historia dentro de lectura', () => {
+    const activity = ACTIVITY_BY_ID['lectura-historia'];
+    expect(activity).toBeDefined();
+    expect(activity.area).toBe('lectura');
+    expect(activity.kind).toBe('story-order');
+    expect(activity.skills).toEqual(['lec-palabras', 'lec-imagenes']);
+    expect(STATION_ACTIVITIES.lectura).toContain('lectura-historia');
+    expect(minigameById('mg-lectura-historia')?.renderer).toBe('story-order');
+  });
 });
 
 describe('minijuegos', () => {

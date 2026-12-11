@@ -306,13 +306,144 @@ const SYLLABLE_WORDS: SyllableWord[] = [
   { word: 'dinosaurio', emoji: '🦕', syllables: ['di', 'no', 'sau', 'rio'] },
 ];
 
+interface StorySceneRef {
+  sceneId: string;
+  caption: string;
+}
+
+interface StorySequence {
+  title: string;
+  scenes: [StorySceneRef, StorySceneRef, StorySceneRef];
+}
+
+// LM-04 reutiliza las ilustraciones del taller de cuentos. Las clásicas usan
+// sus tres láminas en orden; las demás son escenas genéricas del taller.
+const STORY_SEQUENCES: StorySequence[] = [
+  {
+    title: 'Caperucita Roja',
+    scenes: [
+      { sceneId: 'clasico-caperucita-1', caption: 'Caperucita sale de casa' },
+      { sceneId: 'clasico-caperucita-2', caption: 'El lobo se cruza en el camino' },
+      { sceneId: 'clasico-caperucita-3', caption: 'La abuela abraza a Caperucita' },
+    ],
+  },
+  {
+    title: 'Pedro y el lobo',
+    scenes: [
+      { sceneId: 'clasico-pedro-lobo-1', caption: 'Pedro cuida sus ovejas' },
+      { sceneId: 'clasico-pedro-lobo-2', caption: 'Pedro grita «¡lobo!»' },
+      { sceneId: 'clasico-pedro-lobo-3', caption: 'Aparece el lobo de verdad' },
+    ],
+  },
+  {
+    title: 'Los músicos de Bremen',
+    scenes: [
+      { sceneId: 'clasico-musicos-1', caption: 'Los amigos van a Bremen' },
+      { sceneId: 'clasico-musicos-2', caption: 'Forman una torre de animales' },
+      { sceneId: 'clasico-musicos-3', caption: 'Cantan en su nueva casa' },
+    ],
+  },
+  {
+    title: 'Ricitos de Oro',
+    scenes: [
+      { sceneId: 'clasico-ricitos-1', caption: 'Ricitos entra a la casita' },
+      { sceneId: 'clasico-ricitos-2', caption: 'Prueba las sillas' },
+      { sceneId: 'clasico-ricitos-3', caption: 'Los osos la encuentran' },
+    ],
+  },
+  {
+    title: 'El patito feo',
+    scenes: [
+      { sceneId: 'clasico-patito-feo-1', caption: 'El patito nace gris' },
+      { sceneId: 'clasico-patito-feo-2', caption: 'Camina y se siente solo' },
+      { sceneId: 'clasico-patito-feo-3', caption: 'Se convierte en cisne' },
+    ],
+  },
+  {
+    title: 'La liebre y la tortuga',
+    scenes: [
+      { sceneId: 'clasico-liebre-1', caption: 'Empieza la carrera' },
+      { sceneId: 'clasico-liebre-2', caption: 'La liebre se duerme' },
+      { sceneId: 'clasico-liebre-3', caption: 'La tortuga cruza la meta' },
+    ],
+  },
+  {
+    title: 'El gato con botas',
+    scenes: [
+      { sceneId: 'clasico-gato-botas-1', caption: 'El gato recibe sus botas' },
+      { sceneId: 'clasico-gato-botas-2', caption: 'Lleva frutas al rey' },
+      { sceneId: 'clasico-gato-botas-3', caption: 'El joven vive en el castillo' },
+    ],
+  },
+  {
+    title: 'Pulgarcito',
+    scenes: [
+      { sceneId: 'clasico-pulgarcito-1', caption: 'Pulgarcito deja piedritas' },
+      { sceneId: 'clasico-pulgarcito-2', caption: 'Los pájaros comen las migas' },
+      { sceneId: 'clasico-pulgarcito-3', caption: 'Los hermanos vuelven a casa' },
+    ],
+  },
+  {
+    title: 'Viaje a la luna',
+    scenes: [
+      { sceneId: 'nave-despegue', caption: 'La nave despega' },
+      { sceneId: 'luna-estrellas', caption: 'Caminan por la luna' },
+      { sceneId: 'regreso-tierra', caption: 'La nave regresa a casa' },
+    ],
+  },
+  {
+    title: 'Día en el mar',
+    scenes: [
+      { sceneId: 'playa-conchas', caption: 'Llegan a la playa' },
+      { sceneId: 'barco-amigos', caption: 'Navegan en barco' },
+      { sceneId: 'arrecife-colorido', caption: 'Exploran el arrecife' },
+    ],
+  },
+  {
+    title: 'Paseo por la selva',
+    scenes: [
+      { sceneId: 'entrada-selva', caption: 'Entran a la selva' },
+      { sceneId: 'rio-lianas', caption: 'Cruzan el río' },
+      { sceneId: 'cascada-secreta', caption: 'Descubren la cascada' },
+    ],
+  },
+  {
+    title: 'Un día de escuela',
+    scenes: [
+      { sceneId: 'patio-escuela', caption: 'Juegan en el patio' },
+      { sceneId: 'salon-lectura', caption: 'Leen en el salón' },
+      { sceneId: 'fiesta-escuela', caption: 'Terminan con una fiesta' },
+    ],
+  },
+  {
+    title: 'La cosecha del huerto',
+    scenes: [
+      { sceneId: 'huerto-escolar', caption: 'Trabajan en el huerto' },
+      { sceneId: 'abrazo-amigos', caption: 'Comparten la cosecha' },
+      { sceneId: 'celebracion-final', caption: 'Celebran juntos' },
+    ],
+  },
+  {
+    title: 'Un abrazo alegre',
+    scenes: [
+      { sceneId: 'nube-tristeza', caption: 'Una nube trae tristeza' },
+      { sceneId: 'abrazo-amigos', caption: 'Un abrazo consuela' },
+      { sceneId: 'jardin-alegria', caption: 'Vuelve la alegría' },
+    ],
+  },
+];
+
+const STORY_POSITIONS = ['primero', 'en medio', 'al final'] as const;
+
+function storyImage(sceneId: string): string {
+  return `assets/story/${sceneId}.webp`;
+}
+
 export interface QuestionSpeechLine {
   id: string;
   text: string;
   lang: 'es-MX' | 'en-US';
-}
-
-function speechSlug(value: string): string {
+}function speechSlug(value: string): string {
   return value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -355,6 +486,11 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
   for (const pair of RHYME_PAIRS) add('rima', `¿Qué rima con ${pair.word}?`);
   for (const entry of SYLLABLE_WORDS) add('silaba', `Completa la palabra ${entry.word}`);
   for (const entry of SYLLABLE_WORDS) add('letra', `¿Qué letra falta en ${entry.word}?`);
+  for (const sequence of STORY_SEQUENCES) {
+    for (const position of STORY_POSITIONS) {
+      add('historia', `¿Qué escena va ${position} en ${sequence.title}?`);
+    }
+  }
 
   return lines;
 }
@@ -819,6 +955,49 @@ function generateOne(
         },
         options,
         correctOptionId: correct,
+      };
+    }
+
+    case 'story-order': {
+      const sequence = pick(rng, STORY_SEQUENCES);
+      const blank =
+        level === 1
+          ? 2
+          : level === 2
+            ? rng() < 0.5
+              ? 2
+              : 0
+            : pick(rng, [0, 1, 2]);
+      const position = STORY_POSITIONS[blank];
+      const correctScene = sequence.scenes[blank];
+      const used = new Set(sequence.scenes.map((scene) => scene.sceneId));
+      const pool = STORY_SEQUENCES.flatMap((entry) => entry.scenes).filter(
+        (scene) => !used.has(scene.sceneId),
+      );
+      const optionCount = level <= 2 ? 3 : 4;
+      const options: QuestionOption[] = shuffle(rng, [
+        correctScene,
+        ...sample(rng, pool, optionCount - 1),
+      ]).map((scene) => ({
+        id: scene.sceneId,
+        label: scene.caption,
+        image: storyImage(scene.sceneId),
+      }));
+      return {
+        ...base,
+        instruction: `¿Qué escena va ${position}?`,
+        speechEs: `¿Qué escena va ${position} en ${sequence.title}?`,
+        display: {
+          type: 'story',
+          items: sequence.scenes.map((scene, index) =>
+            index === blank
+              ? null
+              : { image: storyImage(scene.sceneId), caption: scene.caption },
+          ),
+          caption: sequence.title,
+        },
+        options,
+        correctOptionId: correctScene.sceneId,
       };
     }
 

@@ -69,6 +69,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['lec-letras', 'lec-palabras'],
   },
   {
+    // Fase 8 LM-04: ordena escenas de los cuentos del taller.
+    id: 'lectura-historia',
+    name: 'Ordena la historia',
+    area: 'lectura',
+    icon: 'image',
+    description: 'Mira las escenas y elige la que falta en el cuento.',
+    kind: 'story-order',
+    skills: ['lec-palabras', 'lec-imagenes'],
+  },
+  {
     id: 'mate-conteo',
     name: 'Cuenta los juguetes',
     area: 'matematicas',
@@ -191,6 +201,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'lectura-rimas',
     'lectura-silabas',
     'lectura-construye',
+    'lectura-historia',
   ],
   matematicas: [
     'mate-conteo',
@@ -226,6 +237,7 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'rhyme-pair': null,
   'syllable-next': null,
   'letter-next': null,
+  'story-order': null,
 };
 
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {

@@ -1,0 +1,59 @@
+{
+  "state": {
+    "index": 0,
+    "total": 5,
+    "activity": "lectura-historia",
+    "instruction": "¿Qué escena va al final?",
+    "speechEs": "¿Qué escena va al final en Pedro y el lobo?",
+    "display": {
+      "type": "story",
+      "items": [
+        {
+          "image": "assets/story/clasico-pedro-lobo-1.webp",
+          "caption": "Pedro cuida sus ovejas"
+        },
+        {
+          "image": "assets/story/clasico-pedro-lobo-2.webp",
+          "caption": "Pedro grita «¡lobo!»"
+        },
+        null
+      ],
+      "caption": "Pedro y el lobo"
+    },
+    "options": [
+      {
+        "id": "playa-conchas",
+        "label": "Llegan a la playa",
+        "image": "assets/story/playa-conchas.webp"
+      },
+      {
+        "id": "clasico-caperucita-1",
+        "label": "Caperucita sale de casa",
+        "image": "assets/story/clasico-caperucita-1.webp"
+      },
+      {
+        "id": "clasico-pedro-lobo-3",
+        "label": "Aparece el lobo de verdad",
+        "image": "assets/story/clasico-pedro-lobo-3.webp"
+      }
+    ],
+    "correct": "clasico-pedro-lobo-3",
+    "textures": [
+      true,
+      true,
+      true
+    ],
+    "displayTextures": [
+      true,
+      true,
+      null
+    ]
+  },
+  "result": {
+    "finished": true,
+    "stars": 10,
+    "correct": 5,
+    "questions": 5
+  },
+  "problems": []
+}

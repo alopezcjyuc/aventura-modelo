@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
 import { ACTIVITIES, ACTIVITY_BY_ID, instructionAudioFor } from './activities';
 import {
   generateEvaluationQuestions,
@@ -43,8 +44,9 @@ describe('generador de preguntas', () => {
 
   it('expone todas las frases habladas con ids únicos y seguros', () => {
     const lines = questionSpeechLines();
-    // 144 frases previas (base, LM-06, rimas y sílabas) + 25 de letras (Fase 8).
-    expect(lines).toHaveLength(169);
+    // 144 frases previas (base, LM-06, rimas y sílabas) + 25 de letras +
+    // 42 de historias (14 secuencias por 3 posiciones) de la Fase 8.
+    expect(lines).toHaveLength(211);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -236,6 +238,50 @@ describe('generador de preguntas', () => {
   it('las letras usan la voz del navegador al no tener clip grabado', () => {
     expect(
       instructionAudioFor({ kind: 'letter-next', instruction: '¿Qué letra falta en gato?' }),
+    ).toBeNull();
+  });
+
+  it('ordena la historia con tres escenas y una oculta', () => {
+    const activity = ACTIVITY_BY_ID['lectura-historia'];
+    const storyRoot = new URL('../../../apps/game/public/', import.meta.url);
+    for (const [level, optionCount, blankRule] of [
+      [1, 3, 'last'],
+      [2, 3, 'ends'],
+      [3, 4, 'any'],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 12, mulberry32(71 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('story');
+        if (question.display.type !== 'story') continue;
+        expect(question.instruction).toMatch(/^¿Qué escena va /);
+        expect(question.display.items).toHaveLength(3);
+        expect(question.display.items.filter((item) => item === null)).toHaveLength(1);
+        expect(question.options).toHaveLength(optionCount);
+        const blankIndex = question.display.items.indexOf(null);
+        if (blankRule === 'last') expect(blankIndex).toBe(2);
+        if (blankRule === 'ends') expect([0, 2]).toContain(blankIndex);
+        expect(question.instruction).toBe(
+          `¿Qué escena va ${['primero', 'en medio', 'al final'][blankIndex]}?`,
+        );
+        expect(question.speechEs).toContain(question.display.caption);
+        const visible = question.display.items.flatMap((item) => (item ? [item.image] : []));
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct?.image).toBe(`assets/story/${question.correctOptionId}.webp`);
+        expect(visible).not.toContain(correct?.image);
+        const ids = question.options.map((option) => option.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        for (const option of question.options) {
+          expect(option.image).toMatch(/^assets\/story\/[a-z0-9-]+\.webp$/);
+          expect(existsSync(new URL(option.image ?? '', storyRoot))).toBe(true);
+          expect(option.label?.length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('las historias usan la voz del navegador al no tener clip grabado', () => {
+    expect(
+      instructionAudioFor({ kind: 'story-order', instruction: '¿Qué escena va al final?' }),
     ).toBeNull();
   });
 });

@@ -444,6 +444,13 @@ export class ActivityScene extends Phaser.Scene {
       if (!this.scene.isActive()) return;
     }
     this.questions = generateQuestions(activity, level, 5);
+    if (this.questions.some((question) => this.questionUsesImages(question))) {
+      this.clearScreen();
+      this.drawBackground(activity.area);
+      this.screen.add(addText(this, 480, 270, 'Preparando las escenas…', 22, UI.ink));
+      await this.ensureStoryTextures();
+      if (!this.scene.isActive()) return;
+    }
     this.index = 0;
     this.introAudioPending = true;
     this.drawBackground(activity.area);
@@ -454,12 +461,44 @@ export class ActivityScene extends Phaser.Scene {
     await loadWordPack();
     if (!this.scene.isActive()) return;
     this.questions = generateEvaluationQuestions();
+    await this.ensureStoryTextures();
+    if (!this.scene.isActive()) return;
     this.index = 0;
     this.starsTotal = 0;
     this.correctTotal = 0;
     this.introAudioPending = true;
     this.drawBackground(null);
     this.renderQuestion();
+  }
+
+  private questionUsesImages(question: Question): boolean {
+    if (question.display.type === 'story') return true;
+    return question.options.some((option) => Boolean(option.image));
+  }
+
+  // Las ilustraciones del taller viven fuera del arranque de Phaser: se cargan
+  // aquí, una sola vez por ruta, antes de dibujar la primera pregunta.
+  private async ensureStoryTextures(): Promise<void> {
+    const images = new Set<string>();
+    for (const question of this.questions) {
+      if (question.display.type === 'story') {
+        for (const item of question.display.items) {
+          if (item) images.add(item.image);
+        }
+      }
+      for (const option of question.options) {
+        if (option.image) images.add(option.image);
+      }
+    }
+    const missing = [...images].filter((image) => !this.textures.exists(image));
+    if (missing.length === 0) return;
+    await new Promise<void>((resolve) => {
+      this.load.once('complete', () => resolve());
+      for (const image of missing) {
+        this.load.image(image, new URL(image, document.baseURI).toString());
+      }
+      this.load.start();
+    });
   }
 
   private renderQuestion(): void {
@@ -639,6 +678,45 @@ export class ActivityScene extends Phaser.Scene {
       if (display.caption) {
         const caption = display.emoji ? `${display.emoji} ${display.caption}` : display.caption;
         this.screen.add(addText(this, 480, 258, caption, 20, UI.muted));
+      }
+      return;
+    }
+
+    if (display.type === 'story') {
+      const count = Math.max(1, display.items.length);
+      const slotWidth = 168;
+      const slotHeight = 92;
+      const gap = 18;
+      const total = count * slotWidth + (count - 1) * gap;
+      const startX = 480 - total / 2 + slotWidth / 2;
+      display.items.forEach((item, index) => {
+        const x = startX + index * (slotWidth + gap);
+        const frame = this.add.graphics();
+        frame.fillStyle(0xf1f5f9, 1);
+        frame.fillRoundedRect(x - slotWidth / 2, 158, slotWidth, slotHeight, 14);
+        frame.lineStyle(2, COLOR_HEX.blue, 0.3);
+        frame.strokeRoundedRect(x - slotWidth / 2, 158, slotWidth, slotHeight, 14);
+        this.screen.add(frame);
+        if (item) {
+          const image = this.add.image(x, 158 + slotHeight / 2, item.image);
+          const scale = Math.min((slotWidth - 14) / image.width, (slotHeight - 14) / image.height);
+          image.setScale(scale);
+          this.screen.add(image);
+          return;
+        }
+        this.screen.add(
+          this.add
+            .text(x, 202, '?', {
+              fontFamily: FONT,
+              fontSize: '34px',
+              fontStyle: 'bold',
+              color: UI.ink,
+            })
+            .setOrigin(0.5),
+        );
+      });
+      if (display.caption) {
+        this.screen.add(addText(this, 480, 272, display.caption, 15, UI.muted));
       }
       return;
     }
@@ -1050,6 +1128,29 @@ export class ActivityScene extends Phaser.Scene {
           })
           .setOrigin(0.5),
       );
+      return children;
+    }
+
+    if (option.image) {
+      const image = this.add.image(0, option.label ? -14 : 0, option.image);
+      const maxWidth = width - 22;
+      const maxHeight = height - (option.label ? 62 : 20);
+      image.setScale(Math.min(maxWidth / image.width, maxHeight / image.height));
+      children.push(image);
+      if (option.label) {
+        children.push(
+          this.add
+            .text(0, height / 2 - 24, option.label, {
+              fontFamily: FONT,
+              fontSize: '14px',
+              fontStyle: 'bold',
+              color: UI.ink,
+              align: 'center',
+              wordWrap: { width: width - 18 },
+            })
+            .setOrigin(0.5),
+        );
+      }
       return children;
     }
 

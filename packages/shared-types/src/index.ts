@@ -382,6 +382,7 @@ export const ACTIVITY_KINDS = [
   'rhyme-pair',
   'syllable-next',
   'letter-next',
+  'story-order',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -407,6 +408,8 @@ export interface QuestionOption {
   count?: number;
   shape?: ShapeId;
   bars?: number;
+  /** Ruta a una ilustración, relativa a la base de la app (`assets/story/<id>.webp`). */
+  image?: string;
 }
 
 export type QuestionDisplay =
@@ -417,6 +420,11 @@ export type QuestionDisplay =
   | { type: 'sequence'; items: (ShapeId | null)[]; caption?: string }
   | { type: 'syllables'; items: (string | null)[]; caption?: string; emoji?: string }
   | { type: 'letters'; items: (string | null)[]; caption?: string; emoji?: string }
+  | {
+      type: 'story';
+      items: ({ image: string; caption?: string } | null)[];
+      caption?: string;
+    }
   | { type: 'math'; emoji: string; left: number; op: '+' | '−'; right: number; caption?: string }
   | { type: 'height'; caption?: string }
   | {
