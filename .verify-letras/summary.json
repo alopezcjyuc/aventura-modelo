@@ -1,0 +1,56 @@
+{
+  "state": {
+    "index": 0,
+    "total": 5,
+    "activity": "lectura-construye",
+    "instruction": "¿Qué letra falta en «pan»?",
+    "display": {
+      "type": "letters",
+      "items": [
+        "P",
+        "A",
+        null
+      ],
+      "caption": "pan",
+      "emoji": "🍞"
+    },
+    "options": [
+      {
+        "id": "D",
+        "label": "D"
+      },
+      {
+        "id": "N",
+        "label": "N"
+      },
+      {
+        "id": "O",
+        "label": "O"
+      }
+    ],
+    "correct": "N",
+    "cards": [
+      {
+        "id": "D",
+        "x": 224,
+        "y": 406
+      },
+      {
+        "id": "N",
+        "x": 480,
+        "y": 406
+      },
+      {
+        "id": "O",
+        "x": 736,
+        "y": 406
+      }
+    ]
+  },
+  "after": {
+    "index": 0,
+    "answered": true,
+    "correctTotal": 1
+  },
+  "problems": []
+}

@@ -354,6 +354,7 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
   add('medir', 'Toca la torre más baja.');
   for (const pair of RHYME_PAIRS) add('rima', `¿Qué rima con ${pair.word}?`);
   for (const entry of SYLLABLE_WORDS) add('silaba', `Completa la palabra ${entry.word}`);
+  for (const entry of SYLLABLE_WORDS) add('letra', `¿Qué letra falta en ${entry.word}?`);
 
   return lines;
 }
@@ -386,6 +387,15 @@ function syllableWordsForLevel(level: number): SyllableWord[] {
   return SYLLABLE_WORDS.filter((entry) => {
     const count = entry.syllables.length;
     return level === 1 ? count === 2 : level === 2 ? count >= 2 && count <= 3 : count >= 3;
+  });
+}
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function letterWordsForLevel(level: number): SyllableWord[] {
+  return SYLLABLE_WORDS.filter((entry) => {
+    const length = entry.word.length;
+    return level === 1 ? length === 3 : level === 2 ? length <= 5 : level === 3 ? length >= 5 && length <= 7 : true;
   });
 }
 
@@ -764,6 +774,46 @@ function generateOne(
         display: {
           type: 'syllables',
           items: entry.syllables.map((syllable, index) => (index === blank ? null : syllable)),
+          caption: entry.word,
+          emoji: entry.emoji,
+        },
+        options,
+        correctOptionId: correct,
+      };
+    }
+
+    case 'letter-next': {
+      const entry = pick(rng, letterWordsForLevel(level));
+      const letters = [...entry.word.toUpperCase()];
+      // Solo letras sin repetir: si la letra apareciera dos veces, el hueco
+      // tendría más de una respuesta válida.
+      const unique = letters
+        .map((letter, index) =>
+          letters.filter((candidate) => candidate === letter).length === 1 ? index : -1,
+        )
+        .filter((index) => index >= 0);
+      const blank =
+        level === 1
+          ? unique[unique.length - 1]
+          : level === 2
+            ? rng() < 0.5
+              ? unique[unique.length - 1]
+              : unique[0]
+            : pick(rng, unique);
+      const correct = letters[blank];
+      const optionCount = level <= 2 ? 3 : 4;
+      const used = new Set(letters);
+      const pool = [...ALPHABET].filter((letter) => !used.has(letter));
+      const options = shuffle(rng, [correct, ...sample(rng, pool, optionCount - 1)]).map(
+        (letter) => ({ id: letter, label: letter }),
+      );
+      return {
+        ...base,
+        instruction: `¿Qué letra falta en «${entry.word}»?`,
+        speechEs: `¿Qué letra falta en ${entry.word}?`,
+        display: {
+          type: 'letters',
+          items: letters.map((letter, index) => (index === blank ? null : letter)),
           caption: entry.word,
           emoji: entry.emoji,
         },

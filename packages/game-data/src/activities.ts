@@ -59,6 +59,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['lec-sonidos', 'lec-letras'],
   },
   {
+    // Fase 8 LM-03: construye la palabra completando la letra que falta.
+    id: 'lectura-construye',
+    name: 'Construye la palabra',
+    area: 'lectura',
+    icon: 'book',
+    description: 'Completa la palabra y descubre la letra que falta.',
+    kind: 'letter-next',
+    skills: ['lec-letras', 'lec-palabras'],
+  },
+  {
     id: 'mate-conteo',
     name: 'Cuenta los juguetes',
     area: 'matematicas',
@@ -180,6 +190,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'lectura-biblioteca',
     'lectura-rimas',
     'lectura-silabas',
+    'lectura-construye',
   ],
   matematicas: [
     'mate-conteo',
@@ -214,6 +225,7 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'match-word': 'instruccion-ingles-objetos',
   'rhyme-pair': null,
   'syllable-next': null,
+  'letter-next': null,
 };
 
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {

@@ -287,6 +287,16 @@ describe('Fase 8 Lenguaje II', () => {
     expect(STATION_ACTIVITIES.lectura).toContain('lectura-silabas');
     expect(minigameById('mg-lectura-silabas')?.renderer).toBe('syllable-next');
   });
+
+  it('publica construye la palabra dentro de lectura', () => {
+    const activity = ACTIVITY_BY_ID['lectura-construye'];
+    expect(activity).toBeDefined();
+    expect(activity.area).toBe('lectura');
+    expect(activity.kind).toBe('letter-next');
+    expect(activity.skills).toEqual(['lec-letras', 'lec-palabras']);
+    expect(STATION_ACTIVITIES.lectura).toContain('lectura-construye');
+    expect(minigameById('mg-lectura-construye')?.renderer).toBe('letter-next');
+  });
 });
 
 describe('minijuegos', () => {

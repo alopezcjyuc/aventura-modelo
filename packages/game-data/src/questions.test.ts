@@ -43,8 +43,8 @@ describe('generador de preguntas', () => {
 
   it('expone todas las frases habladas con ids únicos y seguros', () => {
     const lines = questionSpeechLines();
-    // 119 frases previas (base, LM-06 y rimas) + 25 de sílabas (Fase 8).
-    expect(lines).toHaveLength(144);
+    // 144 frases previas (base, LM-06, rimas y sílabas) + 25 de letras (Fase 8).
+    expect(lines).toHaveLength(169);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -202,6 +202,40 @@ describe('generador de preguntas', () => {
   it('las sílabas usan la voz del navegador al no tener clip grabado', () => {
     expect(
       instructionAudioFor({ kind: 'syllable-next', instruction: 'Completa la palabra gato' }),
+    ).toBeNull();
+  });
+
+  it('construye la palabra con una letra faltante y opciones sueltas', () => {
+    const activity = ACTIVITY_BY_ID['lectura-construye'];
+    for (const [level, optionCount] of [
+      [1, 3],
+      [3, 4],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 10, mulberry32(61 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('letters');
+        if (question.display.type !== 'letters') continue;
+        expect(question.instruction).toContain('letra falta');
+        expect(question.options).toHaveLength(optionCount);
+        expect(question.display.items.filter((item) => item === null)).toHaveLength(1);
+        const blankIndex = question.display.items.indexOf(null);
+        const rebuilt = question.display.items
+          .map((item, index) => (index === blankIndex ? question.correctOptionId : item))
+          .join('');
+        expect(rebuilt).toBe(question.display.caption?.toUpperCase());
+        const optionIds = question.options.map((option) => option.id);
+        expect(new Set(optionIds).size).toBe(optionIds.length);
+        for (const id of optionIds) expect(id).toMatch(/^[A-Z]$/);
+        for (const item of question.display.items) {
+          if (item) expect(optionIds).not.toContain(item);
+        }
+      }
+    }
+  });
+
+  it('las letras usan la voz del navegador al no tener clip grabado', () => {
+    expect(
+      instructionAudioFor({ kind: 'letter-next', instruction: '¿Qué letra falta en gato?' }),
     ).toBeNull();
   });
 });
