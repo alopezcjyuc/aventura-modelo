@@ -45,8 +45,8 @@ describe('generador de preguntas', () => {
   it('expone todas las frases habladas con ids únicos y seguros', () => {
     const lines = questionSpeechLines();
     // 144 frases previas (base, LM-06, rimas y sílabas) + 25 de letras +
-    // 42 de historias (14 secuencias por 3 posiciones) de la Fase 8.
-    expect(lines).toHaveLength(211);
+    // 42 de historias (14 secuencias por 3 posiciones) + 14 de mensajes de la Fase 8.
+    expect(lines).toHaveLength(225);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -283,5 +283,47 @@ describe('generador de preguntas', () => {
     expect(
       instructionAudioFor({ kind: 'story-order', instruction: '¿Qué escena va al final?' }),
     ).toBeNull();
+  });
+
+  it('el mensaje misterioso muestra la burbuja y acciones con emoji', () => {
+    const activity = ACTIVITY_BY_ID['lectura-mensaje'];
+    for (const [level, optionCount] of [
+      [1, 3],
+      [4, 4],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 10, mulberry32(81 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('message');
+        if (question.display.type !== 'message') continue;
+        expect(question.display.speaker.length).toBeGreaterThan(0);
+        expect(question.display.emoji.length).toBeGreaterThan(0);
+        expect(question.display.text.length).toBeGreaterThan(0);
+        expect(question.instruction).toBe('Escucha el mensaje y elige qué hacer.');
+        expect(question.speechEs).toBe(`${question.display.speaker} dice: ${question.display.text}`);
+        expect(question.options).toHaveLength(optionCount);
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct?.label?.length).toBeGreaterThan(0);
+        expect(correct?.emoji).toBeDefined();
+        const labels = question.options.map((option) => option.label);
+        expect(new Set(labels).size).toBe(labels.length);
+        for (const option of question.options) expect(option.emoji).toBeDefined();
+      }
+    }
+  });
+
+  it('los mensajes usan la voz del navegador al no tener clip grabado', () => {
+    expect(
+      instructionAudioFor({ kind: 'message-choice', instruction: 'Escucha el mensaje y elige qué hacer.' }),
+    ).toBeNull();
+  });
+
+  it('los mensajes nunca repiten el hablante de una escena en la misma sesión', () => {
+    const activity = ACTIVITY_BY_ID['lectura-mensaje'];
+    const questions = generateQuestions(activity, 4, 5, mulberry32(91));
+    const speakers = questions.map((question) =>
+      question.display.type === 'message' ? question.display.speaker : '',
+    );
+    expect(new Set(speakers).size).toBe(speakers.length);
+    expect(speakers).not.toContain('');
   });
 });

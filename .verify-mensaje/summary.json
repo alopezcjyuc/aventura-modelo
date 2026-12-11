@@ -1,0 +1,219 @@
+{
+  "first": {
+    "activity": "lectura-mensaje",
+    "index": 0,
+    "total": 5,
+    "instruction": "Escucha el mensaje y elige qué hacer.",
+    "speechEs": "Carlitos dice: Me duele la cabeza.",
+    "display": {
+      "type": "message",
+      "speaker": "Carlitos",
+      "emoji": "🧒",
+      "text": "Me duele la cabeza."
+    },
+    "options": [
+      {
+        "id": "respuesta",
+        "label": "Ayudarle a descansar",
+        "emoji": "🛏️"
+      },
+      {
+        "id": "otra-1",
+        "label": "Encender la luz",
+        "emoji": "💡"
+      },
+      {
+        "id": "otra-2",
+        "label": "Jugar a correr",
+        "emoji": "🏃"
+      }
+    ],
+    "correct": "respuesta",
+    "optionRects": [
+      {
+        "id": "respuesta",
+        "x": 224,
+        "y": 416.75
+      },
+      {
+        "id": "otra-1",
+        "x": 480,
+        "y": 416.75
+      },
+      {
+        "id": "otra-2",
+        "x": 736,
+        "y": 416.75
+      }
+    ]
+  },
+  "second": {
+    "activity": "lectura-mensaje",
+    "index": 1,
+    "total": 5,
+    "instruction": "Escucha el mensaje y elige qué hacer.",
+    "speechEs": "Mía dice: Tengo sed.",
+    "display": {
+      "type": "message",
+      "speaker": "Mía",
+      "emoji": "👧",
+      "text": "Tengo sed."
+    },
+    "options": [
+      {
+        "id": "otra-1",
+        "label": "Apagar la luz",
+        "emoji": "💡"
+      },
+      {
+        "id": "otra-2",
+        "label": "Ponerle un abrigo",
+        "emoji": "🧥"
+      },
+      {
+        "id": "respuesta",
+        "label": "Darle agua",
+        "emoji": "🥤"
+      }
+    ],
+    "correct": "respuesta",
+    "optionRects": [
+      {
+        "id": "otra-1",
+        "x": 224,
+        "y": 416.75
+      },
+      {
+        "id": "otra-2",
+        "x": 480,
+        "y": 416.75
+      },
+      {
+        "id": "respuesta",
+        "x": 736,
+        "y": 416.75
+      }
+    ]
+  },
+  "final": {
+    "index": 5,
+    "total": 5,
+    "finished": true
+  },
+  "leveled": {
+    "activity": "lectura-mensaje",
+    "index": 0,
+    "total": 5,
+    "instruction": "Escucha el mensaje y elige qué hacer.",
+    "speechEs": "Yuyi dice: ¿Quieres jugar conmigo?",
+    "display": {
+      "type": "message",
+      "speaker": "Yuyi",
+      "emoji": "🧒",
+      "text": "¿Quieres jugar conmigo?"
+    },
+    "options": [
+      {
+        "id": "respuesta",
+        "label": "Jugar juntos",
+        "emoji": "🤝"
+      },
+      {
+        "id": "otra-3",
+        "label": "Cerrar la puerta",
+        "emoji": "🚪"
+      },
+      {
+        "id": "otra-1",
+        "label": "Quitarle la pelota",
+        "emoji": "✋"
+      },
+      {
+        "id": "otra-2",
+        "label": "Ignorarla",
+        "emoji": "🙈"
+      }
+    ],
+    "correct": "respuesta",
+    "optionRects": [
+      {
+        "id": "respuesta",
+        "x": 144,
+        "y": 416.75
+      },
+      {
+        "id": "otra-3",
+        "x": 368,
+        "y": 416.75
+      },
+      {
+        "id": "otra-1",
+        "x": 592,
+        "y": 416.75
+      },
+      {
+        "id": "otra-2",
+        "x": 816,
+        "y": 416.75
+      }
+    ]
+  },
+  "leveledNext": {
+    "activity": "lectura-mensaje",
+    "index": 1,
+    "total": 5,
+    "instruction": "Escucha el mensaje y elige qué hacer.",
+    "speechEs": "Fer dice: Tengo las manos ocupadas.",
+    "display": {
+      "type": "message",
+      "speaker": "Fer",
+      "emoji": "🧑‍🏫",
+      "text": "Tengo las manos ocupadas."
+    },
+    "options": [
+      {
+        "id": "respuesta",
+        "label": "Abrirle la puerta",
+        "emoji": "🚪"
+      },
+      {
+        "id": "otra-2",
+        "label": "Cerrar con llave",
+        "emoji": "🔒"
+      },
+      {
+        "id": "otra-1",
+        "label": "Apagar la luz",
+        "emoji": "💡"
+      },
+      {
+        "id": "otra-3",
+        "label": "Quitarle lo que lleva",
+        "emoji": "✋"
+      }
+    ],
+    "correct": "respuesta",
+    "optionRects": [
+      {
+        "id": "respuesta",
+        "x": 144,
+        "y": 416.75
+      },
+      {
+        "id": "otra-2",
+        "x": 368,
+        "y": 416.75
+      },
+      {
+        "id": "otra-1",
+        "x": 592,
+        "y": 416.75
+      },
+      {
+        "id": "otra-3",
+        "x": 816,
+        "y": 416.75
+      }
+    ]
+  }
+}

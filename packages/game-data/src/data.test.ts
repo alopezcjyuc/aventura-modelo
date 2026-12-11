@@ -307,6 +307,16 @@ describe('Fase 8 Lenguaje II', () => {
     expect(STATION_ACTIVITIES.lectura).toContain('lectura-historia');
     expect(minigameById('mg-lectura-historia')?.renderer).toBe('story-order');
   });
+
+  it('publica mensaje misterioso dentro de lectura', () => {
+    const activity = ACTIVITY_BY_ID['lectura-mensaje'];
+    expect(activity).toBeDefined();
+    expect(activity.area).toBe('lectura');
+    expect(activity.kind).toBe('message-choice');
+    expect(activity.skills).toEqual(['lec-palabras', 'lec-imagenes']);
+    expect(STATION_ACTIVITIES.lectura).toContain('lectura-mensaje');
+    expect(minigameById('mg-lectura-mensaje')?.renderer).toBe('message-choice');
+  });
 });
 
 describe('minijuegos', () => {

@@ -682,6 +682,44 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
 
+    if (display.type === 'message') {
+      this.screen.add(
+        this.add
+          .text(268, 214, display.emoji, { fontFamily: FONT, fontSize: '58px' })
+          .setOrigin(0.5),
+      );
+      const bubble = this.add.graphics();
+      bubble.fillStyle(0xeaf3ff, 1);
+      bubble.fillRoundedRect(316, 178, 424, 78, 18);
+      bubble.fillTriangle(316, 202, 316, 226, 298, 214);
+      bubble.lineStyle(2, COLOR_HEX.blue, 0.25);
+      bubble.strokeRoundedRect(316, 178, 424, 78, 18);
+      this.screen.add(bubble);
+      this.screen.add(
+        this.add
+          .text(316, 166, display.speaker, {
+            fontFamily: FONT,
+            fontSize: '15px',
+            fontStyle: 'bold',
+            color: UI.muted,
+          })
+          .setOrigin(0, 0.5),
+      );
+      this.screen.add(
+        this.add
+          .text(528, 217, display.text, {
+            fontFamily: FONT,
+            fontSize: '19px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            align: 'center',
+            wordWrap: { width: 384 },
+          })
+          .setOrigin(0.5),
+      );
+      return;
+    }
+
     if (display.type === 'story') {
       const count = Math.max(1, display.items.length);
       const slotWidth = 168;
@@ -1189,9 +1227,11 @@ export class ActivityScene extends Phaser.Scene {
           this.add
             .text(0, height / 2 - 26, option.label, {
               fontFamily: FONT,
-              fontSize: '18px',
+              fontSize: '17px',
               fontStyle: 'bold',
               color: UI.ink,
+              align: 'center',
+              wordWrap: { width: width - 20 },
             })
             .setOrigin(0.5),
         );

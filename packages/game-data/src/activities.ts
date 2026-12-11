@@ -79,6 +79,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['lec-palabras', 'lec-imagenes'],
   },
   {
+    // Fase 8 LM-05: mensaje de un personaje y elección de la acción adecuada.
+    id: 'lectura-mensaje',
+    name: 'Mensaje misterioso',
+    area: 'lectura',
+    icon: 'chat',
+    description: 'Escucha el mensaje de un personaje y elige qué hacer.',
+    kind: 'message-choice',
+    skills: ['lec-palabras', 'lec-imagenes'],
+  },
+  {
     id: 'mate-conteo',
     name: 'Cuenta los juguetes',
     area: 'matematicas',
@@ -202,6 +212,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'lectura-silabas',
     'lectura-construye',
     'lectura-historia',
+    'lectura-mensaje',
   ],
   matematicas: [
     'mate-conteo',
@@ -238,6 +249,7 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'syllable-next': null,
   'letter-next': null,
   'story-order': null,
+  'message-choice': null,
 };
 
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {

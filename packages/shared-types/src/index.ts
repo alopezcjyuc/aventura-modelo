@@ -383,6 +383,7 @@ export const ACTIVITY_KINDS = [
   'syllable-next',
   'letter-next',
   'story-order',
+  'message-choice',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -424,6 +425,12 @@ export type QuestionDisplay =
       type: 'story';
       items: ({ image: string; caption?: string } | null)[];
       caption?: string;
+    }
+  | {
+      type: 'message';
+      speaker: string;
+      emoji: string;
+      text: string;
     }
   | { type: 'math'; emoji: string; left: number; op: '+' | '−'; right: number; caption?: string }
   | { type: 'height'; caption?: string }

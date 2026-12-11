@@ -433,6 +433,196 @@ const STORY_SEQUENCES: StorySequence[] = [
   },
 ];
 
+interface MessageAction {
+  label: string;
+  emoji: string;
+}
+
+interface MessagePrompt {
+  speaker: string;
+  speakerEmoji: string;
+  message: string;
+  answer: MessageAction;
+  wrong: readonly MessageAction[];
+  level: 1 | 2 | 3 | 4;
+}
+
+// LM-05: alguien dice algo y el niño elige la acción que corresponde.
+const MESSAGE_PROMPTS: MessagePrompt[] = [
+  {
+    speaker: 'Mía',
+    speakerEmoji: '👧',
+    message: 'Tengo sed.',
+    answer: { label: 'Darle agua', emoji: '🥤' },
+    wrong: [
+      { label: 'Darle un libro', emoji: '📖' },
+      { label: 'Ponerle un abrigo', emoji: '🧥' },
+      { label: 'Apagar la luz', emoji: '💡' },
+    ],
+    level: 1,
+  },
+  {
+    speaker: 'Gael',
+    speakerEmoji: '👦',
+    message: 'Tengo hambre.',
+    answer: { label: 'Compartir una fruta', emoji: '🍏' },
+    wrong: [
+      { label: 'Darle una pelota', emoji: '⚽' },
+      { label: 'Esconder la comida', emoji: '🙈' },
+      { label: 'Cerrar la ventana', emoji: '🪟' },
+    ],
+    level: 1,
+  },
+  {
+    speaker: 'Carlitos',
+    speakerEmoji: '🧒',
+    message: 'Me duele la cabeza.',
+    answer: { label: 'Ayudarle a descansar', emoji: '🛏️' },
+    wrong: [
+      { label: 'Poner música fuerte', emoji: '🎺' },
+      { label: 'Jugar a correr', emoji: '🏃' },
+      { label: 'Encender la luz', emoji: '💡' },
+    ],
+    level: 1,
+  },
+  {
+    speaker: 'Vale',
+    speakerEmoji: '👧',
+    message: 'No encuentro mi mochila.',
+    answer: { label: 'Ayudarle a buscarla', emoji: '🔍' },
+    wrong: [
+      { label: 'Reírse de ella', emoji: '😆' },
+      { label: 'Esconder su mochila', emoji: '🎒' },
+      { label: 'Salir corriendo', emoji: '🏃' },
+    ],
+    level: 1,
+  },
+  {
+    speaker: 'Ceci',
+    speakerEmoji: '🧒',
+    message: '¿Me ayudas a regar las plantas?',
+    answer: { label: 'Regar con la regadera', emoji: '🚿' },
+    wrong: [
+      { label: 'Pisar las plantas', emoji: '👟' },
+      { label: 'Tirar las macetas', emoji: '🗑️' },
+      { label: 'Cerrar la puerta', emoji: '🚪' },
+    ],
+    level: 2,
+  },
+  {
+    speaker: 'Miss Nat',
+    speakerEmoji: '🧑‍🏫',
+    message: 'Guarden los colores, por favor.',
+    answer: { label: 'Guardar los colores', emoji: '📦' },
+    wrong: [
+      { label: 'Pintar la pared', emoji: '🖌️' },
+      { label: 'Tirarlos al suelo', emoji: '🗑️' },
+      { label: 'Salir del salón', emoji: '🚪' },
+    ],
+    level: 2,
+  },
+  {
+    speaker: 'La abuela',
+    speakerEmoji: '👵',
+    message: 'Buenos días, Mía.',
+    answer: { label: 'Responder «buenos días»', emoji: '😊' },
+    wrong: [
+      { label: 'Darle la espalda', emoji: '↔️' },
+      { label: 'Salir corriendo', emoji: '🏃' },
+      { label: 'Taparse los oídos', emoji: '🙉' },
+    ],
+    level: 2,
+  },
+  {
+    speaker: 'Yuyi',
+    speakerEmoji: '🧒',
+    message: '¿Quieres jugar conmigo?',
+    answer: { label: 'Jugar juntos', emoji: '🤝' },
+    wrong: [
+      { label: 'Ignorarla', emoji: '🙈' },
+      { label: 'Quitarle la pelota', emoji: '✋' },
+      { label: 'Cerrar la puerta', emoji: '🚪' },
+    ],
+    level: 2,
+  },
+  {
+    speaker: 'Fer',
+    speakerEmoji: '🧑‍🏫',
+    message: 'Tengo las manos ocupadas.',
+    answer: { label: 'Abrirle la puerta', emoji: '🚪' },
+    wrong: [
+      { label: 'Cerrar con llave', emoji: '🔒' },
+      { label: 'Quitarle lo que lleva', emoji: '✋' },
+      { label: 'Apagar la luz', emoji: '💡' },
+    ],
+    level: 3,
+  },
+  {
+    speaker: 'Wendy',
+    speakerEmoji: '🧒',
+    message: 'Se me cayó el lápiz.',
+    answer: { label: 'Recoger el lápiz', emoji: '🤲' },
+    wrong: [
+      { label: 'Patearlo lejos', emoji: '🦶' },
+      { label: 'Pisarlo', emoji: '👟' },
+      { label: 'Reírse', emoji: '😆' },
+    ],
+    level: 3,
+  },
+  {
+    speaker: 'Karlita',
+    speakerEmoji: '👧',
+    message: 'Tengo mucho frío.',
+    answer: { label: 'Prestarle un suéter', emoji: '🧥' },
+    wrong: [
+      { label: 'Abrir la ventana', emoji: '🪟' },
+      { label: 'Darle un helado', emoji: '🍦' },
+      { label: 'Mojarle la ropa', emoji: '💧' },
+    ],
+    level: 3,
+  },
+  {
+    speaker: 'Miss Cristy',
+    speakerEmoji: '🧑‍🏫',
+    message: '¿Me prestas tu borrador un momento?',
+    answer: { label: 'Prestarlo con amabilidad', emoji: '🤝' },
+    wrong: [
+      { label: 'Quedárselo', emoji: '😶' },
+      { label: 'Romperlo', emoji: '💥' },
+      { label: 'Esconderlo', emoji: '🙈' },
+    ],
+    level: 4,
+  },
+  {
+    speaker: 'Diego',
+    speakerEmoji: '🧒',
+    message: 'La maestra pidió silencio.',
+    answer: { label: 'Hablar en voz baja', emoji: '🤫' },
+    wrong: [
+      { label: 'Gritar más', emoji: '📢' },
+      { label: 'Cantar fuerte', emoji: '🎤' },
+      { label: 'Poner música', emoji: '🎺' },
+    ],
+    level: 4,
+  },
+  {
+    speaker: 'Julia',
+    speakerEmoji: '👧',
+    message: '¿Puedes guardar mi dibujo en tu carpeta?',
+    answer: { label: 'Guardarlo con cuidado', emoji: '📁' },
+    wrong: [
+      { label: 'Arrugarlo', emoji: '📄' },
+      { label: 'Tirarlo', emoji: '🗑️' },
+      { label: 'Pintarlo encima', emoji: '🖍️' },
+    ],
+    level: 4,
+  },
+];
+
+function messagePromptsForLevel(level: number): MessagePrompt[] {
+  return MESSAGE_PROMPTS.filter((prompt) => prompt.level <= level);
+}
+
 const STORY_POSITIONS = ['primero', 'en medio', 'al final'] as const;
 
 function storyImage(sceneId: string): string {
@@ -491,6 +681,7 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
       add('historia', `¿Qué escena va ${position} en ${sequence.title}?`);
     }
   }
+  for (const prompt of MESSAGE_PROMPTS) add('mensaje', `${prompt.speaker} dice: ${prompt.message}`);
 
   return lines;
 }
@@ -998,6 +1189,33 @@ function generateOne(
         },
         options,
         correctOptionId: correctScene.sceneId,
+      };
+    }
+
+    case 'message-choice': {
+      const prompt = pick(rng, messagePromptsForLevel(level));
+      const optionCount = level <= 2 ? 3 : 4;
+      const distractors = sample(rng, prompt.wrong, optionCount - 1);
+      const options: QuestionOption[] = shuffle(rng, [
+        { id: 'respuesta', label: prompt.answer.label, emoji: prompt.answer.emoji },
+        ...distractors.map((action, index) => ({
+          id: `otra-${index + 1}`,
+          label: action.label,
+          emoji: action.emoji,
+        })),
+      ]);
+      return {
+        ...base,
+        instruction: 'Escucha el mensaje y elige qué hacer.',
+        speechEs: `${prompt.speaker} dice: ${prompt.message}`,
+        display: {
+          type: 'message',
+          speaker: prompt.speaker,
+          emoji: prompt.speakerEmoji,
+          text: prompt.message,
+        },
+        options,
+        correctOptionId: 'respuesta',
       };
     }
 
