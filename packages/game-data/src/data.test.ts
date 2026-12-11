@@ -317,6 +317,17 @@ describe('Fase 8 Lenguaje II', () => {
     expect(STATION_ACTIVITIES.lectura).toContain('lectura-mensaje');
     expect(minigameById('mg-lectura-mensaje')?.renderer).toBe('message-choice');
   });
+
+  it('publica escritor de mensajes dentro de lectura', () => {
+    const activity = ACTIVITY_BY_ID['lectura-escribir'];
+    expect(activity).toBeDefined();
+    expect(activity.area).toBe('lectura');
+    expect(activity.kind).toBe('message-compose');
+    expect(activity.icon).toBe('edit');
+    expect(activity.skills).toEqual(['lec-letras', 'lec-palabras']);
+    expect(STATION_ACTIVITIES.lectura).toContain('lectura-escribir');
+    expect(minigameById('mg-lectura-escribir')?.renderer).toBe('message-compose');
+  });
 });
 
 describe('minijuegos', () => {

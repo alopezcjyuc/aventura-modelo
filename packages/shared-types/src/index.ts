@@ -64,6 +64,7 @@ export const UiIconIdSchema = z.enum([
   'home',
   'map',
   'journal',
+  'edit',
 ]);
 export type UiIconId = z.infer<typeof UiIconIdSchema>;
 
@@ -384,6 +385,7 @@ export const ACTIVITY_KINDS = [
   'letter-next',
   'story-order',
   'message-choice',
+  'message-compose',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -431,6 +433,11 @@ export type QuestionDisplay =
       speaker: string;
       emoji: string;
       text: string;
+    }
+  | {
+      type: 'message-compose';
+      header: string;
+      words: ({ text: string; emoji?: string } | null)[];
     }
   | { type: 'math'; emoji: string; left: number; op: '+' | '−'; right: number; caption?: string }
   | { type: 'height'; caption?: string }

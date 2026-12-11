@@ -1,0 +1,819 @@
+{
+  "first": {
+    "activity": "lectura-escribir",
+    "index": 0,
+    "total": 5,
+    "instruction": "Completa el mensaje con el sello que falta.",
+    "speechEs": "Completa el mensaje: Gracias, maestra.",
+    "display": {
+      "type": "message-compose",
+      "header": "Para la maestra",
+      "words": [
+        null,
+        {
+          "text": "maestra",
+          "emoji": "🧑‍🏫"
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "sello",
+        "label": "Gracias",
+        "emoji": "🙏"
+      },
+      {
+        "id": "otra-1",
+        "label": "Adiós",
+        "emoji": "🚪"
+      },
+      {
+        "id": "otra-2",
+        "label": "Hola",
+        "emoji": "👋"
+      }
+    ],
+    "correct": "sello",
+    "optionRects": [
+      {
+        "id": "sello",
+        "x": 224,
+        "y": 416.75
+      },
+      {
+        "id": "otra-1",
+        "x": 480,
+        "y": 416.75
+      },
+      {
+        "id": "otra-2",
+        "x": 736,
+        "y": 416.75
+      }
+    ]
+  },
+  "second": {
+    "activity": "lectura-escribir",
+    "index": 1,
+    "total": 5,
+    "instruction": "Completa el mensaje con el sello que falta.",
+    "speechEs": "Completa el mensaje: Feliz cumpleaños, Gael.",
+    "display": {
+      "type": "message-compose",
+      "header": "Para Gael",
+      "words": [
+        {
+          "text": "Feliz",
+          "emoji": "🎉"
+        },
+        null,
+        {
+          "text": "Gael",
+          "emoji": "👦"
+        }
+      ]
+    },
+    "options": [
+      {
+        "id": "otra-2",
+        "label": "buenos días",
+        "emoji": "☀️"
+      },
+      {
+        "id": "otra-1",
+        "label": "hasta pronto",
+        "emoji": "👋"
+      },
+      {
+        "id": "sello",
+        "label": "cumpleaños",
+        "emoji": "🎂"
+      }
+    ],
+    "correct": "sello",
+    "optionRects": [
+      {
+        "id": "otra-2",
+        "x": 224,
+        "y": 416.75
+      },
+      {
+        "id": "otra-1",
+        "x": 480,
+        "y": 416.75
+      },
+      {
+        "id": "sello",
+        "x": 736,
+        "y": 416.75
+      }
+    ]
+  },
+  "final": {
+    "index": 5,
+    "total": 5,
+    "finished": true
+  },
+  "leveled": [
+    {
+      "activity": "lectura-escribir",
+      "index": 0,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: Vamos a jugar juntos.",
+      "display": {
+        "type": "message-compose",
+        "header": "En el patio",
+        "words": [
+          {
+            "text": "Vamos"
+          },
+          {
+            "text": "a"
+          },
+          null,
+          {
+            "text": "juntos",
+            "emoji": "🤝"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-1",
+          "label": "olvidar",
+          "emoji": "🙈"
+        },
+        {
+          "id": "otra-2",
+          "label": "dormir",
+          "emoji": "😴"
+        },
+        {
+          "id": "sello",
+          "label": "jugar",
+          "emoji": "🤸"
+        },
+        {
+          "id": "otra-3",
+          "label": "llorar",
+          "emoji": "😢"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-1",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "otra-2",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "otra-3",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    },
+    {
+      "activity": "lectura-escribir",
+      "index": 1,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: Me gusta tu dibujo.",
+      "display": {
+        "type": "message-compose",
+        "header": "Para Diego",
+        "words": [
+          {
+            "text": "Me"
+          },
+          {
+            "text": "gusta"
+          },
+          {
+            "text": "tu"
+          },
+          null
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-1",
+          "label": "almuerzo",
+          "emoji": "🍽️"
+        },
+        {
+          "id": "otra-3",
+          "label": "zapato",
+          "emoji": "👟"
+        },
+        {
+          "id": "sello",
+          "label": "dibujo",
+          "emoji": "🎨"
+        },
+        {
+          "id": "otra-2",
+          "label": "mochila",
+          "emoji": "🎒"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-1",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "otra-3",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "otra-2",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    },
+    {
+      "activity": "lectura-escribir",
+      "index": 2,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: Vamos a jugar juntos.",
+      "display": {
+        "type": "message-compose",
+        "header": "En el patio",
+        "words": [
+          {
+            "text": "Vamos"
+          },
+          {
+            "text": "a"
+          },
+          null,
+          {
+            "text": "juntos",
+            "emoji": "🤝"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-2",
+          "label": "olvidar",
+          "emoji": "🙈"
+        },
+        {
+          "id": "otra-3",
+          "label": "dormir",
+          "emoji": "😴"
+        },
+        {
+          "id": "otra-1",
+          "label": "llorar",
+          "emoji": "😢"
+        },
+        {
+          "id": "sello",
+          "label": "jugar",
+          "emoji": "🤸"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-2",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "otra-3",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "otra-1",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    },
+    {
+      "activity": "lectura-escribir",
+      "index": 3,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: Ven a mi casa.",
+      "display": {
+        "type": "message-compose",
+        "header": "Para Yuyi",
+        "words": [
+          {
+            "text": "Ven"
+          },
+          {
+            "text": "a"
+          },
+          {
+            "text": "mi"
+          },
+          null
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-3",
+          "label": "tienda",
+          "emoji": "🏪"
+        },
+        {
+          "id": "sello",
+          "label": "casa",
+          "emoji": "🏠"
+        },
+        {
+          "id": "otra-2",
+          "label": "playa",
+          "emoji": "🏖️"
+        },
+        {
+          "id": "otra-1",
+          "label": "escuela",
+          "emoji": "🏫"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-3",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "otra-2",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "otra-1",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    },
+    {
+      "activity": "lectura-escribir",
+      "index": 4,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: Gracias, maestra.",
+      "display": {
+        "type": "message-compose",
+        "header": "Para la maestra",
+        "words": [
+          null,
+          {
+            "text": "maestra",
+            "emoji": "🧑‍🏫"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-1",
+          "label": "Adiós",
+          "emoji": "🚪"
+        },
+        {
+          "id": "otra-3",
+          "label": "Hola",
+          "emoji": "👋"
+        },
+        {
+          "id": "sello",
+          "label": "Gracias",
+          "emoji": "🙏"
+        },
+        {
+          "id": "otra-2",
+          "label": "Perdón",
+          "emoji": "🙇"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-1",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "otra-3",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "otra-2",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    },
+    {
+      "activity": "lectura-escribir",
+      "index": 0,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: Feliz cumpleaños, Gael.",
+      "display": {
+        "type": "message-compose",
+        "header": "Para Gael",
+        "words": [
+          {
+            "text": "Feliz",
+            "emoji": "🎉"
+          },
+          null,
+          {
+            "text": "Gael",
+            "emoji": "👦"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-1",
+          "label": "buenos días",
+          "emoji": "☀️"
+        },
+        {
+          "id": "sello",
+          "label": "cumpleaños",
+          "emoji": "🎂"
+        },
+        {
+          "id": "otra-3",
+          "label": "hasta pronto",
+          "emoji": "👋"
+        },
+        {
+          "id": "otra-2",
+          "label": "buenas noches",
+          "emoji": "🌙"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-1",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "otra-3",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "otra-2",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    },
+    {
+      "activity": "lectura-escribir",
+      "index": 1,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: Cuando termines, guardamos los colores en la caja.",
+      "display": {
+        "type": "message-compose",
+        "header": "Para el salón",
+        "words": [
+          {
+            "text": "Cuando"
+          },
+          {
+            "text": "termines"
+          },
+          null,
+          {
+            "text": "los"
+          },
+          {
+            "text": "colores",
+            "emoji": "🖍️"
+          },
+          {
+            "text": "en"
+          },
+          {
+            "text": "la"
+          },
+          {
+            "text": "caja",
+            "emoji": "🗃️"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-2",
+          "label": "prestamos",
+          "emoji": "🤲"
+        },
+        {
+          "id": "otra-1",
+          "label": "pintamos",
+          "emoji": "🖌️"
+        },
+        {
+          "id": "sello",
+          "label": "guardamos",
+          "emoji": "📦"
+        },
+        {
+          "id": "otra-3",
+          "label": "tiramos",
+          "emoji": "🗑️"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-2",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "otra-1",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "otra-3",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    },
+    {
+      "activity": "lectura-escribir",
+      "index": 2,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: Mañana vamos al parque juntos.",
+      "display": {
+        "type": "message-compose",
+        "header": "Para la clase",
+        "words": [
+          {
+            "text": "Mañana"
+          },
+          {
+            "text": "vamos"
+          },
+          {
+            "text": "al"
+          },
+          null,
+          {
+            "text": "juntos"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-2",
+          "label": "mercado",
+          "emoji": "🛒"
+        },
+        {
+          "id": "otra-1",
+          "label": "cine",
+          "emoji": "🎬"
+        },
+        {
+          "id": "otra-3",
+          "label": "museo",
+          "emoji": "🏛️"
+        },
+        {
+          "id": "sello",
+          "label": "parque",
+          "emoji": "🌳"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-2",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "otra-1",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "otra-3",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    },
+    {
+      "activity": "lectura-escribir",
+      "index": 3,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: El sábado iremos al zoológico.",
+      "display": {
+        "type": "message-compose",
+        "header": "Para el sábado",
+        "words": [
+          {
+            "text": "El"
+          },
+          null,
+          {
+            "text": "iremos"
+          },
+          {
+            "text": "al"
+          },
+          {
+            "text": "zoológico",
+            "emoji": "🦁"
+          }
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-1",
+          "label": "nunca",
+          "emoji": "🚫"
+        },
+        {
+          "id": "sello",
+          "label": "sábado",
+          "emoji": "📅"
+        },
+        {
+          "id": "otra-2",
+          "label": "temprano",
+          "emoji": "⏰"
+        },
+        {
+          "id": "otra-3",
+          "label": "ayer",
+          "emoji": "⏪"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-1",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "otra-2",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "otra-3",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    },
+    {
+      "activity": "lectura-escribir",
+      "index": 4,
+      "total": 5,
+      "instruction": "Completa el mensaje con el sello que falta.",
+      "speechEs": "Completa el mensaje: Te deseo un buen día.",
+      "display": {
+        "type": "message-compose",
+        "header": "Para ti",
+        "words": [
+          {
+            "text": "Te"
+          },
+          {
+            "text": "deseo"
+          },
+          {
+            "text": "un"
+          },
+          {
+            "text": "buen"
+          },
+          null
+        ]
+      },
+      "options": [
+        {
+          "id": "otra-3",
+          "label": "pastel",
+          "emoji": "🎂"
+        },
+        {
+          "id": "sello",
+          "label": "día",
+          "emoji": "☀️"
+        },
+        {
+          "id": "otra-1",
+          "label": "cuento",
+          "emoji": "📖"
+        },
+        {
+          "id": "otra-2",
+          "label": "viaje",
+          "emoji": "✈️"
+        }
+      ],
+      "correct": "sello",
+      "optionRects": [
+        {
+          "id": "otra-3",
+          "x": 144,
+          "y": 416.75
+        },
+        {
+          "id": "sello",
+          "x": 368,
+          "y": 416.75
+        },
+        {
+          "id": "otra-1",
+          "x": 592,
+          "y": 416.75
+        },
+        {
+          "id": "otra-2",
+          "x": 816,
+          "y": 416.75
+        }
+      ]
+    }
+  ]
+}

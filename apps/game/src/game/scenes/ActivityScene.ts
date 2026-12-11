@@ -720,6 +720,93 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
 
+    if (display.type === 'message-compose') {
+      const chipWidths = display.words.map((word) => {
+        if (!word) return 96;
+        const probe = this.add.text(0, 0, word.text, {
+          fontFamily: FONT,
+          fontSize: '18px',
+          fontStyle: 'bold',
+        });
+        const width = Math.max(70, Math.min(190, Math.ceil(probe.width) + 26));
+        probe.destroy();
+        return width;
+      });
+      const gap = 10;
+      const maxRowWidth = 560;
+      const rows: number[][] = [];
+      let row: number[] = [];
+      let rowWidth = 0;
+      chipWidths.forEach((width, index) => {
+        const nextWidth = row.length === 0 ? width : rowWidth + gap + width;
+        if (row.length > 0 && nextWidth > maxRowWidth) {
+          rows.push(row);
+          row = [index];
+          rowWidth = width;
+          return;
+        }
+        row.push(index);
+        rowWidth = nextWidth;
+      });
+      if (row.length > 0) rows.push(row);
+
+      const chipHeight = 50;
+      const rowGap = 6;
+      const totalHeight = rows.length * chipHeight + (rows.length - 1) * rowGap;
+      const top = 228 - totalHeight / 2;
+      this.screen.add(addText(this, 480, 160, display.header, 14, UI.muted));
+
+      rows.forEach((indices, rowIndex) => {
+        const rowY = top + rowIndex * (chipHeight + rowGap);
+        const totalWidth =
+          indices.reduce((sum, index) => sum + chipWidths[index], 0) + (indices.length - 1) * gap;
+        let x = 480 - totalWidth / 2;
+        for (const index of indices) {
+          const width = chipWidths[index];
+          const centerX = x + width / 2;
+          const word = display.words[index];
+          const chip = this.add.graphics();
+          chip.fillStyle(word ? 0xeef4fb : 0xf1f5f9, 1);
+          chip.fillRoundedRect(x, rowY, width, chipHeight, 12);
+          chip.lineStyle(word ? 2 : 3, COLOR_HEX.blue, word ? 0.35 : 0.55);
+          chip.strokeRoundedRect(x, rowY, width, chipHeight, 12);
+          this.screen.add(chip);
+          if (word) {
+            if (word.emoji) {
+              this.screen.add(
+                this.add
+                  .text(centerX, rowY + 16, word.emoji, { fontFamily: FONT, fontSize: '22px' })
+                  .setOrigin(0.5),
+              );
+            }
+            this.screen.add(
+              this.add
+                .text(centerX, word.emoji ? rowY + 36 : rowY + 25, word.text, {
+                  fontFamily: FONT,
+                  fontSize: '18px',
+                  fontStyle: 'bold',
+                  color: UI.ink,
+                })
+                .setOrigin(0.5),
+            );
+          } else {
+            this.screen.add(
+              this.add
+                .text(centerX, rowY + 25, '?', {
+                  fontFamily: FONT,
+                  fontSize: '24px',
+                  fontStyle: 'bold',
+                  color: UI.ink,
+                })
+                .setOrigin(0.5),
+            );
+          }
+          x += width + gap;
+        }
+      });
+      return;
+    }
+
     if (display.type === 'story') {
       const count = Math.max(1, display.items.length);
       const slotWidth = 168;

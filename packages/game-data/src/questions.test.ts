@@ -45,8 +45,9 @@ describe('generador de preguntas', () => {
   it('expone todas las frases habladas con ids únicos y seguros', () => {
     const lines = questionSpeechLines();
     // 144 frases previas (base, LM-06, rimas y sílabas) + 25 de letras +
-    // 42 de historias (14 secuencias por 3 posiciones) + 14 de mensajes de la Fase 8.
-    expect(lines).toHaveLength(225);
+    // 42 de historias (14 secuencias por 3 posiciones) + 14 de mensajes +
+    // 16 de escritura de mensajes de la Fase 8.
+    expect(lines).toHaveLength(241);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -314,6 +315,46 @@ describe('generador de preguntas', () => {
   it('los mensajes usan la voz del navegador al no tener clip grabado', () => {
     expect(
       instructionAudioFor({ kind: 'message-choice', instruction: 'Escucha el mensaje y elige qué hacer.' }),
+    ).toBeNull();
+  });
+
+  it('el escritor de mensajes arma sellos-palabra con un hueco', () => {
+    const activity = ACTIVITY_BY_ID['lectura-escribir'];
+    for (const [level, optionCount, maxWords] of [
+      [1, 3, 3],
+      [2, 3, 4],
+      [4, 4, 8],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 12, mulberry32(111 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('message-compose');
+        if (question.display.type !== 'message-compose') continue;
+        expect(question.display.header.length).toBeGreaterThan(0);
+        expect(question.display.words.length).toBeGreaterThanOrEqual(2);
+        expect(question.display.words.length).toBeLessThanOrEqual(maxWords);
+        const blanks = question.display.words.filter((word) => word === null);
+        expect(blanks).toHaveLength(1);
+        expect(question.instruction).toBe('Completa el mensaje con el sello que falta.');
+        expect(question.speechEs).toMatch(/^Completa el mensaje: /);
+        expect(question.options).toHaveLength(optionCount);
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct?.label?.length).toBeGreaterThan(0);
+        expect(correct?.emoji).toBeDefined();
+        const visible = question.display.words.flatMap((word) => (word ? [word.text] : []));
+        expect(visible).not.toContain(correct?.label);
+        const labels = question.options.map((option) => option.label);
+        expect(new Set(labels).size).toBe(labels.length);
+        for (const option of question.options) expect(option.emoji).toBeDefined();
+      }
+    }
+  });
+
+  it('el escritor de mensajes usa la voz del navegador al no tener clip grabado', () => {
+    expect(
+      instructionAudioFor({
+        kind: 'message-compose',
+        instruction: 'Completa el mensaje con el sello que falta.',
+      }),
     ).toBeNull();
   });
 

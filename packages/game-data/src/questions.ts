@@ -623,6 +623,308 @@ function messagePromptsForLevel(level: number): MessagePrompt[] {
   return MESSAGE_PROMPTS.filter((prompt) => prompt.level <= level);
 }
 
+interface ComposeWord {
+  text: string;
+  emoji?: string;
+}
+
+interface ComposePrompt {
+  header: string;
+  words: ComposeWord[];
+  blank: number;
+  speech: string;
+  wrong: readonly MessageAction[];
+  level: 1 | 2 | 3 | 4;
+}
+
+// LM-07: el niño escribe mensajes cortos con sellos-palabra del taller.
+// El hueco nunca repite una palabra visible y el discurso lee la frase completa.
+const COMPOSE_PROMPTS: ComposePrompt[] = [
+  {
+    header: 'Para Gael',
+    words: [
+      { text: 'Feliz', emoji: '🎉' },
+      { text: 'cumpleaños', emoji: '🎂' },
+      { text: 'Gael', emoji: '👦' },
+    ],
+    blank: 1,
+    speech: 'Feliz cumpleaños, Gael.',
+    wrong: [
+      { label: 'buenos días', emoji: '☀️' },
+      { label: 'buenas noches', emoji: '🌙' },
+      { label: 'hasta pronto', emoji: '👋' },
+    ],
+    level: 1,
+  },
+  {
+    header: 'Para la maestra',
+    words: [
+      { text: 'Gracias', emoji: '🙏' },
+      { text: 'maestra', emoji: '🧑‍🏫' },
+    ],
+    blank: 0,
+    speech: 'Gracias, maestra.',
+    wrong: [
+      { label: 'Perdón', emoji: '🙇' },
+      { label: 'Hola', emoji: '👋' },
+      { label: 'Adiós', emoji: '🚪' },
+    ],
+    level: 1,
+  },
+  {
+    header: 'Para mamá',
+    words: [
+      { text: 'Te' },
+      { text: 'quiero', emoji: '❤️' },
+      { text: 'mamá', emoji: '👩' },
+    ],
+    blank: 1,
+    speech: 'Te quiero, mamá.',
+    wrong: [
+      { label: 'corro', emoji: '🏃' },
+      { label: 'salto', emoji: '🤸' },
+      { label: 'duermo', emoji: '😴' },
+    ],
+    level: 1,
+  },
+  {
+    header: 'Para mis amigos',
+    words: [
+      { text: 'Hola', emoji: '👋' },
+      { text: 'amigos', emoji: '🧑‍🤝‍🧑' },
+    ],
+    blank: 1,
+    speech: 'Hola, amigos.',
+    wrong: [
+      { label: 'maestra', emoji: '🧑‍🏫' },
+      { label: 'abuela', emoji: '👵' },
+      { label: 'vecino', emoji: '🏘️' },
+    ],
+    level: 1,
+  },
+  {
+    header: 'Para Mía',
+    words: [
+      { text: 'Te' },
+      { text: 'presto' },
+      { text: 'mi' },
+      { text: 'pelota', emoji: '⚽' },
+    ],
+    blank: 3,
+    speech: 'Te presto mi pelota.',
+    wrong: [
+      { label: 'lápiz', emoji: '✏️' },
+      { label: 'manzana', emoji: '🍎' },
+      { label: 'suéter', emoji: '🧥' },
+    ],
+    level: 2,
+  },
+  {
+    header: 'En el patio',
+    words: [
+      { text: 'Vamos' },
+      { text: 'a' },
+      { text: 'jugar', emoji: '🤸' },
+      { text: 'juntos', emoji: '🤝' },
+    ],
+    blank: 2,
+    speech: 'Vamos a jugar juntos.',
+    wrong: [
+      { label: 'llorar', emoji: '😢' },
+      { label: 'dormir', emoji: '😴' },
+      { label: 'olvidar', emoji: '🙈' },
+    ],
+    level: 2,
+  },
+  {
+    header: 'Para Diego',
+    words: [
+      { text: 'Me' },
+      { text: 'gusta' },
+      { text: 'tu' },
+      { text: 'dibujo', emoji: '🎨' },
+    ],
+    blank: 3,
+    speech: 'Me gusta tu dibujo.',
+    wrong: [
+      { label: 'mochila', emoji: '🎒' },
+      { label: 'zapato', emoji: '👟' },
+      { label: 'almuerzo', emoji: '🍽️' },
+    ],
+    level: 2,
+  },
+  {
+    header: 'Para Yuyi',
+    words: [
+      { text: 'Ven' },
+      { text: 'a' },
+      { text: 'mi' },
+      { text: 'casa', emoji: '🏠' },
+    ],
+    blank: 3,
+    speech: 'Ven a mi casa.',
+    wrong: [
+      { label: 'escuela', emoji: '🏫' },
+      { label: 'playa', emoji: '🏖️' },
+      { label: 'tienda', emoji: '🏪' },
+    ],
+    level: 2,
+  },
+  {
+    header: 'Para la clase',
+    words: [
+      { text: 'Mañana' },
+      { text: 'vamos' },
+      { text: 'al' },
+      { text: 'parque', emoji: '🌳' },
+      { text: 'juntos' },
+    ],
+    blank: 3,
+    speech: 'Mañana vamos al parque juntos.',
+    wrong: [
+      { label: 'mercado', emoji: '🛒' },
+      { label: 'cine', emoji: '🎬' },
+      { label: 'museo', emoji: '🏛️' },
+    ],
+    level: 3,
+  },
+  {
+    header: 'Para Fer',
+    words: [
+      { text: 'Gracias' },
+      { text: 'por' },
+      { text: 'ayudarme', emoji: '🤝' },
+      { text: 'con' },
+      { text: 'la' },
+      { text: 'tarea', emoji: '📚' },
+    ],
+    blank: 2,
+    speech: 'Gracias por ayudarme con la tarea.',
+    wrong: [
+      { label: 'esconderme', emoji: '🙈' },
+      { label: 'cantarme', emoji: '🎤' },
+      { label: 'olvidarme', emoji: '🤔' },
+    ],
+    level: 3,
+  },
+  {
+    header: 'Para ti',
+    words: [
+      { text: 'Te' },
+      { text: 'deseo' },
+      { text: 'un' },
+      { text: 'buen' },
+      { text: 'día', emoji: '☀️' },
+    ],
+    blank: 4,
+    speech: 'Te deseo un buen día.',
+    wrong: [
+      { label: 'pastel', emoji: '🎂' },
+      { label: 'viaje', emoji: '✈️' },
+      { label: 'cuento', emoji: '📖' },
+    ],
+    level: 3,
+  },
+  {
+    header: 'Para Julia',
+    words: [
+      { text: 'Quiero' },
+      { text: 'aprender' },
+      { text: 'a' },
+      { text: 'leer', emoji: '📖' },
+      { text: 'contigo' },
+    ],
+    blank: 3,
+    speech: 'Quiero aprender a leer contigo.',
+    wrong: [
+      { label: 'bailar', emoji: '💃' },
+      { label: 'silbar', emoji: '🎶' },
+      { label: 'nadar', emoji: '🏊' },
+    ],
+    level: 3,
+  },
+  {
+    header: 'Para el salón',
+    words: [
+      { text: 'Cuando' },
+      { text: 'termines' },
+      { text: 'guardamos', emoji: '📦' },
+      { text: 'los' },
+      { text: 'colores', emoji: '🖍️' },
+      { text: 'en' },
+      { text: 'la' },
+      { text: 'caja', emoji: '🗃️' },
+    ],
+    blank: 2,
+    speech: 'Cuando termines, guardamos los colores en la caja.',
+    wrong: [
+      { label: 'tiramos', emoji: '🗑️' },
+      { label: 'pintamos', emoji: '🖌️' },
+      { label: 'prestamos', emoji: '🤲' },
+    ],
+    level: 4,
+  },
+  {
+    header: 'Para la abuela',
+    words: [
+      { text: 'Mi' },
+      { text: 'abuela' },
+      { text: 'me' },
+      { text: 'enseñó' },
+      { text: 'a' },
+      { text: 'sembrar', emoji: '🌱' },
+    ],
+    blank: 5,
+    speech: 'Mi abuela me enseñó a sembrar.',
+    wrong: [
+      { label: 'dormir', emoji: '😴' },
+      { label: 'volar', emoji: '🕊️' },
+      { label: 'nadar', emoji: '🏊' },
+    ],
+    level: 4,
+  },
+  {
+    header: 'Para el sábado',
+    words: [
+      { text: 'El' },
+      { text: 'sábado', emoji: '📅' },
+      { text: 'iremos' },
+      { text: 'al' },
+      { text: 'zoológico', emoji: '🦁' },
+    ],
+    blank: 1,
+    speech: 'El sábado iremos al zoológico.',
+    wrong: [
+      { label: 'ayer', emoji: '⏪' },
+      { label: 'nunca', emoji: '🚫' },
+      { label: 'temprano', emoji: '⏰' },
+    ],
+    level: 4,
+  },
+  {
+    header: 'Con cariño',
+    words: [
+      { text: 'Querida' },
+      { text: 'abuela' },
+      { text: 'te' },
+      { text: 'extraño', emoji: '🥺' },
+    ],
+    blank: 3,
+    speech: 'Querida abuela, te extraño.',
+    wrong: [
+      { label: 'corro', emoji: '🏃' },
+      { label: 'escondo', emoji: '🙈' },
+      { label: 'olvido', emoji: '🤔' },
+    ],
+    level: 4,
+  },
+];
+
+function composePromptsForLevel(level: number): ComposePrompt[] {
+  return COMPOSE_PROMPTS.filter((prompt) => prompt.level <= level);
+}
+
+
 const STORY_POSITIONS = ['primero', 'en medio', 'al final'] as const;
 
 function storyImage(sceneId: string): string {
@@ -682,6 +984,7 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
     }
   }
   for (const prompt of MESSAGE_PROMPTS) add('mensaje', `${prompt.speaker} dice: ${prompt.message}`);
+  for (const prompt of COMPOSE_PROMPTS) add('escribir', `Completa el mensaje: ${prompt.speech}`);
 
   return lines;
 }
@@ -1216,6 +1519,33 @@ function generateOne(
         },
         options,
         correctOptionId: 'respuesta',
+      };
+    }
+
+    case 'message-compose': {
+      const prompt = pick(rng, composePromptsForLevel(level));
+      const missing = prompt.words[prompt.blank];
+      const optionCount = level <= 2 ? 3 : 4;
+      const distractors = sample(rng, prompt.wrong, optionCount - 1);
+      const options: QuestionOption[] = shuffle(rng, [
+        { id: 'sello', label: missing.text, emoji: missing.emoji },
+        ...distractors.map((word, index) => ({
+          id: `otra-${index + 1}`,
+          label: word.label,
+          emoji: word.emoji,
+        })),
+      ]);
+      return {
+        ...base,
+        instruction: 'Completa el mensaje con el sello que falta.',
+        speechEs: `Completa el mensaje: ${prompt.speech}`,
+        display: {
+          type: 'message-compose',
+          header: prompt.header,
+          words: prompt.words.map((word, index) => (index === prompt.blank ? null : word)),
+        },
+        options,
+        correctOptionId: 'sello',
       };
     }
 

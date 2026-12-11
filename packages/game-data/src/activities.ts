@@ -89,6 +89,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['lec-palabras', 'lec-imagenes'],
   },
   {
+    // Fase 8 LM-07: mensajes cortos con sellos-palabra y un hueco por completar.
+    id: 'lectura-escribir',
+    name: 'Escritor de mensajes',
+    area: 'lectura',
+    icon: 'edit',
+    description: 'Completa mensajes con el sello que falta.',
+    kind: 'message-compose',
+    skills: ['lec-letras', 'lec-palabras'],
+  },
+  {
     id: 'mate-conteo',
     name: 'Cuenta los juguetes',
     area: 'matematicas',
@@ -213,6 +223,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'lectura-construye',
     'lectura-historia',
     'lectura-mensaje',
+    'lectura-escribir',
   ],
   matematicas: [
     'mate-conteo',
@@ -250,6 +261,7 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'letter-next': null,
   'story-order': null,
   'message-choice': null,
+  'message-compose': null,
 };
 
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {
