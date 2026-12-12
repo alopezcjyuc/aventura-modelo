@@ -391,6 +391,24 @@ function buildSalonPrimero(): GameMap {
     ],
     points: [
       {
+        id: 'primero-reading',
+        kind: 'activity',
+        x: 15.5,
+        y: 9.8,
+        label: 'Rincón de letras',
+        activityIds: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
+        icon: 'letters',
+      },
+      {
+        id: 'primero-math',
+        kind: 'activity',
+        x: 4.5,
+        y: 9.8,
+        label: 'Rincón de números',
+        activityIds: ['mate-conteo', 'mate-cantidad', 'mate-comparar'],
+        icon: 'math',
+      },
+      {
         // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
         id: 'primero-story',
         kind: 'story',
@@ -456,8 +474,31 @@ function buildSalon1(): GameMap {
         x: 10.5,
         y: 4.5,
         label: 'Rincón de lectura',
-        activityIds: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
+        activityIds: [
+          'lectura-vocales',
+          'lectura-sonidos',
+          'lectura-imagenes',
+          'lectura-biblioteca',
+          'lectura-rimas',
+          'lectura-silabas',
+        ],
         icon: 'book',
+      },
+      {
+        id: 'salon1-words',
+        kind: 'activity',
+        x: 4.5,
+        y: 9.2,
+        label: 'Taller de palabras',
+        activityIds: [
+          'lectura-construye',
+          'lectura-historia',
+          'lectura-mensaje',
+          'lectura-escribir',
+          'lectura-intencion',
+          'lectura-detective',
+        ],
+        icon: 'edit',
       },
       {
         // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
@@ -533,6 +574,16 @@ function buildSalon2(): GameMap {
           'mate-figuras',
           'mate-sumas',
           'mate-sumas-movimiento',
+        ],
+        icon: 'math',
+      },
+      {
+        id: 'salon2-challenges',
+        kind: 'activity',
+        x: 4.5,
+        y: 9.8,
+        label: 'Mesa de retos',
+        activityIds: [
           'mate-restas',
           'mate-restas-movimiento',
           'mate-clasificar',
@@ -604,8 +655,29 @@ function buildSalon3(): GameMap {
         x: 10.5,
         y: 5.9,
         label: 'Rincón de cuentos',
-        activityIds: ['lectura-vocales', 'lectura-sonidos', 'lectura-imagenes'],
+        activityIds: [
+          'lectura-biblioteca',
+          'lectura-historia',
+          'lectura-mensaje',
+          'lectura-intencion',
+          'lectura-detective',
+        ],
         icon: 'book',
+      },
+      {
+        id: 'salon3-numbers',
+        kind: 'activity',
+        x: 4.5,
+        y: 9.8,
+        label: 'Números y formas',
+        activityIds: [
+          'mate-patrones',
+          'mate-figuras',
+          'mate-clasificar',
+          'mate-medir',
+          'mate-constructor',
+        ],
+        icon: 'math',
       },
       {
         // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
@@ -663,6 +735,24 @@ function buildArtes(): GameMap {
       { npcId: 'alumno-1', x: 14.5, y: 8.5 },
     ],
     points: [
+      {
+        id: 'artes-shapes',
+        kind: 'activity',
+        x: 3.5,
+        y: 4.7,
+        label: 'Formas y patrones',
+        activityIds: ['mate-figuras', 'mate-patrones', 'mate-clasificar'],
+        icon: 'math',
+      },
+      {
+        id: 'artes-stories',
+        kind: 'activity',
+        x: 16.5,
+        y: 4.7,
+        label: 'Cuentos ilustrados',
+        activityIds: ['lectura-imagenes', 'lectura-historia', 'lectura-biblioteca'],
+        icon: 'book',
+      },
       {
         id: 'artes-mural',
         kind: 'info',

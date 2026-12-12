@@ -57,6 +57,9 @@ describe('mapas', () => {
         for (const activityId of point.activityIds ?? []) {
           expect(ACTIVITY_BY_ID[activityId]).toBeDefined();
         }
+        if (point.kind === 'activity') {
+          expect(tileAt(map, point.x, point.y), point.id).not.toBe('#');
+        }
       }
     }
   });
@@ -240,14 +243,58 @@ describe('contenido', () => {
     }
   });
 
-  it('las estaciones de matemáticas ofrecen todo el catálogo del área', () => {
-    const stations = MAP_LIST.flatMap((map) => map.points).filter(
-      (point) => point.id === 'patio-math' || point.id === 'salon2-math',
-    );
-    expect(stations).toHaveLength(2);
-    for (const station of stations) {
-      expect(new Set(station.activityIds)).toEqual(new Set(STATION_ACTIVITIES.matematicas));
+  it('cada aula ofrece minijuegos en dos estaciones cortas', () => {
+    const classrooms = ['salon-primero', 'salon1', 'salon2', 'salon3', 'artes'] as const;
+    for (const zone of classrooms) {
+      const stations = MAPS[zone].points.filter((point) => point.kind === 'activity');
+      expect(stations, zone).toHaveLength(2);
+      for (const station of stations) {
+        const ids = station.activityIds ?? [];
+        expect(ids.length, station.id).toBeGreaterThanOrEqual(3);
+        expect(ids.length, station.id).toBeLessThanOrEqual(7);
+        expect(new Set(ids).size, station.id).toBe(ids.length);
+      }
     }
+  });
+
+  it('todas las actividades del catálogo son alcanzables desde una estación', () => {
+    const reachable = new Set(
+      MAP_LIST.flatMap((map) => map.points.flatMap((point) => point.activityIds ?? [])),
+    );
+    for (const activity of ACTIVITIES) expect(reachable.has(activity.id), activity.id).toBe(true);
+  });
+
+  it('las dos estaciones de lectura de 2.º C cubren todo el catálogo sin repetir', () => {
+    const ids = MAPS.salon1.points
+      .filter((point) => point.kind === 'activity')
+      .flatMap((point) => point.activityIds ?? []);
+    expect(ids.sort()).toEqual([...STATION_ACTIVITIES.lectura].sort());
+  });
+
+  it('las dos estaciones de números de 2.º B cubren todo el catálogo sin repetir', () => {
+    const ids = MAPS.salon2.points
+      .filter((point) => point.kind === 'activity')
+      .flatMap((point) => point.activityIds ?? []);
+    expect(ids.sort()).toEqual([...STATION_ACTIVITIES.matematicas].sort());
+  });
+
+  it('el jardín matemático del patio conserva el catálogo completo', () => {
+    const station = MAPS.patio.points.find((point) => point.id === 'patio-math');
+    expect(new Set(station?.activityIds)).toEqual(new Set(STATION_ACTIVITIES.matematicas));
+  });
+
+  it('el English corner ofrece los tres juegos en una sola página', () => {
+    const stations = MAPS['salon-ingles'].points.filter((point) => point.kind === 'activity');
+    expect(stations).toHaveLength(1);
+    expect(stations[0].activityIds).toEqual(STATION_ACTIVITIES.ingles);
+  });
+
+  it('el salón de artes ya ofrece minijuegos de formas y cuentos', () => {
+    const ids = MAPS.artes.points
+      .filter((point) => point.kind === 'activity')
+      .flatMap((point) => point.activityIds ?? []);
+    expect(ids).toContain('mate-figuras');
+    expect(ids).toContain('lectura-historia');
   });
 });
 

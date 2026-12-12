@@ -1,0 +1,123 @@
+{
+  "rooms": [
+    {
+      "zone": "salon-primero",
+      "stations": [
+        {
+          "id": "primero-reading",
+          "label": "Rincón de letras",
+          "count": 3,
+          "pages": 1,
+          "nearest": "Rincón de letras",
+          "pickerOpened": true
+        },
+        {
+          "id": "primero-math",
+          "label": "Rincón de números",
+          "count": 3,
+          "pages": 1,
+          "nearest": "Rincón de números",
+          "pickerOpened": true
+        }
+      ]
+    },
+    {
+      "zone": "salon1",
+      "stations": [
+        {
+          "id": "salon1-reading",
+          "label": "Rincón de lectura",
+          "count": 6,
+          "pages": 2,
+          "nearest": "Rincón de lectura",
+          "pickerOpened": true
+        },
+        {
+          "id": "salon1-words",
+          "label": "Taller de palabras",
+          "count": 6,
+          "pages": 2,
+          "nearest": "Taller de palabras",
+          "pickerOpened": true
+        }
+      ]
+    },
+    {
+      "zone": "salon2",
+      "stations": [
+        {
+          "id": "salon2-math",
+          "label": "Rincón de números",
+          "count": 7,
+          "pages": 3,
+          "nearest": "Rincón de números",
+          "pickerOpened": true
+        },
+        {
+          "id": "salon2-challenges",
+          "label": "Mesa de retos",
+          "count": 6,
+          "pages": 2,
+          "nearest": "Mesa de retos",
+          "pickerOpened": true
+        }
+      ]
+    },
+    {
+      "zone": "salon3",
+      "stations": [
+        {
+          "id": "salon3-reading",
+          "label": "Rincón de cuentos",
+          "count": 5,
+          "pages": 2,
+          "nearest": "Rincón de cuentos",
+          "pickerOpened": true
+        },
+        {
+          "id": "salon3-numbers",
+          "label": "Números y formas",
+          "count": 5,
+          "pages": 2,
+          "nearest": "Números y formas",
+          "pickerOpened": true
+        }
+      ]
+    },
+    {
+      "zone": "artes",
+      "stations": [
+        {
+          "id": "artes-shapes",
+          "label": "Formas y patrones",
+          "count": 3,
+          "pages": 1,
+          "nearest": "Formas y patrones",
+          "pickerOpened": true
+        },
+        {
+          "id": "artes-stories",
+          "label": "Cuentos ilustrados",
+          "count": 3,
+          "pages": 1,
+          "nearest": "Cuentos ilustrados",
+          "pickerOpened": true
+        }
+      ]
+    },
+    {
+      "zone": "salon-ingles",
+      "stations": [
+        {
+          "id": "ingles-station",
+          "label": "English corner",
+          "count": 3,
+          "pages": 1,
+          "nearest": "English corner",
+          "pickerOpened": true
+        }
+      ]
+    }
+  ],
+  "problems": []
+}
