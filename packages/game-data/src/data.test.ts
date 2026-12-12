@@ -239,6 +239,16 @@ describe('contenido', () => {
       for (const id of ids) expect(ACTIVITY_BY_ID[id]).toBeDefined();
     }
   });
+
+  it('las estaciones de matemáticas ofrecen todo el catálogo del área', () => {
+    const stations = MAP_LIST.flatMap((map) => map.points).filter(
+      (point) => point.id === 'patio-math' || point.id === 'salon2-math',
+    );
+    expect(stations).toHaveLength(2);
+    for (const station of stations) {
+      expect(new Set(station.activityIds)).toEqual(new Set(STATION_ACTIVITIES.matematicas));
+    }
+  });
 });
 
 describe('piloto LM-06', () => {
