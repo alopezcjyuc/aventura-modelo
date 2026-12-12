@@ -1,0 +1,50 @@
+{
+  "firstQuestion": {
+    "instruction": "¿Cuántos hay en total?",
+    "display": {
+      "type": "math",
+      "emoji": "🌸",
+      "left": 2,
+      "op": "+",
+      "right": 1,
+      "caption": "Cuenta todos",
+      "animated": true
+    },
+    "correct": "n-3",
+    "options": [
+      {
+        "id": "n-5",
+        "label": "5"
+      },
+      {
+        "id": "n-3",
+        "label": "3"
+      },
+      {
+        "id": "n-2",
+        "label": "2"
+      }
+    ]
+  },
+  "maxTweens": 1,
+  "answeredOnce": true,
+  "advanced": true,
+  "highLevel": {
+    "display": {
+      "type": "math",
+      "emoji": "🌸",
+      "left": 9,
+      "op": "+",
+      "right": 1,
+      "caption": "Cuenta todos",
+      "animated": true
+    },
+    "correct": "n-10",
+    "optionCount": 4
+  },
+  "highMaxTweens": 1,
+  "flew": true,
+  "highFlew": true,
+  "highAnswered": true,
+  "problems": []
+}

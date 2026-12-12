@@ -449,7 +449,16 @@ export type QuestionDisplay =
       count: number;
     }
   | { type: 'numeral'; value: number }
-  | { type: 'math'; emoji: string; left: number; op: '+' | '−'; right: number; caption?: string }
+  | {
+      type: 'math';
+      emoji: string;
+      left: number;
+      op: '+' | '−';
+      right: number;
+      caption?: string;
+      /** MT-03: el segundo grupo entra volando pieza por pieza. */
+      animated?: boolean;
+    }
   | { type: 'height'; caption?: string }
   | {
       type: 'compare';

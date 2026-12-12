@@ -183,6 +183,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-suma', 'mat-conteo'],
   },
   {
+    // Fase 9 MT-03: el segundo grupo entra volando pieza por pieza.
+    id: 'mate-sumas-movimiento',
+    name: 'Sumas en movimiento',
+    area: 'matematicas',
+    icon: 'toy',
+    description: 'Mira cómo llegan los objetos y cuenta el total.',
+    kind: 'sum-objects',
+    skills: ['mat-suma', 'mat-conteo'],
+  },
+  {
     id: 'mate-restas',
     name: '¿Cuántos quedan?',
     area: 'matematicas',
@@ -274,6 +284,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'mate-patrones',
     'mate-figuras',
     'mate-sumas',
+    'mate-sumas-movimiento',
     'mate-restas',
     'mate-clasificar',
     'mate-medir',

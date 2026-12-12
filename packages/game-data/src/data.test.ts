@@ -393,6 +393,18 @@ describe('Fase 9 Matemáticas II', () => {
     expect(STATION_ACTIVITIES.matematicas).toContain('mate-constructor');
     expect(minigameById('mg-mate-constructor')?.renderer).toBe('number-quantity');
   });
+
+  it('publica las sumas en movimiento dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-sumas-movimiento'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Sumas en movimiento');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('sum-objects');
+    expect(activity.icon).toBe('toy');
+    expect(activity.skills).toEqual(['mat-suma', 'mat-conteo']);
+    expect(STATION_ACTIVITIES.matematicas).toContain('mate-sumas-movimiento');
+    expect(minigameById('mg-mate-sumas-movimiento')?.renderer).toBe('sum-objects');
+  });
 });
 
 describe('minijuegos', () => {

@@ -935,15 +935,22 @@ export class ActivityScene extends Phaser.Scene {
 
     if (display.type === 'math') {
       const group = (size: number) => Array.from({ length: size }, () => display.emoji).join(' ');
+      // Filas equilibradas (5+4, 4+4, 4+3…): el ajuste de línea por ancho dejaba
+      // una pieza suelta en una tercera fila con los totales de diez de MT-03.
+      const rowsFor = (size: number): number[] => {
+        if (size <= 5) return [size];
+        if (size === 9) return [5, 4];
+        return [Math.ceil(size / 2), Math.floor(size / 2)];
+      };
+      const stacked = (size: number) => rowsFor(size).map((count) => group(count)).join('\n');
       const groupStyle = {
         fontFamily: FONT,
         fontSize: '29px',
         color: UI.ink,
         align: 'center',
-        wordWrap: { width: 220, useAdvancedWrap: true },
         lineSpacing: 2,
       };
-      const left = this.add.text(345, 200, group(display.left), groupStyle).setOrigin(0.5);
+      const left = this.add.text(345, 200, stacked(display.left), groupStyle).setOrigin(0.5);
       const op = this.add
         .text(480, 200, display.op, {
           fontFamily: FONT,
@@ -952,9 +959,31 @@ export class ActivityScene extends Phaser.Scene {
           color: UI.ink,
         })
         .setOrigin(0.5);
-      const right = this.add.text(615, 200, group(display.right), groupStyle).setOrigin(0.5);
-      if (display.op === '−') right.setAlpha(0.45);
-      this.screen.add([left, op, right]);
+      this.screen.add([left, op]);
+      if (display.animated) {
+        // MT-03: cada pieza del segundo grupo llega volando desde la derecha.
+        const spacing = 36;
+        const startX = 615 - ((display.right - 1) * spacing) / 2;
+        for (let index = 0; index < display.right; index += 1) {
+          const piece = this.add
+            .text(800, 200, display.emoji, { fontFamily: FONT, fontSize: '29px', color: UI.ink })
+            .setOrigin(0.5)
+            .setAlpha(0);
+          this.screen.add(piece);
+          this.tweens.add({
+            targets: piece,
+            x: startX + index * spacing,
+            alpha: 1,
+            delay: 250 + index * 130,
+            duration: 420,
+            ease: 'Back.out',
+          });
+        }
+      } else {
+        const right = this.add.text(615, 200, stacked(display.right), groupStyle).setOrigin(0.5);
+        if (display.op === '−') right.setAlpha(0.45);
+        this.screen.add(right);
+      }
       if (display.caption) this.screen.add(addText(this, 480, 258, display.caption, 19, UI.muted));
       return;
     }

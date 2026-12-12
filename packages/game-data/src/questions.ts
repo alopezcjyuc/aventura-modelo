@@ -1558,6 +1558,30 @@ function generateOne(
     }
 
     case 'sum-objects': {
+      if (activity.id === 'mate-sumas-movimiento') {
+        const maxTotal = [5, 7, 10, 10][level - 1];
+        const left = randomInt(rng, 1, maxTotal - 1);
+        const right = randomInt(rng, 1, Math.min(maxTotal - left, 5));
+        const total = left + right;
+        const toy = pick(rng, TOYS);
+        const values = numericOptions(rng, total, maxTotal, level === 1 ? 3 : 4);
+        return {
+          ...base,
+          instruction: '¿Cuántos hay en total?',
+          speechEs: '¿Cuántos hay en total?',
+          display: {
+            type: 'math',
+            emoji: toy.emoji,
+            left,
+            op: '+',
+            right,
+            caption: 'Cuenta todos',
+            animated: true,
+          },
+          options: values.map((value) => ({ id: `n-${value}`, label: `${value}` })),
+          correctOptionId: `n-${total}`,
+        };
+      }
       const maxTotal = [5, 7, 10, 10][level - 1];
       const left = randomInt(rng, 1, maxTotal - 1);
       const right = randomInt(rng, 1, Math.min(maxTotal - left, 5));

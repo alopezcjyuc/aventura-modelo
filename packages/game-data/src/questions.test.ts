@@ -495,4 +495,38 @@ describe('generador de preguntas', () => {
     const questions = generateQuestions(activity, 2, 4, mulberry32(419));
     for (const question of questions) expect(question.display.type).toBe('text');
   });
+
+  it('las sumas en movimiento marcan el display animado y conservan la suma', () => {
+    const activity = ACTIVITY_BY_ID['mate-sumas-movimiento'];
+    for (const [level, maxTotal, optionCount] of [
+      [1, 5, 3],
+      [2, 7, 4],
+      [4, 10, 4],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 12, mulberry32(521 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('math');
+        if (question.display.type !== 'math') continue;
+        expect(question.display.animated).toBe(true);
+        expect(question.display.op).toBe('+');
+        const total = question.display.left + question.display.right;
+        expect(total).toBeGreaterThanOrEqual(2);
+        expect(total).toBeLessThanOrEqual(maxTotal);
+        expect(question.instruction).toBe('¿Cuántos hay en total?');
+        expect(question.options).toHaveLength(optionCount);
+        expect(question.correctOptionId).toBe(`n-${total}`);
+        const values = question.options.map((option) => option.id);
+        expect(new Set(values).size).toBe(optionCount);
+        expect(values).toContain(question.correctOptionId);
+      }
+    }
+  });
+
+  it('las sumas en el patio siguen sin animación', () => {
+    const questions = generateQuestions(ACTIVITY_BY_ID['mate-sumas'], 2, 4, mulberry32(523));
+    for (const question of questions) {
+      if (question.display.type !== 'math') continue;
+      expect(question.display.animated).toBeUndefined();
+    }
+  });
 });
