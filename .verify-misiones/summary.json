@@ -1,0 +1,68 @@
+{
+  "hud": {
+    "title": "Bienvenida a la escuela · 0/2",
+    "goal": "Habla con la directora Ceci en el patio y completa una actividad de lectura.",
+    "titleHeight": 18,
+    "goalHeight": 26
+  },
+  "journal": {
+    "open": true,
+    "title": "Mi diario de aventuras",
+    "body": "Estrellas: 11 · Tiempo: 1 min\nEn curso: Bienvenida a la escuela (0/2)\nHabla con la directora Ceci en el patio y completa una actividad de lectura.\nOtras misiones: El Jardín Matemático (0/2) · Hello, friend! (0/1) · Cazador de letras (0/3) · Reto de números (0/3) · El Cuentacuentos escondido (0/1) · Artista de formas (0/2)\nINSIGNIAS\nAún no tienes insignias."
+  },
+  "far": {
+    "hasCuentacuentosLabel": false,
+    "hasClassicsLabel": false,
+    "nearest": {
+      "zone": "salon2",
+      "promptVisible": false,
+      "promptText": "",
+      "nearest": null
+    }
+  },
+  "nearWorkshop": {
+    "zone": "salon2",
+    "promptVisible": true,
+    "promptText": "Cuentacuentos",
+    "nearest": {
+      "id": "salon2-story",
+      "kind": "story"
+    }
+  },
+  "workshopOpen": {
+    "open": true,
+    "showsWorkshop": true
+  },
+  "classics": {
+    "prompt": {
+      "zone": "salon2",
+      "promptVisible": true,
+      "promptText": "Cuentos clásicos",
+      "nearest": {
+        "id": "salon2-classics",
+        "kind": "story"
+      }
+    },
+    "hasClassicsLabel": false,
+    "iconVisible": true
+  },
+  "manifest": {
+    "display": "standalone",
+    "displayOverride": [
+      "fullscreen",
+      "standalone",
+      "minimal-ui"
+    ],
+    "orientation": "landscape"
+  },
+  "portrait": {
+    "display": "flex",
+    "pointerCoarse": true,
+    "text": "Gira el dispositivo El juego se disfruta mejor en horizontal"
+  },
+  "portraitNoPointer": {
+    "display": "flex",
+    "pointerCoarse": false
+  },
+  "problems": []
+}

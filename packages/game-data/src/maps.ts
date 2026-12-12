@@ -54,6 +54,10 @@ export interface MapPoint {
   showDoorSprite?: boolean;
   /** 'workshop' abre el taller; 'classics' abre la repisa de cuentos clásicos. */
   mode?: 'workshop' | 'classics';
+  /** Punto sorpresa: no dibuja burbuja ni etiqueta; solo se descubre al acercarse. */
+  hidden?: boolean;
+  /** Dibuja el icono flotante sin la etiqueta de texto. */
+  hideLabel?: boolean;
 }
 
 export interface MapNpcPlacement {
@@ -409,7 +413,7 @@ function buildSalonPrimero(): GameMap {
         icon: 'math',
       },
       {
-        // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
+        // Easter egg: el taller de cuentos solo se descubre al acercarse.
         id: 'primero-story',
         kind: 'story',
         x: 3.5,
@@ -417,6 +421,7 @@ function buildSalonPrimero(): GameMap {
         label: 'Cuentacuentos',
         icon: 'journal',
         mode: 'workshop',
+        hidden: true,
       },
       {
         id: 'primero-classics',
@@ -426,6 +431,7 @@ function buildSalonPrimero(): GameMap {
         label: 'Cuentos clásicos',
         icon: 'book',
         mode: 'classics',
+        hideLabel: true,
       },
       {
         id: 'primero-door-patio',
@@ -501,7 +507,7 @@ function buildSalon1(): GameMap {
         icon: 'edit',
       },
       {
-        // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
+        // Easter egg: el taller de cuentos solo se descubre al acercarse.
         id: 'salon1-story',
         kind: 'story',
         x: 3.5,
@@ -509,6 +515,7 @@ function buildSalon1(): GameMap {
         label: 'Cuentacuentos',
         icon: 'journal',
         mode: 'workshop',
+        hidden: true,
       },
       {
         id: 'salon1-classics',
@@ -518,6 +525,7 @@ function buildSalon1(): GameMap {
         label: 'Cuentos clásicos',
         icon: 'book',
         mode: 'classics',
+        hideLabel: true,
       },
       {
         id: 'salon1-door-piso1',
@@ -594,7 +602,7 @@ function buildSalon2(): GameMap {
         icon: 'math',
       },
       {
-        // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
+        // Easter egg: el taller de cuentos solo se descubre al acercarse.
         id: 'salon2-story',
         kind: 'story',
         x: 3.5,
@@ -602,6 +610,7 @@ function buildSalon2(): GameMap {
         label: 'Cuentacuentos',
         icon: 'journal',
         mode: 'workshop',
+        hidden: true,
       },
       {
         id: 'salon2-classics',
@@ -611,6 +620,7 @@ function buildSalon2(): GameMap {
         label: 'Cuentos clásicos',
         icon: 'book',
         mode: 'classics',
+        hideLabel: true,
       },
       {
         id: 'salon2-door-piso1',
@@ -680,7 +690,7 @@ function buildSalon3(): GameMap {
         icon: 'math',
       },
       {
-        // Fase 8 LM-09: el taller de cuentos se conecta como estación visible.
+        // Easter egg: el taller de cuentos solo se descubre al acercarse.
         id: 'salon3-story',
         kind: 'story',
         x: 3.5,
@@ -688,6 +698,7 @@ function buildSalon3(): GameMap {
         label: 'Cuentacuentos',
         icon: 'journal',
         mode: 'workshop',
+        hidden: true,
       },
       {
         id: 'salon3-classics',
@@ -697,6 +708,7 @@ function buildSalon3(): GameMap {
         label: 'Cuentos clásicos',
         icon: 'book',
         mode: 'classics',
+        hideLabel: true,
       },
       {
         id: 'salon3-door-piso1',

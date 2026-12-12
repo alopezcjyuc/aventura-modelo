@@ -148,9 +148,11 @@ body {
   }
 }
 
-/* En teléfonos en vertical el juego queda tapado hasta girar; tablet y
-   escritorio conservan el lienzo 16:9 centrado. */
-@media (orientation: portrait) and (pointer: coarse) {
+/* En pantallas verticales el juego queda tapado hasta girar; también cubre
+   navegadores que no reportan puntero táctil. En horizontal se conserva el
+   lienzo 16:9 centrado. */
+@media (orientation: portrait) and (pointer: coarse),
+  (orientation: portrait) and (max-width: 900px) {
   #rotate-hint {
     display: flex;
   }

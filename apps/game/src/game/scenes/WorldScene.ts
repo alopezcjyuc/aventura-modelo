@@ -117,6 +117,7 @@ export class WorldScene extends Phaser.Scene {
   private starText!: Phaser.GameObjects.Text;
   private starIcon!: Phaser.GameObjects.Image;
   private missionText!: Phaser.GameObjects.Text;
+  private missionGoalText!: Phaser.GameObjects.Text;
   private missionIcon!: Phaser.GameObjects.Image;
   private soundIcon!: Phaser.GameObjects.Image;
   private settings: Settings | null = null;
@@ -422,35 +423,42 @@ export class WorldScene extends Phaser.Scene {
           point,
         });
       } else if (point.kind === 'story') {
-        const bubble = this.add.graphics();
-        bubble.fillStyle(COLOR_HEX.white, 0.92);
-        bubble.fillCircle(px, py - 26, 20);
-        bubble.setDepth(py + 1);
-        const icon = this.add
-          .image(px, py - 26, iconTextureKey(point.icon ?? 'book'))
-          .setDisplaySize(24, 24)
-          .setDepth(py + 2);
-        if (shouldAnimate()) {
-          this.tweens.add({
-            targets: icon,
-            y: py - 31,
-            duration: MOTION.duration.bob,
-            yoyo: true,
-            repeat: -1,
-            ease: MOTION.ease.standard,
-          });
+        // El Cuentacuentos es un easter egg: no dibuja nada y se descubre con
+        // el aviso de interacción al caminar cerca. Los clásicos muestran solo
+        // el libro flotante, sin texto.
+        if (!point.hidden) {
+          const bubble = this.add.graphics();
+          bubble.fillStyle(COLOR_HEX.white, 0.92);
+          bubble.fillCircle(px, py - 26, 20);
+          bubble.setDepth(py + 1);
+          const icon = this.add
+            .image(px, py - 26, iconTextureKey(point.icon ?? 'book'))
+            .setDisplaySize(24, 24)
+            .setDepth(py + 2);
+          if (shouldAnimate()) {
+            this.tweens.add({
+              targets: icon,
+              y: py - 31,
+              duration: MOTION.duration.bob,
+              yoyo: true,
+              repeat: -1,
+              ease: MOTION.ease.standard,
+            });
+          }
+          if (!point.hideLabel) {
+            this.add
+              .text(px, py + 34, point.label, {
+                fontFamily: FONT,
+                fontSize: '14px',
+                fontStyle: 'bold',
+                color: UI.ink,
+                backgroundColor: COLOR.cream,
+                padding: { x: 9, y: 4 },
+              })
+              .setOrigin(0.5)
+              .setDepth(py + 3);
+          }
         }
-        this.add
-          .text(px, py + 34, point.label, {
-            fontFamily: FONT,
-            fontSize: '14px',
-            fontStyle: 'bold',
-            color: UI.ink,
-            backgroundColor: COLOR.cream,
-            padding: { x: 9, y: 4 },
-          })
-          .setOrigin(0.5)
-          .setDepth(py + 3);
 
         this.interactables.push({
           id: point.id,
@@ -642,23 +650,32 @@ export class WorldScene extends Phaser.Scene {
       .setOrigin(0, 0.5);
     hud.add([profilePanel, avatar, nameText, this.starIcon, this.starText]);
 
-    const missionPanel = addPanel(this, 334, 24, 308, 46, {
+    const missionPanel = addPanel(this, 334, 18, 308, 64, {
       fill: UI_HEX.cream,
       alpha: 0.92,
-      radius: 23,
+      radius: 20,
     });
-    this.missionIcon = this.add.image(360, 47, 'icon-school').setDisplaySize(22, 22);
+    this.missionIcon = this.add.image(360, 50, 'icon-school').setDisplaySize(22, 22);
     this.missionText = this.add
-      .text(378, 47, 'Cargando misión…', {
+      .text(378, 35, 'Cargando misión…', {
         fontFamily: FONT,
-        fontSize: '15px',
+        fontSize: '14px',
         fontStyle: 'bold',
         color: COLOR.inkSoft,
         align: 'left',
-        wordWrap: { width: 250 },
+        wordWrap: { width: 242 },
       })
       .setOrigin(0, 0.5);
-    hud.add([missionPanel, this.missionIcon, this.missionText]);
+    this.missionGoalText = this.add
+      .text(378, 58, '', {
+        fontFamily: FONT,
+        fontSize: '11px',
+        color: COLOR.inkSoft,
+        align: 'left',
+        wordWrap: { width: 242 },
+      })
+      .setOrigin(0, 0.5);
+    hud.add([missionPanel, this.missionIcon, this.missionText, this.missionGoalText]);
 
     const soundBtn = this.makeRoundButton(924, 48, 'icon-sound', () => {
       void this.toggleMute();
@@ -907,8 +924,15 @@ export class WorldScene extends Phaser.Scene {
             ? `${active.definition.name} · ${active.progress}/${active.target}`
             : '¡Misiones completadas!',
         );
-        this.missionText.setFontSize(15);
-        fitTextHeight(this.missionText, 36, 11);
+        this.missionText.setFontSize(14);
+        fitTextHeight(this.missionText, 20, 11);
+      }
+      if (this.missionGoalText) {
+        this.missionGoalText.setText(
+          active ? active.definition.description : '¡Explora la escuela y presume tus insignias!',
+        );
+        this.missionGoalText.setFontSize(11);
+        fitTextHeight(this.missionGoalText, 28, 9);
       }
       this.missionIcon.setTexture(
         active ? iconTextureKey(active.definition.icon) : 'icon-star',
@@ -1266,10 +1290,24 @@ export class WorldScene extends Phaser.Scene {
     try {
       const views = await getMissionViews(this.profile.id, MISSIONS);
       const inventory = await getInventory(this.profile.id);
-      const missionLines = views.map(
-        (view: MissionView) =>
-          `${view.status === 'completed' ? 'Completada' : 'En curso'}: ${view.definition.name} (${view.progress}/${view.target})`,
-      );
+      const active = views.find((view) => view.status === 'active');
+      const others = views.filter((view) => view !== active);
+      const otherLine =
+        others.length > 0
+          ? `Otras misiones: ${others
+              .map(
+                (view: MissionView) =>
+                  `${view.definition.name} (${view.progress}/${view.target})`,
+              )
+              .join(' · ')}`
+          : null;
+      const missionLines = active
+        ? [
+            `En curso: ${active.definition.name} (${active.progress}/${active.target})`,
+            active.definition.description,
+            ...(otherLine ? [otherLine] : []),
+          ]
+        : ['¡Completaste todas las misiones!'];
       const badgeLines = inventory
         .map((entry) => ITEM_BY_ID[entry.itemId])
         .filter(Boolean)
@@ -1281,14 +1319,9 @@ export class WorldScene extends Phaser.Scene {
       }
       const body = [
         `Estrellas: ${this.profile.stars} · Tiempo: ${formatSeconds(this.profile.playSeconds)}`,
-        '',
-        'MISIONES',
         ...missionLines,
-        '',
         'INSIGNIAS',
-        ...(badgeLines.length > 0
-          ? badgeLines
-          : ['Aún no tienes insignias. ¡Explora y completa misiones!']),
+        ...(badgeLines.length > 0 ? badgeLines : ['Aún no tienes insignias.']),
       ].join('\n');
       this.modal.openModal('Mi diario de aventuras', body);
     } catch (error) {

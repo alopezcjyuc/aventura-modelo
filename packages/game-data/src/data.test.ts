@@ -296,6 +296,41 @@ describe('contenido', () => {
     expect(ids).toContain('mate-figuras');
     expect(ids).toContain('lectura-historia');
   });
+
+  it('el Cuentacuentos es un easter egg oculto en cada aula', () => {
+    const workshops = MAP_LIST.flatMap((map) =>
+      map.points.filter((point) => point.kind === 'story' && point.mode === 'workshop'),
+    );
+    expect(workshops).toHaveLength(4);
+    for (const point of workshops) {
+      expect(point.hidden, point.id).toBe(true);
+      expect(point.hideLabel, point.id).toBeUndefined();
+    }
+  });
+
+  it('los cuentos clásicos muestran solo el libro flotante', () => {
+    const classics = MAP_LIST.flatMap((map) =>
+      map.points.filter((point) => point.kind === 'story' && point.mode === 'classics'),
+    );
+    expect(classics).toHaveLength(4);
+    for (const point of classics) {
+      expect(point.hideLabel, point.id).toBe(true);
+      expect(point.hidden, point.id).toBeUndefined();
+    }
+  });
+
+  it('cada misión explica qué hacer y apunta a personajes existentes', () => {
+    expect(MISSIONS.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(MISSIONS.map((mission) => mission.id)).size).toBe(MISSIONS.length);
+    for (const mission of MISSIONS) {
+      expect(mission.description.length, mission.id).toBeGreaterThan(30);
+      for (const objective of mission.objectives) {
+        if (objective.kind === 'talk') {
+          expect(NPCS[objective.npcId ?? ''], mission.id).toBeDefined();
+        }
+      }
+    }
+  });
 });
 
 describe('piloto LM-06', () => {
