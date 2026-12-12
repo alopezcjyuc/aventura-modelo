@@ -86,6 +86,54 @@ const SOUND_WORDS: SoundWord[] = [
   { letter: 'R', word: 'ratón', emoji: '🐭' },
 ];
 
+interface DetectiveWord extends SoundWord {
+  /** Pista que describe la palabra sin nombrarla. */
+  clue: string;
+}
+
+// PRD 3.0 LM-01: banco ampliado con pistas para «Detective de sonidos».
+const DETECTIVE_WORDS: DetectiveWord[] = [
+  // Nivel 1: vocales.
+  { letter: 'A', word: 'abeja', emoji: '🐝', clue: 'Vuelo entre las flores y hago miel.' },
+  { letter: 'A', word: 'avión', emoji: '✈️', clue: 'Vuela por el cielo y lleva pasajeros.' },
+  { letter: 'E', word: 'estrella', emoji: '⭐', clue: 'Brilla en el cielo cuando es de noche.' },
+  { letter: 'E', word: 'elefante', emoji: '🐘', clue: 'Es enorme, gris y tiene una trompa larga.' },
+  { letter: 'I', word: 'isla', emoji: '🏝️', clue: 'Es tierra rodeada de agua y mar.' },
+  { letter: 'I', word: 'iguana', emoji: '🦎', clue: 'Es un reptil verde que toma el sol.' },
+  { letter: 'O', word: 'oso', emoji: '🐻', clue: 'Es peludo, grande y le encanta la miel.' },
+  { letter: 'O', word: 'ojo', emoji: '👁️', clue: 'Con él ves los colores y las formas.' },
+  { letter: 'U', word: 'uva', emoji: '🍇', clue: 'Es pequeña, morada y viene en racimo.' },
+  { letter: 'U', word: 'uniforme', emoji: '👕', clue: 'Lo usas para ir a la escuela.' },
+  // Nivel 2: se suman M, P, S y L.
+  { letter: 'M', word: 'manzana', emoji: '🍎', clue: 'Es una fruta redonda, roja o verde.' },
+  { letter: 'M', word: 'mariposa', emoji: '🦋', clue: 'Tiene alas de colores y vuela entre flores.' },
+  { letter: 'P', word: 'pato', emoji: '🦆', clue: 'Nada en el estanque y dice cuac.' },
+  { letter: 'P', word: 'pelota', emoji: '⚽', clue: 'Rueda y sirve para jugar.' },
+  { letter: 'S', word: 'sol', emoji: '☀️', clue: 'Sale de día y nos da calor.' },
+  { letter: 'S', word: 'sandía', emoji: '🍉', clue: 'Es fruta grande, verde por fuera y roja por dentro.' },
+  { letter: 'L', word: 'luna', emoji: '🌙', clue: 'Sale de noche y cambia de forma.' },
+  { letter: 'L', word: 'lápiz', emoji: '✏️', clue: 'Sirve para escribir y dibujar.' },
+  // Nivel 3: se suman C, G, F y B.
+  { letter: 'C', word: 'casa', emoji: '🏠', clue: 'Tiene puertas y ventanas, y allí vive tu familia.' },
+  { letter: 'C', word: 'conejo', emoji: '🐰', clue: 'Tiene orejas largas y salta.' },
+  { letter: 'C', word: 'caballo', emoji: '🐴', clue: 'Galopa rápido y dice jiiii.' },
+  { letter: 'G', word: 'gato', emoji: '🐱', clue: 'Maúlla y le gusta dormir al sol.' },
+  { letter: 'G', word: 'girasol', emoji: '🌻', clue: 'Es una flor enorme que mira al sol.' },
+  { letter: 'F', word: 'flor', emoji: '🌸', clue: 'Tiene pétalos y huele muy rico.' },
+  { letter: 'F', word: 'foca', emoji: '🦭', clue: 'Vive en el mar y nada con sus aletas.' },
+  { letter: 'B', word: 'barco', emoji: '⛵', clue: 'Navega sobre las olas del mar.' },
+  { letter: 'B', word: 'ballena', emoji: '🐋', clue: 'Es el animal más grande del mar.' },
+  // Nivel 4: todas las letras.
+  { letter: 'T', word: 'taza', emoji: '☕', clue: 'Sirve para tomar leche o chocolate caliente.' },
+  { letter: 'T', word: 'tortuga', emoji: '🐢', clue: 'Camina despacio y lleva su casa a cuestas.' },
+  { letter: 'T', word: 'tren', emoji: '🚂', clue: 'Corre sobre rieles y hace chuu chuu.' },
+  { letter: 'R', word: 'ratón', emoji: '🐭', clue: 'Es pequeño, gris y le encanta el queso.' },
+  { letter: 'R', word: 'reloj', emoji: '⏰', clue: 'Tiene manecillas y te dice la hora.' },
+  { letter: 'R', word: 'rana', emoji: '🐸', clue: 'Salta y dice croac.' },
+  { letter: 'D', word: 'dado', emoji: '🎲', clue: 'Tiene puntos y se usa para jugar.' },
+  { letter: 'N', word: 'nube', emoji: '☁️', clue: 'Es blanca o gris y flota en el cielo.' },
+];
+
 export interface ImageWord {
   word: string;
   emoji: string;
@@ -1157,6 +1205,9 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
 
   for (const letter of ALL_LETTERS) add('letra', `Encuentra la letra ${letter}`);
   for (const entry of SOUND_WORDS) add('sonido', `¿Con qué letra empieza ${entry.word}?`);
+  for (const entry of DETECTIVE_WORDS) {
+    add('detective', `${entry.clue} Es ${entry.word}. ¿Con qué letra empieza?`);
+  }
   for (const entry of imageWordBank()) add('imagen', `Toca la imagen de ${entry.word}`);
   add('conteo', '¿Cuántos hay?');
   for (const toy of TOYS) add('conteo', `¿Cuántos ${toy.name} hay?`);
@@ -1213,6 +1264,11 @@ function soundsForLevel(level: number): SoundWord[] {
   return SOUND_WORDS;
 }
 
+function detectiveWordsForLevel(level: number): DetectiveWord[] {
+  const pool = LETTER_POOLS[level - 1];
+  return DETECTIVE_WORDS.filter((entry) => pool.includes(entry.letter));
+}
+
 function syllableWordsForLevel(level: number): SyllableWord[] {
   if (level === 4) return SYLLABLE_WORDS;
   return SYLLABLE_WORDS.filter((entry) => {
@@ -1266,10 +1322,26 @@ function generateOne(
     }
 
     case 'initial-sound': {
-      const words = soundsForLevel(level);
-      const entry = pick(rng, words);
       const pool = LETTER_POOLS[level - 1];
       const optionCount = level === 1 ? 3 : level === 2 ? 4 : level === 3 ? 4 : 5;
+      if (activity.id === 'lectura-detective') {
+        const entry = pick(rng, detectiveWordsForLevel(level));
+        const distractors = sample(
+          rng,
+          pool.filter((letter) => letter !== entry.letter),
+          optionCount - 1,
+        );
+        const letters = shuffle(rng, [entry.letter, ...distractors]);
+        return {
+          ...base,
+          instruction: 'Escucha la pista y toca la letra con la que empieza.',
+          speechEs: `${entry.clue} Es ${entry.word}. ¿Con qué letra empieza?`,
+          display: { type: 'text', text: entry.clue, subtext: `«${entry.word}»` },
+          options: letters.map((letter) => ({ id: letter, label: letter })),
+          correctOptionId: entry.letter,
+        };
+      }
+      const entry = pick(rng, soundsForLevel(level));
       const distractors = sample(
         rng,
         pool.filter((letter) => letter !== entry.letter),

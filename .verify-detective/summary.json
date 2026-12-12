@@ -1,0 +1,25 @@
+{
+  "firstQuestion": {
+    "instruction": "Escucha la pista y toca la letra con la que empieza.",
+    "display": {
+      "type": "text",
+      "text": "Es tierra rodeada de agua y mar.",
+      "subtext": "«isla»"
+    },
+    "correct": "I",
+    "optionCount": 3
+  },
+  "answeredOnce": true,
+  "advanced": true,
+  "highLevel": {
+    "display": {
+      "type": "text",
+      "text": "Corre sobre rieles y hace chuu chuu.",
+      "subtext": "«tren»"
+    },
+    "correct": "T",
+    "optionCount": 5
+  },
+  "highAnswered": true,
+  "problems": []
+}

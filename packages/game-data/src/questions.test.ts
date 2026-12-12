@@ -46,8 +46,9 @@ describe('generador de preguntas', () => {
     const lines = questionSpeechLines();
     // 144 frases previas (base, LM-06, rimas y sílabas) + 25 de letras +
     // 42 de historias (14 secuencias por 3 posiciones) + 14 de mensajes +
-    // 16 de escritura de mensajes + 16 de instrucciones espaciales de la Fase 8.
-    expect(lines).toHaveLength(257);
+    // 16 de escritura de mensajes + 16 de instrucciones espaciales de la Fase 8 +
+    // 35 pistas del detective de sonidos.
+    expect(lines).toHaveLength(292);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -394,5 +395,33 @@ describe('generador de preguntas', () => {
         for (const option of question.options) expect(option.emoji).toBeDefined();
       }
     }
+  });
+
+  it('el detective de sonidos usa pistas y más palabras por nivel', () => {
+    const activity = ACTIVITY_BY_ID['lectura-detective'];
+    for (const [level, optionCount] of [
+      [1, 3],
+      [2, 4],
+      [4, 5],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 12, mulberry32(211 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('text');
+        if (question.display.type !== 'text') continue;
+        expect(question.display.text.length).toBeGreaterThan(10);
+        const subtext = question.display.subtext ?? '';
+        expect(subtext).toMatch(/^«[a-záéíóúñ]+»$/);
+        const word = subtext.slice(1, -1);
+        expect(word[0].toUpperCase()).toBe(question.correctOptionId);
+        if (level === 1) expect(['A', 'E', 'I', 'O', 'U']).toContain(question.correctOptionId);
+        expect(question.instruction).toBe('Escucha la pista y toca la letra con la que empieza.');
+        expect(question.speechEs).toBe(`${question.display.text} Es ${word}. ¿Con qué letra empieza?`);
+        expect(question.options).toHaveLength(optionCount);
+        expect(new Set(question.options.map((option) => option.id)).size).toBe(optionCount);
+        expect(question.options.map((option) => option.id)).toContain(question.correctOptionId);
+      }
+    }
+    const lines = questionSpeechLines().filter((line) => line.id.startsWith('pregunta-detective-'));
+    expect(lines.length).toBeGreaterThan(30);
   });
 });

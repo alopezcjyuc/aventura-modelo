@@ -355,6 +355,18 @@ describe('Fase 8 Lenguaje II', () => {
     expect(STATION_ACTIVITIES.lectura).toContain('lectura-intencion');
     expect(minigameById('mg-lectura-intencion')?.renderer).toBe('message-choice');
   });
+
+  it('publica el detective de sonidos dentro de lectura', () => {
+    const activity = ACTIVITY_BY_ID['lectura-detective'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Detective de sonidos');
+    expect(activity.area).toBe('lectura');
+    expect(activity.kind).toBe('initial-sound');
+    expect(activity.icon).toBe('ear');
+    expect(activity.skills).toEqual(['lec-sonidos', 'lec-letras']);
+    expect(STATION_ACTIVITIES.lectura).toContain('lectura-detective');
+    expect(minigameById('mg-lectura-detective')?.renderer).toBe('initial-sound');
+  });
 });
 
 describe('minijuegos', () => {

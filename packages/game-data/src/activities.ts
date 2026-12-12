@@ -109,6 +109,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['lec-palabras', 'lec-imagenes'],
   },
   {
+    // Fase 8 LM-01: reutiliza initial-sound con un banco ampliado de pistas.
+    id: 'lectura-detective',
+    name: 'Detective de sonidos',
+    area: 'lectura',
+    icon: 'ear',
+    description: 'Escucha la pista y descubre la letra inicial de la palabra.',
+    kind: 'initial-sound',
+    skills: ['lec-sonidos', 'lec-letras'],
+  },
+  {
     id: 'mate-conteo',
     name: 'Cuenta los juguetes',
     area: 'matematicas',
@@ -235,6 +245,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'lectura-mensaje',
     'lectura-escribir',
     'lectura-intencion',
+    'lectura-detective',
   ],
   matematicas: [
     'mate-conteo',
@@ -276,6 +287,8 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
 };
 
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {
+  // LM-01 comparte el tipo initial-sound pero usa su propia instrucción de pista.
+  if (question.kind === 'initial-sound' && question.instruction.includes('pista')) return null;
   if (question.kind === 'compare-groups') {
     return question.instruction.includes('menos') ? 'instruccion-mate-menos' : 'instruccion-mate-mas';
   }
