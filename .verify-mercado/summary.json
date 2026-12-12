@@ -1,0 +1,53 @@
+{
+  "firstQuestion": {
+    "instruction": "Cuenta lo que pide y elige la canasta.",
+    "display": {
+      "type": "market",
+      "customer": "👨",
+      "customerName": "El señor",
+      "product": "🥑",
+      "productName": "aguacates",
+      "count": 3
+    },
+    "correct": "n-3",
+    "options": [
+      {
+        "id": "n-2",
+        "emoji": "🥑",
+        "count": 2
+      },
+      {
+        "id": "n-1",
+        "emoji": "🥑",
+        "count": 1
+      },
+      {
+        "id": "n-3",
+        "emoji": "🥑",
+        "count": 3
+      }
+    ]
+  },
+  "answeredOnce": true,
+  "advanced": true,
+  "highLevel": {
+    "display": {
+      "type": "market",
+      "customer": "👨",
+      "customerName": "El señor",
+      "product": "🥚",
+      "productName": "huevos",
+      "count": 5
+    },
+    "correct": "n-5",
+    "optionCount": 4,
+    "counts": [
+      3,
+      4,
+      5,
+      8
+    ]
+  },
+  "highAnswered": true,
+  "problems": []
+}

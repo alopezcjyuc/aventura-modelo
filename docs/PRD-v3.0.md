@@ -303,6 +303,8 @@ Juegos: MT-01 a MT-10 y CI-01 a CI-07. El mercado, el mapa y el reloj son los re
 
 Criterios: representación visual, predicción y comparación en ciencia, progresión por habilidad, sin contenido peligroso ni dinero real.
 
+Avance (2026-12-11): MT-01 «Mercado de la escuela» (`mate-mercado`, tipo `market-serve`) publica el primer renderizador de mercado: un puesto con toldo a rayas presenta a un cliente emoji con nombre (cuatro clientes) que pide una cantidad de un producto en su burbuja («Quiero 3 aguacates.»), con banco de 11 productos que concuerdan singular y plural; el niño elige entre canastas que muestran el producto repetido (3 en el nivel 1 y 4 desde el 2) y la respuesta se evalúa al tocar, sin botón de confirmar. Los conteos llegan hasta 4/6/8/10 según el nivel, la instrucción se pronuncia con la voz del navegador (sin clips nuevos) y no interviene dinero real. Siguiente en orden: MT-02 «Constructor de números».
+
 ### Fase 10 — Patio recreativo v1 (3 a 4 semanas)
 
 Estaciones: movimiento, pelotas, tradicionales, creatividad y burbujas. Juegos: PT-01, PT-03, PT-04, PT-05, PT-07, PT-10 y PT-16, más PT-06/PT-09 como exploración en el mundo.

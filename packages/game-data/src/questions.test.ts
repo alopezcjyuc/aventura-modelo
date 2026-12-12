@@ -424,4 +424,38 @@ describe('generador de preguntas', () => {
     const lines = questionSpeechLines().filter((line) => line.id.startsWith('pregunta-detective-'));
     expect(lines.length).toBeGreaterThan(30);
   });
+
+  it('el mercado pide cantidades y ofrece canastas del mismo producto', () => {
+    const activity = ACTIVITY_BY_ID['mate-mercado'];
+    for (const [level, optionCount, max] of [
+      [1, 3, 4],
+      [2, 4, 6],
+      [4, 4, 10],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 12, mulberry32(311 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('market');
+        if (question.display.type !== 'market') continue;
+        expect(question.display.count).toBeGreaterThanOrEqual(1);
+        expect(question.display.count).toBeLessThanOrEqual(max);
+        expect(question.display.customer.length).toBeGreaterThan(0);
+        expect(question.display.customerName.length).toBeGreaterThan(0);
+        expect(question.display.productName.length).toBeGreaterThan(0);
+        expect(question.instruction).toBe('Cuenta lo que pide y elige la canasta.');
+        expect(question.speechEs).toBe(
+          `${question.display.customerName} pide ${question.display.count} ${question.display.productName}. ¿Cuál canasta le llevas?`,
+        );
+        expect(question.options).toHaveLength(optionCount);
+        expect(question.correctOptionId).toBe(`n-${question.display.count}`);
+        for (const option of question.options) {
+          expect(option.emoji).toBe(question.display.product);
+          expect(option.count).toBeGreaterThanOrEqual(1);
+          expect(option.count).toBeLessThanOrEqual(max);
+        }
+        const counts = question.options.map((option) => option.count);
+        expect(new Set(counts).size).toBe(optionCount);
+        expect(counts).toContain(question.display.count);
+      }
+    }
+  });
 });

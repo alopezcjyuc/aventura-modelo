@@ -807,6 +807,48 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
 
+    if (display.type === 'market') {
+      const stall = this.add.graphics();
+      stall.fillStyle(COLOR_HEX.white, 1);
+      stall.fillRoundedRect(214, 150, 532, 26, 10);
+      for (let stripe = 0; stripe < 9; stripe += 1) {
+        stall.fillStyle(stripe % 2 === 0 ? COLOR_HEX.red : COLOR_HEX.white, 1);
+        stall.fillRect(220 + stripe * 58, 154, 58, 18);
+      }
+      this.screen.add(stall);
+      this.screen.add(
+        this.add
+          .text(292, 226, display.customer, { fontFamily: FONT, fontSize: '62px' })
+          .setOrigin(0.5),
+      );
+      this.screen.add(addText(this, 292, 268, display.customerName, 15, UI.muted));
+      const bubble = this.add.graphics();
+      bubble.fillStyle(0xeaf3ff, 1);
+      bubble.fillRoundedRect(352, 176, 388, 86, 18);
+      bubble.fillTriangle(352, 204, 352, 230, 332, 217);
+      bubble.lineStyle(2, COLOR_HEX.blue, 0.25);
+      bubble.strokeRoundedRect(352, 176, 388, 86, 18);
+      this.screen.add(bubble);
+      this.screen.add(
+        this.add
+          .text(535, 219, `Quiero ${display.count} ${display.productName}.`, {
+            fontFamily: FONT,
+            fontSize: '23px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            align: 'center',
+            wordWrap: { width: 280 },
+          })
+          .setOrigin(0.5),
+      );
+      this.screen.add(
+        this.add
+          .text(704, 219, display.product, { fontFamily: FONT, fontSize: '38px' })
+          .setOrigin(0.5),
+      );
+      return;
+    }
+
     if (display.type === 'story') {
       const count = Math.max(1, display.items.length);
       const slotWidth = 168;
@@ -1281,11 +1323,13 @@ export class ActivityScene extends Phaser.Scene {
 
     if (option.emoji && option.count !== undefined) {
       const emojis = Array.from({ length: option.count }, () => option.emoji).join(' ');
+      const market = question.display.type === 'market';
+      const size = market ? (option.count <= 4 ? 30 : option.count <= 7 ? 24 : 20) : 19;
       children.push(
         this.add
-          .text(0, -14, emojis, {
+          .text(0, option.label ? -14 : 0, emojis, {
             fontFamily: FONT,
-            fontSize: '19px',
+            fontSize: `${size}px`,
             align: 'center',
             wordWrap: { width: width - 24, useAdvancedWrap: true },
             lineSpacing: 1,

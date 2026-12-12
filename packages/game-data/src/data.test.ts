@@ -369,6 +369,20 @@ describe('Fase 8 Lenguaje II', () => {
   });
 });
 
+describe('Fase 9 Matemáticas II', () => {
+  it('publica el mercado de la escuela dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-mercado'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Mercado de la escuela');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('market-serve');
+    expect(activity.icon).toBe('sprout');
+    expect(activity.skills).toEqual(['mat-conteo', 'mat-cantidad']);
+    expect(STATION_ACTIVITIES.matematicas).toContain('mate-mercado');
+    expect(minigameById('mg-mate-mercado')?.renderer).toBe('market-serve');
+  });
+});
+
 describe('minijuegos', () => {
   it('expone cada actividad viva con un id propio y su renderizador', () => {
     expect(EDUCATIONAL_MINIGAMES).toHaveLength(ACTIVITIES.length);

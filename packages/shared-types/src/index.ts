@@ -386,6 +386,7 @@ export const ACTIVITY_KINDS = [
   'story-order',
   'message-choice',
   'message-compose',
+  'market-serve',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -438,6 +439,14 @@ export type QuestionDisplay =
       type: 'message-compose';
       header: string;
       words: ({ text: string; emoji?: string } | null)[];
+    }
+  | {
+      type: 'market';
+      customer: string;
+      customerName: string;
+      product: string;
+      productName: string;
+      count: number;
     }
   | { type: 'math'; emoji: string; left: number; op: '+' | '−'; right: number; caption?: string }
   | { type: 'height'; caption?: string }

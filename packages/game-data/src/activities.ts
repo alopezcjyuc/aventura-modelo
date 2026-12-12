@@ -200,6 +200,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-medir'],
   },
   {
+    // Fase 9 MT-01: mercado de la escuela, contar y entregar sin dinero.
+    id: 'mate-mercado',
+    name: 'Mercado de la escuela',
+    area: 'matematicas',
+    icon: 'sprout',
+    description: 'Cuenta lo que pide la clienta y elige la canasta.',
+    kind: 'market-serve',
+    skills: ['mat-conteo', 'mat-cantidad'],
+  },
+  {
     id: 'ingles-colores',
     name: 'Find the color',
     area: 'ingles',
@@ -257,6 +267,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'mate-restas',
     'mate-clasificar',
     'mate-medir',
+    'mate-mercado',
   ],
   ingles: ['ingles-colores', 'ingles-animales', 'ingles-objetos'],
 };
@@ -284,6 +295,7 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'story-order': null,
   'message-choice': null,
   'message-compose': null,
+  'market-serve': null,
 };
 
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {

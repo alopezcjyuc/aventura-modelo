@@ -134,6 +134,34 @@ const DETECTIVE_WORDS: DetectiveWord[] = [
   { letter: 'N', word: 'nube', emoji: '☁️', clue: 'Es blanca o gris y flota en el cielo.' },
 ];
 
+interface MarketProduct {
+  emoji: string;
+  plural: string;
+  singular: string;
+}
+
+// PRD 3.0 MT-01: productos del mercado para contar y entregar sin dinero.
+const MARKET_PRODUCTS: MarketProduct[] = [
+  { emoji: '🍎', plural: 'manzanas', singular: 'manzana' },
+  { emoji: '🍌', plural: 'plátanos', singular: 'plátano' },
+  { emoji: '🍊', plural: 'naranjas', singular: 'naranja' },
+  { emoji: '🍓', plural: 'fresas', singular: 'fresa' },
+  { emoji: '🥕', plural: 'zanahorias', singular: 'zanahoria' },
+  { emoji: '🍅', plural: 'jitomates', singular: 'jitomate' },
+  { emoji: '🌽', plural: 'elotes', singular: 'elote' },
+  { emoji: '🥚', plural: 'huevos', singular: 'huevo' },
+  { emoji: '🥖', plural: 'panes', singular: 'pan' },
+  { emoji: '🫓', plural: 'tortillas', singular: 'tortilla' },
+  { emoji: '🥑', plural: 'aguacates', singular: 'aguacate' },
+];
+
+const MARKET_CUSTOMERS = [
+  { emoji: '👩', name: 'La señora' },
+  { emoji: '👨', name: 'El señor' },
+  { emoji: '👵', name: 'La abuela' },
+  { emoji: '👴', name: 'El abuelo' },
+];
+
 export interface ImageWord {
   word: string;
   emoji: string;
@@ -1392,6 +1420,31 @@ function generateOne(
         speechEs: count === 1 ? '¿Cuántos hay?' : `¿Cuántos ${toy.name} hay?`,
         display: { type: 'group', emoji: toy.emoji, count },
         options: values.map((value) => ({ id: `n-${value}`, label: `${value}` })),
+        correctOptionId: `n-${count}`,
+      };
+    }
+
+    case 'market-serve': {
+      const max = [4, 6, 8, 10][level - 1];
+      const count = randomInt(rng, 1, max);
+      const product = pick(rng, MARKET_PRODUCTS);
+      const customer = pick(rng, MARKET_CUSTOMERS);
+      const optionCount = level === 1 ? 3 : 4;
+      const values = numericOptions(rng, count, max, optionCount);
+      const productName = count === 1 ? product.singular : product.plural;
+      return {
+        ...base,
+        instruction: 'Cuenta lo que pide y elige la canasta.',
+        speechEs: `${customer.name} pide ${count} ${productName}. ¿Cuál canasta le llevas?`,
+        display: {
+          type: 'market',
+          customer: customer.emoji,
+          customerName: customer.name,
+          product: product.emoji,
+          productName,
+          count,
+        },
+        options: values.map((value) => ({ id: `n-${value}`, emoji: product.emoji, count: value })),
         correctOptionId: `n-${count}`,
       };
     }
