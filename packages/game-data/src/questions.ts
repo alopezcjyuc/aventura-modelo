@@ -1599,6 +1599,30 @@ function generateOne(
     }
 
     case 'sub-objects': {
+      if (activity.id === 'mate-restas-movimiento') {
+        const maxStart = [5, 8, 10, 10][level - 1];
+        const start = randomInt(rng, 2, maxStart);
+        const removed = randomInt(rng, 1, start - 1);
+        const remaining = start - removed;
+        const toy = pick(rng, TOYS);
+        const values = numericOptions(rng, remaining, maxStart, level === 1 ? 3 : 4);
+        return {
+          ...base,
+          instruction: '¿Cuántos quedan?',
+          speechEs: '¿Cuántos quedan?',
+          display: {
+            type: 'math',
+            emoji: toy.emoji,
+            left: start,
+            op: '−',
+            right: removed,
+            caption: 'Quita los que se van',
+            animated: true,
+          },
+          options: values.map((value) => ({ id: `n-${value}`, label: `${value}` })),
+          correctOptionId: `n-${remaining}`,
+        };
+      }
       const maxStart = [5, 8, 10, 10][level - 1];
       const start = randomInt(rng, 2, maxStart);
       const removed = randomInt(rng, 1, start - 1);

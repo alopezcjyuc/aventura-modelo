@@ -961,19 +961,26 @@ export class ActivityScene extends Phaser.Scene {
         .setOrigin(0.5);
       this.screen.add([left, op]);
       if (display.animated) {
-        // MT-03: cada pieza del segundo grupo llega volando desde la derecha.
+        // MT-03: el segundo grupo llega volando desde la derecha.
+        // MT-04: en las restas, el grupo que se quita se desprende del grupo
+        // y queda atenuado junto al signo.
+        const subtracting = display.op === '−';
         const spacing = 36;
         const startX = 615 - ((display.right - 1) * spacing) / 2;
         for (let index = 0; index < display.right; index += 1) {
           const piece = this.add
-            .text(800, 200, display.emoji, { fontFamily: FONT, fontSize: '29px', color: UI.ink })
+            .text(subtracting ? 430 + index * 4 : 800, 200, display.emoji, {
+              fontFamily: FONT,
+              fontSize: '29px',
+              color: UI.ink,
+            })
             .setOrigin(0.5)
-            .setAlpha(0);
+            .setAlpha(subtracting ? 0.85 : 0);
           this.screen.add(piece);
           this.tweens.add({
             targets: piece,
             x: startX + index * spacing,
-            alpha: 1,
+            alpha: subtracting ? 0.45 : 1,
             delay: 250 + index * 130,
             duration: 420,
             ease: 'Back.out',

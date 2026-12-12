@@ -529,4 +529,40 @@ describe('generador de preguntas', () => {
       expect(question.display.animated).toBeUndefined();
     }
   });
+
+  it('las restas en movimiento animan el grupo que se quita', () => {
+    const activity = ACTIVITY_BY_ID['mate-restas-movimiento'];
+    for (const [level, maxStart, optionCount] of [
+      [1, 5, 3],
+      [2, 8, 4],
+      [4, 10, 4],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 12, mulberry32(641 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('math');
+        if (question.display.type !== 'math') continue;
+        expect(question.display.animated).toBe(true);
+        expect(question.display.op).toBe('−');
+        expect(question.display.left).toBeGreaterThanOrEqual(2);
+        expect(question.display.left).toBeLessThanOrEqual(maxStart);
+        expect(question.display.right).toBeGreaterThanOrEqual(1);
+        expect(question.display.right).toBeLessThan(question.display.left);
+        const remaining = question.display.left - question.display.right;
+        expect(question.instruction).toBe('¿Cuántos quedan?');
+        expect(question.options).toHaveLength(optionCount);
+        expect(question.correctOptionId).toBe(`n-${remaining}`);
+        const values = question.options.map((option) => option.id);
+        expect(new Set(values).size).toBe(optionCount);
+        expect(values).toContain(question.correctOptionId);
+      }
+    }
+  });
+
+  it('las restas del patio siguen sin animación', () => {
+    const questions = generateQuestions(ACTIVITY_BY_ID['mate-restas'], 2, 4, mulberry32(643));
+    for (const question of questions) {
+      if (question.display.type !== 'math') continue;
+      expect(question.display.animated).toBeUndefined();
+    }
+  });
 });

@@ -202,6 +202,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-resta', 'mat-conteo'],
   },
   {
+    // Fase 9 MT-04: el grupo que se quita se desprende volando del grupo.
+    id: 'mate-restas-movimiento',
+    name: 'Restas en movimiento',
+    area: 'matematicas',
+    icon: 'toy',
+    description: 'Mira cómo se van los objetos y cuenta los que quedan.',
+    kind: 'sub-objects',
+    skills: ['mat-resta', 'mat-conteo'],
+  },
+  {
     id: 'mate-clasificar',
     name: 'El que no pertenece',
     area: 'matematicas',
@@ -286,6 +296,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'mate-sumas',
     'mate-sumas-movimiento',
     'mate-restas',
+    'mate-restas-movimiento',
     'mate-clasificar',
     'mate-medir',
     'mate-mercado',

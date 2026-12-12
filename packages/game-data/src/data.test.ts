@@ -405,6 +405,18 @@ describe('Fase 9 Matemáticas II', () => {
     expect(STATION_ACTIVITIES.matematicas).toContain('mate-sumas-movimiento');
     expect(minigameById('mg-mate-sumas-movimiento')?.renderer).toBe('sum-objects');
   });
+
+  it('publica las restas en movimiento dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-restas-movimiento'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Restas en movimiento');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('sub-objects');
+    expect(activity.icon).toBe('toy');
+    expect(activity.skills).toEqual(['mat-resta', 'mat-conteo']);
+    expect(STATION_ACTIVITIES.matematicas).toContain('mate-restas-movimiento');
+    expect(minigameById('mg-mate-restas-movimiento')?.renderer).toBe('sub-objects');
+  });
 });
 
 describe('minijuegos', () => {
