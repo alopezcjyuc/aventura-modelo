@@ -458,4 +458,41 @@ describe('generador de preguntas', () => {
       }
     }
   });
+
+  it('el constructor de números muestra la cifra y grupos para armarla', () => {
+    const activity = ACTIVITY_BY_ID['mate-constructor'];
+    for (const [level, optionCount, max] of [
+      [1, 3, 5],
+      [2, 3, 10],
+      [4, 4, 15],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 12, mulberry32(417 + level));
+      for (const question of questions) {
+        expect(question.display.type).toBe('numeral');
+        if (question.display.type !== 'numeral') continue;
+        expect(question.display.value).toBeGreaterThanOrEqual(2);
+        expect(question.display.value).toBeLessThanOrEqual(max);
+        expect(question.instruction).toBe(
+          `Toca el grupo que tiene ${question.display.value} objetos`,
+        );
+        expect(question.speechEs).toBe(question.instruction);
+        expect(question.options).toHaveLength(optionCount);
+        expect(question.correctOptionId).toBe(`n-${question.display.value}`);
+        for (const option of question.options) {
+          expect(option.emoji).toBeDefined();
+          expect(option.count).toBeGreaterThanOrEqual(1);
+          expect(option.count).toBeLessThanOrEqual(max);
+        }
+        const counts = question.options.map((option) => option.count);
+        expect(new Set(counts).size).toBe(optionCount);
+        expect(counts).toContain(question.display.value);
+      }
+    }
+  });
+
+  it('el grupo correcto sigue mostrando la cantidad pedida como texto', () => {
+    const activity = ACTIVITY_BY_ID['mate-cantidad'];
+    const questions = generateQuestions(activity, 2, 4, mulberry32(419));
+    for (const question of questions) expect(question.display.type).toBe('text');
+  });
 });

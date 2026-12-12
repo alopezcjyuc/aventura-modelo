@@ -448,6 +448,7 @@ export type QuestionDisplay =
       productName: string;
       count: number;
     }
+  | { type: 'numeral'; value: number }
   | { type: 'math'; emoji: string; left: number; op: '+' | '−'; right: number; caption?: string }
   | { type: 'height'; caption?: string }
   | {

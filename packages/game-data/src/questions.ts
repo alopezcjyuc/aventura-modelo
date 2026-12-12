@@ -1450,6 +1450,21 @@ function generateOne(
     }
 
     case 'number-quantity': {
+      if (activity.id === 'mate-constructor') {
+        const max = [5, 10, 12, 15][level - 1];
+        const target = randomInt(rng, 2, max);
+        const emoji = pick(rng, ['⭐', '🍎', '🎈', '🧸']);
+        const optionCount = level <= 2 ? 3 : 4;
+        const values = numericOptions(rng, target, max, optionCount);
+        return {
+          ...base,
+          instruction: `Toca el grupo que tiene ${target} objetos`,
+          speechEs: `Toca el grupo que tiene ${target} objetos`,
+          display: { type: 'numeral', value: target },
+          options: values.map((value) => ({ id: `n-${value}`, emoji, count: value })),
+          correctOptionId: `n-${target}`,
+        };
+      }
       const max = [5, 10, 12, 15][level - 1];
       const target = randomInt(rng, 2, max);
       const emoji = pick(rng, ['⭐', '🍎', '🎈', '🧸']);

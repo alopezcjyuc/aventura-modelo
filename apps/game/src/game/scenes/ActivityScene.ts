@@ -967,6 +967,26 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
 
+    if (display.type === 'numeral') {
+      const tile = this.add.graphics();
+      tile.fillStyle(COLOR_HEX.yellowSoft, 1);
+      tile.fillRoundedRect(408, 158, 144, 112, 22);
+      tile.lineStyle(3, COLOR_HEX.blue, 0.35);
+      tile.strokeRoundedRect(408, 158, 144, 112, 22);
+      this.screen.add(tile);
+      this.screen.add(
+        this.add
+          .text(480, 214, `${display.value}`, {
+            fontFamily: FONT,
+            fontSize: '64px',
+            fontStyle: 'bold',
+            color: UI.ink,
+          })
+          .setOrigin(0.5),
+      );
+      return;
+    }
+
     if (display.type === 'text') {
       const text = this.add
         .text(480, display.subtext ? 194 : 213, display.text, {
@@ -1404,6 +1424,8 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   private requiresConfirm(question: Question): boolean {
+    // MT-02: la tarjeta de número se responde con un solo toque, como el mercado.
+    if (question.display.type === 'numeral') return false;
     return CONFIRM_KINDS.includes(question.kind);
   }
 

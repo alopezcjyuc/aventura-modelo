@@ -1,0 +1,48 @@
+{
+  "firstQuestion": {
+    "instruction": "Toca el grupo que tiene 5 objetos",
+    "display": {
+      "type": "numeral",
+      "value": 5
+    },
+    "correct": "n-5",
+    "options": [
+      {
+        "id": "n-2",
+        "emoji": "🧸",
+        "count": 2
+      },
+      {
+        "id": "n-3",
+        "emoji": "🧸",
+        "count": 3
+      },
+      {
+        "id": "n-5",
+        "emoji": "🧸",
+        "count": 5
+      }
+    ],
+    "hasConfirm": false
+  },
+  "answeredOnce": true,
+  "selectedAfterTap": null,
+  "advanced": true,
+  "highLevel": {
+    "display": {
+      "type": "numeral",
+      "value": 15
+    },
+    "correct": "n-15",
+    "optionCount": 4,
+    "counts": [
+      12,
+      14,
+      15,
+      13
+    ],
+    "hasConfirm": false
+  },
+  "highAnswered": true,
+  "problems": []
+}

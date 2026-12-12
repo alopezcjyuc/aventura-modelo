@@ -381,6 +381,18 @@ describe('Fase 9 Matemáticas II', () => {
     expect(STATION_ACTIVITIES.matematicas).toContain('mate-mercado');
     expect(minigameById('mg-mate-mercado')?.renderer).toBe('market-serve');
   });
+
+  it('publica el constructor de números dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-constructor'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Constructor de números');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('number-quantity');
+    expect(activity.icon).toBe('math');
+    expect(activity.skills).toEqual(['mat-cantidad', 'mat-conteo']);
+    expect(STATION_ACTIVITIES.matematicas).toContain('mate-constructor');
+    expect(minigameById('mg-mate-constructor')?.renderer).toBe('number-quantity');
+  });
 });
 
 describe('minijuegos', () => {

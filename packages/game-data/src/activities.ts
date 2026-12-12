@@ -137,6 +137,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-cantidad', 'mat-conteo'],
   },
   {
+    // Fase 9 MT-02: reutiliza number-quantity con una tarjeta de número.
+    id: 'mate-constructor',
+    name: 'Constructor de números',
+    area: 'matematicas',
+    icon: 'math',
+    description: 'Mira el número y toca el grupo con esa cantidad.',
+    kind: 'number-quantity',
+    skills: ['mat-cantidad', 'mat-conteo'],
+  },
+  {
     id: 'mate-comparar',
     name: 'Más y menos',
     area: 'matematicas',
@@ -268,6 +278,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'mate-clasificar',
     'mate-medir',
     'mate-mercado',
+    'mate-constructor',
   ],
   ingles: ['ingles-colores', 'ingles-animales', 'ingles-objetos'],
 };
