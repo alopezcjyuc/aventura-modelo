@@ -165,6 +165,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-patrones'],
   },
   {
+    // Fase 9 MT-05: patrones con reglas AAB/ABC y huecos interiores.
+    id: 'mate-detective-patrones',
+    name: 'Detective de patrones',
+    area: 'matematicas',
+    icon: 'compass',
+    description: 'Descubre la regla del patrón y elige la figura que sigue.',
+    kind: 'finish-pattern',
+    skills: ['mat-patrones'],
+  },
+  {
     id: 'mate-figuras',
     name: 'Figuras escondidas',
     area: 'matematicas',
@@ -292,6 +302,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'mate-cantidad',
     'mate-comparar',
     'mate-patrones',
+    'mate-detective-patrones',
     'mate-figuras',
     'mate-sumas',
     'mate-sumas-movimiento',

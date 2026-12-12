@@ -109,6 +109,50 @@ describe('generador de preguntas', () => {
     }
   });
 
+  it('el detective de patrones usa reglas AAB y ABC con huecos interiores', () => {
+    const activity = ACTIVITY_BY_ID['mate-detective-patrones'];
+    const unitOf = (sequence: string[]): string[] | null => {
+      for (const size of [2, 3, 4]) {
+        if (sequence.length < size * 2) continue;
+        const unit = sequence.slice(0, size);
+        if (sequence.every((shape, index) => shape === unit[index % size])) return unit;
+      }
+      return null;
+    };
+    for (let level = 1; level <= 4; level += 1) {
+      const questions = generateQuestions(activity, level, 20, mulberry32(level * 97));
+      for (const question of questions) {
+        expect(question.display.type).toBe('sequence');
+        if (question.display.type !== 'sequence') continue;
+        expect(question.display.items.filter((item) => item === null)).toHaveLength(1);
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct?.shape).toBe(question.correctOptionId);
+        const completed = question.display.items.map((item) => item ?? question.correctOptionId);
+        expect(unitOf(completed), `nivel ${level}`).not.toBeNull();
+        if (level >= 3) {
+          const blank = question.display.items.indexOf(null);
+          expect(blank).toBeGreaterThanOrEqual(2);
+          expect(blank).toBeLessThanOrEqual(question.display.items.length - 2);
+        }
+      }
+      const units = questions
+        .map((question) => {
+          if (question.display.type !== 'sequence') return null;
+          const completed = question.display.items.map((item) => item ?? question.correctOptionId);
+          return unitOf(completed);
+        })
+        .filter((unit): unit is string[] => unit !== null);
+      if (level === 2) {
+        expect(
+          units.some((unit) => unit.length === 3 && unit[0] === unit[1] && unit[1] !== unit[2]),
+        ).toBe(true);
+      }
+      if (level === 3) {
+        expect(units.some((unit) => new Set(unit).size === 3)).toBe(true);
+      }
+    }
+  });
+
   it('las sumas y restas muestran objetos concretos y respuesta numérica', () => {
     for (const id of ['mate-sumas', 'mate-restas']) {
       const activity = ACTIVITY_BY_ID[id];

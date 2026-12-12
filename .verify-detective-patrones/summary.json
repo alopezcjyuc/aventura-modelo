@@ -1,0 +1,119 @@
+{
+  "level1": {
+    "level": 1,
+    "instruction": "¿Qué figura sigue?",
+    "caption": "Detective: descubre la regla",
+    "items": [
+      "square",
+      "triangle",
+      "square",
+      "triangle",
+      "square",
+      null
+    ],
+    "blank": 5,
+    "length": 6,
+    "correct": "triangle",
+    "unit": [
+      "square",
+      "triangle"
+    ],
+    "optionCount": 2,
+    "optionIds": [
+      "rectangle",
+      "triangle"
+    ]
+  },
+  "level2": {
+    "level": 2,
+    "instruction": "¿Qué figura sigue?",
+    "caption": "Detective: descubre la regla",
+    "items": [
+      "circle",
+      "square",
+      "square",
+      "circle",
+      "square",
+      "square",
+      null
+    ],
+    "blank": 6,
+    "length": 7,
+    "correct": "circle",
+    "unit": [
+      "circle",
+      "square",
+      "square"
+    ],
+    "optionCount": 3,
+    "optionIds": [
+      "rectangle",
+      "circle",
+      "square"
+    ]
+  },
+  "level3": {
+    "level": 3,
+    "instruction": "¿Qué figura sigue?",
+    "caption": "Detective: descubre la regla",
+    "items": [
+      "circle",
+      "square",
+      "triangle",
+      "circle",
+      "square",
+      "triangle",
+      null,
+      "square"
+    ],
+    "blank": 6,
+    "length": 8,
+    "correct": "circle",
+    "unit": [
+      "circle",
+      "square",
+      "triangle"
+    ],
+    "optionCount": 4,
+    "optionIds": [
+      "square",
+      "triangle",
+      "circle",
+      "star"
+    ]
+  },
+  "level4": {
+    "level": 4,
+    "instruction": "¿Qué figura sigue?",
+    "caption": "Detective: descubre la regla",
+    "items": [
+      "circle",
+      "circle",
+      "square",
+      "square",
+      "circle",
+      null,
+      "square",
+      "square",
+      "circle"
+    ],
+    "blank": 5,
+    "length": 9,
+    "correct": "circle",
+    "unit": [
+      "circle",
+      "circle",
+      "square",
+      "square"
+    ],
+    "optionCount": 4,
+    "optionIds": [
+      "rectangle",
+      "star",
+      "circle",
+      "triangle"
+    ]
+  },
+  "results": true,
+  "problems": []
+}

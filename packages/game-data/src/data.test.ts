@@ -509,6 +509,22 @@ describe('Fase 9 Matemáticas II', () => {
     expect(STATION_ACTIVITIES.matematicas).toContain('mate-restas-movimiento');
     expect(minigameById('mg-mate-restas-movimiento')?.renderer).toBe('sub-objects');
   });
+
+  it('publica el detective de patrones dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-detective-patrones'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Detective de patrones');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('finish-pattern');
+    expect(activity.icon).toBe('compass');
+    expect(activity.skills).toEqual(['mat-patrones']);
+    expect(STATION_ACTIVITIES.matematicas).toContain('mate-detective-patrones');
+    expect(minigameById('mg-mate-detective-patrones')?.renderer).toBe('finish-pattern');
+    const artes = MAPS.artes.points
+      .filter((point) => point.kind === 'activity')
+      .flatMap((point) => point.activityIds ?? []);
+    expect(artes).toContain('mate-detective-patrones');
+  });
 });
 
 describe('minijuegos', () => {

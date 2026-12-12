@@ -260,6 +260,30 @@ const PATTERN_UNITS: Record<number, ShapeId[][]> = {
   ],
 };
 
+// MT-05: reglas AAB/ABC con todas las formas y secuencias más largas.
+const DETECTIVE_PATTERN_UNITS: Record<number, ShapeId[][]> = {
+  1: [
+    ['circle', 'square'],
+    ['star', 'circle'],
+    ['square', 'triangle'],
+  ],
+  2: [
+    ['circle', 'circle', 'square'],
+    ['star', 'star', 'square'],
+    ['circle', 'square', 'square'],
+  ],
+  3: [
+    ['circle', 'square', 'triangle'],
+    ['star', 'square', 'circle'],
+    ['triangle', 'circle', 'square'],
+  ],
+  4: [
+    ['circle', 'square', 'triangle', 'star'],
+    ['square', 'circle', 'star', 'triangle'],
+    ['circle', 'circle', 'square', 'square'],
+  ],
+};
+
 interface ClassifyCategory {
   id: string;
   items: string[];
@@ -1505,6 +1529,40 @@ function generateOne(
     }
 
     case 'finish-pattern': {
+      if (activity.id === 'mate-detective-patrones') {
+        const unit = pick(rng, DETECTIVE_PATTERN_UNITS[level]);
+        const length = [6, 7, 8, 9][level - 1];
+        const sequence = Array.from({ length }, (_, index) => unit[index % unit.length]);
+        const blank =
+          level === 1
+            ? length - 1
+            : level === 2
+              ? length - 1 - randomInt(rng, 0, 1)
+              : randomInt(rng, 2, length - 2);
+        const correct = sequence[blank];
+        const optionCount = level === 1 ? 2 : level === 2 ? 3 : 4;
+        const distractors = sample(
+          rng,
+          SHAPES.map((shape) => shape.id).filter((id) => id !== correct),
+          optionCount - 1,
+        );
+        return {
+          ...base,
+          instruction: '¿Qué figura sigue?',
+          speechEs: 'Mira el patrón y toca la figura que sigue.',
+          display: {
+            type: 'sequence',
+            items: sequence.map((shape, index) => (index === blank ? null : shape)),
+            caption: 'Detective: descubre la regla',
+          },
+          options: shuffle(rng, [correct, ...distractors]).map((id) => ({
+            id,
+            shape: id,
+            label: SHAPE_BY_ID[id].name,
+          })),
+          correctOptionId: correct,
+        };
+      }
       const unit = pick(rng, PATTERN_UNITS[level]);
       const length = level === 1 ? 5 : level === 2 ? 6 : level === 3 ? 7 : 8;
       const sequence = Array.from({ length }, (_, index) => unit[index % unit.length]);
