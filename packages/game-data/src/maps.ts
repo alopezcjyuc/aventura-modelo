@@ -203,7 +203,7 @@ function buildPatio(): GameMap {
     ],
     npcs: [
       { npcId: 'ceci', x: 14.5, y: 9.5 },
-      { npcId: 'alumno-2', x: 6.5, y: 13.5 },
+      { npcId: 'alumno-2', x: 10.5, y: 14.5 },
     ],
     points: [
       {

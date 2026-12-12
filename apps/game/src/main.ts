@@ -21,7 +21,9 @@ const config: Phaser.Types.Core.GameConfig = {
   height: 540,
   scale: {
     mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
+    // El contenedor ya centra el lienzo con flex; un autoCenter de Phaser
+    // sumaría un margen extra y dejaría el canvas desplazado a la derecha.
+    autoCenter: Phaser.Scale.NO_CENTER,
   },
   render: {
     antialias: true,

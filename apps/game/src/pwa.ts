@@ -22,6 +22,7 @@ export function registerServiceWorker(): void {
         const check = () => {
           registration.update().catch(() => undefined);
         };
+        check();
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') check();
         });

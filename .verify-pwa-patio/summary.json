@@ -1,0 +1,39 @@
+{
+  "portrait": {
+    "inner": [
+      390,
+      844
+    ],
+    "hintDisplay": "flex",
+    "gaps": {
+      "left": 0,
+      "right": 0,
+      "top": 312,
+      "bottom": 312
+    }
+  },
+  "landscape": {
+    "inner": [
+      844,
+      390
+    ],
+    "hintDisplay": "none",
+    "gaps": {
+      "left": 75,
+      "right": 75,
+      "top": 0,
+      "bottom": 0
+    }
+  },
+  "patio": {
+    "student": {
+      "x": 10.5,
+      "y": 14.5
+    },
+    "garden": {
+      "x": 6.5,
+      "y": 11.5
+    }
+  },
+  "problems": []
+}
