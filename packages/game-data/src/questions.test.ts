@@ -234,6 +234,92 @@ describe('generador de preguntas', () => {
     }
   });
 
+  it('medimos el mundo compara alturas, pesos y capacidades simuladas', () => {
+    const activity = ACTIVITY_BY_ID['mate-medir-mundo'];
+    const dimensions = new Set<string>();
+    for (const level of [1, 2, 3, 4]) {
+      const questions = generateQuestions(activity, level, 24, mulberry32(733 + level));
+      for (const question of questions) {
+        expect(question.kind).toBe('compare-height');
+        expect(question.display.type).toBe('measure');
+        if (question.display.type !== 'measure') continue;
+        const display = question.display;
+        dimensions.add(display.dimension);
+        const expectedCount =
+          display.dimension !== 'weight' && level > 1 ? 3 : 2;
+        expect(display.items).toHaveLength(expectedCount);
+        expect(question.options).toHaveLength(expectedCount);
+        if (level === 1) {
+          expect(question.instruction).toContain('más');
+        } else {
+          expect(question.instruction).toMatch(/más|menos/);
+        }
+        expect(question.speechEs).toBe(`${question.instruction}.`);
+        expect(instructionAudioFor(question)).toBeNull();
+        const values = display.items.map((item) => item.value);
+        expect(new Set(values).size).toBe(values.length);
+        const correctItem = display.items.find((item) => item.id === question.correctOptionId);
+        expect(correctItem).toBeDefined();
+        if (!correctItem) continue;
+        const wantsMore =
+          display.dimension === 'height'
+            ? question.instruction.includes('alto')
+            : question.instruction.includes('más');
+        if (wantsMore) {
+          expect(correctItem.value).toBe(Math.max(...values));
+        } else {
+          expect(correctItem.value).toBe(Math.min(...values));
+        }
+        expect(question.options.map((option) => option.id).sort()).toEqual(
+          display.items.map((item) => item.id).sort(),
+        );
+        if (display.dimension === 'height') {
+          expect(question.instruction).toMatch(/^Toca el objeto más (alto|bajo)$/);
+          expect(display.items.every((item) => item.label && item.emoji)).toBe(true);
+          for (const option of question.options) {
+            const item = display.items.find((entry) => entry.id === option.id);
+            expect(option.emoji).toBe(item?.emoji);
+            expect(option.label).toBe(item?.label);
+            expect(option.size).toBe(item?.value);
+            expect(option.fill).toBeUndefined();
+          }
+        } else if (display.dimension === 'weight') {
+          expect(question.instruction).toMatch(/^Toca el objeto que pesa (más|menos)$/);
+          expect(display.items.every((item) => item.label && item.emoji)).toBe(true);
+          for (const option of question.options) {
+            const item = display.items.find((entry) => entry.id === option.id);
+            expect(option.emoji).toBe(item?.emoji);
+            expect(option.label).toBe(item?.label);
+            expect(option.size).toBeUndefined();
+            expect(option.fill).toBeUndefined();
+          }
+        } else {
+          expect(question.instruction).toMatch(
+            /^Toca el recipiente con (más|menos) agua$/,
+          );
+          expect(display.items.every((item) => item.label && item.color)).toBe(true);
+          for (const item of display.items) {
+            expect([18, 42, 68, 92]).toContain(item.value);
+          }
+          const fills = display.items.map((item) => item.value);
+          expect(new Set(fills).size).toBe(fills.length);
+          for (const option of question.options) {
+            const item = display.items.find((entry) => entry.id === option.id);
+            expect(option.color).toBe(item?.color);
+            expect(option.label).toBe(item?.label);
+            expect(option.fill).toBe(item?.value);
+            expect(option.emoji).toBeUndefined();
+          }
+        }
+      }
+    }
+    expect(dimensions.size).toBe(3);
+    const towers = generateQuestions(ACTIVITY_BY_ID['mate-medir'], 2, 4, mulberry32(739));
+    for (const question of towers) {
+      expect(instructionAudioFor(question)).toMatch(/^instruccion-mate-mas-(alta|baja)$/);
+    }
+  });
+
   it('las rimas muestran la palabra objetivo y opciones con imagen y texto', () => {
     const activity = ACTIVITY_BY_ID['lectura-rimas'];
     for (const [level, optionCount] of [

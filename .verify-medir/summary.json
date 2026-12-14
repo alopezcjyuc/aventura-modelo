@@ -1,0 +1,290 @@
+{
+  "pickerReady": true,
+  "salon3PickerHasGame": true,
+  "salon3PickerTexts": [
+    "Elige una actividad",
+    "Puedes practicar todas las veces que quieras",
+    "El que no pertenece",
+    "Encuentra el objeto que no va con los demás.",
+    "Jugar",
+    "Torres y tamaños",
+    "Compara torres y elige la más alta o la más baja.",
+    "Jugar",
+    "Medimos el mundo",
+    "Compara alturas, pesos y lo que cabe en cada recipiente.",
+    "Jugar",
+    "‹",
+    "›",
+    "Escuchar"
+  ],
+  "realQuestion": {
+    "activityId": "mate-medir-mundo",
+    "index": 0,
+    "total": 5,
+    "answered": false,
+    "sessionFinished": false,
+    "optionCards": 2,
+    "question": {
+      "kind": "compare-height",
+      "instruction": "Toca el objeto más alto",
+      "display": {
+        "type": "measure",
+        "dimension": "height",
+        "items": [
+          {
+            "id": "height-0",
+            "emoji": "🐈",
+            "label": "el gato",
+            "value": 2.3
+          },
+          {
+            "id": "height-1",
+            "emoji": "🐁",
+            "label": "el ratón",
+            "value": 1
+          }
+        ],
+        "caption": "Compara las alturas"
+      },
+      "options": [
+        {
+          "id": "height-0",
+          "emoji": "🐈",
+          "label": "el gato",
+          "size": 2.3
+        },
+        {
+          "id": "height-1",
+          "emoji": "🐁",
+          "label": "el ratón",
+          "size": 1
+        }
+      ],
+      "correctOptionId": "height-0"
+    }
+  },
+  "feedback": {
+    "answered": true,
+    "index": 0
+  },
+  "syntheticResults": [
+    {
+      "shot": "04-altura-2",
+      "instruction": "Toca el objeto más alto",
+      "display": {
+        "type": "measure",
+        "dimension": "height",
+        "items": [
+          {
+            "id": "height-0",
+            "emoji": "🌱",
+            "label": "el brote",
+            "value": 1
+          },
+          {
+            "id": "height-1",
+            "emoji": "🌳",
+            "label": "el árbol",
+            "value": 3.6
+          }
+        ],
+        "caption": "Compara las alturas"
+      },
+      "optionCards": 2,
+      "options": [
+        "el brote",
+        "el árbol"
+      ]
+    },
+    {
+      "shot": "05-altura-3",
+      "instruction": "Toca el objeto más bajo",
+      "display": {
+        "type": "measure",
+        "dimension": "height",
+        "items": [
+          {
+            "id": "height-0",
+            "emoji": "🐁",
+            "label": "el ratón",
+            "value": 1
+          },
+          {
+            "id": "height-1",
+            "emoji": "🐕",
+            "label": "el perro",
+            "value": 3.6
+          },
+          {
+            "id": "height-2",
+            "emoji": "🐈",
+            "label": "el gato",
+            "value": 2.3
+          }
+        ],
+        "caption": "Compara las alturas"
+      },
+      "optionCards": 3,
+      "options": [
+        "el ratón",
+        "el perro",
+        "el gato"
+      ]
+    },
+    {
+      "shot": "06-peso",
+      "instruction": "Toca el objeto que pesa más",
+      "display": {
+        "type": "measure",
+        "dimension": "weight",
+        "items": [
+          {
+            "id": "weight-0",
+            "emoji": "🐋",
+            "label": "la ballena",
+            "value": 6
+          },
+          {
+            "id": "weight-1",
+            "emoji": "🐟",
+            "label": "el pez",
+            "value": 1
+          }
+        ],
+        "caption": "Mira el sube y baja"
+      },
+      "optionCards": 2,
+      "options": [
+        "el pez",
+        "la ballena"
+      ]
+    },
+    {
+      "shot": "07-peso-menos",
+      "instruction": "Toca el objeto que pesa menos",
+      "display": {
+        "type": "measure",
+        "dimension": "weight",
+        "items": [
+          {
+            "id": "weight-0",
+            "emoji": "🐟",
+            "label": "el pez",
+            "value": 1
+          },
+          {
+            "id": "weight-1",
+            "emoji": "🐋",
+            "label": "la ballena",
+            "value": 6
+          }
+        ],
+        "caption": "Mira el sube y baja"
+      },
+      "optionCards": 2,
+      "options": [
+        "la ballena",
+        "el pez"
+      ]
+    },
+    {
+      "shot": "08-capacidad-3",
+      "instruction": "Toca el recipiente con más agua",
+      "display": {
+        "type": "measure",
+        "dimension": "capacity",
+        "items": [
+          {
+            "id": "vaso-rojo",
+            "label": "el vaso rojo",
+            "value": 42,
+            "color": "#e63946"
+          },
+          {
+            "id": "vaso-azul",
+            "label": "el vaso azul",
+            "value": 92,
+            "color": "#1d6fd1"
+          },
+          {
+            "id": "taza-verde",
+            "label": "la taza verde",
+            "value": 18,
+            "color": "#2a9d59"
+          }
+        ],
+        "caption": "Mira los recipientes"
+      },
+      "optionCards": 3,
+      "options": [
+        "la taza verde",
+        "el vaso rojo",
+        "el vaso azul"
+      ]
+    },
+    {
+      "shot": "09-capacidad-2",
+      "instruction": "Toca el recipiente con menos agua",
+      "display": {
+        "type": "measure",
+        "dimension": "capacity",
+        "items": [
+          {
+            "id": "botella-amarilla",
+            "label": "la botella amarilla",
+            "value": 68,
+            "color": "#f2c14e"
+          },
+          {
+            "id": "jarra-morada",
+            "label": "la jarra morada",
+            "value": 18,
+            "color": "#9b5de5"
+          }
+        ],
+        "caption": "Mira los recipientes"
+      },
+      "optionCards": 2,
+      "options": [
+        "la botella amarilla",
+        "la jarra morada"
+      ]
+    }
+  ],
+  "results": {
+    "sessionFinished": true,
+    "hasResultHeading": true,
+    "sampleTexts": [
+      "¡Buen trabajo!",
+      "Cada intento te ayuda a aprender.",
+      "🌟",
+      "4 estrellas",
+      "Sigue practicando para completar más misiones.",
+      "Seguir explorando",
+      "Otra actividad"
+    ]
+  },
+  "audio": {
+    "speaks": 9,
+    "utterances": [
+      "Toca el objeto más alto.",
+      "Toca el objeto que pesa más.",
+      "Toca el objeto más alto.",
+      "Toca el objeto más bajo.",
+      "Toca el objeto que pesa más.",
+      "Toca el objeto que pesa menos.",
+      "Toca el recipiente con más agua.",
+      "Toca el recipiente con menos agua.",
+      "Toca el objeto más alto."
+    ],
+    "clips": [
+      "http://127.0.0.1:5173/assets/audio/instructions/reading-letter.wav",
+      "http://127.0.0.1:5173/assets/audio/instructions/choose-activity.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/activity-complete.wav"
+    ],
+    "instructionClipRequested": false
+  },
+  "problems": []
+}

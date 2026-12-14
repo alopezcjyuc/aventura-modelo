@@ -1,6 +1,7 @@
 import type {
   ActivityDefinition,
   ActivityKind,
+  MeasureItem,
   Question,
   QuestionOption,
   ShapeId,
@@ -410,6 +411,87 @@ const CONSTRUCTION_FIGURES: Record<number, ConstructionFigure[]> = {
     },
   ],
 };
+
+interface MeasureSeed {
+  emoji: string;
+  label: string;
+  value: number;
+}
+
+// MT-07: alturas relativas (1 a 3.6 unidades) y pesos simulados por grupo.
+const HEIGHT_GROUPS: MeasureSeed[][] = [
+  [
+    { emoji: '🌱', label: 'el brote', value: 1 },
+    { emoji: '🌷', label: 'la flor', value: 2.3 },
+    { emoji: '🌳', label: 'el árbol', value: 3.6 },
+  ],
+  [
+    { emoji: '🐁', label: 'el ratón', value: 1 },
+    { emoji: '🐈', label: 'el gato', value: 2.3 },
+    { emoji: '🐕', label: 'el perro', value: 3.6 },
+  ],
+  [
+    { emoji: '🐔', label: 'la gallina', value: 1 },
+    { emoji: '🐑', label: 'la oveja', value: 2.3 },
+    { emoji: '🐴', label: 'el caballo', value: 3.6 },
+  ],
+  [
+    { emoji: '🏠', label: 'la casita', value: 1 },
+    { emoji: '🏢', label: 'el edificio', value: 2.3 },
+    { emoji: '🗼', label: 'la torre', value: 3.6 },
+  ],
+];
+
+const WEIGHT_GROUPS: MeasureSeed[][] = [
+  [
+    { emoji: '🐋', label: 'la ballena', value: 6 },
+    { emoji: '🐙', label: 'el pulpo', value: 3 },
+    { emoji: '🐟', label: 'el pez', value: 1 },
+  ],
+  [
+    { emoji: '🐘', label: 'el elefante', value: 6 },
+    { emoji: '🐻', label: 'el oso', value: 4 },
+    { emoji: '🐰', label: 'el conejo', value: 1 },
+  ],
+  [
+    { emoji: '🎒', label: 'la mochila', value: 4 },
+    { emoji: '📚', label: 'el libro', value: 2 },
+    { emoji: '✏️', label: 'el lápiz', value: 1 },
+  ],
+  [
+    { emoji: '🍉', label: 'la sandía', value: 5 },
+    { emoji: '🍎', label: 'la manzana', value: 2 },
+    { emoji: '🍇', label: 'las uvas', value: 1 },
+  ],
+  [
+    { emoji: '🚚', label: 'el camión', value: 6 },
+    { emoji: '🚗', label: 'el carro', value: 4 },
+    { emoji: '🚲', label: 'la bicicleta', value: 1 },
+  ],
+  [
+    { emoji: '🪨', label: 'la roca', value: 5 },
+    { emoji: '🪵', label: 'el tronco', value: 3 },
+    { emoji: '🪶', label: 'la pluma', value: 1 },
+  ],
+];
+
+interface CapacityContainer {
+  id: string;
+  label: string;
+  color: string;
+}
+
+const CAPACITY_CONTAINERS: CapacityContainer[] = [
+  { id: 'vaso-rojo', label: 'el vaso rojo', color: '#e63946' },
+  { id: 'vaso-azul', label: 'el vaso azul', color: '#1d6fd1' },
+  { id: 'taza-verde', label: 'la taza verde', color: '#2a9d59' },
+  { id: 'botella-amarilla', label: 'la botella amarilla', color: '#f2c14e' },
+  { id: 'frasco-naranja', label: 'el frasco naranja', color: '#f28c28' },
+  { id: 'jarra-morada', label: 'la jarra morada', color: '#9b5de5' },
+];
+
+// Porcentajes de llenado bien separados para que la comparación sea clara.
+const CAPACITY_LEVELS = [18, 42, 68, 92];
 
 interface ClassifyCategory {
   id: string;
@@ -1883,6 +1965,75 @@ function generateOne(
     }
 
     case 'compare-height': {
+      if (activity.id === 'mate-medir-mundo') {
+        const dimension = pick(rng, ['height', 'weight', 'capacity'] as const);
+        const count = level === 1 ? 2 : dimension === 'weight' ? 2 : 3;
+        const askMore = level === 1 ? true : rng() < 0.5;
+        let items: MeasureItem[];
+        let options: QuestionOption[];
+        let instruction: string;
+        let caption: string;
+        if (dimension === 'height') {
+          const group = pick(rng, HEIGHT_GROUPS);
+          const chosen = count === 2 ? sample(rng, group, 2) : shuffle(rng, group);
+          items = chosen.map((item, index) => ({
+            id: `height-${index}`,
+            emoji: item.emoji,
+            label: item.label,
+            value: item.value,
+          }));
+          options = items.map((item) => ({
+            id: item.id,
+            emoji: item.emoji,
+            label: item.label,
+            size: item.value,
+          }));
+          instruction = askMore ? 'Toca el objeto más alto' : 'Toca el objeto más bajo';
+          caption = 'Compara las alturas';
+        } else if (dimension === 'weight') {
+          const group = pick(rng, WEIGHT_GROUPS);
+          const chosen = sample(rng, group, count);
+          items = chosen.map((item, index) => ({
+            id: `weight-${index}`,
+            emoji: item.emoji,
+            label: item.label,
+            value: item.value,
+          }));
+          options = items.map((item) => ({ id: item.id, emoji: item.emoji, label: item.label }));
+          instruction = askMore ? 'Toca el objeto que pesa más' : 'Toca el objeto que pesa menos';
+          caption = 'Mira el sube y baja';
+        } else {
+          const containers = sample(rng, CAPACITY_CONTAINERS, count);
+          const fills = sample(rng, CAPACITY_LEVELS, count);
+          items = containers.map((container, index) => ({
+            id: container.id,
+            label: container.label,
+            value: fills[index],
+            color: container.color,
+          }));
+          options = items.map((item) => ({
+            id: item.id,
+            label: item.label,
+            color: item.color,
+            fill: item.value,
+          }));
+          instruction = askMore
+            ? 'Toca el recipiente con más agua'
+            : 'Toca el recipiente con menos agua';
+          caption = 'Mira los recipientes';
+        }
+        const values = items.map((item) => item.value);
+        const target = askMore ? Math.max(...values) : Math.min(...values);
+        const correct = items.find((item) => item.value === target);
+        return {
+          ...base,
+          instruction,
+          speechEs: `${instruction}.`,
+          display: { type: 'measure', dimension, items, caption },
+          options: shuffle(rng, options),
+          correctOptionId: correct?.id ?? options[0].id,
+        };
+      }
       const towerCount = level === 1 ? 2 : 3;
       const values = sample(rng, [2, 3, 4, 5, 6], towerCount);
       const askTall = level === 1 ? true : rng() < 0.5;

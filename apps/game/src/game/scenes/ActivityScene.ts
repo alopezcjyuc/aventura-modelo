@@ -20,7 +20,7 @@ import {
   generateQuestions,
   instructionAudioFor,
 } from '@aventura/game-data';
-import type { ActivityDefinition, ActivityKind, MissionDefinition, Area, Question, QuestionOption, ShapeId } from '@aventura/shared-types';
+import type { ActivityDefinition, ActivityKind, MeasureItem, MissionDefinition, Area, Question, QuestionOption, ShapeId } from '@aventura/shared-types';
 import type { ZoneId } from '@aventura/game-data';
 import { audio } from '../audio';
 import { iconTextureKey } from '../../icons';
@@ -668,6 +668,56 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
 
+    if (display.type === 'measure') {
+      if (display.dimension === 'weight') {
+        this.renderSeesaw(display.items);
+      } else if (display.dimension === 'capacity') {
+        const count = Math.max(1, display.items.length);
+        const spacing = count === 2 ? 150 : 140;
+        const startX = 480 - ((count - 1) * spacing) / 2;
+        const top = 162;
+        const bottom = 246;
+        display.items.forEach((item, index) => {
+          const x = startX + index * spacing;
+          const color = parseInt((item.color ?? '#1d6fd1').replace('#', ''), 16);
+          const jar = this.add.graphics();
+          jar.fillStyle(0xf4f9ff, 1);
+          jar.fillRoundedRect(x - 32, top, 64, bottom - top, 12);
+          const innerHeight = bottom - top - 10;
+          const waterHeight = Math.max(6, Math.round((item.value / 100) * innerHeight));
+          jar.fillStyle(0x58b7e8, 1);
+          jar.fillRoundedRect(x - 27, bottom - 5 - waterHeight, 54, waterHeight, 8);
+          jar.lineStyle(5, color, 1);
+          jar.strokeRoundedRect(x - 32, top, 64, bottom - top, 12);
+          this.screen.add(jar);
+        });
+      } else {
+        const count = Math.max(1, display.items.length);
+        const spacing = count === 2 ? 170 : 150;
+        const startX = 480 - ((count - 1) * spacing) / 2;
+        const ground = this.add.graphics();
+        ground.lineStyle(5, 0xd7ead9, 1);
+        ground.lineBetween(startX - 80, 246, startX + (count - 1) * spacing + 80, 246);
+        this.screen.add(ground);
+        display.items.forEach((item, index) => {
+          const x = startX + index * spacing;
+          const fontSize = Math.round(20 + item.value * 12);
+          this.screen.add(
+            this.add
+              .text(x, 244, item.emoji ?? '', {
+                fontFamily: FONT,
+                fontSize: `${fontSize}px`,
+              })
+              .setOrigin(0.5, 1),
+          );
+        });
+      }
+      if (display.caption) {
+        this.screen.add(addText(this, 480, 272, display.caption, 17, UI.muted));
+      }
+      return;
+    }
+
     if (display.type === 'syllables') {
       const count = Math.max(1, display.items.length);
       const chipWidth = 72;
@@ -1161,6 +1211,42 @@ export class ActivityScene extends Phaser.Scene {
     return g;
   }
 
+  private renderSeesaw(items: MeasureItem[]): void {
+    const [left, right] = items;
+    if (!left || !right) return;
+    const pivotX = 480;
+    const pivotY = 220;
+    const horizontal = 168;
+    const diff = (right.value - left.value) / Math.max(left.value, right.value);
+    const tilt = Math.sign(diff) * (8 + Math.abs(diff) * 8);
+    const radians = Phaser.Math.DegToRad(tilt);
+    const base = this.add.graphics();
+    base.fillStyle(0x8d6e63, 1);
+    base.fillTriangle(pivotX - 26, 250, pivotX + 26, 250, pivotX, pivotY + 2);
+    base.fillStyle(0x6d4c41, 1);
+    base.fillRoundedRect(pivotX - 44, 246, 88, 8, 4);
+    this.screen.add(base);
+    const plank = this.add.graphics();
+    plank.fillStyle(0xe0a458, 1);
+    plank.fillRoundedRect(-horizontal - 14, -6, (horizontal + 14) * 2, 12, 6);
+    plank.lineStyle(2, 0xffffff, 0.65);
+    plank.strokeRoundedRect(-horizontal - 14, -6, (horizontal + 14) * 2, 12, 6);
+    const plankContainer = this.add.container(pivotX, pivotY, [plank]);
+    plankContainer.setAngle(tilt);
+    this.screen.add(plankContainer);
+    [left, right].forEach((item, index) => {
+      const localX = index === 0 ? -horizontal : horizontal;
+      const localY = -10;
+      const x = pivotX + localX * Math.cos(radians) - localY * Math.sin(radians);
+      const y = pivotY + localX * Math.sin(radians) + localY * Math.cos(radians);
+      this.screen.add(
+        this.add
+          .text(x, y, item.emoji ?? '', { fontFamily: FONT, fontSize: '44px' })
+          .setOrigin(0.5, 1),
+      );
+    });
+  }
+
   private makeTower(bars: number, height: number): Phaser.GameObjects.Graphics {
     const g = this.add.graphics();
     const blockHeight = 14;
@@ -1346,6 +1432,62 @@ export class ActivityScene extends Phaser.Scene {
           })
           .setOrigin(0.5),
       );
+      return children;
+    }
+
+    if (option.fill !== undefined) {
+      const color = parseInt((option.color ?? '#1d6fd1').replace('#', ''), 16);
+      const top = -46;
+      const bodyHeight = 64;
+      const glass = this.add.graphics();
+      glass.fillStyle(0xf4f9ff, 1);
+      glass.fillRoundedRect(-20, top, 40, bodyHeight, 8);
+      const innerHeight = bodyHeight - 10;
+      const waterHeight = Math.max(5, Math.round((option.fill / 100) * innerHeight));
+      glass.fillStyle(0x58b7e8, 1);
+      glass.fillRoundedRect(-16, top + bodyHeight - 5 - waterHeight, 32, waterHeight, 6);
+      glass.lineStyle(4, color, 1);
+      glass.strokeRoundedRect(-20, top, 40, bodyHeight, 8);
+      children.push(glass);
+      children.push(
+        this.add
+          .text(0, height / 2 - 26, option.label ?? '', {
+            fontFamily: FONT,
+            fontSize: '17px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            align: 'center',
+            wordWrap: { width: width - 20 },
+          })
+          .setOrigin(0.5),
+      );
+      return children;
+    }
+
+    if (option.size !== undefined && option.emoji) {
+      const fontSize = Math.round(24 + option.size * 9);
+      children.push(
+        this.add
+          .text(0, option.label ? -14 : 0, option.emoji, {
+            fontFamily: FONT,
+            fontSize: `${fontSize}px`,
+          })
+          .setOrigin(0.5),
+      );
+      if (option.label) {
+        children.push(
+          this.add
+            .text(0, height / 2 - 26, option.label, {
+              fontFamily: FONT,
+              fontSize: '17px',
+              fontStyle: 'bold',
+              color: UI.ink,
+              align: 'center',
+              wordWrap: { width: width - 20 },
+            })
+            .setOrigin(0.5),
+        );
+      }
       return children;
     }
 

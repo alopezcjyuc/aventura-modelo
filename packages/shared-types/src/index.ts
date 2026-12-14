@@ -414,6 +414,19 @@ export interface QuestionOption {
   bars?: number;
   /** Ruta a una ilustración, relativa a la base de la app (`assets/story/<id>.webp`). */
   image?: string;
+  /** MT-07: altura relativa para dibujar la opción a escala. */
+  size?: number;
+  /** MT-07: nivel de llenado (0-100) para dibujar el recipiente de la opción. */
+  fill?: number;
+}
+
+export interface MeasureItem {
+  id: string;
+  emoji?: string;
+  label: string;
+  /** Valor relativo: altura en unidades, peso o porcentaje de llenado. */
+  value: number;
+  color?: string;
 }
 
 export type QuestionDisplay =
@@ -470,6 +483,13 @@ export type QuestionDisplay =
       animated?: boolean;
     }
   | { type: 'height'; caption?: string }
+  | {
+      type: 'measure';
+      /** 'height' apila objetos sobre una base; 'weight' inclina un sube y baja; 'capacity' llena recipientes. */
+      dimension: 'height' | 'weight' | 'capacity';
+      items: MeasureItem[];
+      caption?: string;
+    }
   | {
       type: 'compare';
       left: { emoji: string; count: number };

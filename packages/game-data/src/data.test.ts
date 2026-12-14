@@ -541,6 +541,18 @@ describe('Fase 9 Matemáticas II', () => {
       .flatMap((point) => point.activityIds ?? []);
     expect(artes).toContain('mate-figuras-construccion');
   });
+
+  it('publica medimos el mundo dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-medir-mundo'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Medimos el mundo');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('compare-height');
+    expect(activity.icon).toBe('scale');
+    expect(activity.skills).toEqual(['mat-medir']);
+    expect(STATION_ACTIVITIES.matematicas).toContain('mate-medir-mundo');
+    expect(minigameById('mg-mate-medir-mundo')?.renderer).toBe('compare-height');
+  });
 });
 
 describe('minijuegos', () => {

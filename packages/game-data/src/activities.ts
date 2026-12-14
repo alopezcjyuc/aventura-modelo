@@ -250,6 +250,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-medir'],
   },
   {
+    // Fase 9 MT-07: altura, peso y capacidad simulados sin instrumentos.
+    id: 'mate-medir-mundo',
+    name: 'Medimos el mundo',
+    area: 'matematicas',
+    icon: 'scale',
+    description: 'Compara alturas, pesos y lo que cabe en cada recipiente.',
+    kind: 'compare-height',
+    skills: ['mat-medir'],
+  },
+  {
     // Fase 9 MT-01: mercado de la escuela, contar y entregar sin dinero.
     id: 'mate-mercado',
     name: 'Mercado de la escuela',
@@ -321,6 +331,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'mate-restas-movimiento',
     'mate-clasificar',
     'mate-medir',
+    'mate-medir-mundo',
     'mate-mercado',
     'mate-constructor',
   ],
@@ -362,6 +373,8 @@ export function instructionAudioFor(question: Pick<Question, 'kind' | 'instructi
     return question.instruction.includes('menos') ? 'instruccion-mate-menos' : 'instruccion-mate-mas';
   }
   if (question.kind === 'compare-height') {
+    // MT-07 comparte compare-height con instrucciones propias: la voz del navegador las lee.
+    if (!question.instruction.includes('torre')) return null;
     return question.instruction.includes('baja')
       ? 'instruccion-mate-mas-baja'
       : 'instruccion-mate-mas-alta';
