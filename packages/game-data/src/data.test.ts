@@ -251,7 +251,7 @@ describe('contenido', () => {
       for (const station of stations) {
         const ids = station.activityIds ?? [];
         expect(ids.length, station.id).toBeGreaterThanOrEqual(3);
-        expect(ids.length, station.id).toBeLessThanOrEqual(7);
+        expect(ids.length, station.id).toBeLessThanOrEqual(8);
         expect(new Set(ids).size, station.id).toBe(ids.length);
       }
     }
@@ -524,6 +524,22 @@ describe('Fase 9 Matemáticas II', () => {
       .filter((point) => point.kind === 'activity')
       .flatMap((point) => point.activityIds ?? []);
     expect(artes).toContain('mate-detective-patrones');
+  });
+
+  it('publica las figuras en construcción dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-figuras-construccion'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Figuras en construcción');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('find-shape');
+    expect(activity.icon).toBe('math');
+    expect(activity.skills).toEqual(['mat-figuras']);
+    expect(STATION_ACTIVITIES.matematicas).toContain('mate-figuras-construccion');
+    expect(minigameById('mg-mate-figuras-construccion')?.renderer).toBe('find-shape');
+    const artes = MAPS.artes.points
+      .filter((point) => point.kind === 'activity')
+      .flatMap((point) => point.activityIds ?? []);
+    expect(artes).toContain('mate-figuras-construccion');
   });
 });
 

@@ -637,6 +637,37 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
 
+    if (display.type === 'construction') {
+      const originX = 480;
+      const originY = 202;
+      display.pieces.forEach((piece, index) => {
+        if (index === display.missing) return;
+        this.screen.add(
+          this.makeShape(originX + piece.x, originY + piece.y, piece.shape, piece.half),
+        );
+      });
+      const gap = display.pieces[display.missing];
+      if (gap) {
+        const x = originX + gap.x;
+        const y = originY + gap.y;
+        this.screen.add(this.makeShape(x, y, gap.shape, gap.half, true));
+        const height = gap.shape === 'rectangle' ? gap.half * 1.36 : gap.half * 2;
+        const mark = this.add
+          .text(x, y + (gap.shape === 'triangle' ? gap.half * 0.32 : 0), '?', {
+            fontFamily: FONT,
+            fontSize: `${Math.max(13, Math.min(32, Math.round(height * 0.7)))}px`,
+            fontStyle: 'bold',
+            color: UI.ink,
+          })
+          .setOrigin(0.5);
+        this.screen.add(mark);
+      }
+      if (display.caption) {
+        this.screen.add(addText(this, 480, 272, display.caption, 17, UI.muted));
+      }
+      return;
+    }
+
     if (display.type === 'syllables') {
       const count = Math.max(1, display.items.length);
       const chipWidth = 72;
@@ -1088,10 +1119,16 @@ export class ActivityScene extends Phaser.Scene {
     }
   }
 
-  private makeShape(x: number, y: number, shape: ShapeId, half: number): Phaser.GameObjects.Graphics {
+  private makeShape(
+    x: number,
+    y: number,
+    shape: ShapeId,
+    half: number,
+    slot = false,
+  ): Phaser.GameObjects.Graphics {
     const g = this.add.graphics();
-    g.fillStyle(SHAPE_COLORS[shape], 1);
-    g.lineStyle(3, 0xffffff, 0.95);
+    g.fillStyle(slot ? 0xeef4fb : SHAPE_COLORS[shape], 1);
+    g.lineStyle(3, slot ? COLOR_HEX.blue : 0xffffff, slot ? 0.7 : 0.95);
     if (shape === 'circle') {
       g.fillCircle(x, y, half);
       g.strokeCircle(x, y, half);

@@ -184,6 +184,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-figuras'],
   },
   {
+    // Fase 9 MT-06: figuras armadas con piezas básicas; hay que elegir la que falta.
+    id: 'mate-figuras-construccion',
+    name: 'Figuras en construcción',
+    area: 'matematicas',
+    icon: 'math',
+    description: 'Mira una figura armada con piezas y elige la que falta.',
+    kind: 'find-shape',
+    skills: ['mat-figuras'],
+  },
+  {
     id: 'mate-sumas',
     name: 'Sumas en el patio',
     area: 'matematicas',
@@ -304,6 +314,7 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'mate-patrones',
     'mate-detective-patrones',
     'mate-figuras',
+    'mate-figuras-construccion',
     'mate-sumas',
     'mate-sumas-movimiento',
     'mate-restas',
@@ -345,6 +356,8 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {
   // LM-01 comparte el tipo initial-sound pero usa su propia instrucción de pista.
   if (question.kind === 'initial-sound' && question.instruction.includes('pista')) return null;
+  // MT-06 comparte find-shape con una instrucción propia: la voz del navegador la lee.
+  if (question.kind === 'find-shape' && question.instruction.includes('falta')) return null;
   if (question.kind === 'compare-groups') {
     return question.instruction.includes('menos') ? 'instruccion-mate-menos' : 'instruccion-mate-mas';
   }

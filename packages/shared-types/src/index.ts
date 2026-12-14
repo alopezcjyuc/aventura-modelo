@@ -422,6 +422,16 @@ export type QuestionDisplay =
   | { type: 'group'; emoji: string; count: number; caption?: string }
   | { type: 'color'; color: string; caption?: string }
   | { type: 'sequence'; items: (ShapeId | null)[]; caption?: string }
+  | {
+      type: 'construction';
+      /** Nombre de la figura completa, con artículo («la casa»). */
+      figure: string;
+      /** Piezas de la figura; coordenadas relativas al centro de la tarjeta. */
+      pieces: { shape: ShapeId; x: number; y: number; half: number }[];
+      /** Índice de la pieza que falta y que el niño debe elegir. */
+      missing: number;
+      caption?: string;
+    }
   | { type: 'syllables'; items: (string | null)[]; caption?: string; emoji?: string }
   | { type: 'letters'; items: (string | null)[]; caption?: string; emoji?: string }
   | {

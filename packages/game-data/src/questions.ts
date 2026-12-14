@@ -284,6 +284,133 @@ const DETECTIVE_PATTERN_UNITS: Record<number, ShapeId[][]> = {
   ],
 };
 
+interface ConstructionPiece {
+  shape: ShapeId;
+  x: number;
+  y: number;
+  half: number;
+}
+
+interface ConstructionFigure {
+  /** Nombre con artículo, para incrustarlo en la instrucción. */
+  figure: string;
+  pieces: ConstructionPiece[];
+}
+
+// MT-06: figuras armadas con piezas básicas (coordenadas relativas al centro de la tarjeta).
+const CONSTRUCTION_FIGURES: Record<number, ConstructionFigure[]> = {
+  1: [
+    {
+      figure: 'la casa',
+      pieces: [
+        { shape: 'square', x: 0, y: 16, half: 24 },
+        { shape: 'triangle', x: 0, y: -20, half: 26 },
+      ],
+    },
+    {
+      figure: 'el barco',
+      pieces: [
+        { shape: 'rectangle', x: 0, y: 20, half: 32 },
+        { shape: 'triangle', x: 0, y: -18, half: 28 },
+      ],
+    },
+    {
+      figure: 'el árbol',
+      pieces: [
+        { shape: 'rectangle', x: 0, y: 28, half: 14 },
+        { shape: 'circle', x: 0, y: -8, half: 30 },
+      ],
+    },
+  ],
+  2: [
+    {
+      figure: 'el carro',
+      pieces: [
+        { shape: 'rectangle', x: 0, y: 10, half: 36 },
+        { shape: 'circle', x: -21, y: 34, half: 12 },
+        { shape: 'circle', x: 21, y: 34, half: 12 },
+      ],
+    },
+    {
+      figure: 'el tren',
+      pieces: [
+        { shape: 'rectangle', x: -10, y: 10, half: 28 },
+        { shape: 'square', x: 10, y: -8, half: 16 },
+        { shape: 'circle', x: -10, y: 32, half: 11 },
+      ],
+    },
+    {
+      figure: 'la casa con ventana',
+      pieces: [
+        { shape: 'square', x: 0, y: 16, half: 24 },
+        { shape: 'triangle', x: 0, y: -20, half: 26 },
+        { shape: 'square', x: 0, y: 16, half: 9 },
+      ],
+    },
+  ],
+  3: [
+    {
+      figure: 'el carro con cabina',
+      pieces: [
+        { shape: 'rectangle', x: 0, y: 18, half: 34 },
+        { shape: 'square', x: 0, y: -12, half: 15 },
+        { shape: 'circle', x: -20, y: 36, half: 11 },
+        { shape: 'circle', x: 20, y: 36, half: 11 },
+      ],
+    },
+    {
+      figure: 'el robot',
+      pieces: [
+        { shape: 'square', x: 0, y: -26, half: 14 },
+        { shape: 'rectangle', x: 0, y: 6, half: 26 },
+        { shape: 'rectangle', x: -11, y: 30, half: 9 },
+        { shape: 'rectangle', x: 11, y: 30, half: 9 },
+      ],
+    },
+    {
+      figure: 'el barco con cabina',
+      pieces: [
+        { shape: 'rectangle', x: 0, y: 22, half: 32 },
+        { shape: 'triangle', x: -12, y: -16, half: 26 },
+        { shape: 'square', x: 22, y: 8, half: 14 },
+        { shape: 'circle', x: 22, y: 8, half: 6 },
+      ],
+    },
+  ],
+  4: [
+    {
+      figure: 'la escuela',
+      pieces: [
+        { shape: 'rectangle', x: 0, y: 18, half: 42 },
+        { shape: 'triangle', x: 0, y: -16, half: 34 },
+        { shape: 'rectangle', x: 0, y: 32, half: 9 },
+        { shape: 'square', x: -24, y: 8, half: 10 },
+        { shape: 'square', x: 24, y: 8, half: 10 },
+      ],
+    },
+    {
+      figure: 'el tren largo',
+      pieces: [
+        { shape: 'rectangle', x: -26, y: 14, half: 24 },
+        { shape: 'square', x: -20, y: -10, half: 14 },
+        { shape: 'rectangle', x: 24, y: 16, half: 22 },
+        { shape: 'circle', x: -28, y: 32, half: 10 },
+        { shape: 'circle', x: 20, y: 32, half: 10 },
+      ],
+    },
+    {
+      figure: 'la flor',
+      pieces: [
+        { shape: 'rectangle', x: 0, y: 22, half: 8 },
+        { shape: 'circle', x: 0, y: -28, half: 11 },
+        { shape: 'circle', x: -17, y: -8, half: 11 },
+        { shape: 'circle', x: 17, y: -8, half: 11 },
+        { shape: 'circle', x: 0, y: -6, half: 15 },
+      ],
+    },
+  ],
+};
+
 interface ClassifyCategory {
   id: string;
   items: string[];
@@ -1593,6 +1720,35 @@ function generateOne(
     }
 
     case 'find-shape': {
+      if (activity.id === 'mate-figuras-construccion') {
+        const template = pick(rng, CONSTRUCTION_FIGURES[level]);
+        const missing = randomInt(rng, 0, template.pieces.length - 1);
+        const correct = template.pieces[missing].shape;
+        const optionCount = level <= 2 ? 3 : 4;
+        const distractors = sample(
+          rng,
+          SHAPES.map((shape) => shape.id).filter((id) => id !== correct),
+          optionCount - 1,
+        );
+        return {
+          ...base,
+          instruction: `¿Qué figura falta para completar ${template.figure}?`,
+          speechEs: `Mira ${template.figure}. ¿Qué figura falta para completarla?`,
+          display: {
+            type: 'construction',
+            figure: template.figure,
+            pieces: template.pieces.map((piece) => ({ ...piece })),
+            missing,
+            caption: '¿Qué pieza falta?',
+          },
+          options: shuffle(rng, [correct, ...distractors]).map((id) => ({
+            id,
+            shape: id,
+            label: SHAPE_BY_ID[id].name,
+          })),
+          correctOptionId: correct,
+        };
+      }
       const pool = SHAPES.slice(0, level === 1 ? 3 : level === 2 ? 4 : 5);
       const target = pick(rng, pool);
       const optionCount = level === 1 ? 3 : level === 2 ? 4 : level === 3 ? 4 : 5;

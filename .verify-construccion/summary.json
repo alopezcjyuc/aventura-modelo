@@ -1,0 +1,230 @@
+{
+  "artesPickerHasGame": true,
+  "artesPickerTexts": [
+    "Elige una actividad",
+    "Puedes practicar todas las veces que quieras",
+    "Figuras escondidas",
+    "Reconoce círculos, cuadrados y triángulos.",
+    "Jugar",
+    "Figuras en construcción",
+    "Mira una figura armada con piezas y elige la que falta.",
+    "Jugar",
+    "La secuencia mágica",
+    "Mira el patrón y descubre qué figura sigue.",
+    "Jugar",
+    "Escuchar",
+    "Salir"
+  ],
+  "realQuestion": {
+    "kind": "find-shape",
+    "instruction": "¿Qué figura falta para completar la casa?",
+    "display": {
+      "type": "construction",
+      "figure": "la casa",
+      "pieces": [
+        {
+          "shape": "square",
+          "x": 0,
+          "y": 16,
+          "half": 24
+        },
+        {
+          "shape": "triangle",
+          "x": 0,
+          "y": -20,
+          "half": 26
+        }
+      ],
+      "missing": 1,
+      "caption": "¿Qué pieza falta?"
+    },
+    "options": [
+      {
+        "id": "star",
+        "shape": "star",
+        "label": "estrella"
+      },
+      {
+        "id": "triangle",
+        "shape": "triangle",
+        "label": "triángulo"
+      },
+      {
+        "id": "square",
+        "shape": "square",
+        "label": "cuadrado"
+      }
+    ],
+    "correctOptionId": "triangle",
+    "total": 5,
+    "index": 0
+  },
+  "feedback": {
+    "answered": true,
+    "selectedOptionId": null,
+    "index": 0
+  },
+  "syntheticResults": [
+    {
+      "shot": "04-nivel2-carro",
+      "instruction": "¿Qué figura falta para completar el carro?",
+      "display": {
+        "type": "construction",
+        "figure": "el carro",
+        "pieces": [
+          {
+            "shape": "rectangle",
+            "x": 0,
+            "y": 10,
+            "half": 36
+          },
+          {
+            "shape": "circle",
+            "x": -21,
+            "y": 34,
+            "half": 12
+          },
+          {
+            "shape": "circle",
+            "x": 21,
+            "y": 34,
+            "half": 12
+          }
+        ],
+        "missing": 1,
+        "caption": "¿Qué pieza falta?"
+      },
+      "optionCards": 3,
+      "options": [
+        "círculo",
+        "cuadrado",
+        "triángulo"
+      ]
+    },
+    {
+      "shot": "05-nivel3-robot",
+      "instruction": "¿Qué figura falta para completar el robot?",
+      "display": {
+        "type": "construction",
+        "figure": "el robot",
+        "pieces": [
+          {
+            "shape": "square",
+            "x": 0,
+            "y": -26,
+            "half": 14
+          },
+          {
+            "shape": "rectangle",
+            "x": 0,
+            "y": 6,
+            "half": 26
+          },
+          {
+            "shape": "rectangle",
+            "x": -11,
+            "y": 30,
+            "half": 9
+          },
+          {
+            "shape": "rectangle",
+            "x": 11,
+            "y": 30,
+            "half": 9
+          }
+        ],
+        "missing": 0,
+        "caption": "¿Qué pieza falta?"
+      },
+      "optionCards": 4,
+      "options": [
+        "cuadrado",
+        "estrella",
+        "círculo",
+        "triángulo"
+      ]
+    },
+    {
+      "shot": "06-nivel4-escuela",
+      "instruction": "¿Qué figura falta para completar la escuela?",
+      "display": {
+        "type": "construction",
+        "figure": "la escuela",
+        "pieces": [
+          {
+            "shape": "rectangle",
+            "x": 0,
+            "y": 18,
+            "half": 42
+          },
+          {
+            "shape": "triangle",
+            "x": 0,
+            "y": -16,
+            "half": 34
+          },
+          {
+            "shape": "rectangle",
+            "x": 0,
+            "y": 32,
+            "half": 9
+          },
+          {
+            "shape": "square",
+            "x": -24,
+            "y": 8,
+            "half": 10
+          },
+          {
+            "shape": "square",
+            "x": 24,
+            "y": 8,
+            "half": 10
+          }
+        ],
+        "missing": 1,
+        "caption": "¿Qué pieza falta?"
+      },
+      "optionCards": 4,
+      "options": [
+        "triángulo",
+        "cuadrado",
+        "círculo",
+        "rectángulo"
+      ]
+    }
+  ],
+  "results": {
+    "sessionFinished": true,
+    "active": true,
+    "hasResultHeading": true,
+    "sampleTexts": [
+      "¡Buen trabajo!",
+      "Cada intento te ayuda a aprender.",
+      "🌟",
+      "2 estrellas",
+      "Sigue practicando para completar más misiones.",
+      "Seguir explorando",
+      "Otra actividad",
+      "Salir",
+      "2"
+    ]
+  },
+  "audio": {
+    "speaks": 5,
+    "utterances": [
+      "Mira la casa. ¿Qué figura falta para completarla?",
+      "Mira el barco. ¿Qué figura falta para completarla?",
+      "Mira el carro. ¿Qué figura falta para completarla?",
+      "Mira el robot. ¿Qué figura falta para completarla?",
+      "Mira la escuela. ¿Qué figura falta para completarla?"
+    ],
+    "clips": [
+      "http://127.0.0.1:5173/assets/audio/instructions/choose-activity.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/activity-complete.wav"
+    ],
+    "instructionShapeClipRequested": false
+  },
+  "problems": []
+}

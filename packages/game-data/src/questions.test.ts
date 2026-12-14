@@ -153,6 +153,46 @@ describe('generador de preguntas', () => {
     }
   });
 
+  it('las figuras en construcción piden la pieza que falta de una figura armada', () => {
+    const activity = ACTIVITY_BY_ID['mate-figuras-construccion'];
+    for (const [level, pieceCount, optionCount] of [
+      [1, 2, 3],
+      [2, 3, 3],
+      [3, 4, 4],
+      [4, 5, 4],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 24, mulberry32(level * 211));
+      for (const question of questions) {
+        expect(question.kind).toBe('find-shape');
+        expect(instructionAudioFor(question)).toBeNull();
+        expect(question.display.type).toBe('construction');
+        if (question.display.type !== 'construction') continue;
+        expect(question.display.pieces).toHaveLength(pieceCount);
+        expect(question.display.missing).toBeGreaterThanOrEqual(0);
+        expect(question.display.missing).toBeLessThan(pieceCount);
+        expect(question.display.figure.length).toBeGreaterThan(0);
+        expect(question.instruction).toContain(question.display.figure);
+        expect(question.instruction).toContain('falta');
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct?.shape).toBe(question.display.pieces[question.display.missing].shape);
+        expect(question.options).toHaveLength(optionCount);
+        for (const option of question.options) {
+          expect(option.shape).toBe(option.id);
+          expect(option.label).toBeDefined();
+        }
+        for (const piece of question.display.pieces) {
+          expect(Math.abs(piece.x)).toBeLessThanOrEqual(55);
+          expect(piece.y).toBeGreaterThanOrEqual(-52);
+          expect(piece.y).toBeLessThanOrEqual(48);
+          expect(piece.half).toBeGreaterThan(0);
+        }
+      }
+    }
+    expect(
+      instructionAudioFor({ kind: 'find-shape', instruction: 'Toca el círculo' }),
+    ).toBe('instruccion-mate-figuras');
+  });
+
   it('las sumas y restas muestran objetos concretos y respuesta numérica', () => {
     for (const id of ['mate-sumas', 'mate-restas']) {
       const activity = ACTIVITY_BY_ID[id];

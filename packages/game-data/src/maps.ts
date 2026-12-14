@@ -268,6 +268,7 @@ function buildPatio(): GameMap {
           'mate-patrones',
           'mate-detective-patrones',
           'mate-figuras',
+          'mate-figuras-construccion',
           'mate-sumas',
           'mate-sumas-movimiento',
           'mate-restas',
@@ -600,6 +601,7 @@ function buildSalon2(): GameMap {
           'mate-mercado',
           'mate-constructor',
           'mate-detective-patrones',
+          'mate-figuras-construccion',
         ],
         icon: 'math',
       },
@@ -685,6 +687,7 @@ function buildSalon3(): GameMap {
         activityIds: [
           'mate-patrones',
           'mate-figuras',
+          'mate-figuras-construccion',
           'mate-clasificar',
           'mate-medir',
           'mate-constructor',
@@ -757,6 +760,7 @@ function buildArtes(): GameMap {
         label: 'Formas y patrones',
         activityIds: [
           'mate-figuras',
+          'mate-figuras-construccion',
           'mate-patrones',
           'mate-detective-patrones',
           'mate-clasificar',
