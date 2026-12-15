@@ -498,16 +498,33 @@ const CAPACITY_LEVELS = [18, 42, 68, 92];
 
 interface ClassifyCategory {
   id: string;
+  name: string;
   items: string[];
 }
 
 const CLASSIFY_CATEGORIES: ClassifyCategory[] = [
-  { id: 'frutas', items: ['🍎', '🍌', '🍇', '🍓', '🍊'] },
-  { id: 'vehiculos', items: ['🚗', '🚌', '🚲', '✈️', '🚂'] },
-  { id: 'animales', items: ['🐱', '🐶', '🐰', '🐟', '🐦'] },
-  { id: 'ropa', items: ['👕', '👖', '🧦', '🧢', '👗'] },
-  { id: 'utiles', items: ['✏️', '📚', '🎒', '🖍️', '📏'] },
+  { id: 'frutas', name: 'Frutas', items: ['🍎', '🍌', '🍇', '🍓', '🍊'] },
+  { id: 'vehiculos', name: 'Vehículos', items: ['🚗', '🚌', '🚲', '✈️', '🚂'] },
+  { id: 'animales', name: 'Animales', items: ['🐱', '🐶', '🐰', '🐟', '🐦'] },
+  { id: 'ropa', name: 'Ropa', items: ['👕', '👖', '🧦', '🧢', '👗'] },
+  { id: 'utiles', name: 'Útiles', items: ['✏️', '📚', '🎒', '🖍️', '📏'] },
 ];
+
+interface SortColor {
+  id: string;
+  name: string;
+  hex: string;
+}
+
+// MT-09: colores básicos y figuras para clasificar por criterio.
+const SORT_COLORS: SortColor[] = [
+  { id: 'rojo', name: 'Rojo', hex: '#e63946' },
+  { id: 'azul', name: 'Azul', hex: '#1d6fd1' },
+  { id: 'amarillo', name: 'Amarillo', hex: '#f2c14e' },
+  { id: 'verde', name: 'Verde', hex: '#2a9d59' },
+];
+
+const SORT_SHAPES: ShapeId[] = ['circle', 'square', 'triangle', 'star'];
 
 interface ColorWord {
   id: string;
@@ -2093,6 +2110,92 @@ function generateOne(
     }
 
     case 'classify-odd': {
+      if (activity.id === 'mate-clasificar-fabrica') {
+        const criteria: ('category' | 'color' | 'shape')[] =
+          level === 1
+            ? ['category']
+            : level === 2
+              ? ['category', 'color']
+              : ['category', 'color', 'shape'];
+        const criterion = pick(rng, criteria);
+        const optionCount = level === 1 ? 2 : level <= 3 ? 3 : 4;
+        const caption =
+          criterion === 'category'
+            ? 'Por grupo'
+            : criterion === 'color'
+              ? 'Por color'
+              : 'Por forma';
+        const speechEs =
+          criterion === 'category'
+            ? '¿En qué canasta va? Fíjate en lo que es.'
+            : criterion === 'color'
+              ? '¿En qué canasta va? Fíjate en su color.'
+              : '¿En qué canasta va? Fíjate en su forma.';
+
+        if (criterion === 'category') {
+          const group = pick(rng, CLASSIFY_CATEGORIES);
+          const others = sample(
+            rng,
+            CLASSIFY_CATEGORIES.filter((category) => category.id !== group.id),
+            optionCount - 1,
+          );
+          const item = pick(rng, group.items);
+          return {
+            ...base,
+            instruction: '¿En qué canasta va?',
+            speechEs,
+            display: { type: 'sort', criterion, item: { emoji: item }, caption },
+            options: shuffle(rng, [group, ...others]).map((category) => ({
+              id: `basket-${category.id}`,
+              label: category.name,
+              basket: { emoji: pick(rng, category.items) },
+            })),
+            correctOptionId: `basket-${group.id}`,
+          };
+        }
+
+        if (criterion === 'color') {
+          const itemShape = pick(rng, SORT_SHAPES);
+          const colors = sample(rng, SORT_COLORS, optionCount);
+          const color = pick(rng, colors);
+          return {
+            ...base,
+            instruction: '¿En qué canasta va?',
+            speechEs,
+            display: {
+              type: 'sort',
+              criterion,
+              item: { shape: itemShape, color: color.hex },
+              caption,
+            },
+            options: shuffle(rng, colors).map((entry) => ({
+              id: `basket-${entry.id}`,
+              label: entry.name,
+              basket: { color: entry.hex },
+            })),
+            correctOptionId: `basket-${color.id}`,
+          };
+        }
+
+        const shapes = sample(rng, SORT_SHAPES, optionCount);
+        const shape = pick(rng, shapes);
+        const color = pick(rng, SORT_COLORS);
+        return {
+          ...base,
+          instruction: '¿En qué canasta va?',
+          speechEs,
+          display: { type: 'sort', criterion, item: { shape, color: color.hex }, caption },
+          options: shuffle(rng, shapes).map((id) => {
+            const name = SHAPE_BY_ID[id].name;
+            return {
+              id: `basket-${id}`,
+              label: name.charAt(0).toUpperCase() + name.slice(1),
+              basket: { shape: id },
+            };
+          }),
+          correctOptionId: `basket-${shape}`,
+        };
+      }
       const group = pick(rng, CLASSIFY_CATEGORIES);
       const other = pick(
         rng,

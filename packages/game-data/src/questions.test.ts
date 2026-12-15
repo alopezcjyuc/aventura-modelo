@@ -232,6 +232,74 @@ describe('generador de preguntas', () => {
     }
   });
 
+  it('la fábrica de clasificaciones reparte piezas en canastas por criterio', () => {
+    const activity = ACTIVITY_BY_ID['mate-clasificar-fabrica'];
+    const categoryItems: Record<string, string[]> = {
+      Frutas: ['🍎', '🍌', '🍇', '🍓', '🍊'],
+      Vehículos: ['🚗', '🚌', '🚲', '✈️', '🚂'],
+      Animales: ['🐱', '🐶', '🐰', '🐟', '🐦'],
+      Ropa: ['👕', '👖', '🧦', '🧢', '👗'],
+      Útiles: ['✏️', '📚', '🎒', '🖍️', '📏'],
+    };
+    const expectedOptions = [2, 3, 3, 4];
+    expect(
+      instructionAudioFor({ kind: 'classify-odd', instruction: 'Toca el que no pertenece al grupo' }),
+    ).toBe('instruccion-mate-clasificar');
+
+    for (let level = 1; level <= 4; level += 1) {
+      const questions = generateQuestions(activity, level, 24, mulberry32(830 + level));
+      const criteria = new Set<string>();
+      for (const question of questions) {
+        expect(question.kind).toBe('classify-odd');
+        expect(question.instruction).toBe('¿En qué canasta va?');
+        expect(instructionAudioFor(question)).toBeNull();
+        expect(question.speechEs).toMatch(
+          /^¿En qué canasta va\? Fíjate en (lo que es|su color|su forma)\.$/,
+        );
+        expect(question.display.type).toBe('sort');
+        if (question.display.type !== 'sort') continue;
+        const display = question.display;
+        criteria.add(display.criterion);
+        expect(question.options).toHaveLength(expectedOptions[level - 1]!);
+        const labels = question.options.map((option) => option.label);
+        expect(new Set(labels).size).toBe(labels.length);
+        for (const option of question.options) {
+          expect(option.basket).toBeDefined();
+          expect(option.label).toBeDefined();
+        }
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct).toBeDefined();
+        if (level === 1) expect(display.criterion).toBe('category');
+        if (level === 2) expect(display.criterion).not.toBe('shape');
+
+        if (display.criterion === 'category') {
+          expect(display.caption).toBe('Por grupo');
+          expect(display.item.emoji).toBeDefined();
+          expect(display.item.shape).toBeUndefined();
+          expect(correct?.basket?.emoji).toBeDefined();
+          expect(categoryItems[correct?.label ?? '']).toContain(display.item.emoji);
+        } else if (display.criterion === 'color') {
+          expect(display.caption).toBe('Por color');
+          expect(display.item.shape).toBeDefined();
+          expect(display.item.color).toBeDefined();
+          expect(correct?.basket?.color).toBe(display.item.color);
+          const colors = question.options.map((option) => option.basket?.color);
+          expect(new Set(colors).size).toBe(colors.length);
+        } else {
+          expect(display.caption).toBe('Por forma');
+          expect(display.item.shape).toBeDefined();
+          expect(display.item.color).toBeDefined();
+          expect(display.item.emoji).toBeUndefined();
+          expect(correct?.basket?.shape).toBe(display.item.shape);
+          const shapes = question.options.map((option) => option.basket?.shape);
+          expect(new Set(shapes).size).toBe(shapes.length);
+        }
+      }
+      if (level <= 2) expect(criteria.has('shape')).toBe(false);
+      if (level >= 3) expect(criteria.size).toBe(3);
+    }
+  });
+
   it('la medición elige la torre más alta o más baja según la instrucción', () => {
     const activity = ACTIVITY_BY_ID['mate-medir'];
     const questions = generateQuestions(activity, 3, 8, mulberry32(31));

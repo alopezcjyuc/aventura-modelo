@@ -1,0 +1,397 @@
+{
+  "station": {
+    "salon3": {
+      "zone": "salon3",
+      "nearest": {
+        "kind": "activity",
+        "label": "Números y formas",
+        "id": "salon3-numbers"
+      },
+      "promptVisible": true,
+      "promptText": "Números y formas"
+    },
+    "salon3Ids": [
+      "mate-patrones",
+      "mate-figuras",
+      "mate-figuras-construccion",
+      "mate-clasificar",
+      "mate-clasificar-fabrica",
+      "mate-medir",
+      "mate-medir-mundo",
+      "mate-constructor"
+    ],
+    "artes": {
+      "zone": "artes",
+      "nearest": {
+        "kind": "activity",
+        "label": "Formas y patrones",
+        "id": "artes-shapes"
+      },
+      "promptVisible": true,
+      "promptText": "Formas y patrones"
+    },
+    "cancha": {
+      "zone": "cancha",
+      "nearest": {
+        "kind": "activity",
+        "label": "Números en la cancha",
+        "id": "cancha-numeros"
+      },
+      "promptVisible": true,
+      "promptText": "Números en la cancha"
+    }
+  },
+  "picker": {
+    "page2": {
+      "pickerPage": 1,
+      "hasFabrica": true,
+      "texts": [
+        "Elige una actividad",
+        "Puedes practicar todas las veces que quieras",
+        "El que no pertenece",
+        "Encuentra el objeto que no va con los demás.",
+        "Jugar",
+        "Fábrica de clasificaciones",
+        "Mira cómo llega cada pieza y elige su canasta.",
+        "Jugar",
+        "Torres y tamaños",
+        "Compara torres y elige la más alta o la más baja.",
+        "Jugar",
+        "‹",
+        "›",
+        "Escuchar",
+        "Salir",
+        "0"
+      ]
+    },
+    "fabricaIndex": 4
+  },
+  "level1": {
+    "questions": [
+      {
+        "instruction": "¿En qué canasta va?",
+        "speechEs": "¿En qué canasta va? Fíjate en lo que es.",
+        "criterion": "category",
+        "caption": "Por grupo",
+        "item": {
+          "emoji": "📚"
+        },
+        "options": [
+          {
+            "id": "basket-animales",
+            "label": "Animales",
+            "basket": {
+              "emoji": "🐟"
+            }
+          },
+          {
+            "id": "basket-utiles",
+            "label": "Útiles",
+            "basket": {
+              "emoji": "📚"
+            }
+          }
+        ],
+        "correctOptionId": "basket-utiles"
+      },
+      {
+        "instruction": "¿En qué canasta va?",
+        "speechEs": "¿En qué canasta va? Fíjate en lo que es.",
+        "criterion": "category",
+        "caption": "Por grupo",
+        "item": {
+          "emoji": "📏"
+        },
+        "options": [
+          {
+            "id": "basket-utiles",
+            "label": "Útiles",
+            "basket": {
+              "emoji": "📚"
+            }
+          },
+          {
+            "id": "basket-frutas",
+            "label": "Frutas",
+            "basket": {
+              "emoji": "🍊"
+            }
+          }
+        ],
+        "correctOptionId": "basket-utiles"
+      },
+      {
+        "instruction": "¿En qué canasta va?",
+        "speechEs": "¿En qué canasta va? Fíjate en lo que es.",
+        "criterion": "category",
+        "caption": "Por grupo",
+        "item": {
+          "emoji": "🍓"
+        },
+        "options": [
+          {
+            "id": "basket-vehiculos",
+            "label": "Vehículos",
+            "basket": {
+              "emoji": "🚌"
+            }
+          },
+          {
+            "id": "basket-frutas",
+            "label": "Frutas",
+            "basket": {
+              "emoji": "🍓"
+            }
+          }
+        ],
+        "correctOptionId": "basket-frutas"
+      },
+      {
+        "instruction": "¿En qué canasta va?",
+        "speechEs": "¿En qué canasta va? Fíjate en lo que es.",
+        "criterion": "category",
+        "caption": "Por grupo",
+        "item": {
+          "emoji": "👗"
+        },
+        "options": [
+          {
+            "id": "basket-utiles",
+            "label": "Útiles",
+            "basket": {
+              "emoji": "🖍️"
+            }
+          },
+          {
+            "id": "basket-ropa",
+            "label": "Ropa",
+            "basket": {
+              "emoji": "🧦"
+            }
+          }
+        ],
+        "correctOptionId": "basket-ropa"
+      },
+      {
+        "instruction": "¿En qué canasta va?",
+        "speechEs": "¿En qué canasta va? Fíjate en lo que es.",
+        "criterion": "category",
+        "caption": "Por grupo",
+        "item": {
+          "emoji": "🧢"
+        },
+        "options": [
+          {
+            "id": "basket-ropa",
+            "label": "Ropa",
+            "basket": {
+              "emoji": "👗"
+            }
+          },
+          {
+            "id": "basket-frutas",
+            "label": "Frutas",
+            "basket": {
+              "emoji": "🍊"
+            }
+          }
+        ],
+        "correctOptionId": "basket-ropa"
+      }
+    ],
+    "correctAnswers": 5,
+    "resultsOk": true,
+    "allCategory": true,
+    "optionCounts": [
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "levels": {
+    "2": {
+      "instruction": "¿En qué canasta va?",
+      "speechEs": "¿En qué canasta va? Fíjate en su color.",
+      "criterion": "color",
+      "caption": "Por color",
+      "item": {
+        "shape": "square",
+        "color": "#2a9d59"
+      },
+      "options": [
+        {
+          "id": "basket-verde",
+          "label": "Verde",
+          "basket": {
+            "color": "#2a9d59"
+          }
+        },
+        {
+          "id": "basket-rojo",
+          "label": "Rojo",
+          "basket": {
+            "color": "#e63946"
+          }
+        },
+        {
+          "id": "basket-azul",
+          "label": "Azul",
+          "basket": {
+            "color": "#1d6fd1"
+          }
+        }
+      ],
+      "correctOptionId": "basket-verde",
+      "level": 2,
+      "attempt": 1,
+      "spokenLast": "¿En qué canasta va? Fíjate en su color."
+    },
+    "3": {
+      "instruction": "¿En qué canasta va?",
+      "speechEs": "¿En qué canasta va? Fíjate en su forma.",
+      "criterion": "shape",
+      "caption": "Por forma",
+      "item": {
+        "shape": "triangle",
+        "color": "#f2c14e"
+      },
+      "options": [
+        {
+          "id": "basket-circle",
+          "label": "Círculo",
+          "basket": {
+            "shape": "circle"
+          }
+        },
+        {
+          "id": "basket-triangle",
+          "label": "Triángulo",
+          "basket": {
+            "shape": "triangle"
+          }
+        },
+        {
+          "id": "basket-square",
+          "label": "Cuadrado",
+          "basket": {
+            "shape": "square"
+          }
+        }
+      ],
+      "correctOptionId": "basket-triangle",
+      "level": 3,
+      "attempt": 1,
+      "spokenLast": "¿En qué canasta va? Fíjate en su forma."
+    },
+    "4": {
+      "instruction": "¿En qué canasta va?",
+      "speechEs": "¿En qué canasta va? Fíjate en su forma.",
+      "criterion": "shape",
+      "caption": "Por forma",
+      "item": {
+        "shape": "star",
+        "color": "#2a9d59"
+      },
+      "options": [
+        {
+          "id": "basket-star",
+          "label": "Estrella",
+          "basket": {
+            "shape": "star"
+          }
+        },
+        {
+          "id": "basket-circle",
+          "label": "Círculo",
+          "basket": {
+            "shape": "circle"
+          }
+        },
+        {
+          "id": "basket-square",
+          "label": "Cuadrado",
+          "basket": {
+            "shape": "square"
+          }
+        },
+        {
+          "id": "basket-triangle",
+          "label": "Triángulo",
+          "basket": {
+            "shape": "triangle"
+          }
+        }
+      ],
+      "correctOptionId": "basket-star",
+      "level": 4,
+      "attempt": 1,
+      "spokenLast": "¿En qué canasta va? Fíjate en su forma."
+    }
+  },
+  "spoken": [
+    {
+      "text": "¿En qué canasta va? Fíjate en lo que es.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en lo que es.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en lo que es.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en lo que es.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en lo que es.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en lo que es.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en su color.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en su forma.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en lo que es.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en su color.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en su color.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿En qué canasta va? Fíjate en su forma.",
+      "lang": "es-MX"
+    }
+  ],
+  "shots": [
+    "01-salon3-estacion",
+    "02-artes-estacion",
+    "03-cancha-numeros",
+    "04-selector-pagina1",
+    "05-selector-fabrica",
+    "06-nivel1-categoria",
+    "07-nivel1-respuesta-correcta",
+    "08-resultados",
+    "09-nivel2-color",
+    "10-nivel3-forma",
+    "11-nivel4-cuatro-canastas"
+  ],
+  "problems": []
+}

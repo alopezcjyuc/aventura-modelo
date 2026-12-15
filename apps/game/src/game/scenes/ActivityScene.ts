@@ -76,6 +76,14 @@ const ROUTE_GLYPHS: Record<RouteDirection, string> = {
 // Las flechas no están en Fredoka; se dibujan con una fuente del sistema que sí las trae.
 const ARROW_FONT = "'Segoe UI Symbol', 'Arial Unicode MS', Arial, sans-serif";
 
+// Oscurece un color de 24 bits para el borde de las canastas de MT-09.
+function shadeColor(color: number, factor: number): number {
+  const red = Math.min(255, Math.round(((color >> 16) & 0xff) * factor));
+  const green = Math.min(255, Math.round(((color >> 8) & 0xff) * factor));
+  const blue = Math.min(255, Math.round((color & 0xff) * factor));
+  return (red << 16) | (green << 8) | blue;
+}
+
 export class ActivityScene extends Phaser.Scene {
   private mode: 'practice' | 'evaluation' = 'practice';
   private fromWorld = false;
@@ -655,6 +663,36 @@ export class ActivityScene extends Phaser.Scene {
 
     if (display.type === 'route') {
       this.renderRoute(display);
+      return;
+    }
+
+    if (display.type === 'sort') {
+      // MT-09: banda transportadora de la fábrica; la pieza llega en la cinta.
+      const belt = this.add.graphics();
+      belt.fillStyle(0xdbe6f0, 1);
+      belt.fillRoundedRect(312, 232, 336, 18, 9);
+      belt.lineStyle(2, 0xb7c9da, 1);
+      belt.strokeRoundedRect(312, 232, 336, 18, 9);
+      for (let roller = 0; roller < 7; roller += 1) {
+        belt.fillStyle(0xffffff, 0.9);
+        belt.fillCircle(336 + roller * 48, 241, 5);
+      }
+      this.screen.add(belt);
+      if (display.item.shape) {
+        const fill = display.item.color
+          ? parseInt(display.item.color.replace('#', ''), 16)
+          : COLOR_HEX.blue;
+        this.screen.add(this.makeShape(480, 198, display.item.shape, 34, false, fill));
+      } else {
+        this.screen.add(
+          this.add
+            .text(480, 198, display.item.emoji ?? '📦', { fontFamily: FONT, fontSize: '62px' })
+            .setOrigin(0.5),
+        );
+      }
+      if (display.caption) {
+        this.screen.add(addText(this, 480, 266, display.caption, 17, UI.muted));
+      }
       return;
     }
 
@@ -1253,10 +1291,12 @@ export class ActivityScene extends Phaser.Scene {
     shape: ShapeId,
     half: number,
     slot = false,
+    fillOverride?: number,
+    strokeOverride?: number,
   ): Phaser.GameObjects.Graphics {
     const g = this.add.graphics();
-    g.fillStyle(slot ? 0xeef4fb : SHAPE_COLORS[shape], 1);
-    g.lineStyle(3, slot ? COLOR_HEX.blue : 0xffffff, slot ? 0.7 : 0.95);
+    g.fillStyle(slot ? 0xeef4fb : fillOverride ?? SHAPE_COLORS[shape], 1);
+    g.lineStyle(3, slot ? COLOR_HEX.blue : strokeOverride ?? 0xffffff, slot ? 0.7 : 0.95);
     if (shape === 'circle') {
       g.fillCircle(x, y, half);
       g.strokeCircle(x, y, half);
@@ -1593,6 +1633,53 @@ export class ActivityScene extends Phaser.Scene {
     height: number,
   ): Phaser.GameObjects.GameObject[] {
     const children: Phaser.GameObjects.GameObject[] = [];
+
+    if (option.basket) {
+      // MT-09: canasta con asa, cuerpo trapezoidal y la pieza de muestra adentro.
+      const info = option.basket;
+      const fill = info.color ? parseInt(info.color.replace('#', ''), 16) : 0xf3e3c3;
+      const rim = info.color ? shadeColor(fill, 0.78) : 0xd9a441;
+      const top = Math.min(72, width / 2 - 20);
+      const bottom = top - 16;
+      const handle = this.add.graphics();
+      handle.lineStyle(6, rim, 1);
+      handle.strokeEllipse(0, -26, top * 1.5, 66);
+      children.push(handle);
+      const body = this.add.graphics();
+      const outline = [
+        new Phaser.Math.Vector2(-top, -30),
+        new Phaser.Math.Vector2(top, -30),
+        new Phaser.Math.Vector2(bottom, 24),
+        new Phaser.Math.Vector2(-bottom, 24),
+      ];
+      body.fillStyle(fill, 1);
+      body.fillPoints(outline, true);
+      body.lineStyle(3, rim, 1);
+      body.strokePoints(outline, true);
+      body.fillStyle(rim, 1);
+      body.fillRoundedRect(-top - 6, -38, (top + 6) * 2, 14, 7);
+      children.push(body);
+      if (info.emoji) {
+        children.push(
+          this.add.text(0, -2, info.emoji, { fontFamily: FONT, fontSize: '30px' }).setOrigin(0.5),
+        );
+      } else if (info.shape) {
+        children.push(this.makeShape(0, -3, info.shape, 15, false, COLOR_HEX.blue));
+      }
+      children.push(
+        this.add
+          .text(0, height / 2 - 22, option.label ?? '', {
+            fontFamily: FONT,
+            fontSize: '18px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            align: 'center',
+            wordWrap: { width: width - 16 },
+          })
+          .setOrigin(0.5),
+      );
+      return children;
+    }
 
     if (option.dir) {
       children.push(

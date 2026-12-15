@@ -241,6 +241,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-clasificar'],
   },
   {
+    // Fase 9 MT-09: cada pieza que llega por la banda va a la canasta de su criterio.
+    id: 'mate-clasificar-fabrica',
+    name: 'Fábrica de clasificaciones',
+    area: 'matematicas',
+    icon: 'scale',
+    description: 'Mira cómo llega cada pieza y elige su canasta.',
+    kind: 'classify-odd',
+    skills: ['mat-clasificar'],
+  },
+  {
     id: 'mate-medir',
     name: 'Torres y tamaños',
     area: 'matematicas',
@@ -475,6 +485,8 @@ export function instructionAudioFor(
       ? 'instruccion-mate-mas-baja'
       : 'instruccion-mate-mas-alta';
   }
+  // MT-09 comparte classify-odd con la pregunta de canastas: la voz del navegador la lee.
+  if (question.kind === 'classify-odd' && !question.instruction.includes('pertenece')) return null;
   return ACTIVITY_INSTRUCTION_AUDIO[question.kind];
 }
 

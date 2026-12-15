@@ -434,6 +434,26 @@ export interface QuestionOption {
   fill?: number;
   /** MT-08: dirección para dibujar la opción como flecha de recorrido. */
   dir?: RouteDirection;
+  /** MT-09: dibuja la opción como una canasta de clasificación. */
+  basket?: BasketInfo;
+}
+
+/** MT-09: contenido de muestra de una canasta de clasificación. */
+export interface BasketInfo {
+  /** Emoji de muestra dentro de la canasta (criterio grupo). */
+  emoji?: string;
+  /** Figura de muestra dentro de la canasta (criterio forma). */
+  shape?: ShapeId;
+  /** Color de la canasta (criterio color). */
+  color?: string;
+}
+
+/** MT-09: pieza que llega por la banda de la fábrica y hay que colocar en una canasta. */
+export interface SortItem {
+  emoji?: string;
+  shape?: ShapeId;
+  /** Color de la figura (criterios color y forma). */
+  color?: string;
 }
 
 export interface MeasureItem {
@@ -514,6 +534,13 @@ export type QuestionDisplay =
       cells: RouteCell[];
       /** Índice de la celda cuya flecha se oculta y hay que elegir. */
       missing: number;
+    }
+  | {
+      type: 'sort';
+      /** Criterio de clasificación: grupo de objetos, color o forma. */
+      criterion: 'category' | 'color' | 'shape';
+      item: SortItem;
+      caption?: string;
     }
   | {
       type: 'compare';

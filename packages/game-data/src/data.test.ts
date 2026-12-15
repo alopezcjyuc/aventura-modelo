@@ -603,6 +603,27 @@ describe('Fase 9 Matemáticas II', () => {
     const station = MAPS.cancha.points.find((point) => point.id === 'cancha-mapa');
     expect(station?.activityIds).toContain('mate-mapa');
   });
+
+  it('publica la fábrica de clasificaciones dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-clasificar-fabrica'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Fábrica de clasificaciones');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('classify-odd');
+    expect(activity.icon).toBe('scale');
+    expect(activity.skills).toEqual(['mat-clasificar']);
+    expect(minigameById('mg-mate-clasificar-fabrica')?.renderer).toBe('classify-odd');
+    const stations = MAP_LIST.flatMap((map) => map.points);
+    expect(stations.find((point) => point.id === 'salon3-numbers')?.activityIds).toContain(
+      'mate-clasificar-fabrica',
+    );
+    expect(stations.find((point) => point.id === 'artes-shapes')?.activityIds).toContain(
+      'mate-clasificar-fabrica',
+    );
+    expect(stations.find((point) => point.id === 'cancha-numeros')?.activityIds).toContain(
+      'mate-clasificar-fabrica',
+    );
+  });
 });
 
 describe('cancha de deportes', () => {
@@ -680,8 +701,9 @@ describe('cancha de deportes', () => {
       all.push(...ids);
     }
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(17);
+    expect(all).toHaveLength(18);
     expect(all).toContain('mate-mapa');
+    expect(all).toContain('mate-clasificar-fabrica');
     for (const activity of ACTIVITIES.filter((entry) => entry.area === 'matematicas')) {
       expect(all).toContain(activity.id);
     }
