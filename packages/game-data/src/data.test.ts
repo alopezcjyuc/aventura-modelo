@@ -568,22 +568,23 @@ describe('Fase 9 Matemáticas II', () => {
   });
 });
 
-describe('cancha azul', () => {
-  it('se abre a la izquierda de la entrada principal', () => {
+describe('cancha de deportes', () => {
+  it('se abre en el extremo izquierdo, lejos de la entrada principal', () => {
     const main = MAPS.exterior.points.find((point) => point.id === 'ext-door-patio');
     const court = MAPS.exterior.points.find((point) => point.id === 'ext-door-cancha');
+    expect(main).toBeDefined();
     expect(court).toBeDefined();
     expect(court?.kind).toBe('door');
     expect(court?.targetZone).toBe('cancha');
-    expect(court?.label).toBe('Entrar a la cancha azul');
+    expect(court?.label).toBe('Entrar a la cancha');
     expect(court?.hideDoorSprite).toBe(true);
-    expect(court?.x).toBeLessThan(main?.x ?? 0);
     expect(court?.x).toBeGreaterThan(0);
+    expect((main?.x ?? 0) - (court?.x ?? 0)).toBeGreaterThanOrEqual(8);
     const back = MAPS.cancha.points.find(
       (point) => point.kind === 'door' && point.targetZone === 'exterior',
     );
     expect(back).toBeDefined();
-    expect(back?.targetSpawn).toEqual({ x: court?.x, y: 7.4 });
+    expect(back?.targetSpawn).toEqual({ x: court?.x, y: 7.8 });
   });
 
   it('tiene al maestro Rigo y a la alumna Renata', () => {
@@ -596,6 +597,37 @@ describe('cancha azul', () => {
     expect(NPCS['alumno-7'].look.adult).toBe(false);
     expect(NPCS['alumno-7'].look.customization.hairStyle).toBe('dos-coletas');
     expect(NPCS['alumno-7'].baseLines.join(' ')).toContain('Renata');
+  });
+
+  it('recibe en la entrada principal a la maestra Betty', () => {
+    const ids = MAPS.exterior.npcs.map((npc) => npc.npcId);
+    expect(ids).toContain('betty');
+    expect(NPCS.betty.name).toBe('Maestra Betty');
+    expect(NPCS.betty.look.adult).toBe(true);
+    expect(NPCS.betty.look.customization.skinTone).toBe('clara');
+    expect(NPCS.betty.look.customization.hairColor).toBe('castano');
+    expect(NPCS.betty.look.customization.bottomStyle).toBe('pantalon');
+    expect(NPCS.betty.look.customization.hairStyle).toBe('coleta');
+    const main = MAPS.exterior.points.find((point) => point.id === 'ext-door-patio');
+    const placement = MAPS.exterior.npcs.find((npc) => npc.npcId === 'betty');
+    expect(placement).toBeDefined();
+    expect(Math.hypot((placement?.x ?? 0) - (main?.x ?? 0), (placement?.y ?? 0) - (main?.y ?? 0))).toBeLessThan(4);
+  });
+
+  it('no menciona cancha azul ni césped artificial en mapas ni personajes', () => {
+    const texts = [
+      ...MAP_LIST.flatMap((map) => [
+        map.name,
+        ...map.points.flatMap((point) => [point.label, point.message ?? '']),
+      ]),
+      ...Object.values(NPCS).flatMap((npc) => [npc.name, npc.role, ...npc.baseLines]),
+    ]
+      .join(' ')
+      .toLowerCase();
+    expect(texts).not.toContain('cancha azul');
+    expect(texts).not.toContain('césped');
+    expect(texts).not.toContain('cesped');
+    expect(MAPS.cancha.name).toBe('Cancha de deportes');
   });
 
   it('reparte los minijuegos de matemáticas en tres estaciones', () => {

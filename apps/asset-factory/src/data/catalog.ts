@@ -666,10 +666,10 @@ export const SEED_ASSETS: AssetRecord[] = [
   }),
   seed({
     id: 'dialogo-rigo-cancha',
-    name: 'Maestro Rigo · cancha azul',
+    name: 'Maestro Rigo · cancha',
     kind: 'dialogo',
     description:
-      'En la cancha azul corremos, saltamos y seguimos caminos con flechas.',
+      'En la cancha corremos, saltamos y seguimos caminos con flechas.',
     gameLocation: 'assets/audio/voices/rigo/court.wav',
     spec: { durationSeconds: 5 },
   }),
@@ -692,9 +692,9 @@ export const SEED_ASSETS: AssetRecord[] = [
   }),
   seed({
     id: 'dialogo-alumno-7-cancha',
-    name: 'Renata · cancha azul',
+    name: 'Renata · cancha',
     kind: 'dialogo',
-    description: 'La cancha azul es mi lugar favorito para correr y saltar.',
+    description: 'La cancha es mi lugar favorito para correr y saltar.',
     gameLocation: 'assets/audio/voices/students/renata-court.wav',
     spec: { durationSeconds: 4 },
   }),
@@ -705,6 +705,32 @@ export const SEED_ASSETS: AssetRecord[] = [
     description: '¿Me ayudas a seguir el mapa hasta la meta?',
     gameLocation: 'assets/audio/voices/students/renata-map.wav',
     spec: { durationSeconds: 3 },
+  }),
+  seed({
+    id: 'dialogo-betty-saludo',
+    name: 'Maestra Betty · saludo',
+    kind: 'dialogo',
+    description: '¡Hola! Soy la maestra Betty. Te doy la bienvenida a la escuela.',
+    gameLocation: 'assets/audio/voices/betty/greeting.wav',
+    spec: { durationSeconds: 4 },
+  }),
+  seed({
+    id: 'dialogo-betty-entrada',
+    name: 'Maestra Betty · entrada principal',
+    kind: 'dialogo',
+    description:
+      'La entrada principal es la puerta azul; a la izquierda está la cancha de deportes.',
+    gameLocation: 'assets/audio/voices/betty/entrance.wav',
+    spec: { durationSeconds: 6 },
+  }),
+  seed({
+    id: 'dialogo-betty-ayuda',
+    name: 'Maestra Betty · ayuda',
+    kind: 'dialogo',
+    description:
+      'Si buscas a alguien o necesitas ayuda, pregúntame con confianza.',
+    gameLocation: 'assets/audio/voices/betty/help.wav',
+    spec: { durationSeconds: 5 },
   }),
   seed({
     id: 'dialogo-missnat-ingles',

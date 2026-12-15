@@ -158,7 +158,10 @@ function buildExterior(): GameMap {
       { kind: 'bench', x: 8.5, y: 10.5, solid: true },
       { kind: 'bench', x: 17.5, y: 10.5, solid: true },
     ],
-    npcs: [{ npcId: 'carlitos', x: 10.8, y: 7.8 }],
+    npcs: [
+      { npcId: 'carlitos', x: 10.8, y: 7.8 },
+      { npcId: 'betty', x: 15.6, y: 7.0 },
+    ],
     points: [
       {
         id: 'ext-door-patio',
@@ -173,9 +176,9 @@ function buildExterior(): GameMap {
       {
         id: 'ext-door-cancha',
         kind: 'door',
-        x: 8.6,
-        y: 6.4,
-        label: 'Entrar a la cancha azul',
+        x: 2.85,
+        y: 6.8,
+        label: 'Entrar a la cancha',
         targetZone: 'cancha',
         targetSpawn: { x: 14, y: 13.5 },
         hideDoorSprite: true,
@@ -187,7 +190,7 @@ function buildExterior(): GameMap {
         y: 6.35,
         label: 'Leer el letrero',
         message:
-          'Escuela Modelo · Aventura Modelo. La puerta azul te lleva al patio; el portón lateral, a la cancha azul.',
+          'Escuela Modelo · Aventura Modelo. La puerta azul te lleva al patio; el portón de la izquierda, a la cancha de deportes.',
         icon: 'sign',
       },
     ],
@@ -905,7 +908,7 @@ function buildCancha(): GameMap {
 
   return builder.finish({
     id: 'cancha',
-    name: 'Cancha azul · Césped artificial',
+    name: 'Cancha de deportes',
     spawn: { x: 14, y: 13.5 },
     props: [],
     npcs: [
@@ -967,7 +970,7 @@ function buildCancha(): GameMap {
         y: 7.5,
         label: 'Leer el cartel',
         message:
-          'Cancha azul de césped artificial: aquí el maestro Rigo enseña a seguir caminos, contar y moverse.',
+          'Cancha de deportes: aquí el maestro Rigo enseña a seguir caminos, contar y moverse.',
         icon: 'sign',
       },
       {
@@ -977,7 +980,7 @@ function buildCancha(): GameMap {
         y: 15.2,
         label: 'Salir a la entrada',
         targetZone: 'exterior',
-        targetSpawn: { x: 8.6, y: 7.4 },
+        targetSpawn: { x: 2.85, y: 7.8 },
       },
     ],
   });

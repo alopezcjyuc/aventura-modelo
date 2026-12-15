@@ -805,10 +805,35 @@ export const NPCS: Record<string, NpcDefinition> = {
     },
     baseLines: [
       '¡Hola! Soy el maestro Rigo, tu maestro de educación física.',
-      'En la cancha azul corremos, saltamos y seguimos caminos con flechas.',
+      'En la cancha corremos, saltamos y seguimos caminos con flechas.',
       'Toca la estrella del Mapa matemático para descubrir a dónde lleva el recorrido.',
     ],
     audioIds: ['dialogo-rigo-saludo', 'dialogo-rigo-cancha', 'dialogo-rigo-mapa'],
+  },
+  betty: {
+    id: 'betty',
+    name: 'Maestra Betty',
+    role: 'Maestra de bienvenida',
+    icon: 'hand',
+    look: {
+      outfit: 'uniform',
+      adult: true,
+      customization: {
+        hairStyle: 'coleta',
+        hairColor: 'castano',
+        shirtColor: 'blanco',
+        skinTone: 'clara',
+        accessory: 'ninguno',
+        topStyle: 'blusa',
+        bottomStyle: 'pantalon',
+      },
+    },
+    baseLines: [
+      '¡Hola! Soy la maestra Betty. Te doy la bienvenida a la escuela.',
+      'La entrada principal es la puerta azul; a la izquierda está la cancha de deportes.',
+      'Si buscas a alguien o necesitas ayuda, pregúntame con confianza.',
+    ],
+    audioIds: ['dialogo-betty-saludo', 'dialogo-betty-entrada', 'dialogo-betty-ayuda'],
   },
   'alumno-7': {
     id: 'alumno-7',
@@ -826,7 +851,7 @@ export const NPCS: Record<string, NpcDefinition> = {
     }),
     baseLines: [
       '¡Hola! Soy Renata. Estoy practicando tiros a la portería.',
-      'La cancha azul es mi lugar favorito para correr y saltar.',
+      'La cancha es mi lugar favorito para correr y saltar.',
       '¿Me ayudas a seguir el mapa hasta la meta?',
     ],
     audioIds: [
