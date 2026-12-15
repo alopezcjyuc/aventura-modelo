@@ -1,0 +1,894 @@
+{
+  "exterior": {
+    "zone": "exterior",
+    "player": {
+      "x": 413,
+      "y": 355
+    },
+    "promptVisible": true,
+    "promptText": "Entrar a la cancha azul",
+    "nearest": {
+      "kind": "door",
+      "label": "Entrar a la cancha azul",
+      "npcId": null
+    },
+    "dialogueOpen": false,
+    "dialogueTexts": []
+  },
+  "canchaEntry": {
+    "zone": "cancha",
+    "player": {
+      "x": 672,
+      "y": 648
+    },
+    "promptVisible": false,
+    "promptText": "",
+    "nearest": null,
+    "dialogueOpen": false,
+    "dialogueTexts": []
+  },
+  "cancha": {
+    "state": {
+      "zone": "cancha",
+      "player": {
+        "x": 672,
+        "y": 518
+      },
+      "promptVisible": true,
+      "promptText": "Mapa matemático",
+      "nearest": {
+        "kind": "activity",
+        "label": "Mapa matemático",
+        "npcId": null
+      },
+      "dialogueOpen": false,
+      "dialogueTexts": []
+    },
+    "name": "Cancha azul · Césped artificial",
+    "size": {
+      "width": 28,
+      "height": 16
+    },
+    "npcs": [
+      {
+        "id": "rigo",
+        "x": 9.5,
+        "y": 8.6
+      },
+      {
+        "id": "alumno-7",
+        "x": 20.5,
+        "y": 8.6
+      }
+    ],
+    "stations": [
+      {
+        "id": "cancha-mapa",
+        "label": "Mapa matemático",
+        "x": 14,
+        "y": 9.6,
+        "games": [
+          "mate-mapa",
+          "mate-figuras-construccion",
+          "mate-detective-patrones",
+          "mate-medir-mundo",
+          "mate-clasificar"
+        ]
+      },
+      {
+        "id": "cancha-movimiento",
+        "label": "Retos en movimiento",
+        "x": 6.5,
+        "y": 12.2,
+        "games": [
+          "mate-sumas-movimiento",
+          "mate-restas-movimiento",
+          "mate-sumas",
+          "mate-restas",
+          "mate-conteo",
+          "mate-cantidad"
+        ]
+      },
+      {
+        "id": "cancha-numeros",
+        "label": "Números en la cancha",
+        "x": 21.5,
+        "y": 12.2,
+        "games": [
+          "mate-mercado",
+          "mate-constructor",
+          "mate-comparar",
+          "mate-patrones",
+          "mate-figuras",
+          "mate-medir"
+        ]
+      }
+    ],
+    "interactables": [
+      {
+        "kind": "activity",
+        "label": "Mapa matemático",
+        "npcId": null,
+        "x": 672,
+        "y": 461,
+        "radius": 88
+      },
+      {
+        "kind": "activity",
+        "label": "Retos en movimiento",
+        "npcId": null,
+        "x": 312,
+        "y": 586,
+        "radius": 88
+      },
+      {
+        "kind": "activity",
+        "label": "Números en la cancha",
+        "npcId": null,
+        "x": 1032,
+        "y": 586,
+        "radius": 88
+      },
+      {
+        "kind": "info",
+        "label": "Leer el cartel",
+        "npcId": null,
+        "x": 840,
+        "y": 360,
+        "radius": 76
+      },
+      {
+        "kind": "door",
+        "label": "Salir a la entrada",
+        "npcId": null,
+        "x": 672,
+        "y": 730,
+        "radius": 78
+      },
+      {
+        "kind": "npc",
+        "label": "Hablar con Maestro Rigo",
+        "npcId": "rigo",
+        "x": 456,
+        "y": 413,
+        "radius": 40
+      },
+      {
+        "kind": "npc",
+        "label": "Hablar con una alumna",
+        "npcId": "alumno-7",
+        "x": 984,
+        "y": 413,
+        "radius": 40
+      }
+    ]
+  },
+  "rigo": {
+    "prompt": {
+      "zone": "cancha",
+      "player": {
+        "x": 480,
+        "y": 427
+      },
+      "promptVisible": true,
+      "promptText": "Hablar con Maestro Rigo",
+      "nearest": {
+        "kind": "npc",
+        "label": "Hablar con Maestro Rigo",
+        "npcId": "rigo"
+      },
+      "dialogueOpen": false,
+      "dialogueTexts": []
+    },
+    "dialogue": {
+      "zone": "cancha",
+      "player": {
+        "x": 480,
+        "y": 427
+      },
+      "promptVisible": false,
+      "promptText": "Hablar con Maestro Rigo",
+      "nearest": {
+        "kind": "npc",
+        "label": "Hablar con Maestro Rigo",
+        "npcId": "rigo"
+      },
+      "dialogueOpen": true,
+      "dialogueTexts": []
+    }
+  },
+  "stationPrompt": {
+    "zone": "cancha",
+    "player": {
+      "x": 672,
+      "y": 518
+    },
+    "promptVisible": true,
+    "promptText": "Mapa matemático",
+    "nearest": {
+      "kind": "activity",
+      "label": "Mapa matemático",
+      "npcId": null
+    },
+    "dialogueOpen": false,
+    "dialogueTexts": []
+  },
+  "picker": {
+    "state": {
+      "activityId": null,
+      "activityName": null,
+      "mode": "practice",
+      "index": 0,
+      "total": 0,
+      "answered": false,
+      "sessionFinished": false,
+      "optionCards": [],
+      "question": null
+    },
+    "texts": [
+      "Elige una actividad",
+      "Puedes practicar todas las veces que quieras",
+      "Mapa matemático",
+      "Sigue el camino y toca la flecha que falta.",
+      "Jugar",
+      "Figuras en construcción",
+      "Mira una figura armada con piezas y elige la que falta.",
+      "Jugar",
+      "Detective de patrones",
+      "Descubre la regla del patrón y elige la figura que sigue.",
+      "Jugar",
+      "‹",
+      "›",
+      "Escuchar",
+      "Salir",
+      "0"
+    ]
+  },
+  "realQuestion": {
+    "activityId": "mate-mapa",
+    "activityName": "Mapa matemático",
+    "mode": "practice",
+    "index": 0,
+    "total": 5,
+    "answered": false,
+    "sessionFinished": false,
+    "optionCards": [
+      {
+        "optionId": "right",
+        "x": 224,
+        "y": 406
+      },
+      {
+        "optionId": "left",
+        "x": 480,
+        "y": 406
+      },
+      {
+        "optionId": "up",
+        "x": 736,
+        "y": 406
+      }
+    ],
+    "question": {
+      "id": "map-route-9-4ia",
+      "kind": "map-route",
+      "skillIds": [
+        "mat-espacio"
+      ],
+      "difficulty": 1,
+      "instruction": "Toca la flecha que falta en el camino",
+      "speechEs": "Toca la flecha que falta en el camino.",
+      "display": {
+        "type": "route",
+        "cols": 3,
+        "rows": 3,
+        "cells": [
+          {
+            "x": 2,
+            "y": 1,
+            "dir": "left"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "dir": "up"
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 2,
+            "y": 0
+          }
+        ],
+        "missing": 2
+      },
+      "options": [
+        {
+          "id": "right",
+          "dir": "right",
+          "label": "→",
+          "sublabel": "derecha"
+        },
+        {
+          "id": "left",
+          "dir": "left",
+          "label": "←",
+          "sublabel": "izquierda"
+        },
+        {
+          "id": "up",
+          "dir": "up",
+          "label": "↑",
+          "sublabel": "arriba"
+        }
+      ],
+      "correctOptionId": "right"
+    }
+  },
+  "feedback": {
+    "state": {
+      "activityId": "mate-mapa",
+      "activityName": "Mapa matemático",
+      "mode": "practice",
+      "index": 0,
+      "total": 5,
+      "answered": true,
+      "sessionFinished": false,
+      "optionCards": [
+        {
+          "optionId": "right",
+          "x": 224,
+          "y": 406
+        },
+        {
+          "optionId": "left",
+          "x": 480,
+          "y": 406
+        },
+        {
+          "optionId": "up",
+          "x": 736,
+          "y": 406
+        }
+      ],
+      "question": {
+        "id": "map-route-9-4ia",
+        "kind": "map-route",
+        "skillIds": [
+          "mat-espacio"
+        ],
+        "difficulty": 1,
+        "instruction": "Toca la flecha que falta en el camino",
+        "speechEs": "Toca la flecha que falta en el camino.",
+        "display": {
+          "type": "route",
+          "cols": 3,
+          "rows": 3,
+          "cells": [
+            {
+              "x": 2,
+              "y": 1,
+              "dir": "left"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "dir": "up"
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 2,
+              "y": 0
+            }
+          ],
+          "missing": 2
+        },
+        "options": [
+          {
+            "id": "right",
+            "dir": "right",
+            "label": "→",
+            "sublabel": "derecha"
+          },
+          {
+            "id": "left",
+            "dir": "left",
+            "label": "←",
+            "sublabel": "izquierda"
+          },
+          {
+            "id": "up",
+            "dir": "up",
+            "label": "↑",
+            "sublabel": "arriba"
+          }
+        ],
+        "correctOptionId": "right"
+      }
+    },
+    "texts": [
+      "Mapa matemático",
+      "Pregunta 1 de 5",
+      "Toca la flecha que falta en el camino",
+      "🚩",
+      "Salida",
+      "⭐",
+      "Meta",
+      "←",
+      "↑",
+      "?",
+      "⭐",
+      "Toca la respuesta que creas correcta",
+      "Pista",
+      "→",
+      "derecha",
+      "←",
+      "izquierda",
+      "↑",
+      "arriba",
+      "¡Muy bien!",
+      "Salir",
+      "0"
+    ]
+  },
+  "realAnswers": [
+    {
+      "index": 0,
+      "missing": 2,
+      "correctOptionId": "right",
+      "options": [
+        "right",
+        "left",
+        "up"
+      ],
+      "grid": "3x3",
+      "cells": 4
+    },
+    {
+      "index": 1,
+      "missing": 2,
+      "correctOptionId": "up",
+      "options": [
+        "left",
+        "down",
+        "up"
+      ],
+      "grid": "3x3",
+      "cells": 4
+    },
+    {
+      "index": 2,
+      "missing": 2,
+      "correctOptionId": "up",
+      "options": [
+        "down",
+        "up",
+        "right"
+      ],
+      "grid": "3x3",
+      "cells": 4
+    },
+    {
+      "index": 3,
+      "missing": 2,
+      "correctOptionId": "left",
+      "options": [
+        "up",
+        "down",
+        "left"
+      ],
+      "grid": "3x3",
+      "cells": 4
+    },
+    {
+      "index": 4,
+      "missing": 2,
+      "correctOptionId": "left",
+      "options": [
+        "right",
+        "down",
+        "left"
+      ],
+      "grid": "3x3",
+      "cells": 4
+    }
+  ],
+  "results": {
+    "state": {
+      "activityId": "mate-mapa",
+      "activityName": "Mapa matemático",
+      "mode": "practice",
+      "index": 5,
+      "total": 5,
+      "answered": true,
+      "sessionFinished": true,
+      "optionCards": [],
+      "question": null
+    },
+    "texts": [
+      "¡Buen trabajo!",
+      "Cada intento te ayuda a aprender.",
+      "🌟",
+      "10 estrellas",
+      "Sigue practicando para completar más misiones.",
+      "Seguir explorando",
+      "Otra actividad",
+      "Salir",
+      "10"
+    ]
+  },
+  "synthetic": [
+    {
+      "shot": "10-nivel2",
+      "state": {
+        "activityId": "mate-mapa",
+        "activityName": "Mapa matemático",
+        "mode": "practice",
+        "index": 0,
+        "total": 5,
+        "answered": false,
+        "sessionFinished": false,
+        "optionCards": [
+          {
+            "optionId": "left",
+            "x": 224,
+            "y": 406
+          },
+          {
+            "optionId": "down",
+            "x": 480,
+            "y": 406
+          },
+          {
+            "optionId": "right",
+            "x": 736,
+            "y": 406
+          }
+        ],
+        "question": {
+          "id": "route-synthetic-2",
+          "kind": "map-route",
+          "skillIds": [
+            "mat-espacio"
+          ],
+          "difficulty": 2,
+          "instruction": "Toca la flecha que falta en el camino",
+          "speechEs": "Toca la flecha que falta en el camino.",
+          "display": {
+            "type": "route",
+            "cols": 4,
+            "rows": 3,
+            "missing": 2,
+            "cells": [
+              {
+                "x": 0,
+                "y": 0,
+                "dir": "right"
+              },
+              {
+                "x": 1,
+                "y": 0,
+                "dir": "right"
+              },
+              {
+                "x": 2,
+                "y": 0
+              },
+              {
+                "x": 2,
+                "y": 1,
+                "dir": "left"
+              },
+              {
+                "x": 1,
+                "y": 1
+              }
+            ]
+          },
+          "options": [
+            {
+              "id": "left",
+              "dir": "left",
+              "label": "←",
+              "sublabel": "izquierda"
+            },
+            {
+              "id": "down",
+              "dir": "down",
+              "label": "↓",
+              "sublabel": "abajo"
+            },
+            {
+              "id": "right",
+              "dir": "right",
+              "label": "→",
+              "sublabel": "derecha"
+            }
+          ],
+          "correctOptionId": "down"
+        }
+      }
+    },
+    {
+      "shot": "11-nivel3",
+      "state": {
+        "activityId": "mate-mapa",
+        "activityName": "Mapa matemático",
+        "mode": "practice",
+        "index": 0,
+        "total": 5,
+        "answered": false,
+        "sessionFinished": false,
+        "optionCards": [
+          {
+            "optionId": "up",
+            "x": 144,
+            "y": 406
+          },
+          {
+            "optionId": "right",
+            "x": 368,
+            "y": 406
+          },
+          {
+            "optionId": "down",
+            "x": 592,
+            "y": 406
+          },
+          {
+            "optionId": "left",
+            "x": 816,
+            "y": 406
+          }
+        ],
+        "question": {
+          "id": "route-synthetic-3",
+          "kind": "map-route",
+          "skillIds": [
+            "mat-espacio"
+          ],
+          "difficulty": 3,
+          "instruction": "Toca la flecha que falta en el camino",
+          "speechEs": "Toca la flecha que falta en el camino.",
+          "display": {
+            "type": "route",
+            "cols": 4,
+            "rows": 4,
+            "missing": 2,
+            "cells": [
+              {
+                "x": 0,
+                "y": 3,
+                "dir": "right"
+              },
+              {
+                "x": 1,
+                "y": 3,
+                "dir": "up"
+              },
+              {
+                "x": 1,
+                "y": 2
+              },
+              {
+                "x": 2,
+                "y": 2,
+                "dir": "up"
+              },
+              {
+                "x": 2,
+                "y": 1,
+                "dir": "right"
+              },
+              {
+                "x": 3,
+                "y": 1
+              }
+            ]
+          },
+          "options": [
+            {
+              "id": "up",
+              "dir": "up",
+              "label": "↑",
+              "sublabel": "arriba"
+            },
+            {
+              "id": "right",
+              "dir": "right",
+              "label": "→",
+              "sublabel": "derecha"
+            },
+            {
+              "id": "down",
+              "dir": "down",
+              "label": "↓",
+              "sublabel": "abajo"
+            },
+            {
+              "id": "left",
+              "dir": "left",
+              "label": "←",
+              "sublabel": "izquierda"
+            }
+          ],
+          "correctOptionId": "right"
+        }
+      }
+    },
+    {
+      "shot": "12-nivel4",
+      "state": {
+        "activityId": "mate-mapa",
+        "activityName": "Mapa matemático",
+        "mode": "practice",
+        "index": 0,
+        "total": 5,
+        "answered": false,
+        "sessionFinished": false,
+        "optionCards": [
+          {
+            "optionId": "left",
+            "x": 144,
+            "y": 406
+          },
+          {
+            "optionId": "up",
+            "x": 368,
+            "y": 406
+          },
+          {
+            "optionId": "down",
+            "x": 592,
+            "y": 406
+          },
+          {
+            "optionId": "right",
+            "x": 816,
+            "y": 406
+          }
+        ],
+        "question": {
+          "id": "route-synthetic-4",
+          "kind": "map-route",
+          "skillIds": [
+            "mat-espacio"
+          ],
+          "difficulty": 4,
+          "instruction": "Toca la flecha que falta en el camino",
+          "speechEs": "Toca la flecha que falta en el camino.",
+          "display": {
+            "type": "route",
+            "cols": 5,
+            "rows": 4,
+            "missing": 3,
+            "cells": [
+              {
+                "x": 0,
+                "y": 0,
+                "dir": "right"
+              },
+              {
+                "x": 1,
+                "y": 0,
+                "dir": "right"
+              },
+              {
+                "x": 2,
+                "y": 0,
+                "dir": "right"
+              },
+              {
+                "x": 3,
+                "y": 0
+              },
+              {
+                "x": 3,
+                "y": 1,
+                "dir": "left"
+              },
+              {
+                "x": 2,
+                "y": 1,
+                "dir": "left"
+              },
+              {
+                "x": 1,
+                "y": 1,
+                "dir": "left"
+              },
+              {
+                "x": 0,
+                "y": 1
+              }
+            ]
+          },
+          "options": [
+            {
+              "id": "left",
+              "dir": "left",
+              "label": "←",
+              "sublabel": "izquierda"
+            },
+            {
+              "id": "up",
+              "dir": "up",
+              "label": "↑",
+              "sublabel": "arriba"
+            },
+            {
+              "id": "down",
+              "dir": "down",
+              "label": "↓",
+              "sublabel": "abajo"
+            },
+            {
+              "id": "right",
+              "dir": "right",
+              "label": "→",
+              "sublabel": "derecha"
+            }
+          ],
+          "correctOptionId": "down"
+        }
+      }
+    }
+  ],
+  "audio": {
+    "clips": [
+      "http://127.0.0.1:5173/assets/audio/instructions/reading-letter.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-conteo-cuantos-estrellas-hay.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-sonido-con-que-letra-empieza-estrella.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-color-find-the-color-green.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-imagen-toca-la-imagen-de-luna.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-animales-how-many-ducks-do-you-see.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-cantidad-toca-el-grupo-que-tiene-2-objetos.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-objetos-find-the-tree.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/evaluation-complete.wav",
+      "http://127.0.0.1:5173/assets/audio/instructions/choose-activity.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/activity-complete.wav"
+    ],
+    "speaks": [
+      "¡Hola! Soy el maestro Rigo, tu maestro de educación física.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino."
+    ],
+    "utterances": [
+      "¡Hola! Soy el maestro Rigo, tu maestro de educación física.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino.",
+      "Toca la flecha que falta en el camino."
+    ]
+  },
+  "failedRequests": [],
+  "problems": []
+}

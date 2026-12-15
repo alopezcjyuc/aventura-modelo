@@ -1,9 +1,12 @@
+import { ROUTE_DIRECTIONS } from '@aventura/shared-types';
 import type {
   ActivityDefinition,
   ActivityKind,
   MeasureItem,
   Question,
   QuestionOption,
+  RouteCell,
+  RouteDirection,
   ShapeId,
 } from '@aventura/shared-types';
 import { ACTIVITY_BY_ID } from './activities';
@@ -1547,6 +1550,68 @@ function letterWordsForLevel(level: number): SyllableWord[] {
   });
 }
 
+const ROUTE_DELTA: Record<RouteDirection, { dx: number; dy: number }> = {
+  up: { dx: 0, dy: -1 },
+  down: { dx: 0, dy: 1 },
+  left: { dx: -1, dy: 0 },
+  right: { dx: 1, dy: 0 },
+};
+
+const ROUTE_OPTION_META: Record<RouteDirection, { label: string; sublabel: string }> = {
+  up: { label: '↑', sublabel: 'arriba' },
+  down: { label: '↓', sublabel: 'abajo' },
+  left: { label: '←', sublabel: 'izquierda' },
+  right: { label: '→', sublabel: 'derecha' },
+};
+
+function routeDirection(from: { x: number; y: number }, to: { x: number; y: number }): RouteDirection {
+  if (to.x > from.x) return 'right';
+  if (to.x < from.x) return 'left';
+  return to.y > from.y ? 'down' : 'up';
+}
+
+function toRouteCells(path: { x: number; y: number }[]): RouteCell[] {
+  return path.map((cell, index) => {
+    const next = path[index + 1];
+    return next
+      ? { x: cell.x, y: cell.y, dir: routeDirection(cell, next) }
+      : { x: cell.x, y: cell.y };
+  });
+}
+
+function serpentineRoute(cols: number, rows: number): { x: number; y: number }[] {
+  const cells: { x: number; y: number }[] = [];
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < cols; x += 1) {
+      cells.push({ x: y % 2 === 0 ? x : cols - 1 - x, y });
+    }
+  }
+  return cells;
+}
+
+function generateRoute(rng: Rng, cols: number, rows: number, count: number): RouteCell[] {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    const start = { x: randomInt(rng, 0, cols - 1), y: randomInt(rng, 0, rows - 1) };
+    const path = [start];
+    const visited = new Set([`${start.x},${start.y}`]);
+    while (path.length < count) {
+      const current = path[path.length - 1];
+      const candidates = ROUTE_DIRECTIONS.filter((dir) => {
+        const nx = current.x + ROUTE_DELTA[dir].dx;
+        const ny = current.y + ROUTE_DELTA[dir].dy;
+        return nx >= 0 && ny >= 0 && nx < cols && ny < rows && !visited.has(`${nx},${ny}`);
+      });
+      if (candidates.length === 0) break;
+      const dir = pick(rng, candidates);
+      const next = { x: current.x + ROUTE_DELTA[dir].dx, y: current.y + ROUTE_DELTA[dir].dy };
+      path.push(next);
+      visited.add(`${next.x},${next.y}`);
+    }
+    if (path.length === count) return toRouteCells(path);
+  }
+  return toRouteCells(serpentineRoute(cols, rows).slice(0, count));
+}
+
 function generateOne(
   activity: ActivityDefinition,
   rawLevel: number,
@@ -2303,6 +2368,54 @@ function generateOne(
         },
         options,
         correctOptionId: 'sello',
+      };
+    }
+
+    case 'map-route': {
+      const shapeByLevel = [
+        { cols: 3, rows: 3, count: 4 },
+        { cols: 4, rows: 3, count: 5 },
+        { cols: 4, rows: 4, count: 6 },
+        { cols: 5, rows: 4, count: rng() < 0.5 ? 7 : 8 },
+      ] as const;
+      const { cols, rows, count } = shapeByLevel[level - 1];
+      const cells = generateRoute(rng, cols, rows, count);
+      const lastMove = cells.length - 2;
+      const missing =
+        level === 1
+          ? lastMove
+          : level === 2
+            ? rng() < 0.5
+              ? lastMove
+              : lastMove - 1
+            : randomInt(rng, 1, lastMove);
+      const correctDir = cells[missing].dir;
+      if (!correctDir) throw new Error('El recorrido debe tener flecha en la celda faltante');
+      const optionCount = level <= 2 ? 3 : 4;
+      const distractors = sample(
+        rng,
+        ROUTE_DIRECTIONS.filter((dir) => dir !== correctDir),
+        optionCount - 1,
+      );
+      const options: QuestionOption[] = shuffle(rng, [correctDir, ...distractors]).map((dir) => ({
+        id: dir,
+        dir,
+        label: ROUTE_OPTION_META[dir].label,
+        sublabel: ROUTE_OPTION_META[dir].sublabel,
+      }));
+      return {
+        ...base,
+        instruction: 'Toca la flecha que falta en el camino',
+        speechEs: 'Toca la flecha que falta en el camino.',
+        display: {
+          type: 'route',
+          cols,
+          rows,
+          cells: cells.map((cell, index) => (index === missing ? { x: cell.x, y: cell.y } : cell)),
+          missing,
+        },
+        options,
+        correctOptionId: correctDir,
       };
     }
 

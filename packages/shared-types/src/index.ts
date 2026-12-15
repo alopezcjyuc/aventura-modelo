@@ -387,6 +387,7 @@ export const ACTIVITY_KINDS = [
   'message-choice',
   'message-compose',
   'market-serve',
+  'map-route',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -401,6 +402,16 @@ export interface ActivityDefinition {
   description: string;
   kind: ActivityKind;
   skills: string[];
+}
+
+export const ROUTE_DIRECTIONS = ['up', 'down', 'left', 'right'] as const;
+export type RouteDirection = (typeof ROUTE_DIRECTIONS)[number];
+
+export interface RouteCell {
+  x: number;
+  y: number;
+  /** Flecha que sale de la celda hacia la siguiente; la meta no lleva flecha. */
+  dir?: RouteDirection;
 }
 
 export interface QuestionOption {
@@ -418,6 +429,8 @@ export interface QuestionOption {
   size?: number;
   /** MT-07: nivel de llenado (0-100) para dibujar el recipiente de la opción. */
   fill?: number;
+  /** MT-08: dirección para dibujar la opción como flecha de recorrido. */
+  dir?: RouteDirection;
 }
 
 export interface MeasureItem {
@@ -489,6 +502,15 @@ export type QuestionDisplay =
       dimension: 'height' | 'weight' | 'capacity';
       items: MeasureItem[];
       caption?: string;
+    }
+  | {
+      type: 'route';
+      cols: number;
+      rows: number;
+      /** Celdas del camino en orden; la última es la meta. */
+      cells: RouteCell[];
+      /** Índice de la celda cuya flecha se oculta y hay que elegir. */
+      missing: number;
     }
   | {
       type: 'compare';

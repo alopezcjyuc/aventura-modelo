@@ -785,6 +785,56 @@ export const NPCS: Record<string, NpcDefinition> = {
       'dialogo-alumno-6-escuchar',
     ],
   },
+  rigo: {
+    id: 'rigo',
+    name: 'Maestro Rigo',
+    role: 'Maestro de educación física',
+    icon: 'toy',
+    look: {
+      outfit: 'uniform',
+      adult: true,
+      customization: {
+        hairStyle: 'corto',
+        hairColor: 'negro',
+        shirtColor: 'azul',
+        skinTone: 'morena',
+        accessory: 'gorra',
+        topStyle: 'playera',
+        bottomStyle: 'short',
+      },
+    },
+    baseLines: [
+      '¡Hola! Soy el maestro Rigo, tu maestro de educación física.',
+      'En la cancha azul corremos, saltamos y seguimos caminos con flechas.',
+      'Toca la estrella del Mapa matemático para descubrir a dónde lleva el recorrido.',
+    ],
+    audioIds: ['dialogo-rigo-saludo', 'dialogo-rigo-cancha', 'dialogo-rigo-mapa'],
+  },
+  'alumno-7': {
+    id: 'alumno-7',
+    name: '',
+    role: 'Alumna',
+    icon: 'toy',
+    look: studentLook({
+      hairStyle: 'dos-coletas',
+      hairColor: 'castano',
+      shirtColor: 'azul',
+      skinTone: 'morena',
+      accessory: 'mono',
+      topStyle: 'playera',
+      bottomStyle: 'falda',
+    }),
+    baseLines: [
+      '¡Hola! Soy Renata. Estoy practicando tiros a la portería.',
+      'La cancha azul es mi lugar favorito para correr y saltar.',
+      '¿Me ayudas a seguir el mapa hasta la meta?',
+    ],
+    audioIds: [
+      'dialogo-alumno-7-saludo',
+      'dialogo-alumno-7-cancha',
+      'dialogo-alumno-7-mapa',
+    ],
+  },
 };
 
 export interface StoryCompanion {

@@ -260,6 +260,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     skills: ['mat-medir'],
   },
   {
+    // Fase 9 MT-08: recorridos sobre una cuadrícula con una flecha por descubrir.
+    id: 'mate-mapa',
+    name: 'Mapa matemático',
+    area: 'matematicas',
+    icon: 'compass',
+    description: 'Sigue el camino y toca la flecha que falta.',
+    kind: 'map-route',
+    skills: ['mat-espacio'],
+  },
+  {
     // Fase 9 MT-01: mercado de la escuela, contar y entregar sin dinero.
     id: 'mate-mercado',
     name: 'Mercado de la escuela',
@@ -362,6 +372,7 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'message-choice': null,
   'message-compose': null,
   'market-serve': null,
+  'map-route': null,
 };
 
 export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {

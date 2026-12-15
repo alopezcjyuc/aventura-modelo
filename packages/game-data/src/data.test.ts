@@ -553,6 +553,70 @@ describe('Fase 9 Matemáticas II', () => {
     expect(STATION_ACTIVITIES.matematicas).toContain('mate-medir-mundo');
     expect(minigameById('mg-mate-medir-mundo')?.renderer).toBe('compare-height');
   });
+
+  it('publica el mapa matemático dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-mapa'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Mapa matemático');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('map-route');
+    expect(activity.icon).toBe('compass');
+    expect(activity.skills).toEqual(['mat-espacio']);
+    expect(minigameById('mg-mate-mapa')?.renderer).toBe('map-route');
+    const station = MAPS.cancha.points.find((point) => point.id === 'cancha-mapa');
+    expect(station?.activityIds).toContain('mate-mapa');
+  });
+});
+
+describe('cancha azul', () => {
+  it('se abre a la izquierda de la entrada principal', () => {
+    const main = MAPS.exterior.points.find((point) => point.id === 'ext-door-patio');
+    const court = MAPS.exterior.points.find((point) => point.id === 'ext-door-cancha');
+    expect(court).toBeDefined();
+    expect(court?.kind).toBe('door');
+    expect(court?.targetZone).toBe('cancha');
+    expect(court?.label).toBe('Entrar a la cancha azul');
+    expect(court?.hideDoorSprite).toBe(true);
+    expect(court?.x).toBeLessThan(main?.x ?? 0);
+    expect(court?.x).toBeGreaterThan(0);
+    const back = MAPS.cancha.points.find(
+      (point) => point.kind === 'door' && point.targetZone === 'exterior',
+    );
+    expect(back).toBeDefined();
+    expect(back?.targetSpawn).toEqual({ x: court?.x, y: 7.4 });
+  });
+
+  it('tiene al maestro Rigo y a la alumna Renata', () => {
+    const ids = MAPS.cancha.npcs.map((npc) => npc.npcId);
+    expect(ids).toContain('rigo');
+    expect(ids).toContain('alumno-7');
+    expect(NPCS.rigo.name).toBe('Maestro Rigo');
+    expect(NPCS.rigo.role).toContain('educación física');
+    expect(NPCS.rigo.look.adult).toBe(true);
+    expect(NPCS['alumno-7'].look.adult).toBe(false);
+    expect(NPCS['alumno-7'].look.customization.hairStyle).toBe('dos-coletas');
+    expect(NPCS['alumno-7'].baseLines.join(' ')).toContain('Renata');
+  });
+
+  it('reparte los minijuegos de matemáticas en tres estaciones', () => {
+    const stations = MAPS.cancha.points.filter((point) => point.kind === 'activity');
+    expect(stations).toHaveLength(3);
+    const all: string[] = [];
+    for (const station of stations) {
+      const ids = station.activityIds ?? [];
+      expect(ids.length, station.id).toBeGreaterThanOrEqual(3);
+      expect(ids.length, station.id).toBeLessThanOrEqual(8);
+      expect(new Set(ids).size, station.id).toBe(ids.length);
+      for (const id of ids) expect(ACTIVITY_BY_ID[id].area).toBe('matematicas');
+      all.push(...ids);
+    }
+    expect(new Set(all).size).toBe(all.length);
+    expect(all).toHaveLength(17);
+    expect(all).toContain('mate-mapa');
+    for (const activity of ACTIVITIES.filter((entry) => entry.area === 'matematicas')) {
+      expect(all).toContain(activity.id);
+    }
+  });
 });
 
 describe('minijuegos', () => {

@@ -22,6 +22,7 @@ const ZONES = process.env.CAPTURE_ZONES
       'artes',
       'salon-ingles',
       'huerto',
+      'cancha',
     ];
 
 await fs.mkdir(ARTIFACTS, { recursive: true });

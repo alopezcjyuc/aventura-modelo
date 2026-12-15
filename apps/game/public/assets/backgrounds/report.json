@@ -8,7 +8,7 @@
     "output": "1773x1023",
     "wallBasePx": 303,
     "wallBaseRow": 6.31,
-    "kb": 288
+    "kb": 302
   },
   {
     "zone": "patio",
@@ -108,5 +108,16 @@
     "wallBasePx": 140,
     "wallBaseRow": 2.92,
     "kb": 673
+  },
+  {
+    "zone": "cancha",
+    "file": "cancha.webp",
+    "map": "1344x768",
+    "source": "1792x1024",
+    "crop": "1785x1020+3+0",
+    "output": "1785x1020",
+    "wallBasePx": 296,
+    "wallBaseRow": 6.17,
+    "kb": 409
   }
 ]

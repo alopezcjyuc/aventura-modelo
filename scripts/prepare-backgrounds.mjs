@@ -33,6 +33,7 @@ const ZONES = {
   artes: { width: 20, height: 12, wallBase: 325, wallFraction: 0.317 },
   'salon-ingles': { width: 20, height: 12, wallBase: 330, wallFraction: 0.322 },
   huerto: { width: 22, height: 14, wallBase: 213, wallFraction: 0.208 },
+  cancha: { width: 28, height: 16, wallBase: 393, wallFraction: 0.385 },
 };
 
 const requested = process.argv.slice(2);

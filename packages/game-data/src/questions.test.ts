@@ -7,7 +7,7 @@ import {
   mulberry32,
   questionSpeechLines,
 } from './questions';
-import type { Question } from '@aventura/shared-types';
+import type { Question, RouteDirection } from '@aventura/shared-types';
 
 function validateQuestion(question: Question): void {
   expect(question.instruction.length).toBeGreaterThan(0);
@@ -317,6 +317,115 @@ describe('generador de preguntas', () => {
     const towers = generateQuestions(ACTIVITY_BY_ID['mate-medir'], 2, 4, mulberry32(739));
     for (const question of towers) {
       expect(instructionAudioFor(question)).toMatch(/^instruccion-mate-mas-(alta|baja)$/);
+    }
+  });
+
+  it('el mapa matemático propone completar el recorrido con la flecha que falta', () => {
+    const activity = ACTIVITY_BY_ID['mate-mapa'];
+    const delta: Record<RouteDirection, { dx: number; dy: number }> = {
+      up: { dx: 0, dy: -1 },
+      down: { dx: 0, dy: 1 },
+      left: { dx: -1, dy: 0 },
+      right: { dx: 1, dy: 0 },
+    };
+    const glyph: Record<RouteDirection, string> = {
+      up: '↑',
+      down: '↓',
+      left: '←',
+      right: '→',
+    };
+    const word: Record<RouteDirection, string> = {
+      up: 'arriba',
+      down: 'abajo',
+      left: 'izquierda',
+      right: 'derecha',
+    };
+    for (const level of [1, 2, 3, 4]) {
+      const shape =
+        level === 1
+          ? { cols: 3, rows: 3, counts: [4], options: 3 }
+          : level === 2
+            ? { cols: 4, rows: 3, counts: [5], options: 3 }
+            : level === 3
+              ? { cols: 4, rows: 4, counts: [6], options: 4 }
+              : { cols: 5, rows: 4, counts: [7, 8], options: 4 };
+      const lengths = new Set<number>();
+      const questions = generateQuestions(activity, level, 30, mulberry32(500 + level));
+      for (const question of questions) {
+        expect(question.kind).toBe('map-route');
+        expect(question.instruction).toBe('Toca la flecha que falta en el camino');
+        expect(question.speechEs).toBe('Toca la flecha que falta en el camino.');
+        expect(instructionAudioFor(question)).toBeNull();
+        expect(question.display.type).toBe('route');
+        if (question.display.type !== 'route') continue;
+        const display = question.display;
+        lengths.add(display.cells.length);
+        expect(display.cols).toBe(shape.cols);
+        expect(display.rows).toBe(shape.rows);
+        expect(shape.counts).toContain(display.cells.length);
+        expect(question.options).toHaveLength(shape.options);
+
+        const visited = new Set<string>();
+        for (const cell of display.cells) {
+          expect(cell.x).toBeGreaterThanOrEqual(0);
+          expect(cell.x).toBeLessThan(display.cols);
+          expect(cell.y).toBeGreaterThanOrEqual(0);
+          expect(cell.y).toBeLessThan(display.rows);
+          visited.add(`${cell.x},${cell.y}`);
+        }
+        expect(visited.size).toBe(display.cells.length);
+
+        const lastMove = display.cells.length - 2;
+        for (let index = 0; index <= lastMove; index += 1) {
+          const from = display.cells[index];
+          const to = display.cells[index + 1];
+          expect(Math.abs(from.x - to.x) + Math.abs(from.y - to.y)).toBe(1);
+          if (index === display.missing) {
+            expect(from.dir).toBeUndefined();
+            continue;
+          }
+          const dir = from.dir;
+          expect(dir).toBeDefined();
+          if (!dir) continue;
+          expect(from.x + delta[dir].dx).toBe(to.x);
+          expect(from.y + delta[dir].dy).toBe(to.y);
+        }
+        expect(display.cells[display.cells.length - 1].dir).toBeUndefined();
+
+        if (level === 1) {
+          expect(display.missing).toBe(lastMove);
+        } else if (level === 2) {
+          expect([lastMove, lastMove - 1]).toContain(display.missing);
+        } else {
+          expect(display.missing).toBeGreaterThanOrEqual(1);
+          expect(display.missing).toBeLessThanOrEqual(lastMove);
+        }
+
+        const from = display.cells[display.missing];
+        const to = display.cells[display.missing + 1];
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const expectedDir: RouteDirection =
+          dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'down' : 'up';
+        expect(question.correctOptionId).toBe(expectedDir);
+        const correct = question.options.find((option) => option.id === question.correctOptionId);
+        expect(correct?.dir).toBe(expectedDir);
+        expect(correct?.label).toBe(glyph[expectedDir]);
+        expect(correct?.sublabel).toBe(word[expectedDir]);
+        const optionIds = question.options.map((option) => option.id).sort();
+        if (level <= 2) {
+          expect(optionIds).toHaveLength(3);
+          expect(optionIds).toContain(expectedDir);
+        } else {
+          expect(optionIds).toEqual(['down', 'left', 'right', 'up']);
+        }
+        for (const option of question.options) {
+          expect(option.dir).toBe(option.id);
+          expect(option.label).toBe(glyph[option.dir as RouteDirection]);
+          expect(option.sublabel).toBe(word[option.dir as RouteDirection]);
+        }
+      }
+      if (level === 4) expect([...lengths].sort()).toEqual([7, 8]);
     }
   });
 

@@ -145,6 +145,14 @@ export const SKILLS: Skill[] = [
     icon: 'scale',
     sortOrder: 18,
   },
+  {
+    id: 'mat-espacio',
+    name: 'Recorridos y direcciones',
+    area: 'matematicas',
+    description: 'Sigue caminos y elige la flecha que indica la dirección correcta.',
+    icon: 'compass',
+    sortOrder: 19,
+  },
 ];
 
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(

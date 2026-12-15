@@ -43,6 +43,8 @@ export const PIXELAB_SHEETS = [
   'alumno-4',
   'alumno-5',
   'alumno-6',
+  'alumno-7',
+  'rigo',
   ...GALLERY_AVATAR_IDS,
 ] as const;
 type PixelabSheet = (typeof PIXELAB_SHEETS)[number];
@@ -74,6 +76,8 @@ const BASE_LOOKS: Record<BasePixelabSheet, CharacterLook> = {
   'alumno-4': NPCS['alumno-4'].look,
   'alumno-5': NPCS['alumno-5'].look,
   'alumno-6': NPCS['alumno-6'].look,
+  'alumno-7': NPCS['alumno-7'].look,
+  rigo: NPCS.rigo.look,
 };
 
 const PIXELAB_LOOKS: Record<PixelabSheet, CharacterLook> = {

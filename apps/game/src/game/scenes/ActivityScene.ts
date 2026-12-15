@@ -20,7 +20,7 @@ import {
   generateQuestions,
   instructionAudioFor,
 } from '@aventura/game-data';
-import type { ActivityDefinition, ActivityKind, MeasureItem, MissionDefinition, Area, Question, QuestionOption, ShapeId } from '@aventura/shared-types';
+import type { ActivityDefinition, ActivityKind, MeasureItem, MissionDefinition, Area, Question, QuestionOption, RouteDirection, ShapeId } from '@aventura/shared-types';
 import type { ZoneId } from '@aventura/game-data';
 import { audio } from '../audio';
 import { iconTextureKey } from '../../icons';
@@ -66,6 +66,15 @@ const SHAPE_COLORS: Record<ShapeId, number> = {
   rectangle: 0xf28c28,
   star: 0xf2c14e,
 };
+
+const ROUTE_GLYPHS: Record<RouteDirection, string> = {
+  up: '↑',
+  down: '↓',
+  left: '←',
+  right: '→',
+};
+// Las flechas no están en Fredoka; se dibujan con una fuente del sistema que sí las trae.
+const ARROW_FONT = "'Segoe UI Symbol', 'Arial Unicode MS', Arial, sans-serif";
 
 export class ActivityScene extends Phaser.Scene {
   private mode: 'practice' | 'evaluation' = 'practice';
@@ -607,6 +616,11 @@ export class ActivityScene extends Phaser.Scene {
     });
     this.screen.add(panel);
     const display = question.display;
+
+    if (display.type === 'route') {
+      this.renderRoute(display);
+      return;
+    }
 
     if (display.type === 'sequence') {
       const count = Math.max(1, display.items.length);
@@ -1211,6 +1225,115 @@ export class ActivityScene extends Phaser.Scene {
     return g;
   }
 
+  private renderRoute(display: Extract<Question['display'], { type: 'route' }>): void {
+    const { cols, rows, cells, missing } = display;
+    const cell = rows >= 4 ? 27 : 32;
+    const gap = rows >= 4 ? 5 : 6;
+    const gridWidth = cols * cell + (cols - 1) * gap;
+    const gridHeight = rows * cell + (rows - 1) * gap;
+    const left = 480 - gridWidth / 2;
+    const top = 217 - gridHeight / 2;
+    const lastIndex = cells.length - 1;
+
+    const legend = (x: number, fill: number, border: number, icon: string, label: string, labelX: number) => {
+      const tile = this.add.graphics();
+      tile.fillStyle(fill, 1);
+      tile.fillRoundedRect(x, 204, 26, 26, 8);
+      tile.lineStyle(2, border, 1);
+      tile.strokeRoundedRect(x, 204, 26, 26, 8);
+      this.screen.add(tile);
+      this.screen.add(
+        this.add
+          .text(x + 13, 217, icon, { fontFamily: FONT, fontSize: '15px' })
+          .setOrigin(0.5),
+      );
+      this.screen.add(
+        this.add
+          .text(labelX, 217, label, {
+            fontFamily: FONT,
+            fontSize: '15px',
+            fontStyle: 'bold',
+            color: UI.muted,
+          })
+          .setOrigin(0, 0.5),
+      );
+    };
+    legend(232, 0xdff3e3, 0x2a9d59, '🚩', 'Salida', 264);
+    legend(648, 0xffe6a3, 0xd99b1a, '⭐', 'Meta', 680);
+
+    const drawDashedBorder = (graphics: Phaser.GameObjects.Graphics, x: number, y: number) => {
+      graphics.lineStyle(3, COLOR_HEX.blue, 1);
+      const dash = 5;
+      const step = 9;
+      const margin = 8;
+      for (let pos = x + margin; pos < x + cell - margin; pos += step) {
+        const end = Math.min(pos + dash, x + cell - margin);
+        graphics.lineBetween(pos, y, end, y);
+        graphics.lineBetween(pos, y + cell, end, y + cell);
+      }
+      for (let pos = y + margin; pos < y + cell - margin; pos += step) {
+        const end = Math.min(pos + dash, y + cell - margin);
+        graphics.lineBetween(x, pos, x, end);
+        graphics.lineBetween(x + cell, pos, x + cell, end);
+      }
+    };
+
+    cells.forEach((step, index) => {
+      const x = left + step.x * (cell + gap);
+      const y = top + step.y * (cell + gap);
+      const isGoal = index === lastIndex;
+      const isStart = index === 0;
+      const isMissing = index === missing;
+      const tile = this.add.graphics();
+      const fill = isGoal ? 0xffe6a3 : isMissing ? 0xfff7da : isStart ? 0xdff3e3 : 0xeaf3ff;
+      tile.fillStyle(fill, 1);
+      tile.fillRoundedRect(x, y, cell, cell, 8);
+      if (isMissing) {
+        drawDashedBorder(tile, x, y);
+      } else {
+        const border = isGoal ? 0xd99b1a : isStart ? 0x2a9d59 : 0x8fb8ea;
+        tile.lineStyle(2, border, 1);
+        tile.strokeRoundedRect(x, y, cell, cell, 8);
+      }
+      this.screen.add(tile);
+
+      const centerX = x + cell / 2;
+      const centerY = y + cell / 2;
+      if (isGoal) {
+        this.screen.add(
+          this.add
+            .text(centerX, centerY, '⭐', {
+              fontFamily: FONT,
+              fontSize: `${Math.round(cell * 0.62)}px`,
+            })
+            .setOrigin(0.5),
+        );
+      } else if (isMissing) {
+        this.screen.add(
+          this.add
+            .text(centerX, centerY, '?', {
+              fontFamily: FONT,
+              fontSize: `${Math.round(cell * 0.62)}px`,
+              fontStyle: 'bold',
+              color: UI.ink,
+            })
+            .setOrigin(0.5),
+        );
+      } else if (step.dir) {
+        this.screen.add(
+          this.add
+            .text(centerX, centerY - 1, ROUTE_GLYPHS[step.dir], {
+              fontFamily: ARROW_FONT,
+              fontSize: `${Math.round(cell * 0.68)}px`,
+              fontStyle: 'bold',
+              color: isStart ? '#1c6b43' : UI.ink,
+            })
+            .setOrigin(0.5),
+        );
+      }
+    });
+  }
+
   private renderSeesaw(items: MeasureItem[]): void {
     const [left, right] = items;
     if (!left || !right) return;
@@ -1406,6 +1529,32 @@ export class ActivityScene extends Phaser.Scene {
     height: number,
   ): Phaser.GameObjects.GameObject[] {
     const children: Phaser.GameObjects.GameObject[] = [];
+
+    if (option.dir) {
+      children.push(
+        this.add
+          .text(0, option.sublabel ? -14 : 0, ROUTE_GLYPHS[option.dir], {
+            fontFamily: ARROW_FONT,
+            fontSize: '68px',
+            fontStyle: 'bold',
+            color: UI.ink,
+          })
+          .setOrigin(0.5),
+      );
+      if (option.sublabel) {
+        children.push(
+          this.add
+            .text(0, height / 2 - 24, option.sublabel, {
+              fontFamily: FONT,
+              fontSize: '18px',
+              fontStyle: 'bold',
+              color: UI.ink,
+            })
+            .setOrigin(0.5),
+        );
+      }
+      return children;
+    }
 
     if (question.display.type === 'compare') {
       const side = option.id === 'left' ? question.display.left : question.display.right;

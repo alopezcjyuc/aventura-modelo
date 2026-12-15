@@ -22,4 +22,5 @@ export const ZONE_BACKGROUNDS: Record<ZoneId, ZoneBackground> = {
   artes: { key: 'bg-artes', file: 'artes.webp', topBarrierTiles: 3.79 },
   'salon-ingles': { key: 'bg-salon-ingles', file: 'salon-ingles.webp', topBarrierTiles: 3.85 },
   huerto: { key: 'bg-huerto', file: 'huerto.webp', topBarrierTiles: 2.92 },
+  cancha: { key: 'bg-cancha', file: 'cancha.webp', topBarrierTiles: 6.17 },
 };

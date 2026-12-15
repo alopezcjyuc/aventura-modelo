@@ -9,6 +9,7 @@ export type ZoneId =
   | 'salon-primero'
   | 'artes'
   | 'huerto'
+  | 'cancha'
   | 'piso1'
   | 'salon-ingles';
 
@@ -157,7 +158,7 @@ function buildExterior(): GameMap {
       { kind: 'bench', x: 8.5, y: 10.5, solid: true },
       { kind: 'bench', x: 17.5, y: 10.5, solid: true },
     ],
-    npcs: [{ npcId: 'carlitos', x: 9.5, y: 7.5 }],
+    npcs: [{ npcId: 'carlitos', x: 10.8, y: 7.8 }],
     points: [
       {
         id: 'ext-door-patio',
@@ -170,12 +171,23 @@ function buildExterior(): GameMap {
         hideDoorSprite: true,
       },
       {
+        id: 'ext-door-cancha',
+        kind: 'door',
+        x: 8.6,
+        y: 6.4,
+        label: 'Entrar a la cancha azul',
+        targetZone: 'cancha',
+        targetSpawn: { x: 14, y: 13.5 },
+        hideDoorSprite: true,
+      },
+      {
         id: 'ext-sign',
         kind: 'info',
         x: 17.5,
         y: 6.35,
         label: 'Leer el letrero',
-        message: 'Escuela Modelo · Aventura Modelo. La puerta azul te lleva al patio.',
+        message:
+          'Escuela Modelo · Aventura Modelo. La puerta azul te lleva al patio; el portón lateral, a la cancha azul.',
         icon: 'sign',
       },
     ],
@@ -885,6 +897,92 @@ function buildSalonIngles(): GameMap {
   });
 }
 
+function buildCancha(): GameMap {
+  const builder = new MapBuilder(28, 16, '.');
+  builder.border('#');
+  builder.set(13, 15, 'd');
+  builder.set(14, 15, 'd');
+
+  return builder.finish({
+    id: 'cancha',
+    name: 'Cancha azul · Césped artificial',
+    spawn: { x: 14, y: 13.5 },
+    props: [],
+    npcs: [
+      { npcId: 'rigo', x: 9.5, y: 8.6 },
+      { npcId: 'alumno-7', x: 20.5, y: 8.6 },
+    ],
+    points: [
+      {
+        id: 'cancha-mapa',
+        kind: 'activity',
+        x: 14,
+        y: 9.6,
+        label: 'Mapa matemático',
+        activityIds: [
+          'mate-mapa',
+          'mate-figuras-construccion',
+          'mate-detective-patrones',
+          'mate-medir-mundo',
+          'mate-clasificar',
+        ],
+        icon: 'compass',
+      },
+      {
+        id: 'cancha-movimiento',
+        kind: 'activity',
+        x: 6.5,
+        y: 12.2,
+        label: 'Retos en movimiento',
+        activityIds: [
+          'mate-sumas-movimiento',
+          'mate-restas-movimiento',
+          'mate-sumas',
+          'mate-restas',
+          'mate-conteo',
+          'mate-cantidad',
+        ],
+        icon: 'toy',
+      },
+      {
+        id: 'cancha-numeros',
+        kind: 'activity',
+        x: 21.5,
+        y: 12.2,
+        label: 'Números en la cancha',
+        activityIds: [
+          'mate-mercado',
+          'mate-constructor',
+          'mate-comparar',
+          'mate-patrones',
+          'mate-figuras',
+          'mate-medir',
+        ],
+        icon: 'math',
+      },
+      {
+        id: 'cancha-sign',
+        kind: 'info',
+        x: 17.5,
+        y: 7.5,
+        label: 'Leer el cartel',
+        message:
+          'Cancha azul de césped artificial: aquí el maestro Rigo enseña a seguir caminos, contar y moverse.',
+        icon: 'sign',
+      },
+      {
+        id: 'cancha-door-ext',
+        kind: 'door',
+        x: 14,
+        y: 15.2,
+        label: 'Salir a la entrada',
+        targetZone: 'exterior',
+        targetSpawn: { x: 8.6, y: 7.4 },
+      },
+    ],
+  });
+}
+
 export const MAPS: Record<ZoneId, GameMap> = {
   exterior: buildExterior(),
   patio: buildPatio(),
@@ -894,6 +992,7 @@ export const MAPS: Record<ZoneId, GameMap> = {
   'salon-primero': buildSalonPrimero(),
   artes: buildArtes(),
   huerto: buildHuerto(),
+  cancha: buildCancha(),
   piso1: buildPiso1(),
   'salon-ingles': buildSalonIngles(),
 };
