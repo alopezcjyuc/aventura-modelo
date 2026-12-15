@@ -283,14 +283,30 @@ describe('contenido', () => {
     expect(new Set(station?.activityIds)).toEqual(new Set(STATION_ACTIVITIES.matematicas));
   });
 
-  it('el English corner ofrece el temario K2 en un selector de varias páginas', () => {
+  it('el English corner reparte el temario K2 en tres rincones', () => {
     const stations = MAPS['salon-ingles'].points.filter((point) => point.kind === 'activity');
-    expect(stations).toHaveLength(1);
-    expect(stations[0].activityIds).toEqual(STATION_ACTIVITIES.ingles);
+    expect(stations).toHaveLength(3);
+    for (const station of stations) {
+      const ids = station.activityIds ?? [];
+      expect(ids.length, station.id).toBeGreaterThanOrEqual(3);
+      expect(ids.length, station.id).toBeLessThanOrEqual(4);
+      expect(new Set(ids).size, station.id).toBe(ids.length);
+    }
+    const ids = stations.flatMap((station) => station.activityIds ?? []);
+    expect(ids.sort()).toEqual([...STATION_ACTIVITIES.ingles].sort());
     expect(STATION_ACTIVITIES.ingles).toHaveLength(10);
     expect(new Set(STATION_ACTIVITIES.ingles).size).toBe(10);
     for (const id of STATION_ACTIVITIES.ingles) {
       expect(ACTIVITY_BY_ID[id]?.area, id).toBe('ingles');
+    }
+    // El letrero de cada rincón (y + 34 px) no debe quedar tapado por el
+    // nombre de un NPC (y - 108 px).
+    for (const station of stations) {
+      for (const npc of MAPS['salon-ingles'].npcs ?? []) {
+        const dx = Math.abs(station.x - npc.x) * 48;
+        const dy = Math.abs(station.y * 48 + 34 - (npc.y * 48 - 108));
+        expect(dx > 100 || dy > 30, `${station.id} tapa el nombre de ${npc.npcId}`).toBe(true);
+      }
     }
   });
 

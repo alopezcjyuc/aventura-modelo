@@ -1,0 +1,1191 @@
+{
+  "screenshots": [
+    "02-mapa-salon-ingles",
+    "03-estacion-ingles-hello",
+    "04-selector-ingles-hello-p1",
+    "05-pregunta-ingles-saludos",
+    "05-pregunta-ingles-instrucciones",
+    "05-pregunta-ingles-numeros",
+    "03-estacion-ingles-words",
+    "04-selector-ingles-words-p1",
+    "04-selector-ingles-words-p2",
+    "05-pregunta-ingles-colores",
+    "05-pregunta-ingles-animales",
+    "05-pregunta-ingles-objetos",
+    "05-pregunta-ingles-utiles",
+    "03-estacion-ingles-home",
+    "04-selector-ingles-home-p1",
+    "05-pregunta-ingles-sentidos",
+    "05-pregunta-ingles-acciones",
+    "05-pregunta-ingles-casa"
+  ],
+  "stations": {
+    "zone": "salon-ingles",
+    "points": [
+      {
+        "id": "ingles-hello",
+        "x": 10.5,
+        "y": 4.5,
+        "label": "Saludos y números",
+        "icon": "chat",
+        "activityIds": [
+          "ingles-saludos",
+          "ingles-instrucciones",
+          "ingles-numeros"
+        ]
+      },
+      {
+        "id": "ingles-words",
+        "x": 4.5,
+        "y": 6.8,
+        "label": "Palabras y colores",
+        "icon": "palette",
+        "activityIds": [
+          "ingles-colores",
+          "ingles-animales",
+          "ingles-objetos",
+          "ingles-utiles"
+        ]
+      },
+      {
+        "id": "ingles-home",
+        "x": 16.5,
+        "y": 4.6,
+        "label": "Sentidos y mi casa",
+        "icon": "home",
+        "activityIds": [
+          "ingles-sentidos",
+          "ingles-acciones",
+          "ingles-casa"
+        ]
+      }
+    ],
+    "interactables": [
+      {
+        "id": "ingles-hello",
+        "label": "Saludos y números",
+        "x": 504,
+        "y": 216,
+        "radius": 88
+      },
+      {
+        "id": "ingles-words",
+        "label": "Palabras y colores",
+        "x": 216,
+        "y": 326.4,
+        "radius": 88
+      },
+      {
+        "id": "ingles-home",
+        "label": "Sentidos y mi casa",
+        "x": 792,
+        "y": 220.79999999999998,
+        "radius": 88
+      }
+    ]
+  },
+  "activities": [
+    {
+      "station": "ingles-hello",
+      "activityId": "ingles-saludos",
+      "activityName": "Greetings",
+      "question": {
+        "id": "greeting-choice-9-jam4",
+        "kind": "greeting-choice",
+        "instruction": "Listen and choose the greeting.",
+        "speechEs": "Escucha y elige el saludo: buenos días.",
+        "speechEn": "Good morning!",
+        "display": {
+          "type": "emoji",
+          "emoji": "👂",
+          "image": "assets/english/hear.webp",
+          "caption": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "hello",
+            "label": "Hello",
+            "image": "assets/english/hello.webp",
+            "emoji": null
+          },
+          {
+            "id": "goodbye",
+            "label": "Goodbye",
+            "image": "assets/english/goodbye.webp",
+            "emoji": null
+          },
+          {
+            "id": "good-morning",
+            "label": "Good morning",
+            "image": "assets/english/good-morning.webp",
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "good-morning",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [
+        "assets/english/hear.webp",
+        "assets/english/hello.webp",
+        "assets/english/goodbye.webp",
+        "assets/english/good-morning.webp"
+      ],
+      "sceneTexts": [
+        "Greetings",
+        "Question 1 of 5",
+        "Listen and choose the greeting.",
+        "Listen and choose",
+        "Tap the answer you think is correct",
+        "",
+        "Hint",
+        "Español",
+        "Hello",
+        "Goodbye",
+        "Good morning",
+        "Salir",
+        "0"
+      ],
+      "textures": [
+        {
+          "key": "assets/english/hear.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 84,
+          "displayH": 84,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/hello.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 88,
+          "displayH": 88,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/goodbye.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 88,
+          "displayH": 88,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/good-morning.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 88,
+          "displayH": 88,
+          "visible": true,
+          "alpha": 1
+        }
+      ],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "Escucha y elige el saludo: buenos días.",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    },
+    {
+      "station": "ingles-hello",
+      "activityId": "ingles-instrucciones",
+      "activityName": "Follow the instructions",
+      "question": {
+        "id": "follow-instruction-16-i3sv",
+        "kind": "follow-instruction",
+        "instruction": "Listen and follow the instruction.",
+        "speechEs": "Escucha y sigue la instrucción: recoge.",
+        "speechEn": "Pick up!",
+        "display": {
+          "type": "emoji",
+          "emoji": "👂",
+          "image": "assets/english/hear.webp",
+          "caption": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "pick-up",
+            "label": "Pick up",
+            "image": "assets/english/pick-up.webp",
+            "emoji": null
+          },
+          {
+            "id": "stand-up",
+            "label": "Stand up",
+            "image": "assets/english/stand-up.webp",
+            "emoji": null
+          },
+          {
+            "id": "sit-down",
+            "label": "Sit down",
+            "image": "assets/english/sit-down.webp",
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "pick-up",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [
+        "assets/english/hear.webp",
+        "assets/english/pick-up.webp",
+        "assets/english/stand-up.webp",
+        "assets/english/sit-down.webp"
+      ],
+      "sceneTexts": [
+        "Follow the instructions",
+        "Question 1 of 5",
+        "Listen and follow the instruction.",
+        "Listen and choose",
+        "Tap the answer you think is correct",
+        "",
+        "Hint",
+        "Español",
+        "Pick up",
+        "Stand up",
+        "Sit down",
+        "Salir",
+        "0"
+      ],
+      "textures": [
+        {
+          "key": "assets/english/hear.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 84,
+          "displayH": 84,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/pick-up.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 88,
+          "displayH": 88,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/stand-up.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 88,
+          "displayH": 88,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/sit-down.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 88,
+          "displayH": 88,
+          "visible": true,
+          "alpha": 1
+        }
+      ],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "Escucha y sigue la instrucción: recoge.",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    },
+    {
+      "station": "ingles-hello",
+      "activityId": "ingles-numeros",
+      "activityName": "Numbers 1 to 10",
+      "question": {
+        "id": "number-word-23-jnf9",
+        "kind": "number-word",
+        "instruction": "Find number four.",
+        "speechEs": "Encuentra el número cuatro.",
+        "speechEn": "Find number four.",
+        "display": {
+          "type": "text",
+          "text": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "n-4",
+            "label": "4",
+            "image": null,
+            "emoji": null
+          },
+          {
+            "id": "n-1",
+            "label": "1",
+            "image": null,
+            "emoji": null
+          },
+          {
+            "id": "n-6",
+            "label": "6",
+            "image": null,
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "n-4",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [],
+      "sceneTexts": [
+        "Numbers 1 to 10",
+        "Question 1 of 5",
+        "Find number four.",
+        "Listen and choose",
+        "Tap the answer you think is correct",
+        "",
+        "Hint",
+        "Español",
+        "4",
+        "1",
+        "6",
+        "Salir",
+        "0"
+      ],
+      "textures": [],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "Encuentra el número cuatro.",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    },
+    {
+      "station": "ingles-words",
+      "activityId": "ingles-colores",
+      "activityName": "Find the color",
+      "question": {
+        "id": "find-color-28-gn6k",
+        "kind": "find-color",
+        "instruction": "Find the color yellow.",
+        "speechEs": "Encuentra el color amarillo.",
+        "speechEn": "Find the color yellow.",
+        "display": {
+          "type": "text",
+          "text": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "pink",
+            "label": "pink",
+            "image": null,
+            "emoji": null
+          },
+          {
+            "id": "red",
+            "label": "red",
+            "image": null,
+            "emoji": null
+          },
+          {
+            "id": "yellow",
+            "label": "yellow",
+            "image": null,
+            "emoji": null
+          },
+          {
+            "id": "purple",
+            "label": "purple",
+            "image": null,
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "yellow",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [],
+      "sceneTexts": [
+        "Find the color",
+        "Question 1 of 5",
+        "Find the color yellow.",
+        "Listen and choose",
+        "Tap the answer you think is correct",
+        "",
+        "Hint",
+        "Español",
+        "pink",
+        "red",
+        "yellow",
+        "purple",
+        "Salir",
+        "0"
+      ],
+      "textures": [],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "Encuentra el color amarillo.",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    },
+    {
+      "station": "ingles-words",
+      "activityId": "ingles-animales",
+      "activityName": "Count the animals",
+      "question": {
+        "id": "count-animals-33-hkqc",
+        "kind": "count-animals",
+        "instruction": "How many birds do you see?",
+        "speechEs": "¿Cuántos pájaros ves?",
+        "speechEn": "How many birds do you see?",
+        "display": {
+          "type": "group",
+          "emoji": "🐦",
+          "image": "assets/english/bird.webp",
+          "count": 3
+        },
+        "options": [
+          {
+            "id": "n-4",
+            "label": "four",
+            "image": null,
+            "emoji": null
+          },
+          {
+            "id": "n-3",
+            "label": "three",
+            "image": null,
+            "emoji": null
+          },
+          {
+            "id": "n-5",
+            "label": "five",
+            "image": null,
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "n-3",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [
+        "assets/english/bird.webp"
+      ],
+      "sceneTexts": [
+        "Count the animals",
+        "Question 1 of 5",
+        "How many birds do you see?",
+        "Tap an answer, then press Confirm",
+        "",
+        "Hint",
+        "Español",
+        "four",
+        "4",
+        "three",
+        "3",
+        "five",
+        "5",
+        "Confirm",
+        "Salir",
+        "0"
+      ],
+      "textures": [
+        {
+          "key": "assets/english/bird.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 84,
+          "displayH": 84,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/bird.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 84,
+          "displayH": 84,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/bird.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 84,
+          "displayH": 84,
+          "visible": true,
+          "alpha": 1
+        }
+      ],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "¿Cuántos pájaros ves?",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    },
+    {
+      "station": "ingles-words",
+      "activityId": "ingles-objetos",
+      "activityName": "Match the word",
+      "question": {
+        "id": "match-word-38-bfqr",
+        "kind": "match-word",
+        "instruction": "Tap the picture for “book”.",
+        "speechEs": "Encuentra libro.",
+        "speechEn": "Find the book.",
+        "display": {
+          "type": "text",
+          "text": "book"
+        },
+        "options": [
+          {
+            "id": "book",
+            "label": null,
+            "image": "assets/english/book.webp",
+            "emoji": null
+          },
+          {
+            "id": "house",
+            "label": null,
+            "image": "assets/english/house.webp",
+            "emoji": null
+          },
+          {
+            "id": "sun",
+            "label": null,
+            "image": "assets/english/sun.webp",
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "book",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [
+        "assets/english/book.webp",
+        "assets/english/house.webp",
+        "assets/english/sun.webp"
+      ],
+      "sceneTexts": [
+        "Match the word",
+        "Question 1 of 5",
+        "Tap the picture for “book”.",
+        "book",
+        "Tap the answer you think is correct",
+        "",
+        "Hint",
+        "Español",
+        "Salir",
+        "0"
+      ],
+      "textures": [
+        {
+          "key": "assets/english/book.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/house.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/sun.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        }
+      ],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "Encuentra libro.",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    },
+    {
+      "station": "ingles-words",
+      "activityId": "ingles-utiles",
+      "activityName": "My school bag",
+      "question": {
+        "id": "match-word-43-3tgs",
+        "kind": "match-word",
+        "instruction": "Tap the picture for “backpack”.",
+        "speechEs": "Toca el dibujo de mochila.",
+        "speechEn": "Find the picture for backpack.",
+        "display": {
+          "type": "text",
+          "text": "backpack"
+        },
+        "options": [
+          {
+            "id": "jacket",
+            "label": null,
+            "image": "assets/english/jacket.webp",
+            "emoji": null
+          },
+          {
+            "id": "backpack",
+            "label": null,
+            "image": "assets/english/backpack.webp",
+            "emoji": null
+          },
+          {
+            "id": "tape",
+            "label": null,
+            "image": "assets/english/tape.webp",
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "backpack",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [
+        "assets/english/jacket.webp",
+        "assets/english/backpack.webp",
+        "assets/english/tape.webp"
+      ],
+      "sceneTexts": [
+        "My school bag",
+        "Question 1 of 5",
+        "Tap the picture for “backpack”.",
+        "backpack",
+        "Tap the answer you think is correct",
+        "",
+        "Hint",
+        "Español",
+        "Salir",
+        "0"
+      ],
+      "textures": [
+        {
+          "key": "assets/english/jacket.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/backpack.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/tape.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        }
+      ],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "Toca el dibujo de mochila.",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    },
+    {
+      "station": "ingles-home",
+      "activityId": "ingles-sentidos",
+      "activityName": "My five senses",
+      "question": {
+        "id": "match-word-50-6x86",
+        "kind": "match-word",
+        "instruction": "Tap the picture for “feel”.",
+        "speechEs": "Toca el dibujo de tocar.",
+        "speechEn": "Find the picture for feel.",
+        "display": {
+          "type": "text",
+          "text": "feel"
+        },
+        "options": [
+          {
+            "id": "feel",
+            "label": null,
+            "image": "assets/english/feel.webp",
+            "emoji": null
+          },
+          {
+            "id": "taste",
+            "label": null,
+            "image": "assets/english/taste.webp",
+            "emoji": null
+          },
+          {
+            "id": "hear",
+            "label": null,
+            "image": "assets/english/hear.webp",
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "feel",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [
+        "assets/english/feel.webp",
+        "assets/english/taste.webp",
+        "assets/english/hear.webp"
+      ],
+      "sceneTexts": [
+        "My five senses",
+        "Question 1 of 5",
+        "Tap the picture for “feel”.",
+        "feel",
+        "Tap the answer you think is correct",
+        "",
+        "Hint",
+        "Español",
+        "Salir",
+        "0"
+      ],
+      "textures": [
+        {
+          "key": "assets/english/feel.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/taste.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/hear.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        }
+      ],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "Toca el dibujo de tocar.",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    },
+    {
+      "station": "ingles-home",
+      "activityId": "ingles-acciones",
+      "activityName": "Action words",
+      "question": {
+        "id": "match-word-56-fwtg",
+        "kind": "match-word",
+        "instruction": "Tap the picture for “swim”.",
+        "speechEs": "Toca el dibujo de nadar.",
+        "speechEn": "Find the picture for swim.",
+        "display": {
+          "type": "text",
+          "text": "swim"
+        },
+        "options": [
+          {
+            "id": "play",
+            "label": null,
+            "image": "assets/english/play.webp",
+            "emoji": null
+          },
+          {
+            "id": "swim",
+            "label": null,
+            "image": "assets/english/swim.webp",
+            "emoji": null
+          },
+          {
+            "id": "read",
+            "label": null,
+            "image": "assets/english/read.webp",
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "swim",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [
+        "assets/english/play.webp",
+        "assets/english/swim.webp",
+        "assets/english/read.webp"
+      ],
+      "sceneTexts": [
+        "Action words",
+        "Question 1 of 5",
+        "Tap the picture for “swim”.",
+        "swim",
+        "Tap the answer you think is correct",
+        "",
+        "Hint",
+        "Español",
+        "Salir",
+        "0"
+      ],
+      "textures": [
+        {
+          "key": "assets/english/play.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/swim.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/read.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        }
+      ],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "Toca el dibujo de nadar.",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    },
+    {
+      "station": "ingles-home",
+      "activityId": "ingles-casa",
+      "activityName": "My house",
+      "question": {
+        "id": "match-word-63-eyhe",
+        "kind": "match-word",
+        "instruction": "Tap the picture for “living room”.",
+        "speechEs": "Toca el dibujo de sala.",
+        "speechEn": "Find the picture for living room.",
+        "display": {
+          "type": "text",
+          "text": "living room"
+        },
+        "options": [
+          {
+            "id": "bathroom",
+            "label": null,
+            "image": "assets/english/bathroom.webp",
+            "emoji": null
+          },
+          {
+            "id": "living room",
+            "label": null,
+            "image": "assets/english/living-room.webp",
+            "emoji": null
+          },
+          {
+            "id": "house",
+            "label": null,
+            "image": "assets/english/house.webp",
+            "emoji": null
+          }
+        ],
+        "correctOptionId": "living room",
+        "index": 0,
+        "total": 5
+      },
+      "expectedImages": [
+        "assets/english/bathroom.webp",
+        "assets/english/living-room.webp",
+        "assets/english/house.webp"
+      ],
+      "sceneTexts": [
+        "My house",
+        "Question 1 of 5",
+        "Tap the picture for “living room”.",
+        "living room",
+        "Tap the answer you think is correct",
+        "",
+        "Hint",
+        "Español",
+        "Salir",
+        "0"
+      ],
+      "textures": [
+        {
+          "key": "assets/english/bathroom.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/living-room.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        },
+        {
+          "key": "assets/english/house.webp",
+          "w": 128,
+          "h": 128,
+          "displayW": 130,
+          "displayH": 130,
+          "visible": true,
+          "alpha": 1
+        }
+      ],
+      "missingImages": [],
+      "imagesOk": true,
+      "hasSpanishButton": true,
+      "audioEvidence": {
+        "speech": [
+          {
+            "text": "Toca el dibujo de sala.",
+            "lang": "es-MX"
+          }
+        ],
+        "clips": []
+      },
+      "spanishAudioOk": true
+    }
+  ],
+  "problems": [],
+  "evaluation": {
+    "spanishButton": false
+  },
+  "stationShots": {
+    "ingles-hello": {
+      "nearest": {
+        "id": "ingles-hello",
+        "kind": "activity",
+        "label": "Saludos y números"
+      },
+      "pickerPages": [
+        {
+          "page": 0,
+          "texts": [
+            "Choose an activity",
+            "You can practice as many times as you want",
+            "Greetings",
+            "Listen and choose the right greeting.",
+            "Play",
+            "Follow the instructions",
+            "Listen to the class instructions and find the picture.",
+            "Play",
+            "Numbers 1 to 10",
+            "Listen and find the numbers from one to ten in English.",
+            "Play",
+            "Listen",
+            "Salir",
+            "0"
+          ]
+        }
+      ],
+      "finalScenes": [
+        "World"
+      ]
+    },
+    "ingles-words": {
+      "nearest": {
+        "id": "ingles-words",
+        "kind": "activity",
+        "label": "Palabras y colores"
+      },
+      "pickerPages": [
+        {
+          "page": 0,
+          "texts": [
+            "Choose an activity",
+            "You can practice as many times as you want",
+            "Find the color",
+            "Listen to a color in English and find it.",
+            "Play",
+            "Count the animals",
+            "Count the animals and choose the number in English.",
+            "Play",
+            "Match the word",
+            "Match English words with their pictures.",
+            "Play",
+            "‹",
+            "›",
+            "Listen",
+            "Salir",
+            "0"
+          ]
+        },
+        {
+          "page": 1,
+          "texts": [
+            "Choose an activity",
+            "You can practice as many times as you want",
+            "My school bag",
+            "Match school things and clothes in English with their pictures.",
+            "Play",
+            "‹",
+            "›",
+            "Listen",
+            "Salir",
+            "0"
+          ]
+        }
+      ],
+      "finalScenes": [
+        "World"
+      ]
+    },
+    "ingles-home": {
+      "nearest": {
+        "id": "ingles-home",
+        "kind": "activity",
+        "label": "Sentidos y mi casa"
+      },
+      "pickerPages": [
+        {
+          "page": 0,
+          "texts": [
+            "Choose an activity",
+            "You can practice as many times as you want",
+            "My five senses",
+            "Match the five senses in English with their pictures.",
+            "Play",
+            "Action words",
+            "Match action words in English with their pictures: swim, read and play.",
+            "Play",
+            "My house",
+            "Match the rooms of the house in English with their pictures.",
+            "Play",
+            "Listen",
+            "Salir",
+            "0"
+          ]
+        }
+      ],
+      "finalScenes": [
+        "World"
+      ]
+    }
+  },
+  "checks": {
+    "stations3": true,
+    "stationIds": [
+      "ingles-hello",
+      "ingles-words",
+      "ingles-home"
+    ],
+    "stationActivityCounts": [
+      3,
+      4,
+      3
+    ],
+    "allStationsReachable": true,
+    "activitiesChecked": 10,
+    "allSpanishButtons": true,
+    "allSpanishAudio": true,
+    "allImagesLoaded": true,
+    "imagesWithIllustration": 8,
+    "evaluationNoSpanishButton": true,
+    "problems": []
+  }
+}

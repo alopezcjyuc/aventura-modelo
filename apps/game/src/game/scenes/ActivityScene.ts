@@ -456,7 +456,16 @@ export class ActivityScene extends Phaser.Scene {
     if (this.questions.some((question) => this.questionUsesImages(question))) {
       this.clearScreen();
       this.drawBackground(activity.area);
-      this.screen.add(addText(this, 480, 270, 'Preparando las escenas…', 22, UI.ink));
+      this.screen.add(
+        addText(
+          this,
+          480,
+          270,
+          activity.area === 'ingles' ? 'Getting the pictures ready…' : 'Preparando las escenas…',
+          22,
+          UI.ink,
+        ),
+      );
       await this.ensureStoryTextures();
       if (!this.scene.isActive()) return;
     }
@@ -482,6 +491,12 @@ export class ActivityScene extends Phaser.Scene {
 
   private questionUsesImages(question: Question): boolean {
     if (question.display.type === 'story') return true;
+    if (
+      (question.display.type === 'emoji' || question.display.type === 'group') &&
+      question.display.image
+    ) {
+      return true;
+    }
     return question.options.some((option) => Boolean(option.image));
   }
 
@@ -494,6 +509,12 @@ export class ActivityScene extends Phaser.Scene {
         for (const item of question.display.items) {
           if (item) images.add(item.image);
         }
+      }
+      if (
+        (question.display.type === 'emoji' || question.display.type === 'group') &&
+        question.display.image
+      ) {
+        images.add(question.display.image);
       }
       for (const option of question.options) {
         if (option.image) images.add(option.image);
@@ -601,6 +622,21 @@ export class ActivityScene extends Phaser.Scene {
       onClick: () => this.useHint(),
     });
     this.screen.add(this.hintButton.container);
+
+    if (english) {
+      const spanish = uiButton(this, 632, 40, {
+        width: 116,
+        height: 46,
+        label: 'Español',
+        iconTexture: 'icon-sound',
+        iconSize: 16,
+        fill: COLOR_HEX.white,
+        textColor: UI.ink,
+        fontSize: 16,
+        onClick: () => this.speakQuestionEs(),
+      });
+      this.screen.add(spanish.container);
+    }
 
     this.buildOptions(question);
 
@@ -1137,11 +1173,20 @@ export class ActivityScene extends Phaser.Scene {
     }
 
     if (display.type === 'emoji') {
-      this.screen.add(
-        this.add
-          .text(480, display.caption ? 192 : 213, display.emoji, { fontFamily: FONT, fontSize: '66px' })
-          .setOrigin(0.5),
-      );
+      if (display.image) {
+        const size = display.caption ? 84 : 104;
+        this.screen.add(
+          this.add
+            .image(480, display.caption ? 192 : 213, display.image)
+            .setDisplaySize(size, size),
+        );
+      } else {
+        this.screen.add(
+          this.add
+            .text(480, display.caption ? 192 : 213, display.emoji, { fontFamily: FONT, fontSize: '66px' })
+            .setOrigin(0.5),
+        );
+      }
       if (display.caption) {
         this.screen.add(addText(this, 480, 254, display.caption, 22, UI.muted));
       }
@@ -1150,6 +1195,25 @@ export class ActivityScene extends Phaser.Scene {
 
     if (display.type === 'group') {
       const count = display.count;
+      if (display.image) {
+        const cols = Math.min(5, count);
+        const rows = Math.ceil(count / cols);
+        const tile = rows === 1 ? (count <= 3 ? 84 : 68) : 54;
+        const gapX = 10;
+        const gapY = 4;
+        const totalHeight = rows * tile + (rows - 1) * gapY;
+        const startY = 217 - totalHeight / 2 + tile / 2;
+        for (let i = 0; i < count; i += 1) {
+          const row = Math.floor(i / cols);
+          const col = i % cols;
+          const inRow = row === rows - 1 ? count - row * cols : cols;
+          const rowWidth = inRow * tile + (inRow - 1) * gapX;
+          const x = 480 - rowWidth / 2 + tile / 2 + col * (tile + gapX);
+          const y = startY + row * (tile + gapY);
+          this.screen.add(this.add.image(x, y, display.image).setDisplaySize(tile, tile));
+        }
+        return;
+      }
       const size = count <= 8 ? 42 : count <= 14 ? 32 : 26;
       const emojis = Array.from({ length: count }, () => display.emoji).join(' ');
       this.screen.add(
@@ -1808,6 +1872,12 @@ export class ActivityScene extends Phaser.Scene {
       return;
     }
     audio.speakWithFallback(text, instructionAudio, lang);
+  }
+
+  private speakQuestionEs(): void {
+    const question = this.questions[this.index];
+    if (!question) return;
+    audio.speak(question.speechEs ?? question.instruction, 'es-MX');
   }
 
   private useHint(): void {

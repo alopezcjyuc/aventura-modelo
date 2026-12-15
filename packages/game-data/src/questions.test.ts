@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { ACTIVITIES, ACTIVITY_BY_ID, instructionAudioFor } from './activities';
+import { ACTIVITIES, ACTIVITY_BY_ID, instructionAudioFor, STATION_ACTIVITIES } from './activities';
 import {
   generateEvaluationQuestions,
   generateQuestions,
@@ -872,12 +872,16 @@ describe('generador de preguntas', () => {
           expect(question.kind).toBe(activity.kind);
           expect(instructionAudioFor(question)).toBeNull();
           expect(question.display.type).toBe('emoji');
+          if (question.display.type === 'emoji') {
+            expect(question.display.image).toBe('assets/english/hear.webp');
+          }
           expect(question.options).toHaveLength(3);
           expect(question.options.map((option) => option.label).sort()).toEqual([...expected].sort());
           expect(new Set(question.options.map((option) => option.id)).size).toBe(3);
           expect(question.options.map((option) => option.id)).toContain(question.correctOptionId);
           for (const option of question.options) {
-            expect(option.emoji?.length).toBeGreaterThan(0);
+            expect(option.emoji).toBeUndefined();
+            expect(option.image).toMatch(/^assets\/english\/[a-z-]+\.webp$/);
             expect(option.label?.length).toBeGreaterThan(0);
           }
           const correct = question.options.find((option) => option.id === question.correctOptionId);
@@ -967,7 +971,6 @@ describe('generador de preguntas', () => {
       'ingles-casa': ['living room', 'bathroom', 'bedroom', 'kitchen', 'house'],
     };
     const publicRoot = new URL('../../../apps/game/public/', import.meta.url);
-    expect(existsSync(new URL('assets/english/tape.png', publicRoot))).toBe(true);
     for (const [id, words] of Object.entries(expected)) {
       const activity = ACTIVITY_BY_ID[id];
       expect(activity.kind).toBe('match-word');
@@ -997,12 +1000,8 @@ describe('generador de preguntas', () => {
             );
             for (const option of question.options) {
               expect(words).toContain(option.id);
-              expect(Boolean(option.emoji || option.image)).toBe(true);
-              if (option.id === 'tape') {
-                expect(option.image).toBe('assets/english/tape.png');
-              } else {
-                expect(option.image).toBeUndefined();
-              }
+              expect(option.emoji).toBeUndefined();
+              expect(option.image).toMatch(/^assets\/english\/[a-z-]+\.webp$/);
             }
             seen.add(question.correctOptionId);
           }
@@ -1017,26 +1016,51 @@ describe('generador de preguntas', () => {
     }
   });
 
-  it('todas las actividades del English corner usan inglés en texto y voz', () => {
-    for (const id of [
-      'ingles-saludos',
-      'ingles-instrucciones',
-      'ingles-numeros',
-      'ingles-colores',
-      'ingles-animales',
-      'ingles-objetos',
-      'ingles-utiles',
-      'ingles-sentidos',
-      'ingles-acciones',
-      'ingles-casa',
-    ]) {
+  it('todas las preguntas de inglés muestran ilustraciones propias que existen', () => {
+    const publicRoot = new URL('../../../apps/game/public/', import.meta.url);
+    const expected = [
+      'backpack', 'ball', 'bathroom', 'bedroom', 'bird', 'book', 'cat', 'dog', 'duck', 'feel',
+      'fish', 'good-morning', 'goodbye', 'hear', 'hello', 'house', 'jacket', 'journal', 'kitchen',
+      'living-room', 'marker', 'pencil', 'pick-up', 'play', 'rabbit', 'read', 'see', 'sit-down',
+      'smell', 'stand-up', 'star', 'sun', 'swim', 'tape', 'taste', 'tree',
+    ];
+    const seen = new Set<string>();
+    for (const id of STATION_ACTIVITIES.ingles) {
+      for (const question of generateQuestions(ACTIVITY_BY_ID[id], 3, 60, mulberry32(1850 + id.length))) {
+        for (const option of question.options) {
+          expect(option.emoji, `${id}/${option.id}`).toBeUndefined();
+          if (option.image) {
+            expect(option.image).toMatch(/^assets\/english\/[a-z-]+\.webp$/);
+            seen.add(option.image.replace('assets/english/', '').replace('.webp', ''));
+          }
+        }
+        if (question.display.type === 'emoji' || question.display.type === 'group') {
+          expect(question.display.emoji.length).toBeGreaterThan(0);
+          expect(question.display.image).toMatch(/^assets\/english\/[a-z-]+\.webp$/);
+          if (question.display.image) {
+            seen.add(question.display.image.replace('assets/english/', '').replace('.webp', ''));
+          }
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual(expected);
+    for (const key of expected) {
+      expect(existsSync(new URL(`assets/english/${key}.webp`, publicRoot)), key).toBe(true);
+    }
+    expect(existsSync(new URL('assets/english/tape.png', publicRoot))).toBe(false);
+  });
+
+  it('las actividades de inglés conservan el apoyo de audio en español', () => {
+    for (const id of STATION_ACTIVITIES.ingles) {
       const activity = ACTIVITY_BY_ID[id];
       expect(activity.area, id).toBe('ingles');
       expect(activity.skills[0].startsWith('ing-'), id).toBe(true);
       for (const question of generateQuestions(activity, 3, 8, mulberry32(1900 + id.length))) {
         expect(question.skillIds[0].startsWith('ing-'), id).toBe(true);
-        expect(question.speechEs, id).toBeUndefined();
         expect(question.speechEn?.length, id).toBeGreaterThan(0);
+        expect(question.speechEs?.length, id).toBeGreaterThan(0);
+        expect(question.speechEs, id).not.toBe(question.speechEn);
+        expect(question.speechEs, id).toMatch(/[áéíóúñ¿¡]|Encuentra|Toca|Escucha|Cuántos/);
         expect(question.instruction, id).not.toMatch(/[áéíóúñ¿¡]|Toca|Elige|Encuentra/i);
       }
     }

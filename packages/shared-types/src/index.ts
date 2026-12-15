@@ -447,8 +447,8 @@ export interface MeasureItem {
 
 export type QuestionDisplay =
   | { type: 'text'; text: string; subtext?: string }
-  | { type: 'emoji'; emoji: string; caption?: string }
-  | { type: 'group'; emoji: string; count: number; caption?: string }
+  | { type: 'emoji'; emoji: string; caption?: string; image?: string }
+  | { type: 'group'; emoji: string; count: number; caption?: string; image?: string }
   | { type: 'color'; color: string; caption?: string }
   | { type: 'sequence'; items: (ShapeId | null)[]; caption?: string }
   | {

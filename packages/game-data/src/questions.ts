@@ -531,94 +531,99 @@ interface Animal {
   enPlural: string;
   es: string;
   emoji: string;
+  image: string;
 }
 
 const ANIMALS: Animal[] = [
-  { enPlural: 'cats', es: 'gatos', emoji: '🐱' },
-  { enPlural: 'dogs', es: 'perros', emoji: '🐶' },
-  { enPlural: 'ducks', es: 'patos', emoji: '🦆' },
-  { enPlural: 'fish', es: 'peces', emoji: '🐟' },
-  { enPlural: 'birds', es: 'pájaros', emoji: '🐦' },
-  { enPlural: 'rabbits', es: 'conejos', emoji: '🐰' },
+  { enPlural: 'cats', es: 'gatos', emoji: '🐱', image: 'assets/english/cat.webp' },
+  { enPlural: 'dogs', es: 'perros', emoji: '🐶', image: 'assets/english/dog.webp' },
+  { enPlural: 'ducks', es: 'patos', emoji: '🦆', image: 'assets/english/duck.webp' },
+  { enPlural: 'fish', es: 'peces', emoji: '🐟', image: 'assets/english/fish.webp' },
+  { enPlural: 'birds', es: 'pájaros', emoji: '🐦', image: 'assets/english/bird.webp' },
+  { enPlural: 'rabbits', es: 'conejos', emoji: '🐰', image: 'assets/english/rabbit.webp' },
 ];
 
 const NUMBER_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const NUMBER_WORDS_ES = ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 
 interface GreetingWord {
   id: string;
   en: string;
   es: string;
   emoji: string;
+  image: string;
   speech: string;
 }
 
 // English Study guide k2 · Greetings.
 const GREETINGS: GreetingWord[] = [
-  { id: 'hello', en: 'Hello', es: 'hola', emoji: '👋', speech: 'Hello!' },
-  { id: 'good-morning', en: 'Good morning', es: 'buenos días', emoji: '🌅', speech: 'Good morning!' },
-  { id: 'goodbye', en: 'Goodbye', es: 'adiós', emoji: '🚶', speech: 'Goodbye!' },
+  { id: 'hello', en: 'Hello', es: 'hola', emoji: '👋', image: 'assets/english/hello.webp', speech: 'Hello!' },
+  { id: 'good-morning', en: 'Good morning', es: 'buenos días', emoji: '🌅', image: 'assets/english/good-morning.webp', speech: 'Good morning!' },
+  { id: 'goodbye', en: 'Goodbye', es: 'adiós', emoji: '🚶', image: 'assets/english/goodbye.webp', speech: 'Goodbye!' },
 ];
 
 // English Study guide k2 · General instructions.
 const INSTRUCTIONS: GreetingWord[] = [
-  { id: 'sit-down', en: 'Sit down', es: 'siéntate', emoji: '🪑', speech: 'Sit down!' },
-  { id: 'stand-up', en: 'Stand up', es: 'ponte de pie', emoji: '🧍', speech: 'Stand up!' },
-  { id: 'pick-up', en: 'Pick up', es: 'recoge', emoji: '🤲', speech: 'Pick up!' },
+  { id: 'sit-down', en: 'Sit down', es: 'siéntate', emoji: '🪑', image: 'assets/english/sit-down.webp', speech: 'Sit down!' },
+  { id: 'stand-up', en: 'Stand up', es: 'ponte de pie', emoji: '🧍', image: 'assets/english/stand-up.webp', speech: 'Stand up!' },
+  { id: 'pick-up', en: 'Pick up', es: 'recoge', emoji: '🤲', image: 'assets/english/pick-up.webp', speech: 'Pick up!' },
 ];
+
+// El emoji queda como respaldo de datos; las preguntas muestran la ilustración.
+const ENGLISH_LISTEN_IMAGE = 'assets/english/hear.webp';
 
 interface EnglishObject {
   en: string;
   es: string;
-  emoji?: string;
-  /** Ilustración propia cuando no hay un emoji claro para la palabra. */
-  image?: string;
+  emoji: string;
+  image: string;
 }
 
 const ENGLISH_OBJECTS: EnglishObject[] = [
-  { en: 'ball', es: 'pelota', emoji: '⚽' },
-  { en: 'cat', es: 'gato', emoji: '🐱' },
-  { en: 'sun', es: 'sol', emoji: '☀️' },
-  { en: 'book', es: 'libro', emoji: '📚' },
-  { en: 'fish', es: 'pez', emoji: '🐟' },
-  { en: 'tree', es: 'árbol', emoji: '🌳' },
-  { en: 'house', es: 'casa', emoji: '🏠' },
-  { en: 'star', es: 'estrella', emoji: '⭐' },
+  { en: 'ball', es: 'pelota', emoji: '⚽', image: 'assets/english/ball.webp' },
+  { en: 'cat', es: 'gato', emoji: '🐱', image: 'assets/english/cat.webp' },
+  { en: 'sun', es: 'sol', emoji: '☀️', image: 'assets/english/sun.webp' },
+  { en: 'book', es: 'libro', emoji: '📚', image: 'assets/english/book.webp' },
+  { en: 'fish', es: 'pez', emoji: '🐟', image: 'assets/english/fish.webp' },
+  { en: 'tree', es: 'árbol', emoji: '🌳', image: 'assets/english/tree.webp' },
+  { en: 'house', es: 'casa', emoji: '🏠', image: 'assets/english/house.webp' },
+  { en: 'star', es: 'estrella', emoji: '⭐', image: 'assets/english/star.webp' },
 ];
 
 // English Study guide k2 · school things and clothes.
 const ENGLISH_SCHOOL_THINGS: EnglishObject[] = [
-  { en: 'book', es: 'libro', emoji: '📚' },
-  { en: 'marker', es: 'marcador', emoji: '🖍️' },
-  { en: 'tape', es: 'cinta', image: 'assets/english/tape.png' },
-  { en: 'pencil', es: 'lápiz', emoji: '✏️' },
-  { en: 'journal', es: 'diario', emoji: '📓' },
-  { en: 'backpack', es: 'mochila', emoji: '🎒' },
-  { en: 'jacket', es: 'chamarra', emoji: '🧥' },
+  { en: 'book', es: 'libro', emoji: '📚', image: 'assets/english/book.webp' },
+  { en: 'marker', es: 'marcador', emoji: '🖍️', image: 'assets/english/marker.webp' },
+  { en: 'tape', es: 'cinta', emoji: '🧻', image: 'assets/english/tape.webp' },
+  { en: 'pencil', es: 'lápiz', emoji: '✏️', image: 'assets/english/pencil.webp' },
+  { en: 'journal', es: 'diario', emoji: '📓', image: 'assets/english/journal.webp' },
+  { en: 'backpack', es: 'mochila', emoji: '🎒', image: 'assets/english/backpack.webp' },
+  { en: 'jacket', es: 'chamarra', emoji: '🧥', image: 'assets/english/jacket.webp' },
 ];
 
 // English Study guide k2 · five senses.
 const ENGLISH_SENSES: EnglishObject[] = [
-  { en: 'see', es: 'ver', emoji: '👀' },
-  { en: 'smell', es: 'oler', emoji: '👃' },
-  { en: 'hear', es: 'oír', emoji: '👂' },
-  { en: 'taste', es: 'probar', emoji: '👅' },
-  { en: 'feel', es: 'tocar', emoji: '✋' },
+  { en: 'see', es: 'ver', emoji: '👀', image: 'assets/english/see.webp' },
+  { en: 'smell', es: 'oler', emoji: '👃', image: 'assets/english/smell.webp' },
+  { en: 'hear', es: 'oír', emoji: '👂', image: 'assets/english/hear.webp' },
+  { en: 'taste', es: 'probar', emoji: '👅', image: 'assets/english/taste.webp' },
+  { en: 'feel', es: 'tocar', emoji: '✋', image: 'assets/english/feel.webp' },
 ];
 
 // English Study guide k2 · action words.
 const ENGLISH_ACTIONS: EnglishObject[] = [
-  { en: 'swim', es: 'nadar', emoji: '🏊' },
-  { en: 'read', es: 'leer', emoji: '📖' },
-  { en: 'play', es: 'jugar', emoji: '⚽' },
+  { en: 'swim', es: 'nadar', emoji: '🏊', image: 'assets/english/swim.webp' },
+  { en: 'read', es: 'leer', emoji: '📖', image: 'assets/english/read.webp' },
+  { en: 'play', es: 'jugar', emoji: '⚽', image: 'assets/english/play.webp' },
 ];
 
 // English Study guide k2 · my house.
 const ENGLISH_HOUSE: EnglishObject[] = [
-  { en: 'living room', es: 'sala', emoji: '🛋️' },
-  { en: 'bathroom', es: 'baño', emoji: '🛁' },
-  { en: 'bedroom', es: 'recámara', emoji: '🛏️' },
-  { en: 'kitchen', es: 'cocina', emoji: '🍳' },
-  { en: 'house', es: 'casa', emoji: '🏠' },
+  { en: 'living room', es: 'sala', emoji: '🛋️', image: 'assets/english/living-room.webp' },
+  { en: 'bathroom', es: 'baño', emoji: '🛁', image: 'assets/english/bathroom.webp' },
+  { en: 'bedroom', es: 'recámara', emoji: '🛏️', image: 'assets/english/bedroom.webp' },
+  { en: 'kitchen', es: 'cocina', emoji: '🍳', image: 'assets/english/kitchen.webp' },
+  { en: 'house', es: 'casa', emoji: '🏠', image: 'assets/english/house.webp' },
 ];
 
 const ENGLISH_WORD_BANKS: Record<string, EnglishObject[]> = {
@@ -2211,6 +2216,7 @@ function generateOne(
         ...base,
         instruction: `Find the color ${target.en}.`,
         speechEn: `Find the color ${target.en}.`,
+        speechEs: `Encuentra el color ${target.es}.`,
         display: { type: 'text', text: 'Listen and choose' },
         options: choices.map((color) => ({
           id: color.id,
@@ -2230,7 +2236,8 @@ function generateOne(
         ...base,
         instruction: `How many ${animal.enPlural} do you see?`,
         speechEn: `How many ${animal.enPlural} do you see?`,
-        display: { type: 'group', emoji: animal.emoji, count },
+        speechEs: `¿Cuántos ${animal.es} ves?`,
+        display: { type: 'group', emoji: animal.emoji, image: animal.image, count },
         options: values.map((value) => ({
           id: `n-${value}`,
           label: NUMBER_WORDS[value - 1] ?? `${value}`,
@@ -2257,10 +2264,13 @@ function generateOne(
           activity.id === 'ingles-objetos'
             ? `Find the ${target.en}.`
             : `Find the picture for ${target.en}.`,
+        speechEs:
+          activity.id === 'ingles-objetos'
+            ? `Encuentra ${target.es}.`
+            : `Toca el dibujo de ${target.es}.`,
         display: { type: 'text', text: target.en },
         options: choices.map((entry) => ({
           id: entry.en,
-          emoji: entry.emoji,
           image: entry.image,
         })),
         correctOptionId: target.en,
@@ -2274,11 +2284,17 @@ function generateOne(
         ...base,
         instruction: 'Listen and choose the greeting.',
         speechEn: target.speech,
-        display: { type: 'emoji', emoji: '👂', caption: 'Listen and choose' },
+        speechEs: `Escucha y elige el saludo: ${target.es}.`,
+        display: {
+          type: 'emoji',
+          emoji: '👂',
+          image: ENGLISH_LISTEN_IMAGE,
+          caption: 'Listen and choose',
+        },
         options: choices.map((greeting) => ({
           id: greeting.id,
           label: greeting.en,
-          emoji: greeting.emoji,
+          image: greeting.image,
         })),
         correctOptionId: target.id,
       };
@@ -2291,11 +2307,17 @@ function generateOne(
         ...base,
         instruction: 'Listen and follow the instruction.',
         speechEn: target.speech,
-        display: { type: 'emoji', emoji: '👂', caption: 'Listen and choose' },
+        speechEs: `Escucha y sigue la instrucción: ${target.es}.`,
+        display: {
+          type: 'emoji',
+          emoji: '👂',
+          image: ENGLISH_LISTEN_IMAGE,
+          caption: 'Listen and choose',
+        },
         options: choices.map((instruction) => ({
           id: instruction.id,
           label: instruction.en,
-          emoji: instruction.emoji,
+          image: instruction.image,
         })),
         correctOptionId: target.id,
       };
@@ -2314,10 +2336,14 @@ function generateOne(
       const distractors = sample(rng, nearest.slice(0, 5), optionCount - 1);
       const choices = shuffle(rng, [value, ...distractors]);
       const instruction = listen ? `Find number ${word}.` : 'Tap the word for this number.';
+      const speechEs = listen
+        ? `Encuentra el número ${NUMBER_WORDS_ES[value - 1] ?? value}.`
+        : 'Toca la palabra para este número.';
       return {
         ...base,
         instruction,
         speechEn: instruction,
+        speechEs,
         display: listen
           ? { type: 'text', text: 'Listen and choose' }
           : { type: 'numeral', value },
