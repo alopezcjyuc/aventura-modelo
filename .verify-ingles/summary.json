@@ -1,0 +1,989 @@
+{
+  "pickerPages": [
+    {
+      "page": 0,
+      "texts": [
+        "Choose an activity",
+        "You can practice as many times as you want",
+        "Greetings",
+        "Listen and choose the right greeting.",
+        "Play",
+        "Follow the instructions",
+        "Listen to the class instructions and find the picture.",
+        "Play",
+        "Numbers 1 to 10",
+        "Listen and find the numbers from one to ten in English.",
+        "Play",
+        "‹",
+        "›",
+        "Listen",
+        "Salir",
+        "0"
+      ],
+      "optionCards": []
+    },
+    {
+      "page": 1,
+      "texts": [
+        "Choose an activity",
+        "You can practice as many times as you want",
+        "Find the color",
+        "Listen to a color in English and find it.",
+        "Play",
+        "Count the animals",
+        "Count the animals and choose the number in English.",
+        "Play",
+        "Match the word",
+        "Match English words with their pictures.",
+        "Play",
+        "‹",
+        "›",
+        "Listen",
+        "Salir",
+        "0"
+      ],
+      "optionCards": []
+    },
+    {
+      "page": 2,
+      "texts": [
+        "Choose an activity",
+        "You can practice as many times as you want",
+        "My school bag",
+        "Match school things and clothes in English with their pictures.",
+        "Play",
+        "My five senses",
+        "Match the five senses in English with their pictures.",
+        "Play",
+        "Action words",
+        "Match action words in English with their pictures: swim, read and play.",
+        "Play",
+        "‹",
+        "›",
+        "Listen",
+        "Salir",
+        "0"
+      ],
+      "optionCards": []
+    },
+    {
+      "page": 3,
+      "texts": [
+        "Choose an activity",
+        "You can practice as many times as you want",
+        "My house",
+        "Match the rooms of the house in English with their pictures.",
+        "Play",
+        "‹",
+        "›",
+        "Listen",
+        "Salir",
+        "0"
+      ],
+      "optionCards": []
+    }
+  ],
+  "pickerNavigation": {
+    "pageAfterLastNext": 3,
+    "pageAfterPrev": 2
+  },
+  "games": {
+    "ingles-saludos": {
+      "firstQuestion": {
+        "id": "greeting-choice-9-2fgk",
+        "kind": "greeting-choice",
+        "skillIds": [
+          "ing-saludos"
+        ],
+        "difficulty": 1,
+        "instruction": "Listen and choose the greeting.",
+        "speechEn": "Goodbye!",
+        "display": {
+          "type": "emoji",
+          "emoji": "👂",
+          "caption": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "good-morning",
+            "label": "Good morning",
+            "emoji": "🌅"
+          },
+          {
+            "id": "goodbye",
+            "label": "Goodbye",
+            "emoji": "🚶"
+          },
+          {
+            "id": "hello",
+            "label": "Hello",
+            "emoji": "👋"
+          }
+        ],
+        "correctOptionId": "goodbye"
+      },
+      "resultsTexts": [
+        "Great job!",
+        "Every try helps you learn.",
+        "🌟",
+        "10 stars",
+        "¡Misión completada! Hello, friend!",
+        "Keep exploring",
+        "Another activity",
+        "Salir",
+        "10"
+      ],
+      "total": 5,
+      "finished": true
+    },
+    "ingles-instrucciones": {
+      "firstQuestion": {
+        "id": "follow-instruction-17-5gan",
+        "kind": "follow-instruction",
+        "skillIds": [
+          "ing-instrucciones"
+        ],
+        "difficulty": 1,
+        "instruction": "Listen and follow the instruction.",
+        "speechEn": "Pick up!",
+        "display": {
+          "type": "emoji",
+          "emoji": "👂",
+          "caption": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "pick-up",
+            "label": "Pick up",
+            "emoji": "🤲"
+          },
+          {
+            "id": "stand-up",
+            "label": "Stand up",
+            "emoji": "🧍"
+          },
+          {
+            "id": "sit-down",
+            "label": "Sit down",
+            "emoji": "🪑"
+          }
+        ],
+        "correctOptionId": "pick-up"
+      },
+      "texts": [
+        "Follow the instructions",
+        "Question 1 of 5",
+        "Listen and follow the instruction.",
+        "👂",
+        "Listen and choose",
+        "Tap the answer you think is correct",
+        "Hint",
+        "🤲",
+        "Pick up",
+        "🧍",
+        "Stand up",
+        "🪑",
+        "Sit down",
+        "Salir",
+        "0"
+      ],
+      "nextQuestion": {
+        "id": "follow-instruction-19-7d9k",
+        "kind": "follow-instruction",
+        "skillIds": [
+          "ing-instrucciones"
+        ],
+        "difficulty": 1,
+        "instruction": "Listen and follow the instruction.",
+        "speechEn": "Sit down!",
+        "display": {
+          "type": "emoji",
+          "emoji": "👂",
+          "caption": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "sit-down",
+            "label": "Sit down",
+            "emoji": "🪑"
+          },
+          {
+            "id": "stand-up",
+            "label": "Stand up",
+            "emoji": "🧍"
+          },
+          {
+            "id": "pick-up",
+            "label": "Pick up",
+            "emoji": "🤲"
+          }
+        ],
+        "correctOptionId": "sit-down"
+      }
+    },
+    "ingles-numeros": {
+      "listenQuestion": {
+        "id": "number-word-24-kjjs",
+        "kind": "number-word",
+        "skillIds": [
+          "ing-numeros"
+        ],
+        "difficulty": 1,
+        "instruction": "Find number ten.",
+        "speechEn": "Find number ten.",
+        "display": {
+          "type": "text",
+          "text": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "n-8",
+            "label": "8"
+          },
+          {
+            "id": "n-9",
+            "label": "9"
+          },
+          {
+            "id": "n-10",
+            "label": "10"
+          }
+        ],
+        "correctOptionId": "n-10"
+      },
+      "readQuestion": {
+        "id": "number-word-25-e84e",
+        "kind": "number-word",
+        "skillIds": [
+          "ing-numeros"
+        ],
+        "difficulty": 1,
+        "instruction": "Tap the word for this number.",
+        "speechEn": "Tap the word for this number.",
+        "display": {
+          "type": "numeral",
+          "value": 5
+        },
+        "options": [
+          {
+            "id": "n-5",
+            "label": "Five"
+          },
+          {
+            "id": "n-4",
+            "label": "Four"
+          },
+          {
+            "id": "n-3",
+            "label": "Three"
+          }
+        ],
+        "correctOptionId": "n-5"
+      },
+      "resultsTexts": [
+        "Great job!",
+        "Every try helps you learn.",
+        "🌟",
+        "10 stars",
+        "Keep practicing to complete more missions.",
+        "Keep exploring",
+        "Another activity",
+        "Salir",
+        "10"
+      ],
+      "total": 5,
+      "finished": true
+    },
+    "ingles-colores": {
+      "firstQuestion": {
+        "id": "find-color-29-1uzi",
+        "kind": "find-color",
+        "skillIds": [
+          "ing-colores",
+          "ing-vocabulario"
+        ],
+        "difficulty": 1,
+        "instruction": "Find the color orange.",
+        "speechEn": "Find the color orange.",
+        "display": {
+          "type": "text",
+          "text": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "blue",
+            "label": "blue",
+            "color": "#1d6fd1"
+          },
+          {
+            "id": "yellow",
+            "label": "yellow",
+            "color": "#f2c14e"
+          },
+          {
+            "id": "orange",
+            "label": "orange",
+            "color": "#f28c28"
+          },
+          {
+            "id": "purple",
+            "label": "purple",
+            "color": "#9b5de5"
+          }
+        ],
+        "correctOptionId": "orange"
+      },
+      "texts": [
+        "Find the color",
+        "Question 1 of 5",
+        "Find the color orange.",
+        "Listen and choose",
+        "Tap the answer you think is correct",
+        "Hint",
+        "blue",
+        "yellow",
+        "orange",
+        "purple",
+        "Salir",
+        "0"
+      ],
+      "nextQuestion": {
+        "id": "find-color-30-emd2",
+        "kind": "find-color",
+        "skillIds": [
+          "ing-colores",
+          "ing-vocabulario"
+        ],
+        "difficulty": 1,
+        "instruction": "Find the color pink.",
+        "speechEn": "Find the color pink.",
+        "display": {
+          "type": "text",
+          "text": "Listen and choose"
+        },
+        "options": [
+          {
+            "id": "pink",
+            "label": "pink",
+            "color": "#f472b6"
+          },
+          {
+            "id": "purple",
+            "label": "purple",
+            "color": "#9b5de5"
+          },
+          {
+            "id": "orange",
+            "label": "orange",
+            "color": "#f28c28"
+          },
+          {
+            "id": "red",
+            "label": "red",
+            "color": "#e63946"
+          }
+        ],
+        "correctOptionId": "pink"
+      }
+    },
+    "ingles-animales": {
+      "firstQuestion": {
+        "id": "count-animals-34-ak7n",
+        "kind": "count-animals",
+        "skillIds": [
+          "ing-animales",
+          "ing-numeros"
+        ],
+        "difficulty": 4,
+        "instruction": "How many cats do you see?",
+        "speechEn": "How many cats do you see?",
+        "display": {
+          "type": "group",
+          "emoji": "🐱",
+          "count": 10
+        },
+        "options": [
+          {
+            "id": "n-9",
+            "label": "nine",
+            "sublabel": "9"
+          },
+          {
+            "id": "n-7",
+            "label": "seven",
+            "sublabel": "7"
+          },
+          {
+            "id": "n-10",
+            "label": "ten",
+            "sublabel": "10"
+          }
+        ],
+        "correctOptionId": "n-10"
+      },
+      "texts": [
+        "Count the animals",
+        "Question 1 of 5",
+        "How many cats do you see?",
+        "🐱 🐱 🐱 🐱 🐱 🐱 🐱 🐱 🐱 🐱",
+        "Tap an answer, then press Confirm",
+        "Hint",
+        "nine",
+        "9",
+        "seven",
+        "7",
+        "ten",
+        "10",
+        "Confirm",
+        "Salir",
+        "0"
+      ],
+      "nextQuestion": {
+        "id": "count-animals-34-ak7n",
+        "kind": "count-animals",
+        "skillIds": [
+          "ing-animales",
+          "ing-numeros"
+        ],
+        "difficulty": 4,
+        "instruction": "How many cats do you see?",
+        "speechEn": "How many cats do you see?",
+        "display": {
+          "type": "group",
+          "emoji": "🐱",
+          "count": 10
+        },
+        "options": [
+          {
+            "id": "n-9",
+            "label": "nine",
+            "sublabel": "9"
+          },
+          {
+            "id": "n-7",
+            "label": "seven",
+            "sublabel": "7"
+          },
+          {
+            "id": "n-10",
+            "label": "ten",
+            "sublabel": "10"
+          }
+        ],
+        "correctOptionId": "n-10"
+      }
+    },
+    "ingles-objetos": {
+      "firstQuestion": {
+        "id": "match-word-39-2pxw",
+        "kind": "match-word",
+        "skillIds": [
+          "ing-vocabulario"
+        ],
+        "difficulty": 1,
+        "instruction": "Tap the picture for “ball”.",
+        "speechEn": "Find the ball.",
+        "display": {
+          "type": "text",
+          "text": "ball"
+        },
+        "options": [
+          {
+            "id": "ball",
+            "emoji": "⚽"
+          },
+          {
+            "id": "tree",
+            "emoji": "🌳"
+          },
+          {
+            "id": "sun",
+            "emoji": "☀️"
+          }
+        ],
+        "correctOptionId": "ball"
+      },
+      "texts": [
+        "Match the word",
+        "Question 1 of 5",
+        "Tap the picture for “ball”.",
+        "ball",
+        "Tap the answer you think is correct",
+        "Hint",
+        "⚽",
+        "🌳",
+        "☀️",
+        "Salir",
+        "0"
+      ],
+      "nextQuestion": {
+        "id": "match-word-40-d92o",
+        "kind": "match-word",
+        "skillIds": [
+          "ing-vocabulario"
+        ],
+        "difficulty": 1,
+        "instruction": "Tap the picture for “cat”.",
+        "speechEn": "Find the cat.",
+        "display": {
+          "type": "text",
+          "text": "cat"
+        },
+        "options": [
+          {
+            "id": "tree",
+            "emoji": "🌳"
+          },
+          {
+            "id": "cat",
+            "emoji": "🐱"
+          },
+          {
+            "id": "fish",
+            "emoji": "🐟"
+          }
+        ],
+        "correctOptionId": "cat"
+      }
+    },
+    "ingles-utiles": {
+      "firstQuestion": {
+        "id": "match-word-48-eklq",
+        "kind": "match-word",
+        "skillIds": [
+          "ing-utiles",
+          "ing-vocabulario"
+        ],
+        "difficulty": 2,
+        "instruction": "Tap the picture for “tape”.",
+        "speechEn": "Find the picture for tape.",
+        "display": {
+          "type": "text",
+          "text": "tape"
+        },
+        "options": [
+          {
+            "id": "pencil",
+            "emoji": "✏️"
+          },
+          {
+            "id": "backpack",
+            "emoji": "🎒"
+          },
+          {
+            "id": "tape",
+            "image": "assets/english/tape.png"
+          }
+        ],
+        "correctOptionId": "tape"
+      },
+      "tapeOption": {
+        "id": "tape",
+        "image": "assets/english/tape.png"
+      },
+      "tapeTextureExists": true,
+      "attempts": 1,
+      "texts": [
+        "My school bag",
+        "Question 3 of 5",
+        "Tap the picture for “tape”.",
+        "tape",
+        "Tap the answer you think is correct",
+        "Hint",
+        "✏️",
+        "🎒",
+        "Salir",
+        "4"
+      ]
+    },
+    "ingles-sentidos": {
+      "firstQuestion": {
+        "id": "match-word-51-7v5z",
+        "kind": "match-word",
+        "skillIds": [
+          "ing-sentidos",
+          "ing-vocabulario"
+        ],
+        "difficulty": 4,
+        "instruction": "Tap the picture for “feel”.",
+        "speechEn": "Find the picture for feel.",
+        "display": {
+          "type": "text",
+          "text": "feel"
+        },
+        "options": [
+          {
+            "id": "smell",
+            "emoji": "👃"
+          },
+          {
+            "id": "taste",
+            "emoji": "👅"
+          },
+          {
+            "id": "feel",
+            "emoji": "✋"
+          },
+          {
+            "id": "hear",
+            "emoji": "👂"
+          }
+        ],
+        "correctOptionId": "feel"
+      },
+      "texts": [
+        "My five senses",
+        "Question 1 of 5",
+        "Tap the picture for “feel”.",
+        "feel",
+        "Tap the answer you think is correct",
+        "Hint",
+        "👃",
+        "👅",
+        "✋",
+        "👂",
+        "Salir",
+        "0"
+      ],
+      "nextQuestion": {
+        "id": "match-word-52-jh8h",
+        "kind": "match-word",
+        "skillIds": [
+          "ing-sentidos",
+          "ing-vocabulario"
+        ],
+        "difficulty": 4,
+        "instruction": "Tap the picture for “see”.",
+        "speechEn": "Find the picture for see.",
+        "display": {
+          "type": "text",
+          "text": "see"
+        },
+        "options": [
+          {
+            "id": "hear",
+            "emoji": "👂"
+          },
+          {
+            "id": "feel",
+            "emoji": "✋"
+          },
+          {
+            "id": "smell",
+            "emoji": "👃"
+          },
+          {
+            "id": "see",
+            "emoji": "👀"
+          }
+        ],
+        "correctOptionId": "see"
+      }
+    },
+    "ingles-acciones": {
+      "firstQuestion": {
+        "id": "match-word-56-gy4d",
+        "kind": "match-word",
+        "skillIds": [
+          "ing-acciones",
+          "ing-vocabulario"
+        ],
+        "difficulty": 4,
+        "instruction": "Tap the picture for “read”.",
+        "speechEn": "Find the picture for read.",
+        "display": {
+          "type": "text",
+          "text": "read"
+        },
+        "options": [
+          {
+            "id": "play",
+            "emoji": "⚽"
+          },
+          {
+            "id": "swim",
+            "emoji": "🏊"
+          },
+          {
+            "id": "read",
+            "emoji": "📖"
+          }
+        ],
+        "correctOptionId": "read"
+      },
+      "texts": [
+        "Action words",
+        "Question 1 of 5",
+        "Tap the picture for “read”.",
+        "read",
+        "Tap the answer you think is correct",
+        "Hint",
+        "⚽",
+        "🏊",
+        "📖",
+        "Salir",
+        "0"
+      ],
+      "nextQuestion": {
+        "id": "match-word-57-id2k",
+        "kind": "match-word",
+        "skillIds": [
+          "ing-acciones",
+          "ing-vocabulario"
+        ],
+        "difficulty": 4,
+        "instruction": "Tap the picture for “play”.",
+        "speechEn": "Find the picture for play.",
+        "display": {
+          "type": "text",
+          "text": "play"
+        },
+        "options": [
+          {
+            "id": "play",
+            "emoji": "⚽"
+          },
+          {
+            "id": "swim",
+            "emoji": "🏊"
+          },
+          {
+            "id": "read",
+            "emoji": "📖"
+          }
+        ],
+        "correctOptionId": "play"
+      }
+    },
+    "ingles-casa": {
+      "firstQuestion": {
+        "id": "match-word-62-k5mu",
+        "kind": "match-word",
+        "skillIds": [
+          "ing-casa",
+          "ing-vocabulario"
+        ],
+        "difficulty": 4,
+        "instruction": "Tap the picture for “kitchen”.",
+        "speechEn": "Find the picture for kitchen.",
+        "display": {
+          "type": "text",
+          "text": "kitchen"
+        },
+        "options": [
+          {
+            "id": "bedroom",
+            "emoji": "🛏️"
+          },
+          {
+            "id": "kitchen",
+            "emoji": "🍳"
+          },
+          {
+            "id": "house",
+            "emoji": "🏠"
+          },
+          {
+            "id": "bathroom",
+            "emoji": "🛁"
+          }
+        ],
+        "correctOptionId": "kitchen"
+      },
+      "texts": [
+        "My house",
+        "Question 1 of 5",
+        "Tap the picture for “kitchen”.",
+        "kitchen",
+        "Tap the answer you think is correct",
+        "Hint",
+        "🛏️",
+        "🍳",
+        "🏠",
+        "🛁",
+        "Salir",
+        "0"
+      ],
+      "nextQuestion": {
+        "id": "match-word-63-6abz",
+        "kind": "match-word",
+        "skillIds": [
+          "ing-casa",
+          "ing-vocabulario"
+        ],
+        "difficulty": 4,
+        "instruction": "Tap the picture for “house”.",
+        "speechEn": "Find the picture for house.",
+        "display": {
+          "type": "text",
+          "text": "house"
+        },
+        "options": [
+          {
+            "id": "bedroom",
+            "emoji": "🛏️"
+          },
+          {
+            "id": "house",
+            "emoji": "🏠"
+          },
+          {
+            "id": "living room",
+            "emoji": "🛋️"
+          },
+          {
+            "id": "bathroom",
+            "emoji": "🛁"
+          }
+        ],
+        "correctOptionId": "house"
+      }
+    }
+  },
+  "audio": {
+    "englishSpeaks": [
+      {
+        "text": "Goodbye!",
+        "lang": "en-US"
+      },
+      {
+        "text": "Good morning!",
+        "lang": "en-US"
+      },
+      {
+        "text": "Goodbye!",
+        "lang": "en-US"
+      },
+      {
+        "text": "Hello!",
+        "lang": "en-US"
+      },
+      {
+        "text": "Goodbye!",
+        "lang": "en-US"
+      },
+      {
+        "text": "Pick up!",
+        "lang": "en-US"
+      },
+      {
+        "text": "Sit down!",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find number ten.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Tap the word for this number.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find number six.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Tap the word for this number.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find number seven.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for marker.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for backpack.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for tape.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for jacket.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for feel.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for see.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for read.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for play.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for kitchen.",
+        "lang": "en-US"
+      },
+      {
+        "text": "Find the picture for house.",
+        "lang": "en-US"
+      }
+    ],
+    "englishClips": [
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-conteo-cuantos-juguetes-hay.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-sonido-con-que-letra-empieza-uva.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-color-find-the-color-purple.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-imagen-toca-la-imagen-de-luna.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-animales-how-many-cats-do-you-see.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-cantidad-toca-el-grupo-que-tiene-5-objetos.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-objetos-find-the-house.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-color-find-the-color-orange.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-color-find-the-color-pink.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-animales-how-many-cats-do-you-see.wav",
+      "http://127.0.0.1:5173/assets/audio/questions/pregunta-objetos-find-the-cat.wav"
+    ],
+    "reactions": [
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/correct.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/almost.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/evaluation-complete.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/activity-complete.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/activity-complete.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav",
+      "http://127.0.0.1:5173/assets/audio/reactions/great-en.wav"
+    ],
+    "totalSpeaks": 22
+  },
+  "tapeRequests": [
+    {
+      "url": "http://127.0.0.1:5173/assets/english/tape.png",
+      "status": 200
+    }
+  ],
+  "failedRequests": [],
+  "problems": []
+}

@@ -283,10 +283,31 @@ describe('contenido', () => {
     expect(new Set(station?.activityIds)).toEqual(new Set(STATION_ACTIVITIES.matematicas));
   });
 
-  it('el English corner ofrece los tres juegos en una sola página', () => {
+  it('el English corner ofrece el temario K2 en un selector de varias páginas', () => {
     const stations = MAPS['salon-ingles'].points.filter((point) => point.kind === 'activity');
     expect(stations).toHaveLength(1);
     expect(stations[0].activityIds).toEqual(STATION_ACTIVITIES.ingles);
+    expect(STATION_ACTIVITIES.ingles).toHaveLength(10);
+    expect(new Set(STATION_ACTIVITIES.ingles).size).toBe(10);
+    for (const id of STATION_ACTIVITIES.ingles) {
+      expect(ACTIVITY_BY_ID[id]?.area, id).toBe('ingles');
+    }
+  });
+
+  it('los skills de inglés del temario K2 existen y van primero en inglés', () => {
+    const english = SKILLS.filter((skill) => skill.area === 'ingles').map((skill) => skill.id);
+    expect(english).toEqual([
+      'ing-saludos',
+      'ing-instrucciones',
+      'ing-numeros',
+      'ing-colores',
+      'ing-animales',
+      'ing-vocabulario',
+      'ing-utiles',
+      'ing-sentidos',
+      'ing-acciones',
+      'ing-casa',
+    ]);
   });
 
   it('el salón de artes ya ofrece minijuegos de formas y cuentos', () => {

@@ -544,10 +544,34 @@ const ANIMALS: Animal[] = [
 
 const NUMBER_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
-interface EnglishObject {
+interface GreetingWord {
+  id: string;
   en: string;
   es: string;
   emoji: string;
+  speech: string;
+}
+
+// English Study guide k2 · Greetings.
+const GREETINGS: GreetingWord[] = [
+  { id: 'hello', en: 'Hello', es: 'hola', emoji: '👋', speech: 'Hello!' },
+  { id: 'good-morning', en: 'Good morning', es: 'buenos días', emoji: '🌅', speech: 'Good morning!' },
+  { id: 'goodbye', en: 'Goodbye', es: 'adiós', emoji: '🚶', speech: 'Goodbye!' },
+];
+
+// English Study guide k2 · General instructions.
+const INSTRUCTIONS: GreetingWord[] = [
+  { id: 'sit-down', en: 'Sit down', es: 'siéntate', emoji: '🪑', speech: 'Sit down!' },
+  { id: 'stand-up', en: 'Stand up', es: 'ponte de pie', emoji: '🧍', speech: 'Stand up!' },
+  { id: 'pick-up', en: 'Pick up', es: 'recoge', emoji: '🤲', speech: 'Pick up!' },
+];
+
+interface EnglishObject {
+  en: string;
+  es: string;
+  emoji?: string;
+  /** Ilustración propia cuando no hay un emoji claro para la palabra. */
+  image?: string;
 }
 
 const ENGLISH_OBJECTS: EnglishObject[] = [
@@ -560,6 +584,50 @@ const ENGLISH_OBJECTS: EnglishObject[] = [
   { en: 'house', es: 'casa', emoji: '🏠' },
   { en: 'star', es: 'estrella', emoji: '⭐' },
 ];
+
+// English Study guide k2 · school things and clothes.
+const ENGLISH_SCHOOL_THINGS: EnglishObject[] = [
+  { en: 'book', es: 'libro', emoji: '📚' },
+  { en: 'marker', es: 'marcador', emoji: '🖍️' },
+  { en: 'tape', es: 'cinta', image: 'assets/english/tape.png' },
+  { en: 'pencil', es: 'lápiz', emoji: '✏️' },
+  { en: 'journal', es: 'diario', emoji: '📓' },
+  { en: 'backpack', es: 'mochila', emoji: '🎒' },
+  { en: 'jacket', es: 'chamarra', emoji: '🧥' },
+];
+
+// English Study guide k2 · five senses.
+const ENGLISH_SENSES: EnglishObject[] = [
+  { en: 'see', es: 'ver', emoji: '👀' },
+  { en: 'smell', es: 'oler', emoji: '👃' },
+  { en: 'hear', es: 'oír', emoji: '👂' },
+  { en: 'taste', es: 'probar', emoji: '👅' },
+  { en: 'feel', es: 'tocar', emoji: '✋' },
+];
+
+// English Study guide k2 · action words.
+const ENGLISH_ACTIONS: EnglishObject[] = [
+  { en: 'swim', es: 'nadar', emoji: '🏊' },
+  { en: 'read', es: 'leer', emoji: '📖' },
+  { en: 'play', es: 'jugar', emoji: '⚽' },
+];
+
+// English Study guide k2 · my house.
+const ENGLISH_HOUSE: EnglishObject[] = [
+  { en: 'living room', es: 'sala', emoji: '🛋️' },
+  { en: 'bathroom', es: 'baño', emoji: '🛁' },
+  { en: 'bedroom', es: 'recámara', emoji: '🛏️' },
+  { en: 'kitchen', es: 'cocina', emoji: '🍳' },
+  { en: 'house', es: 'casa', emoji: '🏠' },
+];
+
+const ENGLISH_WORD_BANKS: Record<string, EnglishObject[]> = {
+  'ingles-objetos': ENGLISH_OBJECTS,
+  'ingles-utiles': ENGLISH_SCHOOL_THINGS,
+  'ingles-sentidos': ENGLISH_SENSES,
+  'ingles-acciones': ENGLISH_ACTIONS,
+  'ingles-casa': ENGLISH_HOUSE,
+};
 
 interface RhymePair {
   word: string;
@@ -1483,6 +1551,18 @@ export function questionSpeechLines(): QuestionSpeechLine[] {
   for (const color of COLORS) add('color', `Find the color ${color.en}.`, 'en-US');
   for (const animal of ANIMALS) add('animales', `How many ${animal.enPlural} do you see?`, 'en-US');
   for (const object of ENGLISH_OBJECTS) add('objetos', `Find the ${object.en}.`, 'en-US');
+  for (const greeting of GREETINGS) add('saludo', greeting.speech, 'en-US');
+  for (const instruction of INSTRUCTIONS) add('instruccion', instruction.speech, 'en-US');
+  for (const word of NUMBER_WORDS) add('numero', `Find number ${word}.`, 'en-US');
+  add('numero', 'Tap the word for this number.', 'en-US');
+  for (const word of [
+    ...ENGLISH_SCHOOL_THINGS,
+    ...ENGLISH_SENSES,
+    ...ENGLISH_ACTIONS,
+    ...ENGLISH_HOUSE,
+  ]) {
+    add('palabras', `Find the picture for ${word.en}.`, 'en-US');
+  }
   add('patron', 'Mira el patrón y toca la figura que sigue.');
   for (const shape of SHAPES) add('figura', `Toca ${shape.article} ${shape.name}.`);
   add('sumas', '¿Cuántos hay en total?');
@@ -2118,7 +2198,8 @@ function generateOne(
     }
 
     case 'find-color': {
-      const pool = COLORS.slice(0, [4, 6, 7, 8][level - 1]);
+      // El temario K2 pide los siete colores (sin café) desde el primer nivel.
+      const pool = COLORS.slice(0, level >= 4 ? 8 : 7);
       const target = pick(rng, pool);
       const distractors = sample(
         rng,
@@ -2160,21 +2241,97 @@ function generateOne(
     }
 
     case 'match-word': {
-      const target = pick(rng, ENGLISH_OBJECTS);
-      const optionCount = level <= 2 ? 3 : 4;
+      const bank = ENGLISH_WORD_BANKS[activity.id] ?? ENGLISH_OBJECTS;
+      const target = pick(rng, bank);
+      const optionCount = Math.min(bank.length, level <= 2 ? 3 : 4);
       const distractors = sample(
         rng,
-        ENGLISH_OBJECTS.filter((entry) => entry.en !== target.en),
+        bank.filter((entry) => entry.en !== target.en),
         optionCount - 1,
       );
       const choices = shuffle(rng, [target, ...distractors]);
       return {
         ...base,
         instruction: `Tap the picture for “${target.en}”.`,
-        speechEn: `Find the ${target.en}.`,
+        speechEn:
+          activity.id === 'ingles-objetos'
+            ? `Find the ${target.en}.`
+            : `Find the picture for ${target.en}.`,
         display: { type: 'text', text: target.en },
-        options: choices.map((entry) => ({ id: entry.en, emoji: entry.emoji })),
+        options: choices.map((entry) => ({
+          id: entry.en,
+          emoji: entry.emoji,
+          image: entry.image,
+        })),
         correctOptionId: target.en,
+      };
+    }
+
+    case 'greeting-choice': {
+      const target = pick(rng, GREETINGS);
+      const choices = shuffle(rng, GREETINGS);
+      return {
+        ...base,
+        instruction: 'Listen and choose the greeting.',
+        speechEn: target.speech,
+        display: { type: 'emoji', emoji: '👂', caption: 'Listen and choose' },
+        options: choices.map((greeting) => ({
+          id: greeting.id,
+          label: greeting.en,
+          emoji: greeting.emoji,
+        })),
+        correctOptionId: target.id,
+      };
+    }
+
+    case 'follow-instruction': {
+      const target = pick(rng, INSTRUCTIONS);
+      const choices = shuffle(rng, INSTRUCTIONS);
+      return {
+        ...base,
+        instruction: 'Listen and follow the instruction.',
+        speechEn: target.speech,
+        display: { type: 'emoji', emoji: '👂', caption: 'Listen and choose' },
+        options: choices.map((instruction) => ({
+          id: instruction.id,
+          label: instruction.en,
+          emoji: instruction.emoji,
+        })),
+        correctOptionId: target.id,
+      };
+    }
+
+    case 'number-word': {
+      const values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      const value = pick(rng, values);
+      const word = NUMBER_WORDS[value - 1] ?? `${value}`;
+      // Los índices pares escuchan el número y buscan la cifra; los impares leen la cifra y buscan la palabra.
+      const listen = index % 2 === 0;
+      const optionCount = level <= 2 ? 3 : 4;
+      const nearest = values
+        .filter((candidate) => candidate !== value)
+        .sort((a, b) => Math.abs(a - value) - Math.abs(b - value) || a - b);
+      const distractors = sample(rng, nearest.slice(0, 5), optionCount - 1);
+      const choices = shuffle(rng, [value, ...distractors]);
+      const instruction = listen ? `Find number ${word}.` : 'Tap the word for this number.';
+      return {
+        ...base,
+        instruction,
+        speechEn: instruction,
+        display: listen
+          ? { type: 'text', text: 'Listen and choose' }
+          : { type: 'numeral', value },
+        options: choices.map((entry) =>
+          listen
+            ? { id: `n-${entry}`, label: `${entry}` }
+            : {
+                id: `n-${entry}`,
+                label: (NUMBER_WORDS[entry - 1] ?? `${entry}`).replace(/^./, (letter) =>
+                  letter.toUpperCase(),
+                ),
+              },
+        ),
+        correctOptionId: `n-${value}`,
       };
     }
 

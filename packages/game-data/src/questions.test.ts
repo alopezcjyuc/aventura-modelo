@@ -47,8 +47,8 @@ describe('generador de preguntas', () => {
     // 144 frases previas (base, LM-06, rimas y sílabas) + 25 de letras +
     // 42 de historias (14 secuencias por 3 posiciones) + 14 de mensajes +
     // 16 de escritura de mensajes + 16 de instrucciones espaciales de la Fase 8 +
-    // 35 pistas del detective de sonidos.
-    expect(lines).toHaveLength(292);
+    // 35 pistas del detective de sonidos + 37 del temario K2 de inglés.
+    expect(lines).toHaveLength(329);
     const ids = lines.map((line) => line.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const line of lines) {
@@ -62,6 +62,20 @@ describe('generador de preguntas', () => {
     expect(texts).toContain('Find the color red.');
     expect(texts).toContain('How many cats do you see?');
     expect(texts).toContain('Find the ball.');
+    expect(texts).toContain('Hello!');
+    expect(texts).toContain('Good morning!');
+    expect(texts).toContain('Goodbye!');
+    expect(texts).toContain('Sit down!');
+    expect(texts).toContain('Stand up!');
+    expect(texts).toContain('Pick up!');
+    expect(texts).toContain('Find number seven.');
+    expect(texts).toContain('Tap the word for this number.');
+    expect(texts).toContain('Find the picture for living room.');
+    expect(texts).toContain('Find the picture for tape.');
+    expect(texts).toContain('Find the picture for swim.');
+    expect(texts).toContain('Find the picture for hear.');
+    const englishLines = lines.filter((line) => line.lang === 'en-US');
+    expect(englishLines.every((line) => /^pregunta-(color|animales|objetos|saludo|instruccion|numero|palabras)-/.test(line.id))).toBe(true);
   });
 
   it('incluye preguntas de las tres áreas en la evaluación', () => {
@@ -842,6 +856,189 @@ describe('generador de preguntas', () => {
     for (const question of questions) {
       if (question.display.type !== 'math') continue;
       expect(question.display.animated).toBeUndefined();
+    }
+  });
+
+  it('los saludos y las instrucciones ofrecen tres opciones en inglés', () => {
+    for (const [id, expected] of [
+      ['ingles-saludos', ['Hello', 'Good morning', 'Goodbye']],
+      ['ingles-instrucciones', ['Sit down', 'Stand up', 'Pick up']],
+    ] as const) {
+      const activity = ACTIVITY_BY_ID[id];
+      const targets = new Set<string>();
+      for (let level = 1; level <= 4; level += 1) {
+        const questions = generateQuestions(activity, level, 9, mulberry32(level * 37 + id.length));
+        for (const question of questions) {
+          expect(question.kind).toBe(activity.kind);
+          expect(instructionAudioFor(question)).toBeNull();
+          expect(question.display.type).toBe('emoji');
+          expect(question.options).toHaveLength(3);
+          expect(question.options.map((option) => option.label).sort()).toEqual([...expected].sort());
+          expect(new Set(question.options.map((option) => option.id)).size).toBe(3);
+          expect(question.options.map((option) => option.id)).toContain(question.correctOptionId);
+          for (const option of question.options) {
+            expect(option.emoji?.length).toBeGreaterThan(0);
+            expect(option.label?.length).toBeGreaterThan(0);
+          }
+          const correct = question.options.find((option) => option.id === question.correctOptionId);
+          expect(question.speechEn).toBe(`${correct?.label}!`);
+          targets.add(question.correctOptionId);
+        }
+      }
+      expect(targets.size).toBe(3);
+    }
+  });
+
+  it('los números en inglés alternan escuchar la cifra y leer la palabra', () => {
+    const activity = ACTIVITY_BY_ID['ingles-numeros'];
+    const words = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+    const targets = new Set<number>();
+    for (const [level, optionCount] of [
+      [1, 3],
+      [2, 3],
+      [3, 4],
+      [4, 4],
+    ] as const) {
+      const questions = generateQuestions(activity, level, 30, mulberry32(1200 + level));
+      for (const [index, question] of questions.entries()) {
+        expect(question.kind).toBe('number-word');
+        expect(instructionAudioFor(question)).toBeNull();
+        expect(question.options).toHaveLength(optionCount);
+        expect(new Set(question.options.map((option) => option.id)).size).toBe(optionCount);
+        expect(question.options.map((option) => option.id)).toContain(question.correctOptionId);
+        expect(question.correctOptionId).toMatch(/^n-(10|[1-9])$/);
+        const value = Number(question.correctOptionId.slice(2));
+        targets.add(value);
+        if (index % 2 === 0) {
+          expect(question.display.type).toBe('text');
+          expect(question.instruction).toBe(`Find number ${words[value - 1].toLowerCase()}.`);
+          expect(question.speechEn).toBe(question.instruction);
+          for (const option of question.options) {
+            expect(option.label).toBe(option.id.replace('n-', ''));
+          }
+        } else {
+          expect(question.display.type).toBe('numeral');
+          if (question.display.type !== 'numeral') continue;
+          expect(question.display.value).toBe(value);
+          expect(question.instruction).toBe('Tap the word for this number.');
+          expect(question.speechEn).toBe(question.instruction);
+          for (const option of question.options) {
+            const number = Number(option.id.slice(2));
+            expect(option.label).toBe(words[number - 1]);
+          }
+        }
+      }
+    }
+    expect([...targets].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it('los siete colores del temario K2 salen desde el primer nivel', () => {
+    const activity = ACTIVITY_BY_ID['ingles-colores'];
+    for (const level of [1, 2, 3]) {
+      const targets = new Set<string>();
+      for (let round = 0; round < 24; round += 1) {
+        for (const question of generateQuestions(
+          activity,
+          level,
+          5,
+          mulberry32(1500 + round * 7 + level),
+        )) {
+          expect(question.options).toHaveLength(4);
+          targets.add(question.correctOptionId);
+        }
+      }
+      expect([...targets].sort()).toEqual([
+        'blue',
+        'green',
+        'orange',
+        'pink',
+        'purple',
+        'red',
+        'yellow',
+      ]);
+    }
+  });
+
+  it('los bancos de vocabulario cubren todo el temario K2 en inglés', () => {
+    const expected: Record<string, string[]> = {
+      'ingles-utiles': ['book', 'marker', 'tape', 'pencil', 'journal', 'backpack', 'jacket'],
+      'ingles-sentidos': ['see', 'smell', 'hear', 'taste', 'feel'],
+      'ingles-acciones': ['swim', 'read', 'play'],
+      'ingles-casa': ['living room', 'bathroom', 'bedroom', 'kitchen', 'house'],
+    };
+    const publicRoot = new URL('../../../apps/game/public/', import.meta.url);
+    expect(existsSync(new URL('assets/english/tape.png', publicRoot))).toBe(true);
+    for (const [id, words] of Object.entries(expected)) {
+      const activity = ACTIVITY_BY_ID[id];
+      expect(activity.kind).toBe('match-word');
+      const seen = new Set<string>();
+      for (const [level, maxOptions] of [
+        [1, 3],
+        [3, 4],
+      ] as const) {
+        for (let round = 0; round < 15; round += 1) {
+          const questions = generateQuestions(
+            activity,
+            level,
+            5,
+            mulberry32(1700 + round * 13 + level + id.length),
+          );
+          for (const question of questions) {
+            expect(question.display.type).toBe('text');
+            if (question.display.type === 'text') {
+              expect(question.display.text).toBe(question.correctOptionId);
+            }
+            expect(question.instruction).toBe(`Tap the picture for “${question.correctOptionId}”.`);
+            expect(question.speechEn).toBe(`Find the picture for ${question.correctOptionId}.`);
+            expect(instructionAudioFor(question)).toBeNull();
+            expect(question.options).toHaveLength(Math.min(words.length, maxOptions));
+            expect(new Set(question.options.map((option) => option.id)).size).toBe(
+              question.options.length,
+            );
+            for (const option of question.options) {
+              expect(words).toContain(option.id);
+              expect(Boolean(option.emoji || option.image)).toBe(true);
+              if (option.id === 'tape') {
+                expect(option.image).toBe('assets/english/tape.png');
+              } else {
+                expect(option.image).toBeUndefined();
+              }
+            }
+            seen.add(question.correctOptionId);
+          }
+        }
+      }
+      expect([...seen].sort()).toEqual([...words].sort());
+    }
+    const objects = generateQuestions(ACTIVITY_BY_ID['ingles-objetos'], 2, 12, mulberry32(1777));
+    for (const question of objects) {
+      expect(question.speechEn).toBe(`Find the ${question.correctOptionId}.`);
+      expect(instructionAudioFor(question)).toBe('instruccion-ingles-objetos');
+    }
+  });
+
+  it('todas las actividades del English corner usan inglés en texto y voz', () => {
+    for (const id of [
+      'ingles-saludos',
+      'ingles-instrucciones',
+      'ingles-numeros',
+      'ingles-colores',
+      'ingles-animales',
+      'ingles-objetos',
+      'ingles-utiles',
+      'ingles-sentidos',
+      'ingles-acciones',
+      'ingles-casa',
+    ]) {
+      const activity = ACTIVITY_BY_ID[id];
+      expect(activity.area, id).toBe('ingles');
+      expect(activity.skills[0].startsWith('ing-'), id).toBe(true);
+      for (const question of generateQuestions(activity, 3, 8, mulberry32(1900 + id.length))) {
+        expect(question.skillIds[0].startsWith('ing-'), id).toBe(true);
+        expect(question.speechEs, id).toBeUndefined();
+        expect(question.speechEn?.length, id).toBeGreaterThan(0);
+        expect(question.instruction, id).not.toMatch(/[áéíóúñ¿¡]|Toca|Elige|Encuentra/i);
+      }
     }
   });
 });

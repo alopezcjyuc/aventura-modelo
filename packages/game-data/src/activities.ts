@@ -279,6 +279,34 @@ export const ACTIVITIES: ActivityDefinition[] = [
     kind: 'market-serve',
     skills: ['mat-conteo', 'mat-cantidad'],
   },
+  // English corner · temario K2 (guía English Study guide k2).
+  {
+    id: 'ingles-saludos',
+    name: 'Greetings',
+    area: 'ingles',
+    icon: 'chat',
+    description: 'Listen and choose the right greeting.',
+    kind: 'greeting-choice',
+    skills: ['ing-saludos'],
+  },
+  {
+    id: 'ingles-instrucciones',
+    name: 'Follow the instructions',
+    area: 'ingles',
+    icon: 'hand',
+    description: 'Listen to the class instructions and find the picture.',
+    kind: 'follow-instruction',
+    skills: ['ing-instrucciones'],
+  },
+  {
+    id: 'ingles-numeros',
+    name: 'Numbers 1 to 10',
+    area: 'ingles',
+    icon: 'math',
+    description: 'Listen and find the numbers from one to ten in English.',
+    kind: 'number-word',
+    skills: ['ing-numeros'],
+  },
   {
     id: 'ingles-colores',
     name: 'Find the color',
@@ -305,6 +333,42 @@ export const ACTIVITIES: ActivityDefinition[] = [
     description: 'Match English words with their pictures.',
     kind: 'match-word',
     skills: ['ing-vocabulario'],
+  },
+  {
+    id: 'ingles-utiles',
+    name: 'My school bag',
+    area: 'ingles',
+    icon: 'school',
+    description: 'Match school things and clothes in English with their pictures.',
+    kind: 'match-word',
+    skills: ['ing-utiles', 'ing-vocabulario'],
+  },
+  {
+    id: 'ingles-sentidos',
+    name: 'My five senses',
+    area: 'ingles',
+    icon: 'ear',
+    description: 'Match the five senses in English with their pictures.',
+    kind: 'match-word',
+    skills: ['ing-sentidos', 'ing-vocabulario'],
+  },
+  {
+    id: 'ingles-acciones',
+    name: 'Action words',
+    area: 'ingles',
+    icon: 'toy',
+    description: 'Match action words in English with their pictures: swim, read and play.',
+    kind: 'match-word',
+    skills: ['ing-acciones', 'ing-vocabulario'],
+  },
+  {
+    id: 'ingles-casa',
+    name: 'My house',
+    area: 'ingles',
+    icon: 'home',
+    description: 'Match the rooms of the house in English with their pictures.',
+    kind: 'match-word',
+    skills: ['ing-casa', 'ing-vocabulario'],
   },
 ];
 
@@ -345,7 +409,18 @@ export const STATION_ACTIVITIES: Record<'lectura' | 'matematicas' | 'ingles', st
     'mate-mercado',
     'mate-constructor',
   ],
-  ingles: ['ingles-colores', 'ingles-animales', 'ingles-objetos'],
+  ingles: [
+    'ingles-saludos',
+    'ingles-instrucciones',
+    'ingles-numeros',
+    'ingles-colores',
+    'ingles-animales',
+    'ingles-objetos',
+    'ingles-utiles',
+    'ingles-sentidos',
+    'ingles-acciones',
+    'ingles-casa',
+  ],
 };
 
 // null = sin clip grabado; se usa la voz del navegador con el texto de la pregunta.
@@ -365,6 +440,9 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'find-color': 'instruccion-ingles-colores',
   'count-animals': 'instruccion-ingles-animales',
   'match-word': 'instruccion-ingles-objetos',
+  'greeting-choice': null,
+  'follow-instruction': null,
+  'number-word': null,
   'rhyme-pair': null,
   'syllable-next': null,
   'letter-next': null,
@@ -375,11 +453,18 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'map-route': null,
 };
 
-export function instructionAudioFor(question: Pick<Question, 'kind' | 'instruction'>): string | null {
+export function instructionAudioFor(
+  question: Pick<Question, 'kind' | 'instruction'> & { speechEn?: string },
+): string | null {
   // LM-01 comparte el tipo initial-sound pero usa su propia instrucción de pista.
   if (question.kind === 'initial-sound' && question.instruction.includes('pista')) return null;
   // MT-06 comparte find-shape con una instrucción propia: la voz del navegador la lee.
   if (question.kind === 'find-shape' && question.instruction.includes('falta')) return null;
+  // Los bancos nuevos de match-word comparten kind con «Match the word» pero la voz lee
+  // la frase propia de cada palabra («Find the picture for …») en lugar del clip genérico.
+  if (question.kind === 'match-word' && question.speechEn?.startsWith('Find the picture for')) {
+    return null;
+  }
   if (question.kind === 'compare-groups') {
     return question.instruction.includes('menos') ? 'instruccion-mate-menos' : 'instruccion-mate-mas';
   }
