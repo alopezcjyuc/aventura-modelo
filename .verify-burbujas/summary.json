@@ -1,0 +1,155 @@
+{
+  "station": {
+    "zone": "patio",
+    "nearest": {
+      "kind": "game",
+      "label": "Burbujas mágicas",
+      "id": "patio-bubbles"
+    },
+    "promptVisible": true,
+    "promptText": "Burbujas mágicas",
+    "player": {
+      "x": 970,
+      "y": 734
+    }
+  },
+  "opened": true,
+  "worldPaused": true,
+  "start": {
+    "poppedCount": 0,
+    "bubbleCount": 5,
+    "bubbles": [
+      {
+        "x": 764,
+        "y": 425,
+        "radius": 34,
+        "color": 11069183
+      },
+      {
+        "x": 601,
+        "y": 288,
+        "radius": 36,
+        "color": 8378103
+      },
+      {
+        "x": 324,
+        "y": 458,
+        "radius": 28,
+        "color": 13219573
+      },
+      {
+        "x": 461,
+        "y": 191,
+        "radius": 37,
+        "color": 10478537
+      },
+      {
+        "x": 763,
+        "y": 600,
+        "radius": 37,
+        "color": 13219573
+      }
+    ],
+    "counter": [
+      "0"
+    ],
+    "texts": [
+      "Salir",
+      "Escuchar",
+      "Burbujas mágicas",
+      "Toca las burbujas para reventarlas.",
+      "Más burbujas",
+      "0"
+    ],
+    "hasEmoji": false
+  },
+  "speech": {
+    "captured": [
+      {
+        "text": "Toca las burbujas para reventarlas.",
+        "lang": "es-MX"
+      }
+    ],
+    "count": 1
+  },
+  "pop": {
+    "target": {
+      "x": 328,
+      "y": 413,
+      "radius": 28,
+      "color": 13219573
+    },
+    "before": {
+      "poppedCount": 0,
+      "bubbleCount": 8
+    },
+    "afterPop": {
+      "poppedCount": 1,
+      "counter": [
+        "1"
+      ],
+      "bubbleCount": 9
+    }
+  },
+  "more": {
+    "beforeCount": 9,
+    "afterCount": 12
+  },
+  "listen": {
+    "speechBefore": 1,
+    "speechAfter": 2,
+    "speechFinal": [
+      {
+        "text": "Toca las burbujas para reventarlas.",
+        "lang": "es-MX"
+      },
+      {
+        "text": "Toca las burbujas para reventarlas.",
+        "lang": "es-MX"
+      }
+    ]
+  },
+  "secondPop": {
+    "target": {
+      "x": 411,
+      "y": 319,
+      "radius": 38,
+      "color": 8378103
+    },
+    "poppedCount": 2,
+    "counter": [
+      "2"
+    ]
+  },
+  "exit": {
+    "scenes": [
+      "World"
+    ],
+    "bubblesActive": false,
+    "worldActive": true,
+    "worldPaused": false,
+    "left": true
+  },
+  "stored": {
+    "sessions": [
+      {
+        "playerId": "probe-burbujas",
+        "gameId": "mg-pt-burbujas",
+        "area": "recreacion",
+        "rounds": 2,
+        "correct": 2,
+        "hints": 0,
+        "stars": 0,
+        "durationMs": 22248,
+        "completedAt": 1797389432198,
+        "id": 1
+      }
+    ],
+    "profile": {
+      "id": "probe-burbujas",
+      "stars": 0,
+      "playSeconds": 12
+    }
+  },
+  "problems": []
+}
