@@ -1,0 +1,1344 @@
+{
+  "station": {
+    "artes": {
+      "zone": "artes",
+      "nearest": {
+        "kind": "activity",
+        "label": "Formas y patrones",
+        "id": "artes-shapes"
+      },
+      "promptVisible": true,
+      "promptText": "Formas y patrones"
+    },
+    "cancha": {
+      "zone": "cancha",
+      "nearest": {
+        "kind": "activity",
+        "label": "Números en la cancha",
+        "id": "cancha-numeros"
+      },
+      "promptVisible": true,
+      "promptText": "Números en la cancha"
+    }
+  },
+  "picker": {
+    "artesIds": [
+      "mate-figuras",
+      "mate-figuras-construccion",
+      "mate-patrones",
+      "mate-detective-patrones",
+      "mate-clasificar",
+      "mate-clasificar-fabrica",
+      "mate-reloj"
+    ],
+    "artesPage": {
+      "page": 2,
+      "within": 0,
+      "visibleCount": 1,
+      "hasReloj": true,
+      "texts": [
+        "Elige una actividad",
+        "Puedes practicar todas las veces que quieras",
+        "Reloj de actividades",
+        "Mira el reloj y elige la actividad que va en la rutina.",
+        "Jugar"
+      ]
+    },
+    "artesLevel": 1,
+    "canchaIds": [
+      "mate-mercado",
+      "mate-constructor",
+      "mate-comparar",
+      "mate-patrones",
+      "mate-figuras",
+      "mate-medir",
+      "mate-clasificar-fabrica",
+      "mate-reloj"
+    ],
+    "canchaPage": {
+      "page": 2,
+      "within": 1,
+      "visibleCount": 2,
+      "hasReloj": true,
+      "texts": [
+        "Elige una actividad",
+        "Puedes practicar todas las veces que quieras",
+        "Fábrica de clasificaciones",
+        "Mira cómo llega cada pieza y elige su canasta.",
+        "Jugar",
+        "Reloj de actividades",
+        "Mira el reloj y elige la actividad que va en la rutina.",
+        "Jugar"
+      ]
+    },
+    "canchaQuestion": {
+      "index": 0,
+      "instruction": "¿Qué actividad va después de leer un cuento?",
+      "speechEs": "¿Qué actividad va después de leer un cuento?",
+      "kind": "routine-order",
+      "skillIds": [
+        "mat-tiempo"
+      ],
+      "difficulty": 4,
+      "caption": "Rutina completa de la noche",
+      "missing": 3,
+      "steps": [
+        {
+          "time": "7:00",
+          "period": "noche",
+          "emoji": "🍽️",
+          "label": "Cenar",
+          "minutes": 1140
+        },
+        {
+          "time": "7:30",
+          "period": "noche",
+          "emoji": "🛁",
+          "label": "Bañarse",
+          "minutes": 1170
+        },
+        {
+          "time": "8:00",
+          "period": "noche",
+          "emoji": "📖",
+          "label": "Leer un cuento",
+          "minutes": 1200
+        },
+        {
+          "time": "8:30",
+          "period": "noche",
+          "emoji": "🛏️",
+          "label": "Dormir",
+          "minutes": 1230
+        }
+      ],
+      "options": [
+        {
+          "id": "llegar-a-la-escuela",
+          "emoji": "🎒",
+          "label": "Llegar a la escuela"
+        },
+        {
+          "id": "hacer-la-tarea",
+          "emoji": "📚",
+          "label": "Hacer la tarea"
+        },
+        {
+          "id": "dormir",
+          "emoji": "🛏️",
+          "label": "Dormir"
+        },
+        {
+          "id": "pintar",
+          "emoji": "🎨",
+          "label": "Pintar"
+        }
+      ],
+      "correctOptionId": "dormir"
+    },
+    "canchaFeedback": "¡Muy bien!"
+  },
+  "level1": {
+    "questions": [
+      {
+        "index": 0,
+        "instruction": "¿Qué actividad va después de jugar en casa?",
+        "speechEs": "¿Qué actividad va después de jugar en casa?",
+        "kind": "routine-order",
+        "skillIds": [
+          "mat-tiempo"
+        ],
+        "difficulty": 1,
+        "caption": "Rutina de la tarde",
+        "missing": 2,
+        "steps": [
+          {
+            "time": "3:00",
+            "period": "tarde",
+            "emoji": "📚",
+            "label": "Hacer la tarea",
+            "minutes": 900
+          },
+          {
+            "time": "4:30",
+            "period": "tarde",
+            "emoji": "🧸",
+            "label": "Jugar en casa",
+            "minutes": 990
+          },
+          {
+            "time": "6:00",
+            "period": "tarde",
+            "emoji": "🛁",
+            "label": "Bañarse",
+            "minutes": 1080
+          }
+        ],
+        "options": [
+          {
+            "id": "hacer-la-tarea",
+            "emoji": "📚",
+            "label": "Hacer la tarea"
+          },
+          {
+            "id": "banarse",
+            "emoji": "🛁",
+            "label": "Bañarse"
+          },
+          {
+            "id": "volver-a-casa",
+            "emoji": "🏠",
+            "label": "Volver a casa"
+          }
+        ],
+        "correctOptionId": "banarse"
+      },
+      {
+        "index": 1,
+        "instruction": "¿Qué actividad va después de desayunar?",
+        "speechEs": "¿Qué actividad va después de desayunar?",
+        "kind": "routine-order",
+        "skillIds": [
+          "mat-tiempo"
+        ],
+        "difficulty": 1,
+        "caption": "Rutina de la mañana",
+        "missing": 2,
+        "steps": [
+          {
+            "time": "7:00",
+            "period": "manana",
+            "emoji": "🌅",
+            "label": "Despertar",
+            "minutes": 420
+          },
+          {
+            "time": "7:30",
+            "period": "manana",
+            "emoji": "🥣",
+            "label": "Desayunar",
+            "minutes": 450
+          },
+          {
+            "time": "8:00",
+            "period": "manana",
+            "emoji": "🎒",
+            "label": "Ir a la escuela",
+            "minutes": 480
+          }
+        ],
+        "options": [
+          {
+            "id": "ir-a-la-escuela",
+            "emoji": "🎒",
+            "label": "Ir a la escuela"
+          },
+          {
+            "id": "despertar",
+            "emoji": "🌅",
+            "label": "Despertar"
+          },
+          {
+            "id": "desayunar",
+            "emoji": "🥣",
+            "label": "Desayunar"
+          }
+        ],
+        "correctOptionId": "ir-a-la-escuela"
+      },
+      {
+        "index": 2,
+        "instruction": "¿Qué actividad va después de jugar en casa?",
+        "speechEs": "¿Qué actividad va después de jugar en casa?",
+        "kind": "routine-order",
+        "skillIds": [
+          "mat-tiempo"
+        ],
+        "difficulty": 1,
+        "caption": "Rutina de la tarde",
+        "missing": 2,
+        "steps": [
+          {
+            "time": "3:00",
+            "period": "tarde",
+            "emoji": "📚",
+            "label": "Hacer la tarea",
+            "minutes": 900
+          },
+          {
+            "time": "4:30",
+            "period": "tarde",
+            "emoji": "🧸",
+            "label": "Jugar en casa",
+            "minutes": 990
+          },
+          {
+            "time": "6:00",
+            "period": "tarde",
+            "emoji": "🛁",
+            "label": "Bañarse",
+            "minutes": 1080
+          }
+        ],
+        "options": [
+          {
+            "id": "trabajar-en-clase",
+            "emoji": "✏️",
+            "label": "Trabajar en clase"
+          },
+          {
+            "id": "desayunar",
+            "emoji": "🥣",
+            "label": "Desayunar"
+          },
+          {
+            "id": "banarse",
+            "emoji": "🛁",
+            "label": "Bañarse"
+          }
+        ],
+        "correctOptionId": "banarse"
+      },
+      {
+        "index": 3,
+        "instruction": "¿Qué actividad va después de bañarse?",
+        "speechEs": "¿Qué actividad va después de bañarse?",
+        "kind": "routine-order",
+        "skillIds": [
+          "mat-tiempo"
+        ],
+        "difficulty": 1,
+        "caption": "Rutina de la noche",
+        "missing": 2,
+        "steps": [
+          {
+            "time": "7:00",
+            "period": "noche",
+            "emoji": "🍽️",
+            "label": "Cenar",
+            "minutes": 1140
+          },
+          {
+            "time": "7:30",
+            "period": "noche",
+            "emoji": "🛁",
+            "label": "Bañarse",
+            "minutes": 1170
+          },
+          {
+            "time": "8:30",
+            "period": "noche",
+            "emoji": "🛏️",
+            "label": "Dormir",
+            "minutes": 1230
+          }
+        ],
+        "options": [
+          {
+            "id": "desayunar",
+            "emoji": "🥣",
+            "label": "Desayunar"
+          },
+          {
+            "id": "ir-a-la-escuela",
+            "emoji": "🎒",
+            "label": "Ir a la escuela"
+          },
+          {
+            "id": "dormir",
+            "emoji": "🛏️",
+            "label": "Dormir"
+          }
+        ],
+        "correctOptionId": "dormir"
+      },
+      {
+        "index": 4,
+        "instruction": "¿Qué actividad va después de desayunar?",
+        "speechEs": "¿Qué actividad va después de desayunar?",
+        "kind": "routine-order",
+        "skillIds": [
+          "mat-tiempo"
+        ],
+        "difficulty": 1,
+        "caption": "Sábado en casa",
+        "missing": 2,
+        "steps": [
+          {
+            "time": "8:00",
+            "period": "manana",
+            "emoji": "🌅",
+            "label": "Despertar",
+            "minutes": 480
+          },
+          {
+            "time": "8:30",
+            "period": "manana",
+            "emoji": "🥣",
+            "label": "Desayunar",
+            "minutes": 510
+          },
+          {
+            "time": "10:00",
+            "period": "manana",
+            "emoji": "⚽",
+            "label": "Jugar en el parque",
+            "minutes": 600
+          }
+        ],
+        "options": [
+          {
+            "id": "leer-un-cuento",
+            "emoji": "📖",
+            "label": "Leer un cuento"
+          },
+          {
+            "id": "despertar",
+            "emoji": "🌅",
+            "label": "Despertar"
+          },
+          {
+            "id": "jugar-en-el-parque",
+            "emoji": "⚽",
+            "label": "Jugar en el parque"
+          }
+        ],
+        "correctOptionId": "jugar-en-el-parque"
+      }
+    ],
+    "correctAnswers": 4,
+    "wrongAnswers": 1,
+    "resultsOk": true,
+    "feedback": [
+      "¡Muy bien!",
+      "¡Casi! La respuesta correcta está en verde."
+    ],
+    "results": [
+      "¡Buen trabajo!",
+      "Cada intento te ayuda a aprender.",
+      "🌟",
+      "9 estrellas",
+      "Sigue practicando para completar más misiones.",
+      "Seguir explorando",
+      "Otra actividad"
+    ]
+  },
+  "levels": {
+    "2": {
+      "index": 0,
+      "instruction": "¿Qué actividad va antes de desayunar?",
+      "speechEs": "¿Qué actividad va antes de desayunar?",
+      "kind": "routine-order",
+      "skillIds": [
+        "mat-tiempo"
+      ],
+      "difficulty": 2,
+      "caption": "Rutina de la mañana",
+      "missing": 0,
+      "steps": [
+        {
+          "time": "7:00",
+          "period": "manana",
+          "emoji": "🌅",
+          "label": "Despertar",
+          "minutes": 420
+        },
+        {
+          "time": "7:30",
+          "period": "manana",
+          "emoji": "🥣",
+          "label": "Desayunar",
+          "minutes": 450
+        },
+        {
+          "time": "8:00",
+          "period": "manana",
+          "emoji": "🎒",
+          "label": "Ir a la escuela",
+          "minutes": 480
+        }
+      ],
+      "options": [
+        {
+          "id": "jugar-en-el-parque",
+          "emoji": "⚽",
+          "label": "Jugar en el parque"
+        },
+        {
+          "id": "despertar",
+          "emoji": "🌅",
+          "label": "Despertar"
+        },
+        {
+          "id": "jugar-en-casa",
+          "emoji": "🧸",
+          "label": "Jugar en casa"
+        }
+      ],
+      "correctOptionId": "despertar",
+      "spokenLast": "¿Qué actividad va antes de desayunar?"
+    },
+    "3": {
+      "antes": {
+        "index": 2,
+        "instruction": "¿Qué actividad va antes de ir a la escuela?",
+        "speechEs": "¿Qué actividad va antes de ir a la escuela?",
+        "kind": "routine-order",
+        "skillIds": [
+          "mat-tiempo"
+        ],
+        "difficulty": 3,
+        "caption": "Rutina de la mañana",
+        "missing": 1,
+        "steps": [
+          {
+            "time": "7:00",
+            "period": "manana",
+            "emoji": "🌅",
+            "label": "Despertar",
+            "minutes": 420
+          },
+          {
+            "time": "7:30",
+            "period": "manana",
+            "emoji": "🥣",
+            "label": "Desayunar",
+            "minutes": 450
+          },
+          {
+            "time": "8:00",
+            "period": "manana",
+            "emoji": "🎒",
+            "label": "Ir a la escuela",
+            "minutes": 480
+          }
+        ],
+        "options": [
+          {
+            "id": "volver-a-casa",
+            "emoji": "🏠",
+            "label": "Volver a casa"
+          },
+          {
+            "id": "desayunar",
+            "emoji": "🥣",
+            "label": "Desayunar"
+          },
+          {
+            "id": "trabajar-en-clase",
+            "emoji": "✏️",
+            "label": "Trabajar en clase"
+          },
+          {
+            "id": "despertar",
+            "emoji": "🌅",
+            "label": "Despertar"
+          }
+        ],
+        "correctOptionId": "desayunar"
+      },
+      "despues": {
+        "index": 1,
+        "instruction": "¿Qué actividad va después de hacer la tarea?",
+        "speechEs": "¿Qué actividad va después de hacer la tarea?",
+        "kind": "routine-order",
+        "skillIds": [
+          "mat-tiempo"
+        ],
+        "difficulty": 3,
+        "caption": "Rutina de la tarde",
+        "missing": 1,
+        "steps": [
+          {
+            "time": "3:00",
+            "period": "tarde",
+            "emoji": "📚",
+            "label": "Hacer la tarea",
+            "minutes": 900
+          },
+          {
+            "time": "4:30",
+            "period": "tarde",
+            "emoji": "🧸",
+            "label": "Jugar en casa",
+            "minutes": 990
+          },
+          {
+            "time": "6:00",
+            "period": "tarde",
+            "emoji": "🛁",
+            "label": "Bañarse",
+            "minutes": 1080
+          }
+        ],
+        "options": [
+          {
+            "id": "jugar-en-casa",
+            "emoji": "🧸",
+            "label": "Jugar en casa"
+          },
+          {
+            "id": "ir-a-la-escuela",
+            "emoji": "🎒",
+            "label": "Ir a la escuela"
+          },
+          {
+            "id": "cenar",
+            "emoji": "🍽️",
+            "label": "Cenar"
+          },
+          {
+            "id": "hacer-la-tarea",
+            "emoji": "📚",
+            "label": "Hacer la tarea"
+          }
+        ],
+        "correctOptionId": "jugar-en-casa"
+      },
+      "attempts": 2,
+      "questions": [
+        [
+          {
+            "index": 0,
+            "instruction": "¿Qué actividad va antes de leer un cuento?",
+            "speechEs": "¿Qué actividad va antes de leer un cuento?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Hora del cuento",
+            "missing": 0,
+            "steps": [
+              {
+                "time": "7:30",
+                "period": "noche",
+                "emoji": "🛁",
+                "label": "Bañarse",
+                "minutes": 1170
+              },
+              {
+                "time": "8:00",
+                "period": "noche",
+                "emoji": "📖",
+                "label": "Leer un cuento",
+                "minutes": 1200
+              },
+              {
+                "time": "8:30",
+                "period": "noche",
+                "emoji": "🛏️",
+                "label": "Dormir",
+                "minutes": 1230
+              }
+            ],
+            "options": [
+              {
+                "id": "ir-a-la-escuela",
+                "emoji": "🎒",
+                "label": "Ir a la escuela"
+              },
+              {
+                "id": "jugar-en-el-parque",
+                "emoji": "⚽",
+                "label": "Jugar en el parque"
+              },
+              {
+                "id": "banarse",
+                "emoji": "🛁",
+                "label": "Bañarse"
+              },
+              {
+                "id": "dormir",
+                "emoji": "🛏️",
+                "label": "Dormir"
+              }
+            ],
+            "correctOptionId": "banarse"
+          },
+          {
+            "index": 1,
+            "instruction": "¿Qué actividad va antes de desayunar?",
+            "speechEs": "¿Qué actividad va antes de desayunar?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Rutina de la mañana",
+            "missing": 0,
+            "steps": [
+              {
+                "time": "7:00",
+                "period": "manana",
+                "emoji": "🌅",
+                "label": "Despertar",
+                "minutes": 420
+              },
+              {
+                "time": "7:30",
+                "period": "manana",
+                "emoji": "🥣",
+                "label": "Desayunar",
+                "minutes": 450
+              },
+              {
+                "time": "8:00",
+                "period": "manana",
+                "emoji": "🎒",
+                "label": "Ir a la escuela",
+                "minutes": 480
+              }
+            ],
+            "options": [
+              {
+                "id": "banarse",
+                "emoji": "🛁",
+                "label": "Bañarse"
+              },
+              {
+                "id": "volver-a-casa",
+                "emoji": "🏠",
+                "label": "Volver a casa"
+              },
+              {
+                "id": "hacer-la-tarea",
+                "emoji": "📚",
+                "label": "Hacer la tarea"
+              },
+              {
+                "id": "despertar",
+                "emoji": "🌅",
+                "label": "Despertar"
+              }
+            ],
+            "correctOptionId": "despertar"
+          },
+          {
+            "index": 2,
+            "instruction": "¿Qué actividad va antes de jugar en casa?",
+            "speechEs": "¿Qué actividad va antes de jugar en casa?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Rutina de la tarde",
+            "missing": 0,
+            "steps": [
+              {
+                "time": "3:00",
+                "period": "tarde",
+                "emoji": "📚",
+                "label": "Hacer la tarea",
+                "minutes": 900
+              },
+              {
+                "time": "4:30",
+                "period": "tarde",
+                "emoji": "🧸",
+                "label": "Jugar en casa",
+                "minutes": 990
+              },
+              {
+                "time": "6:00",
+                "period": "tarde",
+                "emoji": "🛁",
+                "label": "Bañarse",
+                "minutes": 1080
+              }
+            ],
+            "options": [
+              {
+                "id": "volver-a-casa",
+                "emoji": "🏠",
+                "label": "Volver a casa"
+              },
+              {
+                "id": "pintar",
+                "emoji": "🎨",
+                "label": "Pintar"
+              },
+              {
+                "id": "hacer-la-tarea",
+                "emoji": "📚",
+                "label": "Hacer la tarea"
+              },
+              {
+                "id": "ir-a-la-escuela",
+                "emoji": "🎒",
+                "label": "Ir a la escuela"
+              }
+            ],
+            "correctOptionId": "hacer-la-tarea"
+          },
+          {
+            "index": 3,
+            "instruction": "¿Qué actividad va antes de desayunar?",
+            "speechEs": "¿Qué actividad va antes de desayunar?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Sábado en casa",
+            "missing": 0,
+            "steps": [
+              {
+                "time": "8:00",
+                "period": "manana",
+                "emoji": "🌅",
+                "label": "Despertar",
+                "minutes": 480
+              },
+              {
+                "time": "8:30",
+                "period": "manana",
+                "emoji": "🥣",
+                "label": "Desayunar",
+                "minutes": 510
+              },
+              {
+                "time": "10:00",
+                "period": "manana",
+                "emoji": "⚽",
+                "label": "Jugar en el parque",
+                "minutes": 600
+              }
+            ],
+            "options": [
+              {
+                "id": "cenar",
+                "emoji": "🍽️",
+                "label": "Cenar"
+              },
+              {
+                "id": "jugar-en-casa",
+                "emoji": "🧸",
+                "label": "Jugar en casa"
+              },
+              {
+                "id": "desayunar",
+                "emoji": "🥣",
+                "label": "Desayunar"
+              },
+              {
+                "id": "despertar",
+                "emoji": "🌅",
+                "label": "Despertar"
+              }
+            ],
+            "correctOptionId": "despertar"
+          },
+          {
+            "index": 4,
+            "instruction": "¿Qué actividad va después de leer un cuento?",
+            "speechEs": "¿Qué actividad va después de leer un cuento?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Hora del cuento",
+            "missing": 2,
+            "steps": [
+              {
+                "time": "7:30",
+                "period": "noche",
+                "emoji": "🛁",
+                "label": "Bañarse",
+                "minutes": 1170
+              },
+              {
+                "time": "8:00",
+                "period": "noche",
+                "emoji": "📖",
+                "label": "Leer un cuento",
+                "minutes": 1200
+              },
+              {
+                "time": "8:30",
+                "period": "noche",
+                "emoji": "🛏️",
+                "label": "Dormir",
+                "minutes": 1230
+              }
+            ],
+            "options": [
+              {
+                "id": "comer",
+                "emoji": "🍽️",
+                "label": "Comer"
+              },
+              {
+                "id": "dormir",
+                "emoji": "🛏️",
+                "label": "Dormir"
+              },
+              {
+                "id": "trabajar-en-clase",
+                "emoji": "✏️",
+                "label": "Trabajar en clase"
+              },
+              {
+                "id": "pintar",
+                "emoji": "🎨",
+                "label": "Pintar"
+              }
+            ],
+            "correctOptionId": "dormir"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "instruction": "¿Qué actividad va después de desayunar?",
+            "speechEs": "¿Qué actividad va después de desayunar?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Rutina de la mañana",
+            "missing": 2,
+            "steps": [
+              {
+                "time": "7:00",
+                "period": "manana",
+                "emoji": "🌅",
+                "label": "Despertar",
+                "minutes": 420
+              },
+              {
+                "time": "7:30",
+                "period": "manana",
+                "emoji": "🥣",
+                "label": "Desayunar",
+                "minutes": 450
+              },
+              {
+                "time": "8:00",
+                "period": "manana",
+                "emoji": "🎒",
+                "label": "Ir a la escuela",
+                "minutes": 480
+              }
+            ],
+            "options": [
+              {
+                "id": "llegar-a-la-escuela",
+                "emoji": "🎒",
+                "label": "Llegar a la escuela"
+              },
+              {
+                "id": "hacer-la-tarea",
+                "emoji": "📚",
+                "label": "Hacer la tarea"
+              },
+              {
+                "id": "jugar-en-casa",
+                "emoji": "🧸",
+                "label": "Jugar en casa"
+              },
+              {
+                "id": "ir-a-la-escuela",
+                "emoji": "🎒",
+                "label": "Ir a la escuela"
+              }
+            ],
+            "correctOptionId": "ir-a-la-escuela"
+          },
+          {
+            "index": 1,
+            "instruction": "¿Qué actividad va después de hacer la tarea?",
+            "speechEs": "¿Qué actividad va después de hacer la tarea?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Rutina de la tarde",
+            "missing": 1,
+            "steps": [
+              {
+                "time": "3:00",
+                "period": "tarde",
+                "emoji": "📚",
+                "label": "Hacer la tarea",
+                "minutes": 900
+              },
+              {
+                "time": "4:30",
+                "period": "tarde",
+                "emoji": "🧸",
+                "label": "Jugar en casa",
+                "minutes": 990
+              },
+              {
+                "time": "6:00",
+                "period": "tarde",
+                "emoji": "🛁",
+                "label": "Bañarse",
+                "minutes": 1080
+              }
+            ],
+            "options": [
+              {
+                "id": "jugar-en-casa",
+                "emoji": "🧸",
+                "label": "Jugar en casa"
+              },
+              {
+                "id": "ir-a-la-escuela",
+                "emoji": "🎒",
+                "label": "Ir a la escuela"
+              },
+              {
+                "id": "cenar",
+                "emoji": "🍽️",
+                "label": "Cenar"
+              },
+              {
+                "id": "hacer-la-tarea",
+                "emoji": "📚",
+                "label": "Hacer la tarea"
+              }
+            ],
+            "correctOptionId": "jugar-en-casa"
+          },
+          {
+            "index": 2,
+            "instruction": "¿Qué actividad va antes de ir a la escuela?",
+            "speechEs": "¿Qué actividad va antes de ir a la escuela?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Rutina de la mañana",
+            "missing": 1,
+            "steps": [
+              {
+                "time": "7:00",
+                "period": "manana",
+                "emoji": "🌅",
+                "label": "Despertar",
+                "minutes": 420
+              },
+              {
+                "time": "7:30",
+                "period": "manana",
+                "emoji": "🥣",
+                "label": "Desayunar",
+                "minutes": 450
+              },
+              {
+                "time": "8:00",
+                "period": "manana",
+                "emoji": "🎒",
+                "label": "Ir a la escuela",
+                "minutes": 480
+              }
+            ],
+            "options": [
+              {
+                "id": "volver-a-casa",
+                "emoji": "🏠",
+                "label": "Volver a casa"
+              },
+              {
+                "id": "desayunar",
+                "emoji": "🥣",
+                "label": "Desayunar"
+              },
+              {
+                "id": "trabajar-en-clase",
+                "emoji": "✏️",
+                "label": "Trabajar en clase"
+              },
+              {
+                "id": "despertar",
+                "emoji": "🌅",
+                "label": "Despertar"
+              }
+            ],
+            "correctOptionId": "desayunar"
+          },
+          {
+            "index": 3,
+            "instruction": "¿Qué actividad va antes de desayunar?",
+            "speechEs": "¿Qué actividad va antes de desayunar?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Rutina de la mañana",
+            "missing": 0,
+            "steps": [
+              {
+                "time": "7:00",
+                "period": "manana",
+                "emoji": "🌅",
+                "label": "Despertar",
+                "minutes": 420
+              },
+              {
+                "time": "7:30",
+                "period": "manana",
+                "emoji": "🥣",
+                "label": "Desayunar",
+                "minutes": 450
+              },
+              {
+                "time": "8:00",
+                "period": "manana",
+                "emoji": "🎒",
+                "label": "Ir a la escuela",
+                "minutes": 480
+              }
+            ],
+            "options": [
+              {
+                "id": "hacer-la-tarea",
+                "emoji": "📚",
+                "label": "Hacer la tarea"
+              },
+              {
+                "id": "jugar-en-el-parque",
+                "emoji": "⚽",
+                "label": "Jugar en el parque"
+              },
+              {
+                "id": "despertar",
+                "emoji": "🌅",
+                "label": "Despertar"
+              },
+              {
+                "id": "leer-un-cuento",
+                "emoji": "📖",
+                "label": "Leer un cuento"
+              }
+            ],
+            "correctOptionId": "despertar"
+          },
+          {
+            "index": 4,
+            "instruction": "¿Qué actividad va después de desayunar?",
+            "speechEs": "¿Qué actividad va después de desayunar?",
+            "kind": "routine-order",
+            "skillIds": [
+              "mat-tiempo"
+            ],
+            "difficulty": 3,
+            "caption": "Rutina de la mañana",
+            "missing": 2,
+            "steps": [
+              {
+                "time": "7:00",
+                "period": "manana",
+                "emoji": "🌅",
+                "label": "Despertar",
+                "minutes": 420
+              },
+              {
+                "time": "7:30",
+                "period": "manana",
+                "emoji": "🥣",
+                "label": "Desayunar",
+                "minutes": 450
+              },
+              {
+                "time": "8:00",
+                "period": "manana",
+                "emoji": "🎒",
+                "label": "Ir a la escuela",
+                "minutes": 480
+              }
+            ],
+            "options": [
+              {
+                "id": "hacer-la-tarea",
+                "emoji": "📚",
+                "label": "Hacer la tarea"
+              },
+              {
+                "id": "desayunar",
+                "emoji": "🥣",
+                "label": "Desayunar"
+              },
+              {
+                "id": "banarse",
+                "emoji": "🛁",
+                "label": "Bañarse"
+              },
+              {
+                "id": "ir-a-la-escuela",
+                "emoji": "🎒",
+                "label": "Ir a la escuela"
+              }
+            ],
+            "correctOptionId": "ir-a-la-escuela"
+          }
+        ]
+      ]
+    },
+    "4": {
+      "index": 0,
+      "instruction": "¿Qué actividad va antes de hacer la tarea?",
+      "speechEs": "¿Qué actividad va antes de hacer la tarea?",
+      "kind": "routine-order",
+      "skillIds": [
+        "mat-tiempo"
+      ],
+      "difficulty": 4,
+      "caption": "Tarde en casa",
+      "missing": 0,
+      "steps": [
+        {
+          "time": "12:30",
+          "period": "tarde",
+          "emoji": "🍽️",
+          "label": "Comer",
+          "minutes": 750
+        },
+        {
+          "time": "3:00",
+          "period": "tarde",
+          "emoji": "📚",
+          "label": "Hacer la tarea",
+          "minutes": 900
+        },
+        {
+          "time": "4:30",
+          "period": "tarde",
+          "emoji": "🎨",
+          "label": "Pintar",
+          "minutes": 990
+        },
+        {
+          "time": "7:00",
+          "period": "noche",
+          "emoji": "🍽️",
+          "label": "Cenar",
+          "minutes": 1140
+        }
+      ],
+      "options": [
+        {
+          "id": "ir-a-la-escuela",
+          "emoji": "🎒",
+          "label": "Ir a la escuela"
+        },
+        {
+          "id": "comer",
+          "emoji": "🍽️",
+          "label": "Comer"
+        },
+        {
+          "id": "jugar-en-el-parque",
+          "emoji": "⚽",
+          "label": "Jugar en el parque"
+        },
+        {
+          "id": "desayunar",
+          "emoji": "🥣",
+          "label": "Desayunar"
+        }
+      ],
+      "correctOptionId": "comer",
+      "spokenLast": "¿Qué actividad va antes de hacer la tarea?"
+    }
+  },
+  "spoken": [
+    {
+      "text": "¿Qué actividad va después de jugar en casa?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va después de desayunar?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va después de jugar en casa?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va después de bañarse?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va después de desayunar?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va antes de desayunar?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va antes de leer un cuento?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va antes de desayunar?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va antes de jugar en casa?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va antes de desayunar?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va después de leer un cuento?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va después de desayunar?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va después de hacer la tarea?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va antes de ir a la escuela?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va antes de desayunar?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va después de desayunar?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va antes de hacer la tarea?",
+      "lang": "es-MX"
+    },
+    {
+      "text": "¿Qué actividad va después de leer un cuento?",
+      "lang": "es-MX"
+    }
+  ],
+  "shots": [
+    "01-artes-estacion",
+    "02-selector-artes-reloj",
+    "03-nivel1-pregunta",
+    "04-nivel1-respuesta-correcta",
+    "05-nivel1-respuesta-incorrecta",
+    "06-resultados",
+    "07-nivel2",
+    "09-nivel3-despues",
+    "08-nivel3-antes",
+    "10-nivel4",
+    "11-cancha-estacion",
+    "12-selector-cancha-reloj",
+    "13-cancha-pregunta",
+    "14-cancha-respuesta"
+  ],
+  "problems": []
+}
