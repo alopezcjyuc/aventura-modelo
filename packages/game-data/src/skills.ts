@@ -201,6 +201,15 @@ export const SKILLS: Skill[] = [
     icon: 'compass',
     sortOrder: 25,
   },
+  {
+    // Fase 9 MT-10: orden temporal de las rutinas del día.
+    id: 'mat-tiempo',
+    name: 'Secuencias de tiempo',
+    area: 'matematicas',
+    description: 'Ordena las actividades del día antes y después de cada momento.',
+    icon: 'clock',
+    sortOrder: 26,
+  },
 ];
 
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(

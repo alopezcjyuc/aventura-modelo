@@ -7,6 +7,8 @@ import type {
   QuestionOption,
   RouteCell,
   RouteDirection,
+  RoutinePeriod,
+  RoutineStep,
   ShapeId,
 } from '@aventura/shared-types';
 import { ACTIVITY_BY_ID } from './activities';
@@ -525,6 +527,126 @@ const SORT_COLORS: SortColor[] = [
 ];
 
 const SORT_SHAPES: ShapeId[] = ['circle', 'square', 'triangle', 'star'];
+
+// MT-10: rutinas del día para el reloj de actividades.
+interface RoutineSequence {
+  id: string;
+  title: string;
+  steps: RoutineStep[];
+}
+
+function routinePeriod(minutes: number): RoutinePeriod {
+  if (minutes < 12 * 60) return 'manana';
+  if (minutes < 19 * 60) return 'tarde';
+  return 'noche';
+}
+
+function routineTime(minutes: number): string {
+  const hour = Math.floor(minutes / 60) % 12;
+  const minute = minutes % 60;
+  return `${hour === 0 ? 12 : hour}:${String(minute).padStart(2, '0')}`;
+}
+
+function routineStep(minutes: number, emoji: string, label: string): RoutineStep {
+  return { minutes, time: routineTime(minutes), period: routinePeriod(minutes), emoji, label };
+}
+
+const ROUTINE_SEQUENCES: RoutineSequence[] = [
+  {
+    id: 'rutina-manana',
+    title: 'Rutina de la mañana',
+    steps: [
+      routineStep(7 * 60, '🌅', 'Despertar'),
+      routineStep(7 * 60 + 30, '🥣', 'Desayunar'),
+      routineStep(8 * 60, '🎒', 'Ir a la escuela'),
+    ],
+  },
+  {
+    id: 'rutina-tarde',
+    title: 'Rutina de la tarde',
+    steps: [
+      routineStep(15 * 60, '📚', 'Hacer la tarea'),
+      routineStep(16 * 60 + 30, '🧸', 'Jugar en casa'),
+      routineStep(18 * 60, '🛁', 'Bañarse'),
+    ],
+  },
+  {
+    id: 'rutina-noche',
+    title: 'Rutina de la noche',
+    steps: [
+      routineStep(19 * 60, '🍽️', 'Cenar'),
+      routineStep(19 * 60 + 30, '🛁', 'Bañarse'),
+      routineStep(20 * 60 + 30, '🛏️', 'Dormir'),
+    ],
+  },
+  {
+    id: 'hora-del-cuento',
+    title: 'Hora del cuento',
+    steps: [
+      routineStep(19 * 60 + 30, '🛁', 'Bañarse'),
+      routineStep(20 * 60, '📖', 'Leer un cuento'),
+      routineStep(20 * 60 + 30, '🛏️', 'Dormir'),
+    ],
+  },
+  {
+    id: 'dia-de-escuela',
+    title: 'Un día en la escuela',
+    steps: [
+      routineStep(8 * 60 + 30, '🎒', 'Llegar a la escuela'),
+      routineStep(9 * 60, '✏️', 'Trabajar en clase'),
+      routineStep(12 * 60, '🍽️', 'Comer'),
+    ],
+  },
+  {
+    id: 'sabado-en-casa',
+    title: 'Sábado en casa',
+    steps: [
+      routineStep(8 * 60, '🌅', 'Despertar'),
+      routineStep(8 * 60 + 30, '🥣', 'Desayunar'),
+      routineStep(10 * 60, '⚽', 'Jugar en el parque'),
+    ],
+  },
+  {
+    id: 'manana-completa',
+    title: 'Rutina completa de la mañana',
+    steps: [
+      routineStep(7 * 60, '🌅', 'Despertar'),
+      routineStep(7 * 60 + 20, '🛁', 'Bañarse'),
+      routineStep(7 * 60 + 50, '🥣', 'Desayunar'),
+      routineStep(8 * 60 + 30, '🎒', 'Ir a la escuela'),
+    ],
+  },
+  {
+    id: 'dia-de-escuela-completo',
+    title: 'Día de escuela',
+    steps: [
+      routineStep(8 * 60 + 30, '🎒', 'Llegar a la escuela'),
+      routineStep(9 * 60, '✏️', 'Trabajar en clase'),
+      routineStep(12 * 60, '🍽️', 'Comer'),
+      routineStep(13 * 60 + 30, '🏠', 'Volver a casa'),
+    ],
+  },
+  {
+    id: 'noche-completa',
+    title: 'Rutina completa de la noche',
+    steps: [
+      routineStep(19 * 60, '🍽️', 'Cenar'),
+      routineStep(19 * 60 + 30, '🛁', 'Bañarse'),
+      routineStep(20 * 60, '📖', 'Leer un cuento'),
+      routineStep(20 * 60 + 30, '🛏️', 'Dormir'),
+    ],
+  },
+  {
+    id: 'tarde-en-casa',
+    title: 'Tarde en casa',
+    steps: [
+      routineStep(12 * 60 + 30, '🍽️', 'Comer'),
+      routineStep(15 * 60, '📚', 'Hacer la tarea'),
+      routineStep(16 * 60 + 30, '🎨', 'Pintar'),
+      routineStep(19 * 60, '🍽️', 'Cenar'),
+    ],
+  },
+];
 
 interface ColorWord {
   id: string;
@@ -2654,6 +2776,60 @@ function generateOne(
         },
         options,
         correctOptionId: 'sello',
+      };
+    }
+
+    case 'routine-order': {
+      const stepsCount = level === 4 ? 4 : 3;
+      const routines = ROUTINE_SEQUENCES.filter((routine) => routine.steps.length === stepsCount);
+      const routine = pick(rng, routines);
+      const last = routine.steps.length - 1;
+      const missing =
+        level === 1 ? last : level === 2 ? (rng() < 0.5 ? 0 : last) : randomInt(rng, 0, last);
+      const before = missing > 0 ? routine.steps[missing - 1] : null;
+      const after = missing < last ? routine.steps[missing + 1] : null;
+      let side: 'antes' | 'después';
+      let neighbor: RoutineStep;
+      if (!before) {
+        side = 'antes';
+        neighbor = routine.steps[missing + 1];
+      } else if (!after) {
+        side = 'después';
+        neighbor = before;
+      } else if (rng() < 0.5) {
+        side = 'antes';
+        neighbor = after;
+      } else {
+        side = 'después';
+        neighbor = before;
+      }
+      const instruction = `¿Qué actividad va ${side} de ${neighbor.label.toLowerCase()}?`;
+      const correct = routine.steps[missing];
+      const optionCount = level <= 2 ? 3 : 4;
+      const seen = new Set([correct.label]);
+      const candidates: RoutineStep[] = [];
+      const pool = [
+        ...routine.steps.filter((_, index) => index !== missing),
+        ...ROUTINE_SEQUENCES.filter((entry) => entry.id !== routine.id).flatMap((entry) => entry.steps),
+      ];
+      for (const step of pool) {
+        if (seen.has(step.label)) continue;
+        seen.add(step.label);
+        candidates.push(step);
+      }
+      const distractors = sample(rng, candidates, optionCount - 1);
+      const choices = shuffle(rng, [correct, ...distractors]);
+      return {
+        ...base,
+        instruction,
+        speechEs: instruction,
+        display: { type: 'routine', steps: routine.steps, missing, caption: routine.title },
+        options: choices.map((step) => ({
+          id: speechSlug(step.label),
+          emoji: step.emoji,
+          label: step.label,
+        })),
+        correctOptionId: speechSlug(correct.label),
       };
     }
 

@@ -55,6 +55,7 @@ export const UiIconIdSchema = z.enum([
   'paw',
   'chat',
   'compass',
+  'clock',
   'hand',
   'school',
   'sign',
@@ -391,6 +392,7 @@ export const ACTIVITY_KINDS = [
   'message-compose',
   'market-serve',
   'map-route',
+  'routine-order',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -454,6 +456,19 @@ export interface SortItem {
   shape?: ShapeId;
   /** Color de la figura (criterios color y forma). */
   color?: string;
+}
+
+/** MT-10: momento del día que ambienta cada paso de la rutina. */
+export type RoutinePeriod = 'manana' | 'tarde' | 'noche';
+
+export interface RoutineStep {
+  /** Hora en minutos desde la medianoche (420 = 7:00). */
+  minutes: number;
+  /** Hora legible de 12 horas para la tarjeta («7:00»). */
+  time: string;
+  period: RoutinePeriod;
+  emoji: string;
+  label: string;
 }
 
 export interface MeasureItem {
@@ -540,6 +555,13 @@ export type QuestionDisplay =
       /** Criterio de clasificación: grupo de objetos, color o forma. */
       criterion: 'category' | 'color' | 'shape';
       item: SortItem;
+      caption?: string;
+    }
+  | {
+      type: 'routine';
+      /** Pasos de la rutina en orden temporal; el paso `missing` se muestra como incógnita. */
+      steps: RoutineStep[];
+      missing: number;
       caption?: string;
     }
   | {

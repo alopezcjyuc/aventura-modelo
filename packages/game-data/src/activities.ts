@@ -289,6 +289,16 @@ export const ACTIVITIES: ActivityDefinition[] = [
     kind: 'market-serve',
     skills: ['mat-conteo', 'mat-cantidad'],
   },
+  {
+    // Fase 9 MT-10: rutinas del día con reloj y un momento por descubrir.
+    id: 'mate-reloj',
+    name: 'Reloj de actividades',
+    area: 'matematicas',
+    icon: 'clock',
+    description: 'Mira el reloj y elige la actividad que va en la rutina.',
+    kind: 'routine-order',
+    skills: ['mat-tiempo'],
+  },
   // English corner · temario K2 (guía English Study guide k2).
   {
     id: 'ingles-saludos',
@@ -461,6 +471,7 @@ export const ACTIVITY_INSTRUCTION_AUDIO: Record<ActivityKind, string | null> = {
   'message-compose': null,
   'market-serve': null,
   'map-route': null,
+  'routine-order': null,
 };
 
 export function instructionAudioFor(

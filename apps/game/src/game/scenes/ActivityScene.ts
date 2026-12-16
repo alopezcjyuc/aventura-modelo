@@ -20,7 +20,7 @@ import {
   generateQuestions,
   instructionAudioFor,
 } from '@aventura/game-data';
-import type { ActivityDefinition, ActivityKind, MeasureItem, MissionDefinition, Area, Question, QuestionOption, RouteDirection, ShapeId } from '@aventura/shared-types';
+import type { ActivityDefinition, ActivityKind, MeasureItem, MissionDefinition, Area, Question, QuestionOption, RouteDirection, RoutinePeriod, ShapeId } from '@aventura/shared-types';
 import type { ZoneId } from '@aventura/game-data';
 import { audio } from '../audio';
 import { iconTextureKey } from '../../icons';
@@ -72,6 +72,12 @@ const ROUTE_GLYPHS: Record<RouteDirection, string> = {
   down: '↓',
   left: '←',
   right: '→',
+};
+// MT-10: tintes y distintivo de cada momento del día en el reloj de actividades.
+const ROUTINE_PERIOD_STYLE: Record<RoutinePeriod, { fill: number; border: number; glyph: string }> = {
+  manana: { fill: 0xfff6dc, border: 0xd99b1a, glyph: '🌞' },
+  tarde: { fill: 0xffeee0, border: 0xd9743a, glyph: '☀️' },
+  noche: { fill: 0xe8eafb, border: 0x5d66b5, glyph: '🌙' },
 };
 // Las flechas no están en Fredoka; se dibujan con una fuente del sistema que sí las trae.
 const ARROW_FONT = "'Segoe UI Symbol', 'Arial Unicode MS', Arial, sans-serif";
@@ -693,6 +699,11 @@ export class ActivityScene extends Phaser.Scene {
       if (display.caption) {
         this.screen.add(addText(this, 480, 266, display.caption, 17, UI.muted));
       }
+      return;
+    }
+
+    if (display.type === 'routine') {
+      this.renderRoutine(display);
       return;
     }
 
@@ -1436,6 +1447,207 @@ export class ActivityScene extends Phaser.Scene {
         );
       }
     });
+  }
+
+  private renderRoutine(display: Extract<Question['display'], { type: 'routine' }>): void {
+    const { steps, missing } = display;
+    const count = Math.max(1, steps.length);
+    const target = steps[missing];
+
+    const clockX = 236;
+    const clockY = 206;
+    const clockStyle = ROUTINE_PERIOD_STYLE[target.period];
+    this.screen.add(this.makeClock(clockX, clockY, 42, target.minutes, target.period));
+    const badge = this.add.graphics();
+    badge.fillStyle(0xffffff, 1);
+    badge.fillCircle(clockX + 32, clockY - 32, 12);
+    badge.lineStyle(2, clockStyle.border, 1);
+    badge.strokeCircle(clockX + 32, clockY - 32, 12);
+    this.screen.add(badge);
+    this.screen.add(
+      this.add
+        .text(clockX + 32, clockY - 32, clockStyle.glyph, { fontFamily: FONT, fontSize: '15px' })
+        .setOrigin(0.5),
+    );
+    this.screen.add(
+      this.add
+        .text(clockX, 270, target.time, {
+          fontFamily: FONT,
+          fontSize: '17px',
+          fontStyle: 'bold',
+          color: UI.ink,
+        })
+        .setOrigin(0.5),
+    );
+    this.screen.add(
+      this.add
+        .text(296, clockY, '→', {
+          fontFamily: ARROW_FONT,
+          fontSize: '28px',
+          fontStyle: 'bold',
+          color: `#${clockStyle.border.toString(16).padStart(6, '0')}`,
+        })
+        .setOrigin(0.5),
+    );
+
+    const stripLeft = 314;
+    const stripWidth = 448;
+    const gap = count === 4 ? 8 : 14;
+    const slotWidth = count === 4 ? 106 : 140;
+    const slotTop = 156;
+    const slotHeight = 98;
+    const total = slotWidth * count + gap * (count - 1);
+    const startX = stripLeft + (stripWidth - total) / 2 + slotWidth / 2;
+
+    steps.forEach((step, index) => {
+      const x = startX + index * (slotWidth + gap);
+      const style = ROUTINE_PERIOD_STYLE[step.period];
+      const isMissing = index === missing;
+      const card = this.add.graphics();
+      card.fillStyle(style.fill, 1);
+      card.fillRoundedRect(x - slotWidth / 2, slotTop, slotWidth, slotHeight, 14);
+      if (isMissing) {
+        this.drawDashedRect(card, x - slotWidth / 2, slotTop, slotWidth, slotHeight);
+      } else {
+        card.lineStyle(2.5, style.border, 1);
+        card.strokeRoundedRect(x - slotWidth / 2, slotTop, slotWidth, slotHeight, 14);
+      }
+      this.screen.add(card);
+
+      const pillWidth = count === 4 ? 50 : 58;
+      const pillHeight = count === 4 ? 18 : 20;
+      const pill = this.add.graphics();
+      pill.fillStyle(0xffffff, 0.92);
+      pill.fillRoundedRect(x - slotWidth / 2 + 6, slotTop + 5, pillWidth, pillHeight, pillHeight / 2);
+      this.screen.add(pill);
+      this.screen.add(
+        this.add
+          .text(x - slotWidth / 2 + 6 + pillWidth / 2, slotTop + 5 + pillHeight / 2, step.time, {
+            fontFamily: FONT,
+            fontSize: count === 4 ? '11px' : '13px',
+            fontStyle: 'bold',
+            color: UI.ink,
+          })
+          .setOrigin(0.5),
+      );
+      this.screen.add(
+        this.add
+          .text(
+            x + slotWidth / 2 - (count === 4 ? 12 : 15),
+            slotTop + (count === 4 ? 14 : 15),
+            style.glyph,
+            { fontFamily: FONT, fontSize: count === 4 ? '12px' : '15px' },
+          )
+          .setOrigin(0.5),
+      );
+
+      if (isMissing) {
+        this.screen.add(
+          this.add
+            .text(x, slotTop + 54, '?', {
+              fontFamily: FONT,
+              fontSize: count === 4 ? '34px' : '40px',
+              fontStyle: 'bold',
+              color: UI.ink,
+            })
+            .setOrigin(0.5),
+        );
+        return;
+      }
+      this.screen.add(
+        this.add
+          .text(x, slotTop + 48, step.emoji, {
+            fontFamily: FONT,
+            fontSize: count === 4 ? '26px' : '32px',
+          })
+          .setOrigin(0.5),
+      );
+      this.screen.add(
+        this.add
+          .text(x, slotTop + 79, step.label, {
+            fontFamily: FONT,
+            fontSize: count === 4 ? '11px' : '13px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            align: 'center',
+            wordWrap: { width: slotWidth - 10 },
+          })
+          .setOrigin(0.5),
+      );
+    });
+
+    if (display.caption) {
+      this.screen.add(addText(this, 480, 274, display.caption, 14, UI.muted));
+    }
+  }
+
+  private drawDashedRect(
+    g: Phaser.GameObjects.Graphics,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): void {
+    g.lineStyle(2.5, COLOR_HEX.blue, 0.65);
+    const dash = 6;
+    const step = 11;
+    const inset = 2;
+    for (let pos = x + 6; pos < x + width - 6; pos += step) {
+      const end = Math.min(pos + dash, x + width - 6);
+      g.lineBetween(pos, y + inset, end, y + inset);
+      g.lineBetween(pos, y + height - inset, end, y + height - inset);
+    }
+    for (let pos = y + 6; pos < y + height - 6; pos += step) {
+      const end = Math.min(pos + dash, y + height - 6);
+      g.lineBetween(x + inset, pos, x + inset, end);
+      g.lineBetween(x + width - inset, pos, x + width - inset, end);
+    }
+  }
+
+  private makeClock(
+    x: number,
+    y: number,
+    radius: number,
+    minutes: number,
+    period: RoutinePeriod,
+  ): Phaser.GameObjects.Graphics {
+    const style = ROUTINE_PERIOD_STYLE[period];
+    const g = this.add.graphics();
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(x, y, radius);
+    g.lineStyle(6, style.border, 1);
+    g.strokeCircle(x, y, radius);
+    for (let tick = 0; tick < 12; tick += 1) {
+      const angle = (tick * Math.PI) / 6 - Math.PI / 2;
+      const outer = radius - 6;
+      const inner = outer - (tick % 3 === 0 ? 8 : 4);
+      g.lineStyle(tick % 3 === 0 ? 2.5 : 1.5, tick % 3 === 0 ? style.border : 0xa8b8c8, 1);
+      g.lineBetween(
+        x + Math.cos(angle) * inner,
+        y + Math.sin(angle) * inner,
+        x + Math.cos(angle) * outer,
+        y + Math.sin(angle) * outer,
+      );
+    }
+    const hourAngle = ((minutes / 60) % 12) * (Math.PI / 6) - Math.PI / 2;
+    const minuteAngle = (minutes % 60) * (Math.PI / 30) - Math.PI / 2;
+    g.lineStyle(4, COLOR_HEX.navy, 1);
+    g.lineBetween(
+      x,
+      y,
+      x + Math.cos(hourAngle) * radius * 0.48,
+      y + Math.sin(hourAngle) * radius * 0.48,
+    );
+    g.lineStyle(2.5, COLOR_HEX.blue, 1);
+    g.lineBetween(
+      x,
+      y,
+      x + Math.cos(minuteAngle) * radius * 0.72,
+      y + Math.sin(minuteAngle) * radius * 0.72,
+    );
+    g.fillStyle(COLOR_HEX.navy, 1);
+    g.fillCircle(x, y, 3.5);
+    return g;
   }
 
   private renderSeesaw(items: MeasureItem[]): void {

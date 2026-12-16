@@ -47,6 +47,7 @@ export class BootScene extends Phaser.Scene {
       'icon-paw': 'paw',
       'icon-chat': 'chat',
       'icon-compass': 'compass',
+      'icon-clock': 'clock',
       'icon-sign': 'sign',
       'icon-sprout': 'sprout',
       'icon-globe': 'globe',

@@ -10,7 +10,7 @@ const CHROME =
 
 const ICONS = [
   'letters', 'ear', 'book', 'image', 'toy', 'math', 'scale', 'palette', 'paw', 'chat',
-  'compass', 'hand', 'school', 'sign', 'sprout', 'globe', 'star', 'home', 'map', 'journal',
+  'compass', 'clock', 'hand', 'school', 'sign', 'sprout', 'globe', 'star', 'home', 'map', 'journal',
 ];
 
 const browser = await chromium.launch({

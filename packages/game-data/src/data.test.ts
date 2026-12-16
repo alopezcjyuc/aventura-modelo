@@ -624,6 +624,22 @@ describe('Fase 9 Matemáticas II', () => {
       'mate-clasificar-fabrica',
     );
   });
+
+  it('publica el reloj de actividades dentro de matemáticas', () => {
+    const activity = ACTIVITY_BY_ID['mate-reloj'];
+    expect(activity).toBeDefined();
+    expect(activity.name).toBe('Reloj de actividades');
+    expect(activity.area).toBe('matematicas');
+    expect(activity.kind).toBe('routine-order');
+    expect(activity.icon).toBe('clock');
+    expect(activity.skills).toEqual(['mat-tiempo']);
+    expect(minigameById('mg-mate-reloj')?.renderer).toBe('routine-order');
+    const stations = MAP_LIST.flatMap((map) => map.points);
+    expect(stations.find((point) => point.id === 'artes-shapes')?.activityIds).toContain('mate-reloj');
+    expect(stations.find((point) => point.id === 'cancha-numeros')?.activityIds).toContain(
+      'mate-reloj',
+    );
+  });
 });
 
 describe('cancha de deportes', () => {
@@ -701,9 +717,10 @@ describe('cancha de deportes', () => {
       all.push(...ids);
     }
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(18);
+    expect(all).toHaveLength(19);
     expect(all).toContain('mate-mapa');
     expect(all).toContain('mate-clasificar-fabrica');
+    expect(all).toContain('mate-reloj');
     for (const activity of ACTIVITIES.filter((entry) => entry.area === 'matematicas')) {
       expect(all).toContain(activity.id);
     }

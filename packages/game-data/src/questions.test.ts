@@ -300,6 +300,87 @@ describe('generador de preguntas', () => {
     }
   });
 
+  it('el reloj de actividades pide completar la rutina del día', () => {
+    const activity = ACTIVITY_BY_ID['mate-reloj'];
+    const slug = (value: string) =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    const expectedOptions = [3, 3, 4, 4];
+    for (let level = 1; level <= 4; level += 1) {
+      const questions = generateQuestions(activity, level, 30, mulberry32(910 + level));
+      const missingPositions = new Set<number>();
+      const sides = new Set<string>();
+      for (const question of questions) {
+        expect(question.kind).toBe('routine-order');
+        expect(question.skillIds).toEqual(['mat-tiempo']);
+        expect(question.speechEs).toBe(question.instruction);
+        expect(instructionAudioFor(question)).toBeNull();
+        expect(question.instruction).toMatch(/^¿Qué actividad va (antes|después) de [^?]+\?$/);
+        expect(question.display.type).toBe('routine');
+        if (question.display.type !== 'routine') continue;
+        const display = question.display;
+        expect(display.steps).toHaveLength(level === 4 ? 4 : 3);
+        expect(display.missing).toBeGreaterThanOrEqual(0);
+        expect(display.missing).toBeLessThan(display.steps.length);
+        expect(display.caption).toBeTruthy();
+        missingPositions.add(display.missing);
+        expect(question.options).toHaveLength(expectedOptions[level - 1]!);
+        const labels = question.options.map((option) => option.label ?? '');
+        expect(new Set(labels).size).toBe(labels.length);
+        const correct = display.steps[display.missing];
+        for (let index = 0; index < display.steps.length; index += 1) {
+          const step = display.steps[index]!;
+          expect(step.time).toMatch(/^(1[0-2]|[1-9]):[0-5]\d$/);
+          expect(step.emoji.length).toBeGreaterThan(0);
+          expect(step.label.length).toBeGreaterThan(0);
+          const expectedPeriod =
+            step.minutes < 720 ? 'manana' : step.minutes < 1140 ? 'tarde' : 'noche';
+          expect(step.period).toBe(expectedPeriod);
+          if (index > 0) expect(step.minutes).toBeGreaterThan(display.steps[index - 1]!.minutes);
+        }
+        const match = /^¿Qué actividad va (antes|después) de (.+)\?$/.exec(question.instruction);
+        expect(match).not.toBeNull();
+        const side = match?.[1];
+        const neighborLabel = match?.[2];
+        if (side) sides.add(side);
+        if (display.missing === 0) {
+          expect(side).toBe('antes');
+          expect(display.steps[1]?.label.toLowerCase()).toBe(neighborLabel);
+        } else if (display.missing === display.steps.length - 1) {
+          expect(side).toBe('después');
+          expect(display.steps[display.missing - 1]?.label.toLowerCase()).toBe(neighborLabel);
+        } else if (side === 'antes') {
+          expect(display.steps[display.missing + 1]?.label.toLowerCase()).toBe(neighborLabel);
+        } else {
+          expect(display.steps[display.missing - 1]?.label.toLowerCase()).toBe(neighborLabel);
+        }
+        const correctOption = question.options.find(
+          (option) => option.id === question.correctOptionId,
+        );
+        expect(correctOption?.label).toBe(correct.label);
+        expect(correctOption?.emoji).toBe(correct.emoji);
+        expect(correctOption?.id).toBe(slug(correct.label));
+        expect(question.correctOptionId).toBe(slug(correct.label));
+        for (const option of question.options) {
+          expect(option.emoji).toBeTruthy();
+          expect(option.label).toBeTruthy();
+          expect(option.id).toBe(slug(option.label ?? ''));
+        }
+      }
+      if (level === 1) expect([...missingPositions]).toEqual([2]);
+      if (level === 2) {
+        expect([...missingPositions].sort()).toEqual([0, 2]);
+        expect([...sides].sort()).toEqual(['antes', 'después']);
+      }
+      if (level === 3) expect([...missingPositions].sort()).toEqual([0, 1, 2]);
+      if (level === 4) expect([...missingPositions].sort()).toEqual([0, 1, 2, 3]);
+    }
+  });
+
   it('la medición elige la torre más alta o más baja según la instrucción', () => {
     const activity = ACTIVITY_BY_ID['mate-medir'];
     const questions = generateQuestions(activity, 3, 8, mulberry32(31));
