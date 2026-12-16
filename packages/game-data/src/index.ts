@@ -6,3 +6,4 @@ export * from './minigames';
 export * from './questions';
 export * from './packs';
 export * from './maps';
+export * from './patio';

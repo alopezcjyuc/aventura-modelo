@@ -16,6 +16,7 @@ import {
   MAPS,
   MISSIONS,
   NPCS,
+  PATIO_GAME_BY_ID,
 } from '@aventura/game-data';
 import type { GameMap, MapPoint, ZoneId } from '@aventura/game-data';
 import type { PlayerProfile, Settings } from '@aventura/shared-types';
@@ -63,7 +64,7 @@ interface WorldData {
   spawn?: { x: number; y: number };
 }
 
-type InteractKind = 'npc' | 'door' | 'activity' | 'info' | 'story';
+type InteractKind = 'npc' | 'door' | 'activity' | 'info' | 'story' | 'game';
 
 interface Interactable {
   id: string;
@@ -416,6 +417,62 @@ export class WorldScene extends Phaser.Scene {
         this.interactables.push({
           id: point.id,
           kind: 'activity',
+          x: px,
+          y: py,
+          radius: 88,
+          label: point.label,
+          point,
+        });
+      } else if (point.kind === 'game') {
+        const color = COLOR_HEX.blue;
+        const pad = this.add.graphics();
+        pad.fillStyle(color, 0.22);
+        pad.fillCircle(px, py + 8, 36);
+        pad.lineStyle(3, color, 0.85);
+        pad.strokeCircle(px, py + 8, 36);
+        pad.setDepth(py - 1);
+
+        const star = this.add.image(px, py - 54, 'marker-star').setDepth(py + 2);
+        if (shouldAnimate()) {
+          this.tweens.add({
+            targets: star,
+            y: py - 64,
+            scale: 1.1,
+            angle: 8,
+            duration: MOTION.duration.bob,
+            yoyo: true,
+            repeat: -1,
+            ease: MOTION.ease.standard,
+          });
+        }
+
+        const bubble = this.add.graphics();
+        bubble.fillStyle(COLOR_HEX.white, 0.95);
+        bubble.fillCircle(px, py - 58, 27);
+        bubble.lineStyle(3, color, 0.9);
+        bubble.strokeCircle(px, py - 58, 27);
+        bubble.setDepth(py + 1);
+
+        this.add
+          .image(px, py - 58, iconTextureKey(point.icon ?? 'bubble'))
+          .setDisplaySize(30, 30)
+          .setDepth(py + 3);
+
+        this.add
+          .text(px, py + 34, point.label, {
+            fontFamily: FONT,
+            fontSize: '14px',
+            fontStyle: 'bold',
+            color: UI.ink,
+            backgroundColor: COLOR.cream,
+            padding: { x: 9, y: 4 },
+          })
+          .setOrigin(0.5)
+          .setDepth(py + 3);
+
+        this.interactables.push({
+          id: point.id,
+          kind: 'game',
           x: px,
           y: py,
           radius: 88,
@@ -1123,6 +1180,21 @@ export class WorldScene extends Phaser.Scene {
         fromWorld: true,
         returnZone: this.zone,
         returnSpawn: { x: this.player.x / TILE, y: this.player.y / TILE },
+      });
+      return;
+    }
+    if (target.kind === 'game' && target.point) {
+      const game = PATIO_GAME_BY_ID[target.point.gameId ?? ''];
+      if (!game) {
+        this.showToast('Esta estación estará disponible pronto.');
+        return;
+      }
+      this.scene.pause();
+      this.scene.launch(game.sceneKey, {
+        fromWorld: true,
+        returnZone: this.zone,
+        returnSpawn: { x: this.player.x / TILE, y: this.player.y / TILE },
+        gameId: game.id,
       });
       return;
     }

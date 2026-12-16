@@ -1,0 +1,30 @@
+import type { UiIconId } from '@aventura/shared-types';
+
+/**
+ * Juegos recreativos del patio (Fase 10). Cada uno vive en una escena propia
+ * que se dibuja por código: sin pantallas de fallo, sin cronómetro y sin
+ * assets pesados. Su id también forma el minijuego `mg-<id>`.
+ */
+export interface PatioGame {
+  id: string;
+  name: string;
+  description: string;
+  icon: UiIconId;
+  sceneKey: string;
+  prompt: string;
+}
+
+export const PATIO_GAMES: PatioGame[] = [
+  {
+    id: 'pt-burbujas',
+    name: 'Burbujas mágicas',
+    description: 'Toca las burbujas para reventarlas a tu ritmo.',
+    icon: 'bubble',
+    sceneKey: 'Bubbles',
+    prompt: 'Toca las burbujas para reventarlas.',
+  },
+];
+
+export const PATIO_GAME_BY_ID: Record<string, PatioGame> = Object.fromEntries(
+  PATIO_GAMES.map((game) => [game.id, game]),
+);

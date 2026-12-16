@@ -40,11 +40,13 @@ export interface MapProp {
 
 export interface MapPoint {
   id: string;
-  kind: 'door' | 'activity' | 'info' | 'story';
+  kind: 'door' | 'activity' | 'info' | 'story' | 'game';
   x: number;
   y: number;
   label: string;
   activityIds?: string[];
+  /** Juego del patio que abre la estación (`PATIO_GAMES`). */
+  gameId?: string;
   targetZone?: ZoneId;
   targetSpawn?: { x: number; y: number };
   message?: string;
@@ -295,6 +297,15 @@ function buildPatio(): GameMap {
           'mate-constructor',
         ],
         icon: 'math',
+      },
+      {
+        id: 'patio-bubbles',
+        kind: 'game',
+        x: 20.2,
+        y: 13.6,
+        label: 'Burbujas mágicas',
+        gameId: 'pt-burbujas',
+        icon: 'bubble',
       },
       {
         id: 'patio-sign',

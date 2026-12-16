@@ -17,7 +17,8 @@ import {
   sameLook,
   SHIRT_COLORS,
 } from './visual';
-import { EDUCATIONAL_MINIGAMES, MINIGAMES, assertMinigameCatalog, minigameById } from './minigames';
+import { EDUCATIONAL_MINIGAMES, MINIGAMES, RECREATIONAL_MINIGAMES, assertMinigameCatalog, minigameById } from './minigames';
+import { PATIO_GAMES } from './patio';
 import { generateQuestions, mulberry32, questionSpeechLines } from './questions';
 
 describe('mapas', () => {
@@ -745,5 +746,46 @@ describe('minijuegos', () => {
       if (game.category === 'recreational') expect(game.sceneKey).toBeTruthy();
       if (game.renderer === 'scene') expect(game.sceneKey).toBeTruthy();
     }
+  });
+
+  it('incluye los juegos recreativos del patio con escena propia', () => {
+    const bubble = minigameById('mg-pt-burbujas');
+    expect(bubble).toMatchObject({
+      title: 'Burbujas mágicas',
+      category: 'recreational',
+      area: 'recreacion',
+      renderer: 'scene',
+      sceneKey: 'Bubbles',
+      pack: 'base',
+      levels: 1,
+    });
+    expect(bubble?.skills).toEqual([]);
+    expect(RECREATIONAL_MINIGAMES).toHaveLength(PATIO_GAMES.length);
+    expect(MINIGAMES).toHaveLength(ACTIVITIES.length + PATIO_GAMES.length);
+    for (const game of RECREATIONAL_MINIGAMES) {
+      expect(game.category).toBe('recreational');
+      expect(game.renderer).toBe('scene');
+      expect(game.area).toBe('recreacion');
+      expect(game.sceneKey).toBeTruthy();
+    }
+  });
+
+  it('abre cada juego del patio en una estación caminable', () => {
+    for (const game of PATIO_GAMES) {
+      const map = MAP_LIST.find((entry) =>
+        entry.points.some((point) => point.kind === 'game' && point.gameId === game.id),
+      );
+      const point = map?.points.find((entry) => entry.kind === 'game' && entry.gameId === game.id);
+      expect(point, game.id).toBeDefined();
+      expect(point?.label).toBe(game.name);
+      expect(point?.icon).toBe(game.icon);
+      if (map && point) expect(tileAt(map, point.x, point.y), game.id).not.toBe('#');
+      expect(minigameById(`mg-${game.id}`)?.sceneKey).toBe(game.sceneKey);
+    }
+    const patioPoint = MAPS.patio.points.find(
+      (point) => point.kind === 'game' && point.gameId === 'pt-burbujas',
+    );
+    expect(patioPoint?.id).toBe('patio-bubbles');
+    expect(patioPoint?.icon).toBe('bubble');
   });
 });

@@ -114,6 +114,11 @@ describe('sesiones de minijuego', () => {
     expect(MinigameSessionSchema.safeParse({ ...session, correct: -1 }).success).toBe(false);
     expect(MinigameSessionSchema.safeParse({ ...session, gameId: '' }).success).toBe(false);
   });
+
+  it('acepta sesiones recreativas del patio', () => {
+    const patio = { ...session, gameId: 'mg-pt-burbujas', area: 'recreacion' as const, stars: 0 };
+    expect(MinigameSessionSchema.parse(patio)).toEqual(patio);
+  });
 });
 
 describe('manifiesto de packs', () => {

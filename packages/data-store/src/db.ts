@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type {
   ActivityAttempt,
+  MinigameArea,
   MinigameSession,
   MissionDefinition,
   MissionObjective,
@@ -540,7 +541,7 @@ export async function getRecentAttempts(
 export interface RecordMinigameSessionInput {
   playerId: string;
   gameId: string;
-  area: Area;
+  area: MinigameArea;
   rounds: number;
   correct: number;
   hints: number;

@@ -1,5 +1,6 @@
 import type { MinigameDefinition } from '@aventura/shared-types';
 import { ACTIVITIES } from './activities';
+import { PATIO_GAMES } from './patio';
 
 /**
  * Registro de minijuegos educativos: cada actividad ya viva se expone con el
@@ -19,7 +20,25 @@ export const EDUCATIONAL_MINIGAMES: MinigameDefinition[] = ACTIVITIES.map((activ
   audio: [],
 }));
 
-export const MINIGAMES: MinigameDefinition[] = [...EDUCATIONAL_MINIGAMES];
+/** Juegos recreativos del patio: escena propia, sin habilidades ni niveles. */
+export const RECREATIONAL_MINIGAMES: MinigameDefinition[] = PATIO_GAMES.map((game) => ({
+  id: `mg-${game.id}`,
+  title: game.name,
+  category: 'recreational',
+  area: 'recreacion',
+  skills: [],
+  renderer: 'scene',
+  sceneKey: game.sceneKey,
+  pack: 'base',
+  levels: 1,
+  assets: [],
+  audio: [],
+}));
+
+export const MINIGAMES: MinigameDefinition[] = [
+  ...EDUCATIONAL_MINIGAMES,
+  ...RECREATIONAL_MINIGAMES,
+];
 
 export function minigameById(id: string): MinigameDefinition | undefined {
   return MINIGAMES.find((game) => game.id === id);

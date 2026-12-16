@@ -1,7 +1,7 @@
 import type { Settings } from '@aventura/shared-types';
 import { findPackAudio, findPackAudioForText } from './assetPack';
 
-type SfxName = 'click' | 'correct' | 'wrong' | 'star' | 'door' | 'celebrate' | 'open';
+type SfxName = 'click' | 'correct' | 'wrong' | 'star' | 'door' | 'celebrate' | 'open' | 'pop';
 
 class AudioService {
   private ctx: AudioContext | null = null;
@@ -111,6 +111,10 @@ class AudioService {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
           this.tone(f, 0.22, 'triangle', i * 0.11, 0.26);
         });
+        break;
+      case 'pop':
+        this.tone(440, 0.06, 'sine', 0, 0.26);
+        this.tone(880, 0.09, 'triangle', 0.035, 0.2);
         break;
     }
   }

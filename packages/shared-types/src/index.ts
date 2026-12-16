@@ -3,6 +3,9 @@ import { z } from 'zod';
 export const AreaSchema = z.enum(['lectura', 'matematicas', 'ingles']);
 export type Area = z.infer<typeof AreaSchema>;
 
+export const MinigameAreaSchema = z.enum(['lectura', 'matematicas', 'ingles', 'recreacion']);
+export type MinigameArea = z.infer<typeof MinigameAreaSchema>;
+
 export const AREA_LABELS: Record<Area, string> = {
   lectura: 'Lectura',
   matematicas: 'Matemáticas',
@@ -66,6 +69,7 @@ export const UiIconIdSchema = z.enum([
   'map',
   'journal',
   'edit',
+  'bubble',
 ]);
 export type UiIconId = z.infer<typeof UiIconIdSchema>;
 
@@ -329,7 +333,7 @@ export const MinigameSessionSchema = z.object({
   id: z.number().int().optional(),
   playerId: z.string().min(1),
   gameId: z.string().min(1),
-  area: AreaSchema,
+  area: MinigameAreaSchema,
   rounds: z.number().int().min(1),
   correct: z.number().int().min(0),
   hints: z.number().int().min(0),
@@ -577,7 +581,7 @@ export interface MinigameDefinition {
   id: string;
   title: string;
   category: MinigameCategory;
-  area: Area | 'recreacion';
+  area: MinigameArea;
   skills: string[];
   renderer: MinigameRenderer;
   sceneKey?: string;

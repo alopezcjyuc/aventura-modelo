@@ -65,6 +65,8 @@ De los 58 minijuegos del anexo:
 | **Escena nueva** | 8 | Requiere una escena propia fuera de `ActivityScene` (física, música, construcción o mundo abierto) |
 | **Con revisión externa** | 7 de los anteriores | Contenido cultural, fauna regional o socioemocional que exige validación pedagógica antes de publicar (cruza con los otros veredictos) |
 
+**Recorte vigente (2026-12-15):** de los 38 juegos propuestos para las categorías pendientes (CI 7, NS 7, HC 6, PT 18) se conservan los **16 más importantes** y se retiran 22. Ciencia y exploración queda con 4 (CI-01, CI-03, CI-04, CI-07), Ética, Naturaleza y Sociedades con 3 (NS-01, NS-04, NS-05), De lo Humano y lo Comunitario con 3 (HC-01, HC-05, HC-06) y el Patio recreativo con 6 (PT-01, PT-03, PT-04, PT-06, PT-07, PT-16). El detalle y los criterios están en la «Decisión» al final de la Fase 9 y en las notas de §3.4–§3.7.
+
 ### 3.2 Lenguajes (LM)
 
 | ID | Juego | Base reutilizable | Veredicto | Esfuerzo | Fase |
@@ -104,66 +106,52 @@ Notas: el mercado no introduce dinero real; usa trueques y cantidades. MT-07 evi
 | ID | Juego | Base reutilizable | Veredicto | Esfuerzo | Fase |
 |---|---|---|---|---|---|
 | CI-01 | Laboratorio de colores | Simulación simple de mezcla con predicción | Adaptación | M | 9 |
-| CI-02 | ¿Qué material es? | Clasificación + asociación de texturas | Directo | S | 9 |
 | CI-03 | Flota o se hunde | Simulación de predicción y resultado | Adaptación | M | 9 |
 | CI-04 | El clima de hoy | Clasificación + vestir personaje | Adaptación | M | 9 |
-| CI-05 | Pequeños investigadores | Marco de predicción reutilizable de CI-03 | Directo | S | 9 |
-| CI-06 | Construye una máquina | Constructor simple de piezas; v1 como predicción | Adaptación | M–L | 9 / P2 |
 | CI-07 | Cadena de la naturaleza | Parejas de animales y hábitats | Directo | S | 9 |
 
-Notas: todas las simulaciones son lúdicas y no representan experimentos peligrosos. CI-06 inicia como predicción de mecanismos y la construcción libre queda para el paquete de patio (PT-08).
+Recorte (2026-12-15): quedan CI-01, CI-03, CI-04 y CI-07. Se retiran CI-02 «¿Qué material es?» (clasificación de materiales, se solapa con `mate-clasificar`), CI-05 «Pequeños investigadores» (su marco de predicción ya lo cubre CI-03) y CI-06 «Construye una máquina» (constructor pesado que se solapa con la construcción del patio).
+
+Notas: todas las simulaciones son lúdicas y no representan experimentos peligrosos; usan la voz del navegador (sin clips nuevos) y sus opciones se muestran con emoji y texto.
 
 ### 3.5 Ética, Naturaleza y Sociedades (NS)
 
 | ID | Juego | Base reutilizable | Veredicto | Esfuerzo | Fase |
 |---|---|---|---|---|---|
 | NS-01 | Guardianes del jardín | Clasificación de residuos + riego simulado | Adaptación | M | 11 |
-| NS-02 | Animales regionales | `image-word` + banco de fauna de Yucatán | Directo | S + arte | 11 |
-| NS-03 | Exploradores de Yucatán | Álbum + secuencia + ilustraciones | Adaptación | M–L | 11 |
 | NS-04 | Mi comunidad | Asociación de oficios y lugares | Directo | S | 11 |
 | NS-05 | Todos somos diferentes | Diálogo con elecciones respetuosas | Directo | S | 11 |
-| NS-06 | La ciudad limpia | Clasificación con canastas de reciclaje | Adaptación | S | 11 |
-| NS-07 | Historia de mi comunidad | Secuencia narrativa + álbum | Adaptación | M | 11 |
 
-Revisión externa obligatoria antes de publicar: NS-02, NS-03 y NS-07 (fauna, cultura maya e historia local) requieren fuentes y validación de contenido, no solo revisión de código.
+Recorte (2026-12-15): quedan NS-01, NS-04 y NS-05. Se retiran NS-02 «Animales regionales», NS-03 «Exploradores de Yucatán» y NS-07 «Historia de mi comunidad» (fauna, cultura maya e historia local: exigían revisión cultural externa y arte nuevo; la fauna ya está en CI-07) y NS-06 «La ciudad limpia» (se solapa con NS-01).
+
+Revisión: NS-05 conserva una revisión pedagógica ligera del lenguaje; ya no quedan juegos con fauna o historia local pendientes de validación externa.
 
 ### 3.6 De lo Humano y lo Comunitario (HC)
 
 | ID | Juego | Base reutilizable | Veredicto | Esfuerzo | Fase |
 |---|---|---|---|---|---|
 | HC-01 | Mapa de las emociones | Asociación situación-emoción con caras | Adaptación | M | 11 |
-| HC-02 | ¿Qué harías? | Diálogo con consecuencias | Directo | S | 11 |
-| HC-03 | Trabajamos juntos | Cooperación alterna (primer paso) | Adaptación | M | 11 |
-| HC-04 | Mi cuerpo en movimiento | Posturas del avatar por secuencia | Adaptación | M | 11 |
-| HC-05 | Cuido de mí | Secuencia de rutinas | Directo | S | 11 |
+| HC-05 | Cuido de mí | Secuencia de rutinas (reutiliza el display `routine` de MT-10) | Directo | S | 11 |
 | HC-06 | Aprendo a pedir ayuda | Diálogo con elecciones seguras | Directo | S | 11 |
 
-Revisión externa obligatoria: HC-02, HC-05 y HC-06 (lenguaje claro, no alarmista, apropiado para la edad).
+Recorte (2026-12-15): quedan HC-01, HC-05 y HC-06. Se retiran HC-02 «¿Qué harías?» (se solapa con HC-06), HC-03 «Trabajamos juntos» (cooperación por turnos: depende de la característica 7.1 y se posterga) y HC-04 «Mi cuerpo en movimiento» (las posturas y el movimiento quedan en el patio).
+
+Revisión externa obligatoria: HC-05 y HC-06 (lenguaje claro, no alarmista, apropiado para la edad).
 
 ### 3.7 Patio recreativo (PT)
 
 | ID | Juego | Naturaleza técnica | Veredicto | Esfuerzo | Fase |
 |---|---|---|---|---|---|
 | PT-01 | Carrera de obstáculos | Escena con física arcade y circuito | Escena nueva | L | 10 |
-| PT-02 | Carrera de relevos | Dos personajes por turnos | Escena nueva | L | P2 |
 | PT-03 | La pelota viajera | Lanzamiento con apuntado simple | Escena nueva | M–L | 10 |
 | PT-04 | Rayuela mágica | Rejilla + saltos por turno | Escena nueva | M | 10 |
-| PT-05 | Baile de colores | Ritmo con música propia | Escena nueva | M | 10 |
 | PT-06 | El escondite | Objetos ocultos en zonas (exploración) | Adaptación | M | 10 |
 | PT-07 | Burbujas mágicas | Generador y reventado sin fracaso | Escena nueva | S–M | 10 |
-| PT-08 | Construye tu castillo | Constructor de bloques | Escena nueva | L | 10 / P2 |
-| PT-09 | Búsqueda del tesoro | Pistas visuales + objetos ocultos | Adaptación | M | 10 |
-| PT-10 | Estatuas | Música + posturas congeladas | Adaptación | M | 10 |
-| PT-11 | Circuito de bicicletas | Pista cenital con giros | Escena nueva | L | P2 |
-| PT-12 | Jardineros por diversión | Plantar y decorar (editor simple) | Adaptación | M | 11 |
-| PT-13 | Música en el patio | Secuenciador de instrumentos | Escena nueva | M | P2 |
-| PT-14 | Escenario de talentos | Vestuario + movimientos | Escena nueva | M–L | P2 |
-| PT-15 | Juego de persecución | IA sencilla sin eliminar | Escena nueva | M–L | P2 |
 | PT-16 | La torre más alta | Apilado con física o reglas | Escena nueva | M | 10 |
-| PT-17 | Carrera de animales | Imitación de movimientos | Adaptación | M | P2 |
-| PT-18 | El mundo de arena | Dibujo/construcción libre | Adaptación | M–L | P2 |
 
-La fase 10 entrega **6 juegos y 2 estaciones** (movimiento, pelotas, tradicionales, burbujas, construcción ligera); el resto se conecta como estación sin tocar el núcleo.
+Recorte (2026-12-15): quedan PT-01, PT-03, PT-04, PT-06, PT-07 y PT-16 (6 juegos, uno por estación). Se retiran PT-02 «Carrera de relevos», PT-05 «Baile de colores», PT-08 «Construye tu castillo», PT-09 «Búsqueda del tesoro» (se solapa con PT-06), PT-10 «Estatuas», PT-11 «Circuito de bicicletas», PT-12 «Jardineros por diversión», PT-13 «Música en el patio», PT-14 «Escenario de talentos», PT-15 «Juego de persecución», PT-17 «Carrera de animales» y PT-18 «El mundo de arena».
+
+La fase 10 entrega **6 juegos** en estaciones del patio (movimiento, pelotas, tradicionales, exploración, burbujas y construcción); empieza por PT-07 «Burbujas mágicas» como piloto de la escena recreativa procedural (sin assets nuevos) y sigue con PT-01, PT-03, PT-04, PT-16 y PT-06.
 
 ### 3.8 Características generales
 
@@ -299,7 +287,7 @@ Avance (2026-12-10): LM-10 «Rimas divertidas» (`lectura-rimas`, tipo `rhyme-pa
 
 ### Fase 9 — Matemáticas II y Ciencia I (2 a 3 semanas)
 
-Juegos: MT-01 a MT-10 y CI-01 a CI-07. El mercado, el mapa y el reloj son los renderizadores nuevos; el resto reutiliza o adapta.
+Juegos: MT-01 a MT-10 (los diez publicados) y CI-01, CI-03, CI-04 y CI-07 (recorte 2026-12-15). El mercado, el mapa y el reloj son los renderizadores nuevos; el resto reutiliza o adapta.
 
 Criterios: representación visual, predicción y comparación en ciencia, progresión por habilidad, sin contenido peligroso ni dinero real.
 
@@ -321,21 +309,25 @@ Avance (2026-12-15): mejoras del English corner. La estación única `ingles-sta
 
 Avance (2026-12-15): MT-09 «Fábrica de clasificaciones» (`mate-clasificar-fabrica`, tipo `classify-odd`) estrena el display `sort`: una banda transportadora muestra la pieza que llega con su leyenda de criterio y el niño elige la canasta correcta entre 2 y 4 canastas (2 en nivel 1; 3 en niveles 2–3; 4 en nivel 4) con respuesta al tocar. Tres criterios progresivos: grupo (categorías Frutas, Vehículos, Animales, Ropa y Útiles, con una pieza de muestra en cada canasta), color (figuras en rojo, azul, amarillo o verde, con canastas teñidas del color) y forma (círculo, cuadrado, triángulo o estrella con canasta natural); el nivel 1 solo clasifica por grupo, el nivel 2 por grupo o color y los niveles 3–4 por grupo, color o forma. La instrucción «¿En qué canasta va?» se lee con la voz del navegador (es-MX) con pista hablada («Fíjate en lo que es», «en su color», «en su forma») sin clips nuevos, y `mate-clasificar` conserva su clip `instruccion-mate-clasificar`. Las canastas y la banda se dibujan con procedimientos propios de `ActivityScene` y las piezas reutilizan las formas de colores de la app. Se expone en las estaciones con espacio: salón de 3.º «Números y formas» (8 juegos), artes «Formas y patrones» (6) y cancha «Números en la cancha» (7); el total de juegos de matemáticas en el mapa sube a 18. Sonda `.verify-fabrica/` (estaciones de 3.º, artes y cancha con su aviso, selector con «Fábrica de clasificaciones», nivel 1 real por grupo, respuesta correcta, resultados y niveles 2–4 sintéticos por color/forma con 3 y 4 canastas); 233 tests, e2e, layout y offline en verde; presupuesto 23.89 MiB; SW v58. Siguiente en orden: MT-10 «Reloj de actividades».
 
-Avance (2026-12-15): MT-10 «Reloj de actividades» (`mate-reloj`, tipo `routine-order`) estrena el display `routine`: un reloj analógico grande (esfera blanca con 12 marcas, manecillas de hora y minuto, aro y distintivo teñidos según el momento del día —sol de mañana, sol de tarde, luna de noche— y la hora legible de 12 horas debajo) apunta a una tira de 3 o 4 tarjetas de rutina (píldora con la hora, glifo del momento, emoji y etiqueta) donde un paso queda como hueco punteado con «?» que conserva su hora; el niño elige la actividad que falta entre 3 opciones en niveles 1–2 y 4 en 3–4, con respuesta al tocar. La instrucción «¿Qué actividad va antes/después de …?» nombra al vecino conocido: el nivel 1 usa rutinas de 3 pasos con el último oculto (3 opciones); el nivel 2 oculta el primero o el último; el nivel 3 oculta cualquier paso con 4 opciones; y el nivel 4 usa rutinas de 4 pasos con hueco interior o extremo. Banco de 10 rutinas (6 de 3 pasos: mañana, tarde, noche, hora del cuento, día de escuela y sábado en casa; 4 de 4 pasos: mañana completa, día de escuela, noche completa y tarde en casa) con distractores únicos tomados de la misma rutina y de las demás. La instrucción se lee con la voz del navegador (es-MX) sin clips nuevos (`routine-order` no usa clip grabado) y la habilidad nueva es `mat-tiempo` «Secuencias de tiempo». Se estrena el icono propio `clock.svg` en el selector y en el mapa de iconos (`icon-clock`). Se expone en las estaciones con espacio: artes «Formas y patrones» (7 juegos) y cancha «Números en la cancha» (8), con 19 juegos de matemáticas repartidos en el mapa. Sonda `.verify-reloj/` (estaciones de artes y cancha con su aviso, selector con «Reloj de actividades», nivel 1 real con respuesta correcta e incorrecta y resultados, niveles 2–4 sintéticos, casos interiores «antes» y «después», respuesta en cancha y voz es-MX); 235 tests, e2e, layout, iconos y offline en verde; presupuesto 23.9 MiB; SW v59. Siguiente en orden: CI-01 «Laboratorio de colores».
+Avance (2026-12-15): MT-10 «Reloj de actividades» (`mate-reloj`, tipo `routine-order`) estrena el display `routine`: un reloj analógico grande (esfera blanca con 12 marcas, manecillas de hora y minuto, aro y distintivo teñidos según el momento del día —sol de mañana, sol de tarde, luna de noche— y la hora legible de 12 horas debajo) apunta a una tira de 3 o 4 tarjetas de rutina (píldora con la hora, glifo del momento, emoji y etiqueta) donde un paso queda como hueco punteado con «?» que conserva su hora; el niño elige la actividad que falta entre 3 opciones en niveles 1–2 y 4 en 3–4, con respuesta al tocar. La instrucción «¿Qué actividad va antes/después de …?» nombra al vecino conocido: el nivel 1 usa rutinas de 3 pasos con el último oculto (3 opciones); el nivel 2 oculta el primero o el último; el nivel 3 oculta cualquier paso con 4 opciones; y el nivel 4 usa rutinas de 4 pasos con hueco interior o extremo. Banco de 10 rutinas (6 de 3 pasos: mañana, tarde, noche, hora del cuento, día de escuela y sábado en casa; 4 de 4 pasos: mañana completa, día de escuela, noche completa y tarde en casa) con distractores únicos tomados de la misma rutina y de las demás. La instrucción se lee con la voz del navegador (es-MX) sin clips nuevos (`routine-order` no usa clip grabado) y la habilidad nueva es `mat-tiempo` «Secuencias de tiempo». Se estrena el icono propio `clock.svg` en el selector y en el mapa de iconos (`icon-clock`). Se expone en las estaciones con espacio: artes «Formas y patrones» (7 juegos) y cancha «Números en la cancha» (8), con 19 juegos de matemáticas repartidos en el mapa. Sonda `.verify-reloj/` (estaciones de artes y cancha con su aviso, selector con «Reloj de actividades», nivel 1 real con respuesta correcta e incorrecta y resultados, niveles 2–4 sintéticos, casos interiores «antes» y «después», respuesta en cancha y voz es-MX); 235 tests, e2e, layout, iconos y offline en verde; presupuesto 23.9 MiB; SW v59. Siguiente en orden: Fase 10, PT-07 «Burbujas mágicas».
+
+Decisión (2026-12-15): recorte del catálogo pendiente. Después de publicar MT-01 a MT-10, las cuatro categorías pendientes se reducen a los minijuegos de mayor valor para preescolar: Ciencia y exploración pasa de 7 a 4 (CI-01 Laboratorio de colores, CI-03 Flota o se hunde, CI-04 El clima de hoy y CI-07 Cadena de la naturaleza); Ética, Naturaleza y Sociedades de 7 a 3 (NS-01 Guardianes del jardín, NS-04 Mi comunidad y NS-05 Todos somos diferentes); De lo Humano y lo Comunitario de 6 a 3 (HC-01 Mapa de las emociones, HC-05 Cuido de mí y HC-06 Aprendo a pedir ayuda); y el Patio recreativo de 18 a 6 (PT-01 Carrera de obstáculos, PT-03 La pelota viajera, PT-04 Rayuela mágica, PT-06 El escondite, PT-07 Burbujas mágicas y PT-16 La torre más alta). Criterios: valor pedagógico para 4–6 años, evitar solapes con juegos publicados, no depender de revisión cultural externa ni de arte nuevo costoso y caber en el presupuesto base. Quedan fuera del alcance 3.0 los 22 retirados (CI-02, CI-05, CI-06; NS-02, NS-03, NS-06, NS-07; HC-02, HC-03, HC-04; PT-02, PT-05, PT-08 a PT-15, PT-17 y PT-18). El patio se implementa con escenas procedurales sin assets pesados y arranca por PT-07 «Burbujas mágicas» como piloto de la escena recreativa, seguido de PT-01, PT-03, PT-04, PT-16 y PT-06.
 
 ### Fase 10 — Patio recreativo v1 (3 a 4 semanas)
 
-Estaciones: movimiento, pelotas, tradicionales, creatividad y burbujas. Juegos: PT-01, PT-03, PT-04, PT-05, PT-07, PT-10 y PT-16, más PT-06/PT-09 como exploración en el mundo.
+Estaciones: movimiento, pelotas, tradicionales, exploración, burbujas y construcción. Juegos: PT-07 (piloto), PT-01, PT-03, PT-04, PT-16 y PT-06 (exploración en el mundo). Recorte 2026-12-15: de los 18 juegos propuestos se conservan estos 6.
 
 Reglas de diseño: sin fracaso, sin eliminación, sin temporizadores obligatorios, recompensas opcionales (decoraciones del patio y accesorios). El acceso no depende de actividades educativas.
 
 Criterios: cada juego se sale con un botón, funciona offline en el pack, no penaliza y no compara jugadores.
 
+Avance (2026-12-15): PT-07 «Burbujas mágicas» (`pt-burbujas`, escena `Bubbles`) estrena el patio recreativo con escena procedural propia, sin assets pesados: el patio suma la estación caminable `patio-bubbles` (icono nuevo `bubble.svg`, tipo de punto `game` con `gameId`) que pausa el mundo y abre la escena con «Salir», contador de burbujas reventadas, «Escuchar» (voz es-MX) y «Más burbujas». Las burbujas suben ondulando y el niño las revienta con un toque; el botón «Más burbujas» y la tecla Espacio lanzan tres burbujas más, hasta un máximo de nueve activas que se reemplazan solas; no hay fracaso, ni eliminación, ni temporizador, y las burbujas que escapan por arriba simplemente desaparecen. El sonido `pop` se sintetiza con Web Audio y cada cinco burbujas suena la estrella. El catálogo gana `PATIO_GAMES` (`packages/game-data/src/patio.ts`) y `RECREATIONAL_MINIGAMES`, que publica los juegos recreativos como `category: 'recreational'`, `area: 'recreacion'` (nueva área de sesiones `MinigameAreaSchema`), `renderer: 'scene'` y `skills: []`; las sesiones se guardan al salir con `gameId: mg-pt-burbujas`, `stars: 0` y sin tocar estrellas ni habilidades del perfil. Sonda `.verify-burbujas/` (estación en el patio con aviso, escena inicial, burbuja reventada, «Más burbujas», «Escuchar» y regreso al patio); 238 tests, e2e, layout, iconos y offline en verde; presupuesto 23.9 MiB; SW v60. Siguiente en orden: PT-01 «Carrera de obstáculos».
+
 ### Fase 11 — Mundo vivo, colecciones y creación (3 semanas)
 
-- NS-01 a NS-07 y HC-01 a HC-06 con revisión pedagógica y cultural previa a publicación.
+- NS-01, NS-04, NS-05 y HC-01, HC-05, HC-06 (6 juegos; recorte 2026-12-15) con revisión pedagógica previa a publicación.
 - Álbum de descubrimientos, diario ampliado y colecciones.
-- Fotografía ficticia y editor de dibujos (compartido con PT-12/PT-18).
+- Fotografía ficticia y editor de dibujos (reutilizable en creación libre).
 - Mascota compañera y primeras actividades cooperativas por turnos.
 
 Criterios: fichas con imagen, nombre, descripción breve y audio; creaciones guardadas localmente; sin datos fuera del dispositivo.
@@ -360,13 +352,13 @@ Criterios: batería completa en verde, packs verificados, sin errores bloqueante
 - Framework de minijuegos y paquetes de contenido.
 - Progresión de cinco estados con migración y evidencias.
 - Lenguaje II (LM-01 a LM-10).
-- Matemáticas II (MT-01 a MT-10) y Ciencia I (CI-01 a CI-07).
-- Patio recreativo v1 (6 juegos y estaciones).
+- Matemáticas II (MT-01 a MT-10) y Ciencia I (CI-01, CI-03, CI-04, CI-07).
+- Patio recreativo v1 (PT-01, PT-03, PT-04, PT-06, PT-07, PT-16 y sus estaciones).
 - Compatibilidad offline por pack.
 
 ### P1 — Importante
 
-- Naturaleza, comunidad y socioemocional (NS/HC).
+- Naturaleza, comunidad y socioemocional (NS-01, NS-04, NS-05 y HC-01, HC-05, HC-06).
 - Álbum, diario y colecciones.
 - Cooperación por turnos.
 - Panel parental 2.0 y recomendaciones.
@@ -375,11 +367,12 @@ Criterios: batería completa en verde, packs verificados, sin errores bloqueante
 
 ### P2 — Futuro
 
-- Resto del patio (PT-02, 08, 11, 13, 14, 15, 17, 18).
 - Conjuntos de ropa adicionales para la galería (sujetos a proveedor).
 - Misiones de temporada y paquetes culturales.
 - Nuevos mundos, personajes y packs educativos.
 - Asset Factory 2.0 completa con generación por lotes y control de consistencia.
+
+Catálogo retirado del alcance 3.0 (no planificado): CI-02, CI-05, CI-06; NS-02, NS-03, NS-06, NS-07; HC-02, HC-03, HC-04; PT-02, PT-05, PT-08, PT-09, PT-10, PT-11, PT-12, PT-13, PT-14, PT-15, PT-17 y PT-18.
 
 ---
 
@@ -390,11 +383,11 @@ Criterios: batería completa en verde, packs verificados, sin errores bloqueante
 | Base | 24 MB | Mundo, 16 actividades, reparto, cuentos, audio esencial |
 | `lenguaje-2` | 2.5 MB | Bancos de palabras, sílabas, rimas, escenas, audio de instrucciones |
 | `mate-2` | 1.5 MB | Mercado, mapa, reloj, figuras compuestas |
-| `ciencia` | 2.5 MB | Laboratorio, materiales, clima, predicciones, audio |
-| `mundo-vivo` | 3.5 MB | Fauna, comunidad, emociones, fichas de álbum, audio |
-| `patio` | 3.5 MB | Circuitos, pelota, rayuela, burbujas, música, construcción |
+| `ciencia` | 2.5 MB | Laboratorio de colores, flota o se hunde, clima, cadena de la naturaleza, audio |
+| `mundo-vivo` | 3.5 MB | Comunidad, emociones, rutinas, pedir ayuda, fichas de álbum, audio |
+| `patio` | 3.5 MB | Carrera de obstáculos, pelota, rayuela, escondite, burbujas, torre (escenas procedurales; tope de reserva para música e ilustraciones opcionales) |
 
-Reglas: ningún pack se precarga sin uso; el instalado total puede llegar a ~38 MB, pero la primera carga se mantiene bajo 24 MB. El CI bloquea cualquier crecimiento del paquete base.
+Reglas: ningún pack se precarga sin uso; el instalado total puede llegar a ~38 MB, pero la primera carga se mantiene bajo 24 MB. El CI bloquea cualquier crecimiento del paquete base. Los juegos del patio no dependen de assets pesados: sus escenas se dibujan por código y viajan en el paquete base sin superar el tope.
 
 ---
 
@@ -404,9 +397,9 @@ Reglas: ningún pack se precarga sin uso; el instalado total puede llegar a ~38 
 |---|---|
 | El paquete base supera 24 MB | Pipeline de packs y guardián de tamaño en CI |
 | Audio desborda presupuesto | Clips cortos, TTS de respaldo, evaluación de compresión, música solo en patio |
-| 58 juegos generan scope creep | Entregas por pack; P0 primero; el resto queda como estación futura |
+| El catálogo ampliado genera scope creep | Catálogo pendiente recortado a 16 juegos (2026-12-15); entregas por pack; los 22 retirados quedan fuera del alcance 3.0 |
 | Proveedores de arte sin saldo | Pipeline ImageGen local probado y galería de 8 avatares publicada; conjuntos pendientes |
-| Contenido cultural o pedagógico incorrecto | Revisión externa obligatoria para NS-02, NS-03, NS-07, HC-02, HC-05 y HC-06 |
+| Contenido cultural o pedagógico incorrecto | Revisión pedagógica obligatoria para HC-05 y HC-06; NS-02, NS-03 y NS-07 se retiraron por su revisión cultural externa |
 | Dificultad excesiva | Progresión por habilidad y niveles 1–4 ya existentes |
 | Rendimiento en Android | Escenas recreativas ligeras, packs a demanda, presupuesto por escena |
 | Descargas que rompen el offline | `pack.json` con hash y versión; el SW sirve solo packs completos |
@@ -448,11 +441,11 @@ Reglas: ningún pack se precarga sin uso; el instalado total puede llegar a ~38 
 |---|---|
 | 7 | Framework, packs, progresión 2.0, piloto LM-06 |
 | 8 | LM-01 a LM-10 |
-| 9 | MT-01 a MT-10, CI-01 a CI-07 |
-| 10 | PT-01, PT-03, PT-04, PT-05, PT-06, PT-07, PT-09, PT-10, PT-16 |
-| 11 | NS-01 a NS-07, HC-01 a HC-06, álbum, diario, colecciones, foto, dibujo, mascota, cooperación |
+| 9 | MT-01 a MT-10, CI-01, CI-03, CI-04, CI-07 |
+| 10 | PT-07 (piloto), PT-01, PT-03, PT-04, PT-06, PT-16 |
+| 11 | NS-01, NS-04, NS-05, HC-01, HC-05, HC-06; álbum, diario, colecciones, foto, dibujo, mascota, cooperación |
 | 12 | Recomendador, panel 2.0, accesibilidad, rendimiento, publicación |
-| P2 | PT-02, PT-08, PT-11, PT-13, PT-14, PT-15, PT-17, PT-18; conjuntos de galería; temporadas |
+| P2 | Conjuntos de galería; temporadas; catálogo retirado (CI-02, CI-05, CI-06; NS-02, NS-03, NS-06, NS-07; HC-02, HC-03, HC-04; PT-02, PT-05, PT-08 a PT-15, PT-17, PT-18) |
 
 ---
 
