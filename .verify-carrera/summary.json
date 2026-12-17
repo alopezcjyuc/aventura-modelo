@@ -1,0 +1,233 @@
+{
+  "screenshots": [
+    "01-patio-estacion.png",
+    "02-carrera-inicio.png",
+    "03-salto-obstaculo.png",
+    "04-obstaculo-superado.png",
+    "05-topeton.png",
+    "06-meta.png",
+    "07-otra-vuelta.png",
+    "08-regreso-patio.png"
+  ],
+  "spoken": [
+    {
+      "text": "Toca para saltar los obstáculos.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "Toca para saltar los obstáculos.",
+      "lang": "es-MX"
+    }
+  ],
+  "steps": {
+    "worldStart": {
+      "nearestLabel": "Carrera de obstáculos",
+      "nearestKind": "game"
+    },
+    "raceStart": {
+      "active": true,
+      "state": "running",
+      "cleared": 0,
+      "clean": 0,
+      "travel": 368,
+      "scrollSpeed": 230,
+      "obstacleCount": 8,
+      "nextKind": "cone",
+      "nextX": 852,
+      "archX": 3647,
+      "playerY": 434,
+      "grounded": true,
+      "anim": "char-beoqud-walk-side"
+    },
+    "jumpMid": {
+      "active": true,
+      "state": "running",
+      "cleared": 0,
+      "clean": 0,
+      "travel": 1001,
+      "scrollSpeed": 230,
+      "obstacleCount": 8,
+      "nextKind": "cone",
+      "nextX": 220,
+      "archX": 3015,
+      "playerY": 347,
+      "grounded": false,
+      "anim": "char-beoqud-walk-side"
+    },
+    "cleanPass": {
+      "active": true,
+      "state": "running",
+      "cleared": 1,
+      "clean": 0,
+      "travel": 1104,
+      "scrollSpeed": 230,
+      "obstacleCount": 7,
+      "nextKind": "puddle",
+      "nextX": 456,
+      "archX": 2911,
+      "playerY": 434,
+      "grounded": true,
+      "anim": "char-beoqud-walk-side",
+      "beforeKind": "cone",
+      "method": "tap"
+    },
+    "obstacle-0": {
+      "method": "tap",
+      "kind": "cone",
+      "cleared": 1,
+      "clean": 0,
+      "playerY": 434
+    },
+    "bump": {
+      "active": true,
+      "state": "running",
+      "cleared": 2,
+      "clean": 0,
+      "travel": 1346,
+      "scrollSpeed": 230,
+      "obstacleCount": 6,
+      "nextKind": "hurdle",
+      "nextX": 530,
+      "archX": 2670,
+      "playerY": 416,
+      "grounded": true,
+      "anim": "char-beoqud-walk-side",
+      "expectedCleared": 2
+    },
+    "obstacle-2": {
+      "method": "button",
+      "kind": "hurdle",
+      "cleared": 3,
+      "clean": 0,
+      "playerY": 384
+    },
+    "obstacle-3": {
+      "method": "key",
+      "kind": "box",
+      "cleared": 4,
+      "clean": 0,
+      "playerY": 434
+    },
+    "obstacle-4": {
+      "method": "tap",
+      "kind": "box",
+      "cleared": 5,
+      "clean": 0,
+      "playerY": 397
+    },
+    "obstacle-5": {
+      "method": "tap",
+      "kind": "cone",
+      "cleared": 6,
+      "clean": 0,
+      "playerY": 388
+    },
+    "obstacle-6": {
+      "method": "tap",
+      "kind": "hurdle",
+      "cleared": 7,
+      "clean": 0,
+      "playerY": 406
+    },
+    "obstacle-7": {
+      "method": "tap",
+      "kind": "tire",
+      "cleared": 8,
+      "clean": 0,
+      "playerY": 416
+    },
+    "finishing": {
+      "active": true,
+      "state": "finishing",
+      "cleared": 8,
+      "clean": 0,
+      "travel": 3808,
+      "scrollSpeed": 133,
+      "obstacleCount": 0,
+      "nextKind": null,
+      "nextX": null,
+      "archX": 207,
+      "playerY": 434,
+      "grounded": true,
+      "anim": "char-beoqud-walk-side"
+    },
+    "finished": {
+      "active": true,
+      "state": "finished",
+      "cleared": 8,
+      "clean": 0,
+      "travel": 3808,
+      "scrollSpeed": 0,
+      "obstacleCount": 0,
+      "nextKind": null,
+      "nextX": null,
+      "archX": 207,
+      "playerY": 434,
+      "grounded": true,
+      "anim": "char-beoqud-walk-side"
+    },
+    "afterFinishDb": {
+      "stars": 0,
+      "playSeconds": 60,
+      "sessions": [
+        {
+          "gameId": "mg-pt-carrera",
+          "area": "recreacion",
+          "rounds": 8,
+          "correct": 0,
+          "stars": 0,
+          "durationMs": 74477
+        }
+      ]
+    },
+    "afterRestart": {
+      "active": true,
+      "state": "running",
+      "cleared": 0,
+      "clean": 0,
+      "travel": 58,
+      "scrollSpeed": 230,
+      "obstacleCount": 8,
+      "nextKind": "hurdle",
+      "nextX": 1163,
+      "archX": 3958,
+      "playerY": 434,
+      "grounded": true,
+      "anim": "char-beoqud-walk-side"
+    },
+    "dbAfterRestart": {
+      "stars": 0,
+      "playSeconds": 66,
+      "sessions": [
+        {
+          "gameId": "mg-pt-carrera",
+          "area": "recreacion",
+          "rounds": 8,
+          "correct": 0,
+          "stars": 0,
+          "durationMs": 74477
+        }
+      ]
+    },
+    "worldReturn": {
+      "worldActive": true,
+      "raceActive": false,
+      "nearestLabel": "Carrera de obstáculos"
+    },
+    "finalDb": {
+      "stars": 0,
+      "playSeconds": 70,
+      "sessions": [
+        {
+          "gameId": "mg-pt-carrera",
+          "area": "recreacion",
+          "rounds": 8,
+          "correct": 0,
+          "stars": 0,
+          "durationMs": 74477
+        }
+      ]
+    }
+  },
+  "problems": []
+}

@@ -11,6 +11,7 @@ import { CustomizeScene } from './game/scenes/CustomizeScene';
 import { WorldScene } from './game/scenes/WorldScene';
 import { ActivityScene } from './game/scenes/ActivityScene';
 import { BubblesScene } from './game/scenes/BubblesScene';
+import { ObstacleRaceScene } from './game/scenes/ObstacleRaceScene';
 import { registerServiceWorker } from './pwa';
 import { autoSync } from '@aventura/data-store';
 
@@ -41,7 +42,7 @@ const config: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, TitleScene, ProfileScene, CustomizeScene, WorldScene, ActivityScene, BubblesScene],
+  scene: [BootScene, TitleScene, ProfileScene, CustomizeScene, WorldScene, ActivityScene, BubblesScene, ObstacleRaceScene],
 };
 
 function startGame(): void {

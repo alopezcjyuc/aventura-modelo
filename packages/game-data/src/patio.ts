@@ -23,6 +23,14 @@ export const PATIO_GAMES: PatioGame[] = [
     sceneKey: 'Bubbles',
     prompt: 'Toca las burbujas para reventarlas.',
   },
+  {
+    id: 'pt-carrera',
+    name: 'Carrera de obstáculos',
+    description: 'Salta los obstáculos del circuito y llega a la meta.',
+    icon: 'run',
+    sceneKey: 'ObstacleRace',
+    prompt: 'Toca para saltar los obstáculos.',
+  },
 ];
 
 export const PATIO_GAME_BY_ID: Record<string, PatioGame> = Object.fromEntries(

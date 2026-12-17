@@ -308,6 +308,15 @@ function buildPatio(): GameMap {
         icon: 'bubble',
       },
       {
+        id: 'patio-race',
+        kind: 'game',
+        x: 11.6,
+        y: 11.8,
+        label: 'Carrera de obstáculos',
+        gameId: 'pt-carrera',
+        icon: 'run',
+      },
+      {
         id: 'patio-sign',
         kind: 'info',
         x: 19.5,

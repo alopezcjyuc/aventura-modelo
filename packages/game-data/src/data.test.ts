@@ -760,6 +760,17 @@ describe('minijuegos', () => {
       levels: 1,
     });
     expect(bubble?.skills).toEqual([]);
+    const race = minigameById('mg-pt-carrera');
+    expect(race).toMatchObject({
+      title: 'Carrera de obstáculos',
+      category: 'recreational',
+      area: 'recreacion',
+      renderer: 'scene',
+      sceneKey: 'ObstacleRace',
+      pack: 'base',
+      levels: 1,
+    });
+    expect(race?.skills).toEqual([]);
     expect(RECREATIONAL_MINIGAMES).toHaveLength(PATIO_GAMES.length);
     expect(MINIGAMES).toHaveLength(ACTIVITIES.length + PATIO_GAMES.length);
     for (const game of RECREATIONAL_MINIGAMES) {
@@ -787,5 +798,10 @@ describe('minijuegos', () => {
     );
     expect(patioPoint?.id).toBe('patio-bubbles');
     expect(patioPoint?.icon).toBe('bubble');
+    const racePoint = MAPS.patio.points.find(
+      (point) => point.kind === 'game' && point.gameId === 'pt-carrera',
+    );
+    expect(racePoint?.id).toBe('patio-race');
+    expect(racePoint?.icon).toBe('run');
   });
 });
