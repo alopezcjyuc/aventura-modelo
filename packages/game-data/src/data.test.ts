@@ -771,6 +771,39 @@ describe('minijuegos', () => {
       levels: 1,
     });
     expect(race?.skills).toEqual([]);
+    const ball = minigameById('mg-pt-pelota');
+    expect(ball).toMatchObject({
+      title: 'La pelota viajera',
+      category: 'recreational',
+      area: 'recreacion',
+      renderer: 'scene',
+      sceneKey: 'Pelota',
+      pack: 'base',
+      levels: 1,
+    });
+    expect(ball?.skills).toEqual([]);
+    const hopscotch = minigameById('mg-pt-rayuela');
+    expect(hopscotch).toMatchObject({
+      title: 'Rayuela mágica',
+      category: 'recreational',
+      area: 'recreacion',
+      renderer: 'scene',
+      sceneKey: 'Rayuela',
+      pack: 'base',
+      levels: 1,
+    });
+    expect(hopscotch?.skills).toEqual([]);
+    const tower = minigameById('mg-pt-torre');
+    expect(tower).toMatchObject({
+      title: 'La torre más alta',
+      category: 'recreational',
+      area: 'recreacion',
+      renderer: 'scene',
+      sceneKey: 'Torre',
+      pack: 'base',
+      levels: 1,
+    });
+    expect(tower?.skills).toEqual([]);
     expect(RECREATIONAL_MINIGAMES).toHaveLength(PATIO_GAMES.length);
     expect(MINIGAMES).toHaveLength(ACTIVITIES.length + PATIO_GAMES.length);
     for (const game of RECREATIONAL_MINIGAMES) {
@@ -803,5 +836,20 @@ describe('minijuegos', () => {
     );
     expect(racePoint?.id).toBe('patio-race');
     expect(racePoint?.icon).toBe('run');
+    const ballPoint = MAPS.patio.points.find(
+      (point) => point.kind === 'game' && point.gameId === 'pt-pelota',
+    );
+    expect(ballPoint?.id).toBe('patio-ball');
+    expect(ballPoint?.icon).toBe('ball');
+    const hopscotchPoint = MAPS.patio.points.find(
+      (point) => point.kind === 'game' && point.gameId === 'pt-rayuela',
+    );
+    expect(hopscotchPoint?.id).toBe('patio-hopscotch');
+    expect(hopscotchPoint?.icon).toBe('hopscotch');
+    const towerPoint = MAPS.patio.points.find(
+      (point) => point.kind === 'game' && point.gameId === 'pt-torre',
+    );
+    expect(towerPoint?.id).toBe('patio-tower');
+    expect(towerPoint?.icon).toBe('tower');
   });
 });

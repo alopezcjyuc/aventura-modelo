@@ -31,6 +31,30 @@ export const PATIO_GAMES: PatioGame[] = [
     sceneKey: 'ObstacleRace',
     prompt: 'Toca para saltar los obstáculos.',
   },
+  {
+    id: 'pt-pelota',
+    name: 'La pelota viajera',
+    description: 'Apunta con un toque y lanza la pelota a los aros.',
+    icon: 'ball',
+    sceneKey: 'Pelota',
+    prompt: 'Toca hacia dónde quieres lanzar la pelota.',
+  },
+  {
+    id: 'pt-rayuela',
+    name: 'Rayuela mágica',
+    description: 'Toca el cuadro que brilla y salta hasta el cielo.',
+    icon: 'hopscotch',
+    sceneKey: 'Rayuela',
+    prompt: 'Es tu turno: toca el cuadro que brilla.',
+  },
+  {
+    id: 'pt-torre',
+    name: 'La torre más alta',
+    description: 'Coloca bloques uno sobre otro y haz la torre más alta.',
+    icon: 'tower',
+    sceneKey: 'Torre',
+    prompt: 'Toca para colocar un bloque.',
+  },
 ];
 
 export const PATIO_GAME_BY_ID: Record<string, PatioGame> = Object.fromEntries(

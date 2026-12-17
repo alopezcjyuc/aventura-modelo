@@ -1,0 +1,230 @@
+{
+  "screenshots": [
+    "01-patio-estacion.png",
+    "02-rayuela-inicio.png",
+    "03-salto.png",
+    "04-pista.png",
+    "05-meta.png",
+    "06-otra-vuelta.png",
+    "07-regreso-patio.png"
+  ],
+  "spoken": [
+    {
+      "text": "Es tu turno: toca el cuadro que brilla.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "Es tu turno: toca el cuadro que brilla.",
+      "lang": "es-MX"
+    }
+  ],
+  "steps": {
+    "worldStart": {
+      "nearestLabel": "Rayuela mágica",
+      "nearestKind": "game"
+    },
+    "start": {
+      "active": true,
+      "created": true,
+      "phase": "idle",
+      "progress": 0,
+      "total": 10,
+      "overlayShown": false,
+      "highlightVisible": true,
+      "highlightAt": {
+        "x": 132,
+        "y": 338
+      },
+      "avatar": {
+        "x": 54,
+        "y": 352
+      }
+    },
+    "hopMid": {
+      "active": true,
+      "created": true,
+      "phase": "hopping",
+      "progress": 0,
+      "total": 10,
+      "overlayShown": false,
+      "highlightVisible": false,
+      "highlightAt": {
+        "x": 132,
+        "y": 338
+      },
+      "avatar": {
+        "x": 107,
+        "y": 298
+      }
+    },
+    "hop1": {
+      "active": true,
+      "created": true,
+      "phase": "idle",
+      "progress": 1,
+      "total": 10,
+      "overlayShown": false,
+      "highlightVisible": true,
+      "highlightAt": {
+        "x": 250,
+        "y": 286
+      },
+      "avatar": {
+        "x": 132,
+        "y": 338
+      }
+    },
+    "wrongTap": {
+      "active": true,
+      "created": true,
+      "phase": "idle",
+      "progress": 1,
+      "total": 10,
+      "overlayShown": false,
+      "highlightVisible": true,
+      "highlightAt": {
+        "x": 250,
+        "y": 286
+      },
+      "avatar": {
+        "x": 132,
+        "y": 338
+      }
+    },
+    "hop2": {
+      "active": true,
+      "created": true,
+      "phase": "idle",
+      "progress": 2,
+      "total": 10,
+      "overlayShown": false,
+      "highlightVisible": true,
+      "highlightAt": {
+        "x": 250,
+        "y": 390
+      },
+      "avatar": {
+        "x": 250,
+        "y": 286
+      }
+    },
+    "hop3": {
+      "active": true,
+      "created": true,
+      "phase": "idle",
+      "progress": 3,
+      "total": 10,
+      "overlayShown": false,
+      "highlightVisible": true,
+      "highlightAt": {
+        "x": 368,
+        "y": 338
+      },
+      "avatar": {
+        "x": 250,
+        "y": 390
+      }
+    },
+    "buttonHops": [
+      {
+        "target": 4,
+        "progress": 4,
+        "phase": "idle"
+      },
+      {
+        "target": 5,
+        "progress": 5,
+        "phase": "idle"
+      },
+      {
+        "target": 6,
+        "progress": 6,
+        "phase": "idle"
+      },
+      {
+        "target": 7,
+        "progress": 7,
+        "phase": "idle"
+      },
+      {
+        "target": 8,
+        "progress": 8,
+        "phase": "idle"
+      },
+      {
+        "target": 9,
+        "progress": 9,
+        "phase": "idle"
+      },
+      {
+        "target": 10,
+        "progress": 10,
+        "phase": "finished"
+      }
+    ],
+    "finish": {
+      "active": true,
+      "created": true,
+      "phase": "finished",
+      "progress": 10,
+      "total": 10,
+      "overlayShown": true,
+      "highlightVisible": false,
+      "highlightAt": {
+        "x": 840,
+        "y": 338
+      },
+      "avatar": {
+        "x": 840,
+        "y": 338
+      }
+    },
+    "afterFinishDb": {
+      "stars": 0,
+      "sessions": [
+        {
+          "gameId": "mg-pt-rayuela",
+          "area": "recreacion",
+          "rounds": 10,
+          "correct": 10,
+          "stars": 0
+        }
+      ]
+    },
+    "afterRestart": {
+      "active": true,
+      "created": true,
+      "phase": "idle",
+      "progress": 0,
+      "total": 10,
+      "overlayShown": false,
+      "highlightVisible": true,
+      "highlightAt": {
+        "x": 132,
+        "y": 338
+      },
+      "avatar": {
+        "x": 54,
+        "y": 352
+      }
+    },
+    "worldReturn": {
+      "worldActive": true,
+      "rayuelaActive": false,
+      "nearestLabel": "Rayuela mágica"
+    },
+    "finalDb": {
+      "stars": 0,
+      "sessions": [
+        {
+          "gameId": "mg-pt-rayuela",
+          "area": "recreacion",
+          "rounds": 10,
+          "correct": 10,
+          "stars": 0
+        }
+      ]
+    }
+  },
+  "problems": []
+}

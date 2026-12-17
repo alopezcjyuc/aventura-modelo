@@ -1,0 +1,180 @@
+{
+  "screenshots": [
+    "01-patio-estacion.png",
+    "02-pelota-inicio.png",
+    "03-lanzamiento.png",
+    "04-acierto.png",
+    "05-tiro-patio.png",
+    "06-tres-aciertos.png",
+    "07-regreso-patio.png"
+  ],
+  "spoken": [
+    {
+      "text": "Toca hacia dónde quieres lanzar la pelota.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "Toca hacia dónde quieres lanzar la pelota.",
+      "lang": "es-MX"
+    }
+  ],
+  "steps": {
+    "worldStart": {
+      "nearestLabel": "La pelota viajera",
+      "nearestKind": "game"
+    },
+    "start": {
+      "active": true,
+      "phase": "idle",
+      "throws": 0,
+      "hits": 0,
+      "autoIndex": 0,
+      "targetCount": 3,
+      "targetIds": [
+        "aro",
+        "canasta",
+        "estrella"
+      ],
+      "aimTarget": null,
+      "ball": {
+        "x": 216,
+        "y": 376
+      },
+      "shadowVisible": false
+    },
+    "throwMid": {
+      "active": true,
+      "phase": "throw",
+      "throws": 1,
+      "hits": 0,
+      "autoIndex": 0,
+      "targetCount": 3,
+      "targetIds": [
+        "aro",
+        "canasta",
+        "estrella"
+      ],
+      "aimTarget": "aro",
+      "ball": {
+        "x": 348,
+        "y": 256
+      },
+      "shadowVisible": true
+    },
+    "hit1": {
+      "active": true,
+      "phase": "idle",
+      "throws": 1,
+      "hits": 1,
+      "autoIndex": 0,
+      "targetCount": 3,
+      "targetIds": [
+        "aro",
+        "canasta",
+        "estrella"
+      ],
+      "aimTarget": null,
+      "ball": {
+        "x": 216,
+        "y": 376
+      },
+      "shadowVisible": false
+    },
+    "hit2": {
+      "active": true,
+      "phase": "idle",
+      "throws": 2,
+      "hits": 2,
+      "autoIndex": 1,
+      "targetCount": 3,
+      "targetIds": [
+        "aro",
+        "canasta",
+        "estrella"
+      ],
+      "aimTarget": null,
+      "ball": {
+        "x": 216,
+        "y": 376
+      },
+      "shadowVisible": false
+    },
+    "missMid": {
+      "active": true,
+      "phase": "throw",
+      "throws": 3,
+      "hits": 2,
+      "autoIndex": 1,
+      "targetCount": 3,
+      "targetIds": [
+        "aro",
+        "canasta",
+        "estrella"
+      ],
+      "aimTarget": null,
+      "ball": {
+        "x": 324,
+        "y": 185
+      },
+      "shadowVisible": true
+    },
+    "miss": {
+      "active": true,
+      "phase": "idle",
+      "throws": 3,
+      "hits": 2,
+      "autoIndex": 1,
+      "targetCount": 3,
+      "targetIds": [
+        "aro",
+        "canasta",
+        "estrella"
+      ],
+      "aimTarget": null,
+      "ball": {
+        "x": 216,
+        "y": 376
+      },
+      "shadowVisible": false
+    },
+    "hit3": {
+      "active": true,
+      "phase": "idle",
+      "throws": 4,
+      "hits": 3,
+      "autoIndex": 2,
+      "targetCount": 3,
+      "targetIds": [
+        "aro",
+        "canasta",
+        "estrella"
+      ],
+      "aimTarget": null,
+      "ball": {
+        "x": 216,
+        "y": 376
+      },
+      "shadowVisible": false
+    },
+    "worldReturn": {
+      "worldActive": true,
+      "pelotaActive": false,
+      "nearestLabel": "La pelota viajera"
+    },
+    "finalDb": {
+      "stars": 0,
+      "playSeconds": 24,
+      "sessions": [
+        {
+          "gameId": "mg-pt-pelota",
+          "area": "recreacion",
+          "rounds": 4,
+          "correct": 3,
+          "stars": 0,
+          "durationMs": 28118
+        }
+      ]
+    }
+  },
+  "problems": []
+}

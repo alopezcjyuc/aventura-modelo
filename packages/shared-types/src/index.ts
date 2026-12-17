@@ -71,6 +71,9 @@ export const UiIconIdSchema = z.enum([
   'edit',
   'bubble',
   'run',
+  'ball',
+  'hopscotch',
+  'tower',
 ]);
 export type UiIconId = z.infer<typeof UiIconIdSchema>;
 

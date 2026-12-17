@@ -1,0 +1,170 @@
+{
+  "screenshots": [
+    "01-patio-estacion.png",
+    "02-torre-inicio.png",
+    "03-caida.png",
+    "04-torre-completa.png",
+    "05-meta.png",
+    "06-otra-vuelta.png",
+    "07-regreso-patio.png"
+  ],
+  "spoken": [
+    {
+      "text": "Toca para colocar un bloque.",
+      "lang": "es-MX"
+    },
+    {
+      "text": "Toca para colocar un bloque.",
+      "lang": "es-MX"
+    }
+  ],
+  "steps": {
+    "worldStart": {
+      "nearestLabel": "La torre más alta",
+      "nearestKind": "game"
+    },
+    "start": {
+      "active": true,
+      "created": true,
+      "phase": "aiming",
+      "placed": 0,
+      "total": 8,
+      "towerBlocks": 0,
+      "towerAngle": 0,
+      "overlayShown": false,
+      "movingBlock": {
+        "x": 502,
+        "y": 174
+      }
+    },
+    "dropMid": {
+      "active": true,
+      "created": true,
+      "phase": "aiming",
+      "placed": 1,
+      "total": 8,
+      "towerBlocks": 1,
+      "towerAngle": 0,
+      "overlayShown": false,
+      "movingBlock": {
+        "x": 492,
+        "y": 174
+      }
+    },
+    "block1": {
+      "active": true,
+      "created": true,
+      "phase": "aiming",
+      "placed": 1,
+      "total": 8,
+      "towerBlocks": 1,
+      "towerAngle": 0,
+      "overlayShown": false,
+      "movingBlock": {
+        "x": 571,
+        "y": 174
+      }
+    },
+    "block2": {
+      "active": true,
+      "created": true,
+      "phase": "aiming",
+      "placed": 2,
+      "total": 8,
+      "towerBlocks": 2,
+      "towerAngle": 0,
+      "overlayShown": false,
+      "movingBlock": {
+        "x": 492,
+        "y": 174
+      }
+    },
+    "buttonBlocks": [
+      {
+        "target": 3,
+        "placed": 3,
+        "phase": "aiming"
+      },
+      {
+        "target": 4,
+        "placed": 4,
+        "phase": "aiming"
+      },
+      {
+        "target": 5,
+        "placed": 5,
+        "phase": "aiming"
+      },
+      {
+        "target": 6,
+        "placed": 6,
+        "phase": "aiming"
+      },
+      {
+        "target": 7,
+        "placed": 7,
+        "phase": "aiming"
+      },
+      {
+        "target": 8,
+        "placed": 8,
+        "phase": "finished"
+      }
+    ],
+    "finish": {
+      "active": true,
+      "created": true,
+      "phase": "finished",
+      "placed": 8,
+      "total": 8,
+      "towerBlocks": 8,
+      "towerAngle": 0,
+      "overlayShown": true,
+      "movingBlock": null
+    },
+    "afterFinishDb": {
+      "stars": 0,
+      "sessions": [
+        {
+          "gameId": "mg-pt-torre",
+          "area": "recreacion",
+          "rounds": 8,
+          "correct": 8,
+          "stars": 0
+        }
+      ]
+    },
+    "afterRestart": {
+      "active": true,
+      "created": true,
+      "phase": "aiming",
+      "placed": 0,
+      "total": 8,
+      "towerBlocks": 0,
+      "towerAngle": 0,
+      "overlayShown": false,
+      "movingBlock": {
+        "x": 546,
+        "y": 174
+      }
+    },
+    "worldReturn": {
+      "worldActive": true,
+      "torreActive": false,
+      "nearestLabel": "La torre más alta"
+    },
+    "finalDb": {
+      "stars": 0,
+      "sessions": [
+        {
+          "gameId": "mg-pt-torre",
+          "area": "recreacion",
+          "rounds": 8,
+          "correct": 8,
+          "stars": 0
+        }
+      ]
+    }
+  },
+  "problems": []
+}
