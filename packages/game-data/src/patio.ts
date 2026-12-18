@@ -12,6 +12,8 @@ export interface PatioGame {
   icon: UiIconId;
   sceneKey: string;
   prompt: string;
+  /** Juego de exploración que se juega dentro de WorldScene, sin escena propia. */
+  inWorld?: boolean;
 }
 
 export const PATIO_GAMES: PatioGame[] = [
@@ -54,6 +56,15 @@ export const PATIO_GAMES: PatioGame[] = [
     icon: 'tower',
     sceneKey: 'Torre',
     prompt: 'Toca para colocar un bloque.',
+  },
+  {
+    id: 'pt-escondite',
+    name: 'El escondite',
+    description: 'Busca los objetos escondidos por la escuela.',
+    icon: 'search',
+    sceneKey: 'World',
+    inWorld: true,
+    prompt: 'Explora la escuela y encuentra los objetos escondidos.',
   },
 ];
 

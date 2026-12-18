@@ -1,0 +1,170 @@
+{
+  "screenshots": [
+    "01-patio-estacion.png",
+    "02-escondite-inicio.png",
+    "03-objeto-oculto.png",
+    "05-encontrado.png",
+    "04-huerto-objeto.png",
+    "06-completa.png",
+    "07-parcial.png",
+    "08-salida.png"
+  ],
+  "spoken": [
+    {
+      "text": "¡A buscar! Encuentra los objetos escondidos por la escuela.",
+      "lang": "es-MX"
+    }
+  ],
+  "steps": {
+    "worldStart": {
+      "active": true,
+      "zone": "patio",
+      "hideHudVisible": false,
+      "hideExitVisible": false,
+      "hideText": "El escondite · 0/6",
+      "hiddenIds": [],
+      "nearestLabel": "El escondite",
+      "nearestKind": "game",
+      "modalOpen": false
+    },
+    "started": {
+      "active": true,
+      "zone": "patio",
+      "hideHudVisible": true,
+      "hideExitVisible": true,
+      "hideText": "El escondite · 0/6",
+      "hiddenIds": [
+        "escondite-pelota"
+      ],
+      "nearestLabel": "El escondite",
+      "nearestKind": "game",
+      "modalOpen": false
+    },
+    "found": [
+      {
+        "id": "escondite-pelota",
+        "zone": "patio",
+        "beforeNearest": "Encontrar la pelota",
+        "hiddenAfter": 0,
+        "hud": "El escondite · 1/6"
+      },
+      {
+        "id": "escondite-osito",
+        "zone": "exterior",
+        "beforeNearest": "Encontrar el osito",
+        "hiddenAfter": 0,
+        "hud": "El escondite · 2/6"
+      },
+      {
+        "id": "escondite-brotes",
+        "zone": "huerto",
+        "beforeNearest": "Encontrar los brotes",
+        "hiddenAfter": 0,
+        "hud": "El escondite · 3/6"
+      },
+      {
+        "id": "escondite-pincel",
+        "zone": "artes",
+        "beforeNearest": "Encontrar el pincel",
+        "hiddenAfter": 0,
+        "hud": "El escondite · 4/6"
+      },
+      {
+        "id": "escondite-libro",
+        "zone": "salon1",
+        "beforeNearest": "Encontrar el libro",
+        "hiddenAfter": 0,
+        "hud": "El escondite · 5/6"
+      }
+    ],
+    "completed": {
+      "active": true,
+      "zone": "salon-ingles",
+      "hideHudVisible": false,
+      "hideExitVisible": false,
+      "hideText": "El escondite · 6/6",
+      "hiddenIds": [],
+      "nearestLabel": null,
+      "nearestKind": null,
+      "modalOpen": true
+    },
+    "afterCompleteDb": {
+      "stars": 0,
+      "sessions": [
+        {
+          "gameId": "mg-pt-escondite",
+          "area": "recreacion",
+          "rounds": 6,
+          "correct": 6,
+          "stars": 0
+        }
+      ]
+    },
+    "modalClosed": {
+      "active": true,
+      "zone": "salon-ingles",
+      "hideHudVisible": false,
+      "hideExitVisible": false,
+      "hideText": "El escondite · 6/6",
+      "hiddenIds": [],
+      "nearestLabel": null,
+      "nearestKind": null,
+      "modalOpen": false
+    },
+    "restartStarted": {
+      "active": true,
+      "zone": "patio",
+      "hideHudVisible": true,
+      "hideExitVisible": true,
+      "hideText": "El escondite · 0/6",
+      "hiddenIds": [
+        "escondite-pelota"
+      ],
+      "nearestLabel": "El escondite",
+      "nearestKind": "game",
+      "modalOpen": false
+    },
+    "partial": {
+      "active": true,
+      "zone": "patio",
+      "hideHudVisible": true,
+      "hideExitVisible": true,
+      "hideText": "El escondite · 1/6",
+      "hiddenIds": [],
+      "nearestLabel": null,
+      "nearestKind": null,
+      "modalOpen": false
+    },
+    "afterExit": {
+      "active": true,
+      "zone": "patio",
+      "hideHudVisible": false,
+      "hideExitVisible": false,
+      "hideText": "El escondite · 1/6",
+      "hiddenIds": [],
+      "nearestLabel": null,
+      "nearestKind": null,
+      "modalOpen": false
+    },
+    "finalDb": {
+      "stars": 0,
+      "sessions": [
+        {
+          "gameId": "mg-pt-escondite",
+          "area": "recreacion",
+          "rounds": 6,
+          "correct": 6,
+          "stars": 0
+        },
+        {
+          "gameId": "mg-pt-escondite",
+          "area": "recreacion",
+          "rounds": 1,
+          "correct": 1,
+          "stars": 0
+        }
+      ]
+    }
+  },
+  "problems": []
+}

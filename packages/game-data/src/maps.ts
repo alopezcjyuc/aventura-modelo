@@ -344,6 +344,15 @@ function buildPatio(): GameMap {
         icon: 'tower',
       },
       {
+        id: 'patio-hide',
+        kind: 'game',
+        x: 9.0,
+        y: 13.4,
+        label: 'El escondite',
+        gameId: 'pt-escondite',
+        icon: 'search',
+      },
+      {
         id: 'patio-sign',
         kind: 'info',
         x: 19.5,

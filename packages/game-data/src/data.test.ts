@@ -19,6 +19,7 @@ import {
 } from './visual';
 import { EDUCATIONAL_MINIGAMES, MINIGAMES, RECREATIONAL_MINIGAMES, assertMinigameCatalog, minigameById } from './minigames';
 import { PATIO_GAMES } from './patio';
+import { HIDDEN_OBJECTS } from './escondite';
 import { generateQuestions, mulberry32, questionSpeechLines } from './questions';
 
 describe('mapas', () => {
@@ -804,6 +805,17 @@ describe('minijuegos', () => {
       levels: 1,
     });
     expect(tower?.skills).toEqual([]);
+    const hideAndSeek = minigameById('mg-pt-escondite');
+    expect(hideAndSeek).toMatchObject({
+      title: 'El escondite',
+      category: 'recreational',
+      area: 'recreacion',
+      renderer: 'scene',
+      sceneKey: 'World',
+      pack: 'base',
+      levels: 1,
+    });
+    expect(hideAndSeek?.skills).toEqual([]);
     expect(RECREATIONAL_MINIGAMES).toHaveLength(PATIO_GAMES.length);
     expect(MINIGAMES).toHaveLength(ACTIVITIES.length + PATIO_GAMES.length);
     for (const game of RECREATIONAL_MINIGAMES) {
@@ -851,5 +863,24 @@ describe('minijuegos', () => {
     );
     expect(towerPoint?.id).toBe('patio-tower');
     expect(towerPoint?.icon).toBe('tower');
+    const hidePoint = MAPS.patio.points.find(
+      (point) => point.kind === 'game' && point.gameId === 'pt-escondite',
+    );
+    expect(hidePoint?.id).toBe('patio-hide');
+    expect(hidePoint?.icon).toBe('search');
+    const hideGame = PATIO_GAMES.find((game) => game.id === 'pt-escondite');
+    expect(hideGame?.inWorld).toBe(true);
+  });
+
+  it('reparte los objetos ocultos de PT-06 en zonas caminables', () => {
+    expect(HIDDEN_OBJECTS).toHaveLength(6);
+    expect(new Set(HIDDEN_OBJECTS.map((object) => object.id)).size).toBe(HIDDEN_OBJECTS.length);
+    expect(new Set(HIDDEN_OBJECTS.map((object) => object.zone)).size).toBe(HIDDEN_OBJECTS.length);
+    for (const object of HIDDEN_OBJECTS) {
+      const map = MAPS[object.zone];
+      expect(map, object.id).toBeDefined();
+      expect(tileAt(map, object.x, object.y), object.id).not.toBe('#');
+      expect(object.label.toLowerCase(), object.id).toContain('encontrar');
+    }
   });
 });

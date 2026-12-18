@@ -7,3 +7,4 @@ export * from './questions';
 export * from './packs';
 export * from './maps';
 export * from './patio';
+export * from './escondite';

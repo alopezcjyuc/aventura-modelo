@@ -6,12 +6,15 @@ import {
   getMissionViews,
   getProfile,
   getSettings,
+  recordMinigameSession,
   registerTalkForMissions,
   updateSettings,
 } from '@aventura/data-store';
 import type { MissionView } from '@aventura/data-store';
 import {
   ACTIVITY_BY_ID,
+  HIDDEN_OBJECTS,
+  HIDDEN_OBJECT_BY_ID,
   ITEM_BY_ID,
   MAPS,
   MISSIONS,
@@ -33,6 +36,12 @@ import {
   openStories as openStoryOverlay,
 } from '../../story/overlay';
 import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
+import {
+  collectHideSeekObject,
+  endHideSeek,
+  getHideSeekSession,
+  startHideSeek,
+} from '../hideSeek';
 import {
   appState,
   loadPosition,
@@ -64,7 +73,7 @@ interface WorldData {
   spawn?: { x: number; y: number };
 }
 
-type InteractKind = 'npc' | 'door' | 'activity' | 'info' | 'story' | 'game';
+type InteractKind = 'npc' | 'door' | 'activity' | 'info' | 'story' | 'game' | 'find';
 
 interface Interactable {
   id: string;
@@ -75,6 +84,8 @@ interface Interactable {
   label: string;
   npcId?: string;
   point?: MapPoint;
+  /** Objeto oculto de PT-06 «El escondite». */
+  hiddenId?: string;
 }
 
 type Facing = 'down' | 'up' | 'left' | 'right';
@@ -127,6 +138,10 @@ export class WorldScene extends Phaser.Scene {
   private playAccum = 0;
   private saveAccum = 0;
   private guideMarker: Phaser.GameObjects.Container | null = null;
+  private hiddenVisuals = new Map<string, Phaser.GameObjects.Container>();
+  private hideHud!: Phaser.GameObjects.Container;
+  private hideText!: Phaser.GameObjects.Text;
+  private hideExitButton!: Phaser.GameObjects.Container;
 
   constructor() {
     super('World');
@@ -146,6 +161,7 @@ export class WorldScene extends Phaser.Scene {
     this.joystickY = 0;
     this.toast?.hide();
     this.guideMarker = null;
+    this.hiddenVisuals.clear();
   }
 
   preload(): void {
@@ -186,10 +202,13 @@ export class WorldScene extends Phaser.Scene {
     this.buildPlayer();
     this.buildInput();
     this.buildHud();
+    this.buildHideHud();
+    this.buildHiddenObjects();
     this.dialogue = new DialogueBox(this);
     this.modal = new Modal(this);
     this.toast = new Toast(this, { y: 410, maxWidth: 600 });
     this.buildPrompt();
+    this.refreshHideHud();
 
     this.physics.add.collider(this.player, this.walls);
     this.physics.add.collider(this.player, this.obstacles);
@@ -760,6 +779,232 @@ export class WorldScene extends Phaser.Scene {
     this.buildInteractButton();
   }
 
+  private buildHideHud(): void {
+    const panel = addPanel(this, 0, 0, 300, 44, {
+      fill: UI_HEX.cream,
+      alpha: 0.96,
+      radius: 18,
+      stroke: COLOR_HEX.gold,
+    });
+    const icon = this.add.image(26, 22, 'icon-search').setDisplaySize(20, 20);
+    this.hideText = this.add
+      .text(44, 22, `El escondite · 0/${HIDDEN_OBJECTS.length}`, {
+        fontFamily: FONT,
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: UI.ink,
+      })
+      .setOrigin(0, 0.5);
+    this.hideHud = this.add
+      .container(20, 94, [panel, icon, this.hideText])
+      .setScrollFactor(0)
+      .setDepth(10002)
+      .setVisible(false);
+    this.hideExitButton = uiButton(this, 360, 116, {
+      width: 80,
+      height: 34,
+      label: 'Salir',
+      fill: COLOR_HEX.white,
+      textColor: UI.ink,
+      fontSize: 14,
+      stroke: COLOR_HEX.gold,
+      onClick: () => this.exitHideSeek(),
+    }).container;
+    this.hideExitButton.setScrollFactor(0).setDepth(10003).setVisible(false);
+  }
+
+  private buildHiddenObjects(): void {
+    const session = getHideSeekSession(this.profile.id);
+    if (!session?.active) return;
+    for (const object of HIDDEN_OBJECTS) {
+      if (object.zone !== this.zone || session.collected.includes(object.id)) continue;
+      const px = object.x * TILE;
+      const py = object.y * TILE;
+      const glow = this.add.ellipse(0, 2, 46, 14, 0x14324e, 0.14);
+      const icon = this.add.image(0, -20, iconTextureKey(object.icon)).setDisplaySize(30, 30);
+      const sparkle = this.add.image(15, -38, 'icon-sparkle').setDisplaySize(14, 14);
+      const container = this.add.container(px, py, [glow, icon, sparkle]).setDepth(py + 2);
+      if (shouldAnimate()) {
+        this.tweens.add({
+          targets: container,
+          y: py - 3,
+          duration: MOTION.duration.bob,
+          yoyo: true,
+          repeat: -1,
+          ease: MOTION.ease.standard,
+        });
+      }
+      this.hiddenVisuals.set(object.id, container);
+      this.interactables.push({
+        id: `hide-${object.id}`,
+        kind: 'find',
+        x: px,
+        y: py,
+        radius: 46,
+        label: object.label,
+        hiddenId: object.id,
+      });
+    }
+  }
+
+  private destroyHiddenObjects(): void {
+    for (const visual of this.hiddenVisuals.values()) {
+      this.tweens.killTweensOf(visual);
+      visual.destroy();
+    }
+    this.hiddenVisuals.clear();
+    this.interactables = this.interactables.filter((item) => item.kind !== 'find');
+    if (this.nearest?.kind === 'find') {
+      this.nearest = null;
+      this.prompt?.setVisible(false);
+    }
+  }
+
+  private refreshHideHud(): void {
+    const session = getHideSeekSession(this.profile.id);
+    const active = Boolean(session?.active);
+    this.hideHud?.setVisible(active);
+    this.hideExitButton?.setVisible(active);
+    if (active && session && this.hideText) {
+      this.hideText.setText(
+        `El escondite · ${session.collected.length}/${HIDDEN_OBJECTS.length}`,
+      );
+    }
+  }
+
+  private handleHideAndSeekStation(): void {
+    const current = getHideSeekSession(this.profile.id);
+    if (current?.active) {
+      audio.playSfx('click');
+      this.showToast(
+        `El escondite sigue en marcha: ${current.collected.length}/${HIDDEN_OBJECTS.length}. Toca Salir para terminar.`,
+      );
+      return;
+    }
+    startHideSeek(this.profile.id);
+    audio.playSfx('open');
+    audio.speakWithFallback(
+      '¡A buscar! Encuentra los objetos escondidos por la escuela.',
+      null,
+      'es-MX',
+    );
+    this.showToast(`¡A buscar! Encuentra los ${HIDDEN_OBJECTS.length} objetos escondidos.`);
+    this.buildHiddenObjects();
+    this.refreshHideHud();
+  }
+
+  private collectHiddenObject(objectId: string): void {
+    const object = HIDDEN_OBJECT_BY_ID[objectId];
+    if (!object) return;
+    const result = collectHideSeekObject(this.profile.id, objectId);
+    if (!result) return;
+
+    const visual = this.hiddenVisuals.get(objectId);
+    if (visual) {
+      this.tweens.killTweensOf(visual);
+      visual.destroy();
+      this.hiddenVisuals.delete(objectId);
+    }
+    this.interactables = this.interactables.filter((item) => item.hiddenId !== objectId);
+    if (this.nearest?.hiddenId === objectId) {
+      this.nearest = null;
+      this.prompt.setVisible(false);
+    }
+    this.spawnFindBurst(object.x * TILE, object.y * TILE);
+
+    const found = result.session.collected.length;
+    const total = HIDDEN_OBJECTS.length;
+    if (result.completed) {
+      audio.playSfx('celebrate');
+      this.refreshHideHud();
+      void this.finishHideSeek(result.session, true);
+      return;
+    }
+    audio.playSfx('pop');
+    this.showToast(`¡Encontraste ${object.name}! (${found}/${total})`);
+    this.refreshHideHud();
+  }
+
+  private exitHideSeek(): void {
+    const session = getHideSeekSession(this.profile.id);
+    if (!session?.active) return;
+    audio.playSfx('click');
+    void this.finishHideSeek(session, false);
+  }
+
+  private async finishHideSeek(
+    session: { profileId: string; collected: string[]; startedAt: number },
+    completed: boolean,
+  ): Promise<void> {
+    const collected = session.collected.length;
+    const startedAt = session.startedAt;
+    endHideSeek(this.profile.id);
+    this.destroyHiddenObjects();
+    this.refreshHideHud();
+    if (collected > 0) void this.saveHideSeek(collected, startedAt);
+    if (completed) {
+      this.modal.openModal(
+        '¡Encontraste todos los objetos!',
+        `Buscaste por toda la escuela y encontraste los ${HIDDEN_OBJECTS.length} objetos escondidos. ¡Muy bien!`,
+        [
+          {
+            label: 'Seguir explorando',
+            iconTexture: 'icon-play-white',
+            fill: COLOR_HEX.blue,
+            onClick: () => this.modal.close(),
+          },
+        ],
+      );
+      return;
+    }
+    this.showToast(
+      collected > 0
+        ? `El escondite terminó: encontraste ${collected} de ${HIDDEN_OBJECTS.length} objetos.`
+        : 'El escondite terminó. Puedes volver a intentarlo cuando quieras.',
+    );
+  }
+
+  private async saveHideSeek(collected: number, startedAt: number): Promise<void> {
+    try {
+      await recordMinigameSession({
+        playerId: this.profile.id,
+        gameId: 'mg-pt-escondite',
+        area: 'recreacion',
+        rounds: Math.max(1, collected),
+        correct: collected,
+        hints: 0,
+        stars: 0,
+        durationMs: Math.max(0, Date.now() - startedAt),
+      });
+    } catch (error) {
+      console.warn('No se pudo registrar la sesión del minijuego.', error);
+    }
+  }
+
+  private spawnFindBurst(x: number, y: number): void {
+    const burst = this.add.graphics({ x, y: y - 20 }).setDepth(y + 5);
+    burst.lineStyle(4, COLOR_HEX.yellow, 0.95);
+    burst.strokeCircle(0, 0, 26);
+    burst.fillStyle(COLOR_HEX.yellow, 0.95);
+    for (let i = 0; i < 8; i += 1) {
+      const angle = (Math.PI * 2 * i) / 8;
+      const distance = Phaser.Math.Between(32, 50);
+      burst.fillCircle(Math.cos(angle) * distance, Math.sin(angle) * distance, Phaser.Math.Between(3, 5));
+    }
+    if (shouldAnimate()) {
+      this.tweens.add({
+        targets: burst,
+        scale: 1.4,
+        alpha: 0,
+        duration: MOTION.duration.feedback,
+        ease: MOTION.ease.out,
+        onComplete: () => burst.destroy(),
+      });
+    } else {
+      burst.destroy();
+    }
+  }
+
   private makeRoundButton(
     x: number,
     y: number,
@@ -1157,6 +1402,10 @@ export class WorldScene extends Phaser.Scene {
     const target = this.nearest;
     if (!target) return;
 
+    if (target.kind === 'find' && target.hiddenId) {
+      this.collectHiddenObject(target.hiddenId);
+      return;
+    }
     if (target.kind === 'npc' && target.npcId) {
       this.talkToNpc(target.npcId);
       return;
@@ -1187,6 +1436,10 @@ export class WorldScene extends Phaser.Scene {
       const game = PATIO_GAME_BY_ID[target.point.gameId ?? ''];
       if (!game) {
         this.showToast('Esta estación estará disponible pronto.');
+        return;
+      }
+      if (game.inWorld) {
+        this.handleHideAndSeekStation();
         return;
       }
       this.scene.pause();
