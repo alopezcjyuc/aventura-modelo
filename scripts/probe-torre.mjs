@@ -180,7 +180,7 @@ await page.evaluate(
           db.close();
           localStorage.setItem(
             `aventura-modelo-pos-${id}`,
-            JSON.stringify({ zone: 'patio', spawn: { x: 18.6, y: 11.4 } }),
+            JSON.stringify({ zone: 'patio', spawn: { x: 18.8, y: 13.2 } }),
           );
           resolve();
         };
@@ -212,6 +212,8 @@ summary.screenshots.push('01-patio-estacion.png');
 
 // Entrar a la estación con E.
 await pressKey('e', 'KeyE', 69);
+await page.waitForTimeout(300);
+await clickScene(272, 432, 200);
 await page.waitForFunction(() => window.__aventuraGame?.scene.isActive('Torre'), null, { timeout: 10000 });
 await page.waitForFunction(() => window.__aventuraGame?.scene.getScene('Torre')?.created === true, null, {
   timeout: 10000,

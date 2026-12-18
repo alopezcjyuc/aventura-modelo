@@ -720,22 +720,27 @@ export class Modal {
     fitTextHeight(this.bodyText, 232, TYPE.size.sm);
     this.closeButton.container.setVisible(true);
     if (actions.length > 0) {
-      const horizontalStep = actions.length > 1 ? 290 : 0;
+      const count = actions.length;
+      const gap = 12;
+      const width = count === 1 ? 280 : Math.min(250, Math.floor((612 - gap * (count - 1)) / count));
+      const totalWidth = count * width + gap * (count - 1);
+      const startX = 480 - totalWidth / 2 + width / 2;
+      const fontSize = count > 2 ? 16 : TYPE.size.lg;
       actions.forEach((action, index) => {
         const button = uiButton(
           this.scene,
-          480 + (index - (actions.length - 1) / 2) * horizontalStep,
+          startX + index * (width + gap),
           432,
           {
-            width: actions.length > 1 ? 250 : 280,
+            width,
             height: 54,
             label: action.label,
             icon: action.icon,
             iconTexture: action.iconTexture,
-            iconSize: 22,
+            iconSize: count > 2 ? 18 : 22,
             fill: action.fill ?? COLOR_HEX.blue,
             textColor: action.textColor ?? UI.white,
-            fontSize: TYPE.size.lg,
+            fontSize,
             onClick: action.onClick,
           },
         );

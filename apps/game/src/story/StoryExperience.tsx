@@ -155,6 +155,7 @@ export function StoryExperience({
 
   useEffect(() => {
     mounted.current = true;
+    document.body.classList.add('story-open');
     void refresh().catch(() => {
       if (mounted.current) {
         setError('No pudimos cargar tus cuentos. Inténtalo otra vez.');
@@ -162,6 +163,7 @@ export function StoryExperience({
     });
     return () => {
       mounted.current = false;
+      document.body.classList.remove('story-open');
       audio.cancelVoice();
     };
   }, [refresh]);

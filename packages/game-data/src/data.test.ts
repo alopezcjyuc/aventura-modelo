@@ -827,48 +827,41 @@ describe('minijuegos', () => {
     }
   });
 
-  it('abre cada juego del patio en una estación caminable', () => {
+  it('agrupa los juegos del patio en dos rincones caminables con selector', () => {
+    const hubs = MAPS.patio.points.filter((point) => point.kind === 'game');
+    expect(hubs).toHaveLength(2);
+    const move = hubs.find((point) => point.id === 'patio-move');
+    expect(move).toMatchObject({
+      label: 'Rincón de movimiento',
+      icon: 'run',
+      gameIds: ['pt-carrera', 'pt-pelota', 'pt-rayuela'],
+    });
+    const quiet = hubs.find((point) => point.id === 'patio-quiet');
+    expect(quiet).toMatchObject({
+      label: 'Rincón de juegos tranquilos',
+      icon: 'toy',
+      gameIds: ['pt-torre', 'pt-burbujas', 'pt-escondite'],
+    });
+    for (const point of hubs) {
+      expect(tileAt(MAPS.patio, point.x, point.y), point.id).not.toBe('#');
+    }
+    const grouped = hubs.flatMap((point) => point.gameIds ?? []);
+    expect([...grouped].sort()).toEqual(PATIO_GAMES.map((game) => game.id).sort());
+    expect(new Set(grouped).size).toBe(PATIO_GAMES.length);
     for (const game of PATIO_GAMES) {
-      const map = MAP_LIST.find((entry) =>
-        entry.points.some((point) => point.kind === 'game' && point.gameId === game.id),
-      );
-      const point = map?.points.find((entry) => entry.kind === 'game' && entry.gameId === game.id);
-      expect(point, game.id).toBeDefined();
-      expect(point?.label).toBe(game.name);
-      expect(point?.icon).toBe(game.icon);
-      if (map && point) expect(tileAt(map, point.x, point.y), game.id).not.toBe('#');
+      expect(grouped).toContain(game.id);
       expect(minigameById(`mg-${game.id}`)?.sceneKey).toBe(game.sceneKey);
     }
-    const patioPoint = MAPS.patio.points.find(
-      (point) => point.kind === 'game' && point.gameId === 'pt-burbujas',
-    );
-    expect(patioPoint?.id).toBe('patio-bubbles');
-    expect(patioPoint?.icon).toBe('bubble');
-    const racePoint = MAPS.patio.points.find(
-      (point) => point.kind === 'game' && point.gameId === 'pt-carrera',
-    );
-    expect(racePoint?.id).toBe('patio-race');
-    expect(racePoint?.icon).toBe('run');
-    const ballPoint = MAPS.patio.points.find(
-      (point) => point.kind === 'game' && point.gameId === 'pt-pelota',
-    );
-    expect(ballPoint?.id).toBe('patio-ball');
-    expect(ballPoint?.icon).toBe('ball');
-    const hopscotchPoint = MAPS.patio.points.find(
-      (point) => point.kind === 'game' && point.gameId === 'pt-rayuela',
-    );
-    expect(hopscotchPoint?.id).toBe('patio-hopscotch');
-    expect(hopscotchPoint?.icon).toBe('hopscotch');
-    const towerPoint = MAPS.patio.points.find(
-      (point) => point.kind === 'game' && point.gameId === 'pt-torre',
-    );
-    expect(towerPoint?.id).toBe('patio-tower');
-    expect(towerPoint?.icon).toBe('tower');
-    const hidePoint = MAPS.patio.points.find(
-      (point) => point.kind === 'game' && point.gameId === 'pt-escondite',
-    );
-    expect(hidePoint?.id).toBe('patio-hide');
-    expect(hidePoint?.icon).toBe('search');
+    for (const legacy of [
+      'patio-bubbles',
+      'patio-race',
+      'patio-ball',
+      'patio-hopscotch',
+      'patio-tower',
+      'patio-hide',
+    ]) {
+      expect(MAPS.patio.points.some((point) => point.id === legacy), legacy).toBe(false);
+    }
     const hideGame = PATIO_GAMES.find((game) => game.id === 'pt-escondite');
     expect(hideGame?.inWorld).toBe(true);
   });

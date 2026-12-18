@@ -1,0 +1,307 @@
+{
+  "results": [
+    {
+      "label": "horizontal-844x390",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "screenshots": [
+        "horizontal-844x390-portada.png",
+        "horizontal-844x390-lector.png",
+        "horizontal-844x390-pagina2.png"
+      ],
+      "story": {
+        "id": "story-5fca0f4b-b121-4b31-b2f5-87d217a0fcac",
+        "title": "La mariposa de alas blancas",
+        "pages": 5
+      },
+      "cover": {
+        "img": {
+          "x": 11,
+          "y": 13,
+          "w": 822,
+          "h": 364
+        },
+        "loaded": true,
+        "rotateHintDisplay": "none",
+        "storyOpenClass": true
+      },
+      "reader": {
+        "viewport": {
+          "w": 844,
+          "h": 390
+        },
+        "shell": {
+          "x": 8,
+          "y": 10,
+          "w": 828,
+          "h": 370,
+          "right": 836,
+          "bottom": 380
+        },
+        "illustration": {
+          "x": 19,
+          "y": 55,
+          "w": 806,
+          "h": 190,
+          "right": 825,
+          "bottom": 245
+        },
+        "imageLoaded": true,
+        "image": {
+          "x": 19,
+          "y": 55,
+          "w": 806,
+          "h": 190,
+          "right": 825,
+          "bottom": 245
+        },
+        "characterLoaded": true,
+        "character": {
+          "x": 394,
+          "y": 146,
+          "w": 55,
+          "h": 76,
+          "right": 450,
+          "bottom": 222
+        },
+        "text": {
+          "x": 11,
+          "y": 245,
+          "w": 822,
+          "h": 80,
+          "right": 833,
+          "bottom": 325
+        },
+        "nav": {
+          "x": 11,
+          "y": 325,
+          "w": 822,
+          "h": 52,
+          "right": 833,
+          "bottom": 377
+        },
+        "nextButton": {
+          "x": 694,
+          "y": 329,
+          "w": 129,
+          "h": 42,
+          "right": 823,
+          "bottom": 371
+        },
+        "overflowX": false,
+        "rotateHintDisplay": "none",
+        "storyOpenClass": true
+      },
+      "pageAdvanced": "2 / 5",
+      "afterClose": {
+        "storyOpenClass": false,
+        "rotateHintDisplay": "none"
+      },
+      "problems": []
+    },
+    {
+      "label": "horizontal-667x375",
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "screenshots": [
+        "horizontal-667x375-portada.png",
+        "horizontal-667x375-lector.png",
+        "horizontal-667x375-pagina2.png"
+      ],
+      "story": {
+        "id": "story-aed3ea63-4c95-4690-8217-d9306a396180",
+        "title": "La mariposa de alas blancas",
+        "pages": 5
+      },
+      "cover": {
+        "img": {
+          "x": 11,
+          "y": 9,
+          "w": 645,
+          "h": 357
+        },
+        "loaded": true,
+        "rotateHintDisplay": "none",
+        "storyOpenClass": true
+      },
+      "reader": {
+        "viewport": {
+          "w": 667,
+          "h": 375
+        },
+        "shell": {
+          "x": 8,
+          "y": 6,
+          "w": 651,
+          "h": 363,
+          "right": 659,
+          "bottom": 369
+        },
+        "illustration": {
+          "x": 19,
+          "y": 51,
+          "w": 629,
+          "h": 193,
+          "right": 648,
+          "bottom": 244
+        },
+        "imageLoaded": true,
+        "image": {
+          "x": 19,
+          "y": 51,
+          "w": 629,
+          "h": 193,
+          "right": 648,
+          "bottom": 244
+        },
+        "characterLoaded": true,
+        "character": {
+          "x": 306,
+          "y": 145,
+          "w": 55,
+          "h": 76,
+          "right": 361,
+          "bottom": 221
+        },
+        "text": {
+          "x": 11,
+          "y": 244,
+          "w": 645,
+          "h": 70,
+          "right": 656,
+          "bottom": 314
+        },
+        "nav": {
+          "x": 11,
+          "y": 314,
+          "w": 645,
+          "h": 52,
+          "right": 656,
+          "bottom": 366
+        },
+        "nextButton": {
+          "x": 517,
+          "y": 318,
+          "w": 129,
+          "h": 42,
+          "right": 646,
+          "bottom": 360
+        },
+        "overflowX": false,
+        "rotateHintDisplay": "none",
+        "storyOpenClass": true
+      },
+      "pageAdvanced": "2 / 5",
+      "afterClose": {
+        "storyOpenClass": false,
+        "rotateHintDisplay": "none"
+      },
+      "problems": []
+    },
+    {
+      "label": "vertical-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshots": [
+        "vertical-390x844-portada.png",
+        "vertical-390x844-lector.png",
+        "vertical-390x844-pagina2.png"
+      ],
+      "story": {
+        "id": "story-0dc2ef1c-406f-43c5-8f2d-c13bc7918ed7",
+        "title": "La mariposa de alas blancas",
+        "pages": 5
+      },
+      "cover": {
+        "img": {
+          "x": 14,
+          "y": 14,
+          "w": 362,
+          "h": 816
+        },
+        "loaded": true,
+        "rotateHintDisplay": "none",
+        "storyOpenClass": true
+      },
+      "reader": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "shell": {
+          "x": 10,
+          "y": 10,
+          "w": 370,
+          "h": 824,
+          "right": 380,
+          "bottom": 834
+        },
+        "illustration": {
+          "x": 26,
+          "y": 68,
+          "w": 338,
+          "h": 574,
+          "right": 364,
+          "bottom": 642
+        },
+        "imageLoaded": true,
+        "image": {
+          "x": 26,
+          "y": 68,
+          "w": 338,
+          "h": 574,
+          "right": 364,
+          "bottom": 642
+        },
+        "characterLoaded": true,
+        "character": {
+          "x": 125,
+          "y": 380,
+          "w": 140,
+          "h": 193,
+          "right": 265,
+          "bottom": 573
+        },
+        "text": {
+          "x": 14,
+          "y": 642,
+          "w": 362,
+          "h": 124,
+          "right": 376,
+          "bottom": 766
+        },
+        "nav": {
+          "x": 14,
+          "y": 766,
+          "w": 362,
+          "h": 64,
+          "right": 376,
+          "bottom": 830
+        },
+        "nextButton": {
+          "x": 227,
+          "y": 772,
+          "w": 137,
+          "h": 48,
+          "right": 364,
+          "bottom": 820
+        },
+        "overflowX": false,
+        "rotateHintDisplay": "none",
+        "storyOpenClass": true
+      },
+      "pageAdvanced": "2 / 5",
+      "afterClose": {
+        "storyOpenClass": false,
+        "rotateHintDisplay": "flex"
+      },
+      "problems": []
+    }
+  ]
+}

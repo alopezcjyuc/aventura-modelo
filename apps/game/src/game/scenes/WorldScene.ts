@@ -1433,22 +1433,20 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (target.kind === 'game' && target.point) {
-      const game = PATIO_GAME_BY_ID[target.point.gameId ?? ''];
-      if (!game) {
+      const point = target.point;
+      const ids = point.gameIds ?? (point.gameId ? [point.gameId] : []);
+      const games = ids
+        .map((id) => PATIO_GAME_BY_ID[id])
+        .filter((game): game is NonNullable<typeof game> => Boolean(game));
+      if (games.length === 0) {
         this.showToast('Esta estación estará disponible pronto.');
         return;
       }
-      if (game.inWorld) {
-        this.handleHideAndSeekStation();
+      if (games.length === 1) {
+        this.launchPatioGame(games[0].id);
         return;
       }
-      this.scene.pause();
-      this.scene.launch(game.sceneKey, {
-        fromWorld: true,
-        returnZone: this.zone,
-        returnSpawn: { x: this.player.x / TILE, y: this.player.y / TILE },
-        gameId: game.id,
-      });
+      this.openPatioHub(point.label, games);
       return;
     }
     if (target.kind === 'info' && target.point) {
@@ -1462,6 +1460,43 @@ export class WorldScene extends Phaser.Scene {
     if (target.kind === 'story') {
       this.openStoryLibrary(target.point?.mode ?? 'workshop');
     }
+  }
+
+  private openPatioHub(title: string, games: NonNullable<(typeof PATIO_GAME_BY_ID)[string]>[]): void {
+    audio.playSfx('open');
+    this.modal.openModal(
+      title,
+      'Elige un juego para empezar. Puedes salir cuando quieras.',
+      games.map((game) => ({
+        label: game.name,
+        iconTexture: iconTextureKey(game.icon),
+        fill: COLOR_HEX.blue,
+        textColor: UI.white,
+        onClick: () => {
+          this.modal.close();
+          this.launchPatioGame(game.id);
+        },
+      })),
+    );
+  }
+
+  private launchPatioGame(gameId: string): void {
+    const game = PATIO_GAME_BY_ID[gameId];
+    if (!game) {
+      this.showToast('Esta estación estará disponible pronto.');
+      return;
+    }
+    if (game.inWorld) {
+      this.handleHideAndSeekStation();
+      return;
+    }
+    this.scene.pause();
+    this.scene.launch(game.sceneKey, {
+      fromWorld: true,
+      returnZone: this.zone,
+      returnSpawn: { x: this.player.x / TILE, y: this.player.y / TILE },
+      gameId: game.id,
+    });
   }
 
   private openStoryLibrary(entry: 'workshop' | 'classics'): void {

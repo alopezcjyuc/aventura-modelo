@@ -158,6 +158,12 @@ body {
   }
 }
 
+/* El lector de cuentos es DOM y debe poder usarse también en vertical:
+   mientras está abierto ocultamos el aviso de girar el dispositivo. */
+body.story-open #rotate-hint {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rotate-hint__icon {
     animation: none;

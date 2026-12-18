@@ -1,0 +1,162 @@
+{
+  "screenshots": [
+    "01-patio-rincones.png",
+    "02-selector-movimiento.png",
+    "03-selector-tranquilos.png",
+    "04-escondite-desde-rincon.png"
+  ],
+  "steps": {
+    "patio": {
+      "worldActive": true,
+      "nearest": "Rincón de movimiento",
+      "nearestKind": "game",
+      "modalOpen": false,
+      "modalTitle": "",
+      "modalButtons": [],
+      "gamePoints": [
+        {
+          "id": "patio-move",
+          "label": "Rincón de movimiento",
+          "gameIds": [
+            "pt-carrera",
+            "pt-pelota",
+            "pt-rayuela"
+          ]
+        },
+        {
+          "id": "patio-quiet",
+          "label": "Rincón de juegos tranquilos",
+          "gameIds": [
+            "pt-torre",
+            "pt-burbujas",
+            "pt-escondite"
+          ]
+        }
+      ]
+    },
+    "moveModal": {
+      "worldActive": true,
+      "nearest": "Rincón de movimiento",
+      "nearestKind": "game",
+      "modalOpen": true,
+      "modalTitle": "Rincón de movimiento",
+      "modalButtons": [
+        "Carrera de obstáculos",
+        "La pelota viajera",
+        "Rayuela mágica"
+      ],
+      "gamePoints": [
+        {
+          "id": "patio-move",
+          "label": "Rincón de movimiento",
+          "gameIds": [
+            "pt-carrera",
+            "pt-pelota",
+            "pt-rayuela"
+          ]
+        },
+        {
+          "id": "patio-quiet",
+          "label": "Rincón de juegos tranquilos",
+          "gameIds": [
+            "pt-torre",
+            "pt-burbujas",
+            "pt-escondite"
+          ]
+        }
+      ]
+    },
+    "moveLaunches": {
+      "carrera": {
+        "scene": "ObstacleRace",
+        "active": true
+      },
+      "pelota": {
+        "scene": "Pelota",
+        "active": true
+      },
+      "rayuela": {
+        "scene": "Rayuela",
+        "active": true
+      }
+    },
+    "quietStart": {
+      "worldActive": true,
+      "nearest": "Rincón de juegos tranquilos",
+      "nearestKind": "game",
+      "modalOpen": false,
+      "modalTitle": "",
+      "modalButtons": [],
+      "gamePoints": [
+        {
+          "id": "patio-move",
+          "label": "Rincón de movimiento",
+          "gameIds": [
+            "pt-carrera",
+            "pt-pelota",
+            "pt-rayuela"
+          ]
+        },
+        {
+          "id": "patio-quiet",
+          "label": "Rincón de juegos tranquilos",
+          "gameIds": [
+            "pt-torre",
+            "pt-burbujas",
+            "pt-escondite"
+          ]
+        }
+      ]
+    },
+    "quietModal": {
+      "worldActive": true,
+      "nearest": "Rincón de juegos tranquilos",
+      "nearestKind": "game",
+      "modalOpen": true,
+      "modalTitle": "Rincón de juegos tranquilos",
+      "modalButtons": [
+        "La torre más alta",
+        "Burbujas mágicas",
+        "El escondite"
+      ],
+      "gamePoints": [
+        {
+          "id": "patio-move",
+          "label": "Rincón de movimiento",
+          "gameIds": [
+            "pt-carrera",
+            "pt-pelota",
+            "pt-rayuela"
+          ]
+        },
+        {
+          "id": "patio-quiet",
+          "label": "Rincón de juegos tranquilos",
+          "gameIds": [
+            "pt-torre",
+            "pt-burbujas",
+            "pt-escondite"
+          ]
+        }
+      ]
+    },
+    "quietLaunches": {
+      "torre": {
+        "scene": "Torre",
+        "active": true
+      },
+      "burbujas": {
+        "scene": "Bubbles",
+        "active": true
+      }
+    },
+    "hideStarted": {
+      "hideText": "El escondite · 0/6",
+      "modalOpen": false
+    },
+    "hideClosed": {
+      "hideHudVisible": false
+    }
+  },
+  "problems": []
+}

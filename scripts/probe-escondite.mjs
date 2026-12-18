@@ -205,7 +205,7 @@ await page.evaluate(
           db.close();
           localStorage.setItem(
             `aventura-modelo-pos-${id}`,
-            JSON.stringify({ zone: 'patio', spawn: { x: 9.6, y: 13.8 } }),
+            JSON.stringify({ zone: 'patio', spawn: { x: 18.8, y: 13.2 } }),
           );
           resolve();
         };
@@ -233,6 +233,8 @@ summary.screenshots.push('01-patio-estacion.png');
 
 // Iniciar la búsqueda en la estación del patio con E.
 await pressKey('e', 'KeyE', 69);
+await page.waitForTimeout(300);
+await clickScene(688, 432, 200);
 const started = await waitForHideText('El escondite · 0/6');
 await page.waitForTimeout(250);
 const startSpoken = (await spoken()).slice(-1);
@@ -291,9 +293,11 @@ for (let index = 0; index < OBJECTS.length; index += 1) {
 }
 
 // Segunda ronda: iniciar, encontrar un objeto y salir con el botón «Salir».
-await restartWorld('patio', { x: 9.6, y: 13.8 });
-await waitForNearest('El escondite');
+await restartWorld('patio', { x: 18.8, y: 13.2 });
+await waitForNearest('Rincón de juegos tranquilos');
 await pressKey('e', 'KeyE', 69);
+await page.waitForTimeout(300);
+await clickScene(688, 432, 200);
 await waitForHideText('El escondite · 0/6');
 summary.steps.restartStarted = await hideState();
 await restartWorld('patio', { x: 16.15, y: 9.65 }, 'escondite-pelota');

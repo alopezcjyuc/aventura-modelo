@@ -47,6 +47,8 @@ export interface MapPoint {
   activityIds?: string[];
   /** Juego del patio que abre la estación (`PATIO_GAMES`). */
   gameId?: string;
+  /** Varios juegos agrupados en un rincón del patio con selector. */
+  gameIds?: string[];
   targetZone?: ZoneId;
   targetSpawn?: { x: number; y: number };
   message?: string;
@@ -299,58 +301,22 @@ function buildPatio(): GameMap {
         icon: 'math',
       },
       {
-        id: 'patio-bubbles',
+        id: 'patio-move',
         kind: 'game',
-        x: 20.2,
-        y: 13.6,
-        label: 'Burbujas mágicas',
-        gameId: 'pt-burbujas',
-        icon: 'bubble',
-      },
-      {
-        id: 'patio-race',
-        kind: 'game',
-        x: 11.6,
+        x: 11.2,
         y: 11.8,
-        label: 'Carrera de obstáculos',
-        gameId: 'pt-carrera',
+        label: 'Rincón de movimiento',
+        gameIds: ['pt-carrera', 'pt-pelota', 'pt-rayuela'],
         icon: 'run',
       },
       {
-        id: 'patio-ball',
+        id: 'patio-quiet',
         kind: 'game',
-        x: 17.4,
+        x: 18.8,
         y: 12.4,
-        label: 'La pelota viajera',
-        gameId: 'pt-pelota',
-        icon: 'ball',
-      },
-      {
-        id: 'patio-hopscotch',
-        kind: 'game',
-        x: 14.6,
-        y: 12.2,
-        label: 'Rayuela mágica',
-        gameId: 'pt-rayuela',
-        icon: 'hopscotch',
-      },
-      {
-        id: 'patio-tower',
-        kind: 'game',
-        x: 18.6,
-        y: 10.6,
-        label: 'La torre más alta',
-        gameId: 'pt-torre',
-        icon: 'tower',
-      },
-      {
-        id: 'patio-hide',
-        kind: 'game',
-        x: 9.0,
-        y: 13.4,
-        label: 'El escondite',
-        gameId: 'pt-escondite',
-        icon: 'search',
+        label: 'Rincón de juegos tranquilos',
+        gameIds: ['pt-torre', 'pt-burbujas', 'pt-escondite'],
+        icon: 'toy',
       },
       {
         id: 'patio-sign',

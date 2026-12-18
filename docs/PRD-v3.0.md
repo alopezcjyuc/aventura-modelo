@@ -318,6 +318,19 @@ Recomendación híbrida (2026-12-18):
 3. **Estudio opt-in:** mejorar el flujo «Avatar con IA» existente para que sea seguro y barato: solo opciones (nunca fotos/cámara), PIN parental, cuota por familia, WebP ≤256 px en R2/IndexedDB con referencia en el perfil, caché offline y fallback al procedural si no hay saldo o red. Empezar por retrato/cuentos; el sprite animado del mundo queda para cuando el proveedor entregue rotaciones consistentes.
 4. **Privacidad y seguridad:** sin cuentas de menores, sin nombres reales en prompts, sin URLs públicas enumerables, borrado desde el panel y revisión visual antes de publicar cualquier lote.
 
+### 4.8 Distribución del patio recreativo (decisión 2026-12-18)
+
+Al cerrar PT-06 el patio acumulaba **7 marcadores de juego** (Jardín Matemático + 6 juegos recreativos) más NPCs, puertas y el letrero en un mapa de 28×17; las etiquetas de Carrera, Pelota, Rayuela, Torre, Burbujas y Escondite se amontonaban en el centro y competían con el jugador y los NPCs. Nueva estrategia aplicada: **dos rincones temáticos con selector**, sin quitar ningún juego ni depender de actividades educativas.
+
+- **Rincón de movimiento** (`patio-move`, 11.2, 11.8; icono `run`): abre un selector con **Carrera de obstáculos**, **La pelota viajera** y **Rayuela mágica**.
+- **Rincón de juegos tranquilos** (`patio-quiet`, 18.8, 12.4; icono `toy`): abre un selector con **La torre más alta**, **Burbujas mágicas** y **El escondite**.
+- El **Jardín Matemático** (6.5, 11.5) se conserva igual; el patio queda con **3 marcadores** claramente separados (matemáticas, movimiento y juegos tranquilos).
+- El selector es el `Modal` existente: título del rincón, tres botones con icono y nombre (el layout del modal se ajustó para que 3 botones quepan dentro del panel), cierre con la X/fondo/Escape; al elegir un juego de escena se pausa el mundo y se lanza como antes, y «El escondite» inicia la búsqueda en el mundo sin cambiar de escena. `MapPoint.gameIds?: string[]` y `PATIO_GAME_BY_ID` alimentan los rincones; los seis puntos individuales antiguos (`patio-burbujas`, `patio-race`, `patio-ball`, `patio-hopscotch`, `patio-tower`, `patio-hide`) se retiraron y los tests verifican que cada `PATIO_GAME` pertenece exactamente a un rincón caminable. Si en el futuro crece el catálogo, se añade un tercer rincón o se pasa a un submapa del patio.
+
+**Lector de cuentos en móvil (corrección 2026-12-18):** el lector es DOM y no estaba adaptado al teléfono. En vertical el aviso `#rotate-hint` (z-index 20) tapaba todo el overlay; en horizontal (844×390) la ilustración quedaba en ~144 px y el personaje generado en ~48 px. Correcciones: `.story-dom` usa `100dvh` y `overflow:hidden`; `.story-overlay` respeta `env(safe-area-inset-*)`; mientras el overlay está abierto se añade `body.story-open` para ocultar `#rotate-hint` y el lector funciona también en vertical (al cerrarlo vuelve el aviso si sigue en vertical); media query `max-height: 520px` compacta barras/nav/texto y da prioridad a la ilustración (~190 px de alto y personaje ≥76 px en 844×390, ~193 px en 667×375), con texto de 15–18 px y botones de 42 px; en portrait la portada baja el bloque de título para no tapar al personaje. Verificado con cuento generado real en 844×390, 667×375 y 390×844: imagen y personaje cargados, botón «Siguiente» dentro del viewport, sin overflow horizontal, cambio de página y retorno del aviso al cerrar (`.verify-cuentos-movil/`).
+
+**Nuevos cambios de distribución/lector (2026-12-18):** sonda `.verify-rincones/` confirma que los 2 rincones abren los 6 juegos (Carrera, Pelota, Rayuela, Torre, Burbujas y Escondite) y que el Escondite inicia/cierra desde el selector; las sondas antiguas de cada juego se adaptaron al flujo de rincón; el modal compartido coloca hasta 3 acciones dentro del panel; SW v67.
+
 ---
 
 ## 5. Roadmap por fases
