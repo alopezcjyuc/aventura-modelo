@@ -63,6 +63,32 @@ const packOnline = await game.evaluate(async () => {
   return response.ok ? (await response.json()).id : null;
 });
 
+// El pack de cuentos es grande; se descarga completo una vez (como al abrir Cuentos).
+const storyPackOnline = await game.evaluate(async () => {
+  const response = await fetch('./packs/cuentos/pack.json', { cache: 'no-store' });
+  if (!response.ok) return { id: null, files: 0, expected: 0 };
+  const manifest = await response.json();
+  const files = [...manifest.assets, ...manifest.audio];
+  let ok = 0;
+  const concurrency = 6;
+  let index = 0;
+  await Promise.all(
+    Array.from({ length: concurrency }, async () => {
+      for (;;) {
+        const current = index;
+        index += 1;
+        if (current >= files.length) return;
+        const fileResponse = await fetch(`./packs/cuentos/${files[current]}`).catch(() => null);
+        if (fileResponse && fileResponse.ok) {
+          await fileResponse.arrayBuffer();
+          ok += 1;
+        }
+      }
+    }),
+  );
+  return { id: manifest.id, files: ok, expected: files.length };
+});
+
 await context.setOffline(true);
 
 let reloadError = '';
@@ -86,7 +112,7 @@ const storyOffline = await game.evaluate(async () => {
   for (const name of await caches.keys()) {
     const cache = await caches.open(name);
     for (const request of await cache.keys()) {
-      if (request.url.includes('/assets/story/') && request.url.endsWith('.webp')) {
+      if (request.url.includes('/packs/cuentos/story/') && request.url.endsWith('.webp')) {
         urls.add(request.url);
       }
     }
@@ -106,7 +132,13 @@ const packOffline = await game.evaluate(async () => {
   );
   return response && response.ok ? (await response.json()).id : null;
 });
-console.log('offline pack:', { packOnline, packOffline });
+const storyPackOffline = await game.evaluate(async () => {
+  const response = await fetch('./packs/cuentos/pack.json', { cache: 'no-store' }).catch(
+    () => null,
+  );
+  return response && response.ok ? (await response.json()).id : null;
+});
+console.log('offline pack:', { packOnline, packOffline, storyPackOnline, storyPackOffline });
 
 const parent = await context.newPage();
 watch(parent, 'parent');
@@ -128,6 +160,8 @@ console.log(
       storyOffline,
       packOnline,
       packOffline,
+      storyPackOnline,
+      storyPackOffline,
       problems,
     },
     null,
@@ -143,7 +177,15 @@ if (canvasCount !== 1) failures.push(`expected 1 canvas offline, found ${canvasC
 if (!parentText.includes('Aventura Modelo')) failures.push('parent panel did not load offline');
 if (packOnline !== 'lenguaje-2') failures.push(`pack unavailable online (${packOnline})`);
 if (packOffline !== 'lenguaje-2') failures.push(`pack unavailable offline (${packOffline})`);
-if (storyOffline.total < 30 || storyOffline.failed > 0) {
+if (storyPackOnline.id !== 'cuentos' || storyPackOnline.files !== storyPackOnline.expected) {
+  failures.push(
+    `story pack incomplete online (${storyPackOnline.files}/${storyPackOnline.expected})`,
+  );
+}
+if (storyPackOffline !== 'cuentos') {
+  failures.push(`story pack unavailable offline (${storyPackOffline})`);
+}
+if (storyOffline.total < 50 || storyOffline.failed > 0) {
   failures.push(
     `story scenes unavailable offline (${storyOffline.total} cached, ${storyOffline.failed} failed)`,
   );

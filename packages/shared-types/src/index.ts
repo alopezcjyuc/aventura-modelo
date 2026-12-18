@@ -88,7 +88,7 @@ export const SkillSchema = z.object({
 });
 export type Skill = z.infer<typeof SkillSchema>;
 
-export const HairStyleSchema = z.enum(['corto', 'coleta', 'trenzas', 'fleco', 'dos-coletas']);
+export const HairStyleSchema = z.enum(['corto', 'coleta', 'trenzas', 'fleco', 'dos-coletas', 'rizos']);
 export type HairStyle = z.infer<typeof HairStyleSchema>;
 
 export const HairColorIdSchema = z.enum(['castano', 'negro', 'rubio', 'rojo', 'azul', 'violeta', 'rosa']);
@@ -437,7 +437,7 @@ export interface QuestionOption {
   count?: number;
   shape?: ShapeId;
   bars?: number;
-  /** Ruta a una ilustración, relativa a la base de la app (`assets/story/<id>.webp`). */
+  /** Ruta a una ilustración, relativa a la base de la app (`packs/cuentos/story/<id>.webp` o `assets/english/...`). */
   image?: string;
   /** MT-07: altura relativa para dibujar la opción a escala. */
   size?: number;

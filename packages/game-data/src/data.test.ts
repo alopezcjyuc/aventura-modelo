@@ -158,6 +158,7 @@ describe('mapas', () => {
   it('mantiene el uniforme institucional en azul o blanco y conserva las demás opciones', () => {
     expect(Object.keys(SHIRT_COLORS).sort()).toEqual(['azul', 'blanco']);
     expect(HAIR_STYLES.map((style) => style.id)).toContain('dos-coletas');
+    expect(HAIR_STYLES.map((style) => style.id)).toContain('rizos');
     expect(BOTTOM_STYLES.map((style) => style.id)).toContain('pantalon');
     for (const character of CHARACTERS) {
       expect(['azul', 'blanco']).toContain(character.defaultCustomization.shirtColor);
@@ -197,8 +198,8 @@ describe('galería de avatares', () => {
   it('ofrece diseños únicos por personaje con uniforme institucional', () => {
     expect(GALLERY_AVATARS.map((avatar) => avatar.id).sort()).toEqual([...GALLERY_AVATAR_IDS].sort());
     expect(new Set(GALLERY_AVATARS.map((avatar) => avatar.id)).size).toBe(GALLERY_AVATARS.length);
-    expect(galleryAvatarsFor('nina')).toHaveLength(4);
-    expect(galleryAvatarsFor('nino')).toHaveLength(4);
+    expect(galleryAvatarsFor('nina')).toHaveLength(5);
+    expect(galleryAvatarsFor('nino')).toHaveLength(5);
     for (const avatar of GALLERY_AVATARS) {
       expect(['azul', 'blanco']).toContain(avatar.customization.shirtColor);
       expect(matchGalleryAvatar(galleryLook(avatar))?.id).toBe(avatar.id);

@@ -30,6 +30,7 @@
     "audio:optimize": "node scripts/optimize-audio-pack.mjs",
     "audio:merge": "node scripts/merge-pack.mjs",
     "audio:split": "node scripts/split-audio-pack.mjs",
+    "audio:opus": "node scripts/convert-audio-to-opus.mjs",
     "assets:uniform": "node scripts/regenerate-uniform-assets.mjs",
     "assets:backgrounds": "node scripts/prepare-backgrounds.mjs",
     "typecheck": "pnpm run typecheck:packages && tsc -p workers/aventura-api/tsconfig.json && pnpm --filter @aventura/game typecheck && pnpm --filter @aventura/asset-factory typecheck",

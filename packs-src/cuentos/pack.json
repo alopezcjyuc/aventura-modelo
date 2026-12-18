@@ -1,0 +1,11 @@
+{
+  "id": "cuentos",
+  "name": "Cuentos ilustrados",
+  "version": "1.0.0",
+  "games": [],
+  "licenses": ["Contenido interno — Escuela Modelo de Mérida"],
+  "content": {
+    "scenes": 55,
+    "note": "Escenas WebP 768 px del taller de cuentos, clásicos y temas."
+  }
+}

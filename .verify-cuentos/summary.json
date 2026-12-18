@@ -1,0 +1,108 @@
+{
+  "screenshots": [
+    "01-cuentos-pack.png",
+    "02-cuento-portada.png",
+    "03-cuento-lectura.png"
+  ],
+  "steps": {
+    "nearest": {
+      "zone": "salon1",
+      "label": "Cuentos clásicos",
+      "kind": "story"
+    },
+    "packsBefore": {
+      "packs": [],
+      "stores": [
+        "attempts",
+        "minigameSessions",
+        "packState",
+        "parentAuth",
+        "playerInventory",
+        "playerMissions",
+        "profiles",
+        "settings",
+        "skillProgress",
+        "stories",
+        "storyEvents",
+        "storyMedia",
+        "syncMeta",
+        "syncQueue",
+        "syncState"
+      ]
+    },
+    "packLoadedMs": 4922,
+    "gateSeen": true,
+    "packsAfter": {
+      "packs": [
+        {
+          "id": "cuentos",
+          "version": "1.0.0",
+          "bytes": 3091248,
+          "hash": "7f4cffb4b456"
+        }
+      ],
+      "stores": [
+        "attempts",
+        "minigameSessions",
+        "packState",
+        "parentAuth",
+        "playerInventory",
+        "playerMissions",
+        "profiles",
+        "settings",
+        "skillProgress",
+        "stories",
+        "storyEvents",
+        "storyMedia",
+        "syncMeta",
+        "syncQueue",
+        "syncState"
+      ]
+    },
+    "shelfImages": [
+      {
+        "src": "/packs/cuentos/story/clasico-caperucita-1.webp",
+        "width": 768,
+        "height": 432
+      },
+      {
+        "src": "/packs/cuentos/story/clasico-pedro-lobo-1.webp",
+        "width": 768,
+        "height": 432
+      },
+      {
+        "src": "/packs/cuentos/story/clasico-musicos-1.webp",
+        "width": 768,
+        "height": 432
+      },
+      {
+        "src": "/packs/cuentos/story/clasico-ricitos-1.webp",
+        "width": 768,
+        "height": 432
+      },
+      {
+        "src": "/packs/cuentos/story/clasico-liebre-1.webp",
+        "width": 768,
+        "height": 432
+      }
+    ],
+    "coverSrc": {
+      "src": "/packs/cuentos/story/clasico-caperucita-1.webp",
+      "width": 768,
+      "height": 432
+    },
+    "pageSrc": {
+      "src": "/packs/cuentos/story/clasico-caperucita-1.webp",
+      "width": 768,
+      "height": 432
+    },
+    "opusPlayback": {
+      "result": "ended",
+      "duration": 1.77,
+      "file": "assets/audio/voices/ceci/greeting.webm",
+      "ms": 4092
+    },
+    "overlayClosed": true
+  },
+  "problems": []
+}

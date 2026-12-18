@@ -67,9 +67,11 @@ import {
   SKIN_TONES,
   SKILLS,
   characterById,
+  STORY_PACK_ID,
 } from '@aventura/game-data';
 import { iconUrl } from '../icons';
 import { ensurePack } from '../packs';
+import { markStoryPackReady, storySceneUrl } from '../story/sceneAssets';
 
 type AuthState = 'loading' | 'setup' | 'locked' | 'unlocked';
 type Tab = 'players' | 'progress' | 'activity' | 'stories' | 'sync' | 'settings';
@@ -131,11 +133,6 @@ function formatDateTime(value: number): string {
 
 function formatDate(value: number | null): string {
   return value ? dateFormatter.format(new Date(value)) : 'Sin fecha';
-}
-
-function storySceneUrl(sceneId: string): string {
-  const base = typeof document === 'undefined' ? 'http://localhost/' : document.baseURI;
-  return new URL(`assets/story/${sceneId}.webp`, base).toString();
 }
 
 function formatPlaytime(totalSeconds: number): string {
@@ -440,7 +437,9 @@ export function App() {
     let active = true;
     getPackStates()
       .then((states) => {
-        if (active) setPackStates(states);
+        if (!active) return;
+        markStoryPackReady(states.some((state) => state.id === STORY_PACK_ID));
+        setPackStates(states);
       })
       .catch(() => undefined);
     return () => {
@@ -870,7 +869,9 @@ export function App() {
     setPackBusy(id);
     try {
       const result = await ensurePack(id);
-      setPackStates(await getPackStates());
+      const states = await getPackStates();
+      markStoryPackReady(states.some((state) => state.id === STORY_PACK_ID));
+      setPackStates(states);
       setNotice({
         kind: 'success',
         text: result.downloaded

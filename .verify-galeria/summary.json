@@ -1,0 +1,26 @@
+{
+  "screenshots": [
+    "01-galeria-6-tiles.png",
+    "02-gal-rizos-seleccionado.png"
+  ],
+  "steps": {
+    "textures": {
+      "galRizos": true,
+      "galCrespo": true,
+      "galleryAvatars": 10
+    },
+    "galleryOpen": {
+      "open": true,
+      "tiles": 29
+    },
+    "afterSelect": {
+      "hairStyle": "rizos",
+      "hairColor": "negro",
+      "skinTone": "bronce",
+      "accessory": "mono",
+      "galleryClosed": true,
+      "previewTexture": "pixelab-gal-rizos-down-0"
+    }
+  },
+  "problems": []
+}

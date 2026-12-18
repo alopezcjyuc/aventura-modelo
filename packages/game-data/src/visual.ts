@@ -46,6 +46,7 @@ export const HAIR_STYLES: Array<{ id: HairStyle; name: string }> = [
   { id: 'trenzas', name: 'Trenzas' },
   { id: 'fleco', name: 'Flequillo' },
   { id: 'dos-coletas', name: 'Dos coletas' },
+  { id: 'rizos', name: 'Rizos' },
 ];
 
 export const ACCESSORIES: Array<{ id: Accessory; name: string }> = [
@@ -139,6 +140,8 @@ export const GALLERY_AVATAR_IDS = [
   'gal-gorra',
   'gal-coleta',
   'gal-oscuro',
+  'gal-rizos',
+  'gal-crespo',
 ] as const;
 export type GalleryAvatarId = (typeof GALLERY_AVATAR_IDS)[number];
 
@@ -266,6 +269,34 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
       accessory: 'lentes',
       topStyle: 'playera',
       bottomStyle: 'pantalon',
+    },
+  },
+  {
+    id: 'gal-rizos',
+    name: 'Rizos',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'rizos',
+      hairColor: 'negro',
+      shirtColor: 'blanco',
+      skinTone: 'bronce',
+      accessory: 'mono',
+      topStyle: 'blusa',
+      bottomStyle: 'falda',
+    },
+  },
+  {
+    id: 'gal-crespo',
+    name: 'Crespo',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'rizos',
+      hairColor: 'castano',
+      shirtColor: 'blanco',
+      skinTone: 'bronce',
+      accessory: 'ninguno',
+      topStyle: 'playera',
+      bottomStyle: 'short',
     },
   },
 ];

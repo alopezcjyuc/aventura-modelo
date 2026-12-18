@@ -45,7 +45,7 @@ El resultado esperado: una versión 3.0 que duplica la variedad educativa, abre 
 
 ### 2.1 Restricciones vigentes
 
-- **Presupuesto:** 24 MiB para el paquete base instalado. Al cerrar la Fase 10 (2026-12-17) el build pesa **23.96 MiB** y quedan solo **0.04 MiB**; cualquier contenido nuevo debe vivir en paquetes descargables o ahorrar peso en el núcleo. Plan de optimización en §4.7 (audio comprimido, packs de cuentos/avatares y carga por zona).
+- **Presupuesto:** 24 MiB para el paquete base instalado. Tras ejecutar la Fase 10.5 (2026-12-18) el build pesa **8.85 MiB** y deja **15.15 MiB** de margen (audio Opus 1.95 MiB, cuentos fuera a pack de 2.95 MiB, personajes 1.86 MiB, fondos 2.27 MiB, resto 2.72 MiB). El CI sigue bloqueando cualquier crecimiento por encima de 24 MiB.
 - **Proveedores:** PixelLab sin generaciones disponibles (una hoja cuesta 3), Retro Diffusion con `balance: 0` (créditos gratuitos solo web). ImageGen local (fondo magenta → scripts de preparación) es el respaldo operativo. La herramienta de generación de imágenes del agente (`generate_image`) existe y usa el mismo pipeline, pero el proveedor configurado en esta sesión respondió con saldo vacío (2026-12-17), así que no puede producir fuentes nuevas por ahora.
 - **Audio:** narración de cuentos por TTS del navegador es decisión final; no se producirán clips narrados de cuentos. Los diálogos y reacciones siguen siendo clips grabados.
 - **Seguridad infantil:** sin cuentas de menores, sin chat, sin cámara ni micrófono, sin compras, sin publicidad y sin IA generativa en tiempo de ejecución del juego.
@@ -162,7 +162,7 @@ La fase 10 entrega **6 juegos** en estaciones del patio (movimiento, pelotas, tr
 | 7.2 Sistema de colección | Viable; extiende `playerInventory` existente | M | Categorías con datos, no solo estrellas |
 | 7.3 Álbum de descubrimientos | Viable; requiere fichas ilustradas y audio | M–L | Comparte ficha con el banco de palabras y fauna |
 | 7.4 Diario de aventuras | Viable; el diario actual se amplía | M | Reutiliza datos de misiones, zonas y cuentos |
-| 7.5 Personalización ampliada | Galería de 8 avatares publicada; conjuntos pendientes | L | Los conjuntos de ropa siguen supeditados a proveedor con saldo. Plan 2026-12-18 (§4.7): pack curado de avatares, más opciones procedurales y generación opt-in por familia |
+| 7.5 Personalización ampliada | Galería de 10 avatares (5 niñas y 5 niños), incluidos `gal-rizos` y `gal-crespo` con peinado `rizos` y piel bronce; peinado `rizos` también procedural; conjuntos pendientes | L | Los conjuntos de ropa siguen supeditados a proveedor con saldo. Plan 2026-12-18 (§4.7): pack curado de avatares, más opciones procedurales y generación opt-in por familia |
 | 7.6 Mascota o compañero | Viable; sprite que sigue al jugador | M | Sin necesidades ni castigos por ausencia |
 | 7.7 Fotografía ficticia | Viable; captura de escena con `RenderTexture` | S–M | Galería local en IndexedDB; nunca cámara real |
 | 7.8 Editor de dibujos | Viable; lienzo con paleta y guardado local | M–L | Reutilizable por PT-12 y PT-18 |
@@ -252,7 +252,7 @@ El criterio de dominio exige evidencias en actividades distintas y en sesiones d
 ### 4.6 Arte
 
 - Reparto fijo cerrado; nuevas poses o animales usan el pipeline ImageGen → magenta → bloque → hoja, con revisión visual 2.5×.
-- Galería de 8 avatares (4 niñas y 4 niños) generada con ImageGen y el pipeline estándar: cada diseño es un look completo con uniforme institucional, se elige desde el botón «Galería» del personalizador y usa su propia hoja. Son estáticos (sin caminata propia): al cambiar cualquier opción se vuelve al personaje procedural. Los conjuntos de ropa adicionales siguen supeditados a un proveedor con saldo (PixelLab o Retro Diffusion). La pantalla de inicio ya no muestra la mascota flotante de Mía; el personaje aparece solo dentro del flujo de perfiles y del mundo.
+- Galería de 10 avatares (5 niñas y 5 niños): 8 iniciales generados con ImageGen y pipeline estándar más `gal-rizos` (niña de piel bronce, rizos negros, blusa blanca y falda azul) y `gal-crespo` (niño de piel bronce, rizos castaños, playera blanca y short azul) generados el 2026-12-18 con PixelLab `create-image-pixflux` (128×128, una generación cada uno) y normalizados con `scripts/pixellab-sheets.mjs` a hojas 768×528. Cada diseño es un look completo con uniforme institucional, se elige desde el botón «Galería» del personalizador y usa su propia hoja. Son estáticos (sin caminata propia): al cambiar cualquier opción se vuelve al personaje procedural. El peinado `rizos` también se añadió al personalizador procedural (6 peinados) y a `HairStyleSchema`. La ropa sigue siendo la del uniforme institucional: blusa o playera en azul o blanco, y falda, short o pantalón azul. Los conjuntos de ropa adicionales siguen supeditados a un proveedor con saldo. La pantalla de inicio ya no muestra la mascota flotante de Mía; el personaje aparece solo dentro del flujo de perfiles y del mundo.
 - **Generación de imágenes desde el agente:** el pipeline de ImageGen local también puede ejecutarse con la herramienta de generación de imágenes del agente (`generate_image`). El flujo es el mismo: pedir la ilustración sobre fondo magenta plano, guardar la fuente en `.art-source/<área>/` (no versionada) y procesarla con los scripts del proyecto (`scripts/prepare-imagegen-sprites.mjs` para hojas de personajes o `scripts/prepare-english-icons.mjs` y equivalentes por área) para publicar WebP con transparencia; después se valida el peso con `verify:budget` y la apariencia con revisión visual. Estado (2026-12-17): la herramienta está disponible en el agente, pero el proveedor configurado respondió con saldo vacío al intentar generar una nueva fuente; hasta recargar saldo o recibir fuentes externas, el arte nuevo del patio se mantiene procedural y sin bitmaps.
 - Cada pack declara sus recursos y licencias en `pack.json`.
 
@@ -261,6 +261,8 @@ El criterio de dominio exige evidencias en actividades distintas y en sesiones d
 Esta sección nace al cerrar la Fase 10 con el paquete base en **23.96 MiB / 24 MiB (0.04 MiB libres)** y ante la próxima presentación del juego a otras familias, que necesitarán personalización más allá de la galería actual de 8 diseños.
 
 #### 4.7.1 Diagnóstico de espacio del paquete base
+
+*(Fotografía previa a la ejecución de la Fase 10.5, 2026-12-17; resultado final en el avance de la Fase 10.5: base 8.85 MiB.)*
 
 | Categoría | Peso actual | Qué contiene | Palanca propuesta | Ahorro estimado en base |
 |---|---:|---|---|---:|
@@ -294,7 +296,7 @@ Estado actual de la arquitectura: la PWA vive en Cloudflare Pages; el Worker `av
 #### 4.7.3 Personalización para nuevas familias
 
 Estado actual verificado:
-- Hay perfiles múltiples por dispositivo (IndexedDB), pero la personalización del jugador se limita a: 2 diseños oficiales (`mia`/`gael`) solo con look intacto; un personaje **procedural animado** (5 peinados, 7 colores de cabello, 2 prendas, 2 colores de uniforme, 3 partes de abajo, 4 tonos de piel, 5 accesorios) dibujado por código; una **galería de 8 diseños estáticos** generados con ImageGen (`gal-*.png`, ~65 KB cada uno, 4 niñas y 4 niños) que no tienen caminata propia; y un botón «Avatar con IA» que llama a `/v1/mascot/generate` (PixelLab) y guarda un PNG base64 en `mascotImage` solo para cuentos.
+- Hay perfiles múltiples por dispositivo (IndexedDB), pero la personalización del jugador se limita a: 2 diseños oficiales (`mia`/`gael`) solo con look intacto; un personaje **procedural animado** (6 peinados —incluido `rizos` desde 2026-12-18—, 7 colores de cabello, 2 prendas, 2 colores de uniforme, 3 partes de abajo, 4 tonos de piel, 5 accesorios) dibujado por código; una **galería de 10 diseños estáticos** (`gal-*.png`, ~65 KB cada uno, 5 niñas y 5 niños; los dos últimos `gal-rizos`/`gal-crespo` generados con PixelLab el 2026-12-18) que no tienen caminata propia; y un botón «Avatar con IA» que llama a `/v1/mascot/generate` (PixelLab) y guarda un PNG base64 en `mascotImage` solo para cuentos.
 - Brecha para otras familias: no hay un avatar único por niño que se parezca más a él/ella con el acabado ilustrado actual; la galería es compartida y estática; el generador con IA depende de PixelLab (sin saldo) y no sirve como sprite animado del mundo; además el PNG base64 infla el perfil.
 
 Opciones evaluadas:
@@ -410,6 +412,8 @@ Entregables:
 
 Criterios de aceptación: el paquete base queda con **≥10 MiB de margen** (objetivo ~6–9 MiB tras audio Opus + pack de cuentos + carga por zona), la batería completa sigue en verde, el juego sigue funcionando offline tras descargar packs y una familia nueva puede elegir o generar un avatar sin engordar el base ni exponer datos de menores. Después se retoma la Fase 11 (NS-01) con el contenido nuevo en packs.
 
+Avance (2026-12-18): Fase 10.5 P0 ejecutada. **Audio Opus:** los 184 clips WAV de 16 kHz mono se convirtieron a WebM/Opus (32 kbps voz, 48 kbps sfx, 64 kbps música y ambiente) con `scripts/convert-audio-to-opus.mjs` (`pnpm audio:opus`), pasando de 11.98 MiB a **1.95 MiB** (-10.03 MiB, -84 %); `assets/manifest.json` apunta a los `.webm`, los WAV originales quedan respaldados en `.art-source/audio-wav` (no versionado) y `AudioService` añade una caché LRU de 16 elementos `HTMLAudioElement` ya decodificados para evitar latencia repetida; una sonda reprodujo un clip Opus real hasta `ended`. **Pack `cuentos`:** las 55 escenas se re-codificaron a 768×432 WebP calidad 70 (2.95 MiB, tope 3.5 MiB) en `packs-src/cuentos` y `public/packs/cuentos` mediante `scripts/prepare-story-pack.mjs`; salieron del paquete base y `assets/story-placeholder.svg` queda como marcador. `StoryExperience` comprueba el estado instalado (apertura inmediata si ya está) o lo descarga al primer uso con pantalla de progreso, `ensurePack` baja en 6 descargas paralelas, las escenas del cuento activo se precargan y el lector/portada usan `/packs/cuentos/story/<id>.webp`; `packState` registra `cuentos`, Ajustes lo muestra en «Paquetes de contenido», `lectura-historia` (story-order) carga las escenas del pack y usa el marcador si falta, y `verify-offline` confirma 55/55 escenas disponibles sin conexión tras la descarga. **Personalización confirmada:** el personaje del mundo usa el look del perfil con 6 peinados (nuevo `rizos`), 7 colores de cabello, 4 tonos de piel, 2 prendas × 2 colores institucionales y 3 partes de abajo azul, más 5 accesorios; la ropa sigue siendo solo blusa/playera azul o blanca y falda/short/pantalón azul. **PixelLab (clave de `workers/aventura-api/.dev.vars`):** la API reportó 2 generaciones disponibles (la recarga de 20 créditos se reflejó como 2 generaciones) y se usaron ambas en `/v2/create-image-pixflux` para generar `gal-rizos` (niña, piel bronce, rizos negros, blusa blanca, falda azul, moño) y `gal-crespo` (niño, piel bronce, rizos castaños, playera blanca, short azul), normalizados con `pixellab-sheets.mjs`; la galería pasa a 10 diseños (5 niñas y 5 niños), el personalizador procedural suma `rizos` y la rejilla de la galería se ajusta a 6 fichas por personaje. Resultado: base **8.85 MiB** (15.15 MiB de margen), SW v66, 239 tests, typecheck, build, iconos, presupuesto, packs, audio, movimiento, contraste, layout, e2e, offline y sondas `.verify-cuentos/` y `.verify-galeria/` en verde. Pendiente de Fase 10.5: decidir pack `avatares` curado adicional y flujo opt-in de estudio de avatares.
+
 ### Fase 11 — Mundo vivo, colecciones y creación (3 semanas)
 
 - NS-01, NS-04, NS-05 y HC-01, HC-05, HC-06 (6 juegos; recorte 2026-12-15) con revisión pedagógica previa a publicación.
@@ -467,13 +471,13 @@ Catálogo retirado del alcance 3.0 (no planificado): CI-02, CI-05, CI-06; NS-02,
 
 | Paquete | Tope | Contenido |
 |---|---|---|
-| Base | 24 MB | Mundo, 16 actividades, reparto, cuentos, audio esencial. Objetivo Fase 10.5: bajar a ~6–9 MiB con audio Opus, pack `cuentos` y carga por zona |
+| Base | 24 MB | Mundo, 16 actividades, reparto, audio esencial. Estado 2026-12-18 tras Fase 10.5: **8.85 MiB** (audio Opus 1.95, fondos 2.27, personajes 1.86, resto 2.72); cuentos fuera a pack |
 | `lenguaje-2` | 2.5 MB | Bancos de palabras, sílabas, rimas, escenas, audio de instrucciones |
 | `mate-2` | 1.5 MB | Mercado, mapa, reloj, figuras compuestas |
 | `ciencia` | 2.5 MB | Laboratorio de colores, flota o se hunde, clima, cadena de la naturaleza, audio |
 | `mundo-vivo` | 3.5 MB | Comunidad, emociones, rutinas, pedir ayuda, fichas de álbum, audio |
 | `patio` | 3.5 MB | Carrera de obstáculos, pelota, rayuela, escondite, burbujas, torre (escenas procedurales; tope de reserva para música e ilustraciones opcionales) |
-| `cuentos` (propuesto Fase 10.5) | 3.5 MB | Escenas ilustradas de cuentos fuera del paquete base; descarga bajo demanda y caché offline |
+| `cuentos` | 3.5 MB | **Publicado 2026-12-18:** 55 escenas WebP 768×432 (~2.95 MiB) fuera del paquete base; descarga automática al abrir Cuentos y desde Ajustes, caché offline |
 | `avatares` (propuesto Fase 10.5) | 3.5 MB | 16–24 looks curados de galería (~65 KB por hoja) para nuevas familias; base no crece |
 | `reparto` (opcional) | 3.5 MB | Hojas de personajes no jugables por zonas si se sacan del precache base |
 
@@ -485,7 +489,7 @@ Reglas: ningún pack se precarga sin uso; el instalado total puede llegar a ~38�
 
 | Riesgo | Mitigación |
 |---|---|
-| El paquete base supera 24 MB o queda sin margen | Pipeline de packs y guardián de tamaño en CI; Fase 10.5: audio Opus (~-10 MiB), pack `cuentos`, carga de arte por zona y pack `avatares`; ningún contenido nuevo de Fase 11 va al base |
+| El paquete base supera 24 MB o queda sin margen | Pipeline de packs y guardián de tamaño en CI; Fase 10.5 ejecutada: audio Opus (-10.03 MiB), pack `cuentos` (-5.17 MiB) y galería ampliada, base en 8.85 MiB (15.15 MiB de margen); ningún contenido nuevo de Fase 11 va al base |
 | Audio desborda presupuesto | Clips cortos, TTS de respaldo, evaluación de compresión, música solo en patio. Decisión 2026-12-18: Opus 24–48 kbps para voz con prueba de calidad y respaldo AAC/M4A si hace falta |
 | El catálogo ampliado genera scope creep | Catálogo pendiente recortado a 16 juegos (2026-12-15); entregas por pack; los 22 retirados quedan fuera del alcance 3.0 |
 | Proveedores de arte sin saldo | Pipeline ImageGen local probado y galería de 8 avatares publicada; la herramienta de generación de imágenes del agente (`generate_image`) usa el mismo pipeline pero su proveedor está sin saldo (2026-12-17); los juegos del patio no requieren arte nuevo (escenas procedurales). Plan §4.7: pack curado con otro modelo de imagen/ImageGen cuando haya saldo y, si hay créditos, animar con PixelLab; el personalizador procedural y la galería actual son el respaldo |

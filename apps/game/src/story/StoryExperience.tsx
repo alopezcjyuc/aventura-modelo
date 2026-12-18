@@ -45,6 +45,12 @@ import {
   requestAiStory,
   requestStoryCover,
 } from './create';
+import {
+  checkStoryPackInstalled,
+  ensureStoryPack,
+  markStoryPackReady,
+  storySceneUrl,
+} from './sceneAssets';
 import type { StoryChoice } from './create';
 
 export type StoryEntry = 'workshop' | 'classics';
@@ -82,7 +88,7 @@ const THEME_SCENE: Record<StoryTheme, string> = Object.fromEntries(
 ) as Record<StoryTheme, string>;
 
 function sceneUrl(sceneId: string): string {
-  return new URL(`assets/story/${sceneId}.webp`, document.baseURI).toString();
+  return storySceneUrl(sceneId);
 }
 
 function uiIcon(name: string): string {
@@ -129,6 +135,8 @@ export function StoryExperience({
   const [confirmStory, setConfirmStory] = useState<StoryRecord | null>(null);
   const [coverSrc, setCoverSrc] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [packReady, setPackReady] = useState<boolean | null>(null);
+  const [packProgress, setPackProgress] = useState<{ done: number; total: number } | null>(null);
   const mounted = useRef(true);
   const introDone = useRef(false);
   const coverAttempts = useRef(new Set<string>());
@@ -157,6 +165,28 @@ export function StoryExperience({
       audio.cancelVoice();
     };
   }, [refresh]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const installed = await checkStoryPackInstalled();
+      if (cancelled) return;
+      if (installed) {
+        markStoryPackReady(true);
+        setPackReady(true);
+        return;
+      }
+      const ok = await ensureStoryPack((done, total) => {
+        if (!cancelled && total > 0) setPackProgress({ done, total });
+      });
+      if (cancelled) return;
+      markStoryPackReady(ok);
+      setPackReady(ok);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (view !== 'classics' || introDone.current) return;
@@ -359,9 +389,31 @@ export function StoryExperience({
 
   const shell = (content: ReactNode, className = '') => (
     <div className="story-overlay" role="dialog" aria-modal="true" aria-label="Cuentos">
+      {packReady === false && (
+        <div className="story-pack-warning" role="status">
+          Las ilustraciones están en el paquete «Cuentos ilustrados». Pide a un adulto que lo
+          descargue en Ajustes.
+        </div>
+      )}
       <div className={`story-shell ${className}`.trim()}>{content}</div>
     </div>
   );
+
+  if (packReady === null) {
+    const percent =
+      packProgress && packProgress.total > 0
+        ? Math.round((packProgress.done / packProgress.total) * 100)
+        : 0;
+    return shell(
+      <div className="story-pack-gate">
+        <h2>Preparando los cuentos…</h2>
+        <p>Descargando ilustraciones {percent}%</p>
+        <button className="story-secondary" type="button" onClick={onClose}>
+          Cerrar
+        </button>
+      </div>,
+    );
+  }
 
   if (view === 'reader' && activeStory) {
     return shell(
@@ -370,6 +422,7 @@ export function StoryExperience({
         profile={profile}
         mascotSrc={avatarForStory(activeStory)}
         coverSrc={coverSrc}
+        packReady={packReady}
         onRead={handleRead}
         onReadFinished={handleReadFinished}
         onExit={backToOrigin}
@@ -739,6 +792,7 @@ interface StoryReaderProps {
   profile: PlayerProfile;
   mascotSrc: string;
   coverSrc: string | null;
+  packReady: boolean;
   onRead: (storyId: string) => Promise<StoryReadResult>;
   onReadFinished: (storyId: string, result: StoryReadResult) => void;
   onExit: () => void;
@@ -751,6 +805,7 @@ function StoryReader({
   profile,
   mascotSrc,
   coverSrc,
+  packReady,
   onRead,
   onReadFinished,
   onExit,
@@ -767,6 +822,18 @@ function StoryReader({
   const sceneId = page?.sceneId ?? story.pages[0].sceneId;
   const scene = getScene(sceneId);
   const endScene = getScene('celebracion-final');
+
+  useEffect(() => {
+    if (!packReady) return;
+    const ids = new Set(story.pages.map((entry) => entry.sceneId));
+    ids.add('celebracion-final');
+    for (const id of ids) {
+      const image = new Image();
+      image.src = sceneUrl(id);
+      void image.decode().catch(() => undefined);
+    }
+  }, [packReady, story]);
+
   const text = page
     ? resolveStoryText(page.text, {
         protagonist: profile.nickname,

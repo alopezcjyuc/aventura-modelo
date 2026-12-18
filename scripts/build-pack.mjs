@@ -10,7 +10,7 @@ const SOURCE_DIR = path.resolve('packs-src');
 const PUBLIC_DIR = path.resolve('apps/game/public/packs');
 const BUDGET_BYTES = 3.5 * 1024 * 1024;
 const CHECK = process.argv.includes('--check');
-const AUDIO_EXTENSIONS = new Set(['.mp3', '.wav', '.ogg', '.m4a']);
+const AUDIO_EXTENSIONS = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.webm']);
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function walk(dir, prefix = '') {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   PACK_CATALOG,
+  STORY_PACK_ID,
   WORD_PACK_ID,
   applyWordPackContent,
   packInfoById,
@@ -60,6 +61,8 @@ describe('contenido de packs de palabras', () => {
   it('publica el catálogo con ids de carpeta válidos', () => {
     expect(PACK_CATALOG.length).toBeGreaterThan(0);
     expect(packInfoById(WORD_PACK_ID)?.name).toContain('Lenguaje');
+    expect(packInfoById(STORY_PACK_ID)?.id).toBe('cuentos');
+    expect(packInfoById(STORY_PACK_ID)?.name).toContain('Cuentos');
     for (const pack of PACK_CATALOG) expect(pack.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   });
 });

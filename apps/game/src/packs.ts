@@ -38,14 +38,26 @@ export async function ensurePack(id: string, onProgress?: PackProgress): Promise
     return { manifest, downloaded: false };
   }
 
-  for (const file of files) {
-    const response = await fetch(packUrl(id, file));
-    if (!response.ok) {
-      throw new Error(`No se pudo descargar ${file} del paquete ${id} (${response.status}).`);
+  // Varias descargas en paralelo: el SW las guarda y el pack queda listo antes.
+  const concurrency = Math.min(6, files.length);
+  let index = 0;
+  const workers = Array.from({ length: concurrency }, async () => {
+    for (;;) {
+      const current = index;
+      index += 1;
+      if (current >= files.length) return;
+      const file = files[current];
+      const response = await fetch(packUrl(id, file));
+      if (!response.ok) {
+        throw new Error(`No se pudo descargar ${file} del paquete ${id} (${response.status}).`);
+      }
+      // Consume el cuerpo para que la respuesta quede completa en la caché del SW.
+      await response.arrayBuffer();
+      done += 1;
+      onProgress?.(done, total);
     }
-    done += 1;
-    onProgress?.(done, total);
-  }
+  });
+  await Promise.all(workers);
 
   await savePackState({
     id,

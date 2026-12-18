@@ -25,6 +25,7 @@ export function applyWordPackContent(raw: unknown): number {
 }
 
 export const WORD_PACK_ID = 'lenguaje-2';
+export const STORY_PACK_ID = 'cuentos';
 
 export interface PackInfo {
   id: string;
@@ -40,6 +41,12 @@ export const PACK_CATALOG: PackInfo[] = [
     name: 'Lenguaje II · Palabras nuevas',
     description: 'Diez palabras con imagen para la Biblioteca y El libro mágico.',
     games: ['mg-lectura-biblioteca', 'mg-lectura-imagenes'],
+  },
+  {
+    id: STORY_PACK_ID,
+    name: 'Cuentos ilustrados',
+    description: 'Las 55 escenas de cuentos clásicos y del taller para leer sin conexión.',
+    games: [],
   },
 ];
 

@@ -364,6 +364,7 @@ export class CustomizeScene extends Phaser.Scene {
       trenzas: 'braids',
       fleco: 'hair with bangs',
       'dos-coletas': 'two low pigtails',
+      rizos: 'curly afro hair',
     };
     const hairColors: Record<HairColorId, string> = {
       castano: 'brown',
@@ -593,9 +594,9 @@ export class CustomizeScene extends Phaser.Scene {
 
     const tiles: Array<GalleryAvatar | null> = [null, ...options];
     tiles.forEach((avatar, index) => {
-      const width = 140;
-      const height = 224;
-      const x = 98 + index * 156;
+      const width = 112;
+      const height = 218;
+      const x = 114 + index * 124;
       const y = 148;
       const selected = avatar ? avatar.id === activeId : official;
       const tile = addPanel(this, x, y, width, height, {
@@ -613,17 +614,17 @@ export class CustomizeScene extends Phaser.Scene {
           };
       const set = ensureCharacterTextures(this, tileLook, this.characterId);
       const portrait = this.add
-        .image(x + width / 2, y + 188, idleTexture(set, 'down'))
+        .image(x + width / 2, y + 186, idleTexture(set, 'down'))
         .setOrigin(0.5, 1)
-        .setScale(0.92);
+        .setScale(0.8);
       const name = this.add
-        .text(x + width / 2, y + 196, avatar ? avatar.name : 'Oficial', {
+        .text(x + width / 2, y + 190, avatar ? avatar.name : 'Oficial', {
           fontFamily: FONT,
-          fontSize: '15px',
+          fontSize: '14px',
           fontStyle: 'bold',
           color: selected ? COLOR.yellowDeep : UI.ink,
           align: 'center',
-          wordWrap: { width: width - 12 },
+          wordWrap: { width: width - 10 },
         })
         .setOrigin(0.5, 0);
       const zone = this.add

@@ -27,6 +27,9 @@ class AudioService {
   private clip: HTMLAudioElement | null = null;
   private clipFinish: ((played: boolean) => void) | null = null;
   private voiceToken = 0;
+  // Caché LRU corta de elementos de audio ya decodificados para evitar latencia
+  // al repetir instrucciones, reacciones y avisos frecuentes.
+  private clipCache = new Map<string, HTMLAudioElement>();
 
   configure(settings: Settings): void {
     this.volume = settings.volume;
@@ -221,11 +224,32 @@ class AudioService {
     }
   }
 
+  private cachedClip(url: string): HTMLAudioElement {
+    const cached = this.clipCache.get(url);
+    if (cached) {
+      this.clipCache.delete(url);
+      this.clipCache.set(url, cached);
+      return cached;
+    }
+    const clip = new Audio(url);
+    clip.preload = 'auto';
+    this.clipCache.set(url, clip);
+    if (this.clipCache.size > 16) {
+      const oldest = this.clipCache.keys().next().value;
+      if (oldest !== undefined) {
+        const evicted = this.clipCache.get(oldest);
+        if (evicted && evicted !== this.clip) evicted.pause();
+        this.clipCache.delete(oldest);
+      }
+    }
+    return clip;
+  }
+
   private playClip(url: string): Promise<boolean> {
     if (this.muted || !this.speechEnabled) return Promise.resolve(false);
     this.stopClip();
     return new Promise((resolve) => {
-      const clip = new Audio(url);
+      const clip = this.cachedClip(url);
       clip.volume = Math.max(0, Math.min(1, this.volume));
       const finish = (played: boolean) => {
         if (this.clip === clip) {
@@ -240,6 +264,11 @@ class AudioService {
       clip.onerror = () => finish(false);
       this.clip = clip;
       this.clipFinish = finish;
+      try {
+        clip.currentTime = 0;
+      } catch {
+        // Algunos navegadores no permiten fijar currentTime antes de cargar.
+      }
       const playback = clip.play();
       if (playback) playback.catch(() => finish(false));
     });

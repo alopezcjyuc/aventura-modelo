@@ -25,6 +25,7 @@ import type { ZoneId } from '@aventura/game-data';
 import { audio } from '../audio';
 import { iconTextureKey } from '../../icons';
 import { loadWordPack } from '../../packs';
+import { ensureStoryPack, isStoryPackReady } from '../../story/sceneAssets';
 import { FADE, motionDuration } from '../motion';
 import { requireProfile, setCurrentProfile } from '../state';
 import {
@@ -536,13 +537,55 @@ export class ActivityScene extends Phaser.Scene {
     }
     const missing = [...images].filter((image) => !this.textures.exists(image));
     if (missing.length === 0) return;
+    if (missing.some((image) => image.startsWith('packs/cuentos/'))) {
+      await ensureStoryPack();
+      if (!this.scene.isActive()) return;
+    }
+    const packReady = isStoryPackReady();
+    const fallback = new Set<string>();
+    if (!packReady) {
+      for (const image of missing) {
+        if (image.startsWith('packs/cuentos/')) {
+          fallback.add(image);
+          this.createStoryPlaceholderTexture(image);
+        }
+      }
+    }
+    const toLoad = missing.filter((image) => !fallback.has(image));
+    if (toLoad.length === 0) return;
     await new Promise<void>((resolve) => {
       this.load.once('complete', () => resolve());
-      for (const image of missing) {
+      for (const image of toLoad) {
         this.load.image(image, new URL(image, document.baseURI).toString());
       }
       this.load.start();
     });
+  }
+
+  private createStoryPlaceholderTexture(key: string): void {
+    if (this.textures.exists(key)) return;
+    const canvas = this.textures.createCanvas(key, 192, 108);
+    const ctx = canvas?.getContext();
+    if (!canvas || !ctx) return;
+    const sky = ctx.createLinearGradient(0, 0, 0, 108);
+    sky.addColorStop(0, '#bfe6ff');
+    sky.addColorStop(0.62, '#fff3c4');
+    sky.addColorStop(1, '#a8d68f');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 192, 108);
+    ctx.fillStyle = '#ffd15c';
+    ctx.beginPath();
+    ctx.arc(154, 24, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#9bce83';
+    ctx.beginPath();
+    ctx.ellipse(60, 90, 70, 30, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8fc97a';
+    ctx.beginPath();
+    ctx.ellipse(140, 96, 78, 32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    canvas.refresh();
   }
 
   private renderQuestion(): void {

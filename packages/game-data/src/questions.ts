@@ -1652,7 +1652,7 @@ function composePromptsForLevel(level: number): ComposePrompt[] {
 const STORY_POSITIONS = ['primero', 'en medio', 'al final'] as const;
 
 function storyImage(sceneId: string): string {
-  return `assets/story/${sceneId}.webp`;
+  return `packs/cuentos/story/${sceneId}.webp`;
 }
 
 export interface QuestionSpeechLine {

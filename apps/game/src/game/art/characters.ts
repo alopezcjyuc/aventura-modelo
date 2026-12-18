@@ -530,6 +530,17 @@ function drawCharacter(
       g.fillStyle(hair, 1);
       g.fillCircle(13, headY + 6, 6);
       g.fillCircle(51, headY + 6, 6);
+    } else if (look.customization.hairStyle === 'rizos') {
+      g.fillStyle(hair, 1);
+      for (const [cx, cy, radius] of [
+        [13, headY - 3, 6.4],
+        [51, headY - 3, 6.4],
+        [20, headY - 12, 6.2],
+        [44, headY - 12, 6.2],
+        [32, headY - 16, 6.6],
+      ]) {
+        g.fillCircle(cx, cy, radius);
+      }
     }
   } else {
     // Melena base.
@@ -603,6 +614,29 @@ function drawCharacter(
         g.fillCircle(15.4, headY + 4.6, 1);
         g.fillCircle(48.6, headY + 4.6, 1);
       }
+    } else if (look.customization.hairStyle === 'rizos') {
+      // Rizos: nube de círculos alrededor de la cabeza.
+      g.fillStyle(hair, 1);
+      const curls: Array<[number, number, number]> = [
+        [11.5, headY - 9, 6.4],
+        [18, headY - 16.5, 6.2],
+        [27, headY - 19.5, 6.4],
+        [37, headY - 19.5, 6.4],
+        [46, headY - 16.5, 6.2],
+        [52.5, headY - 9, 6.4],
+        [11, headY, 5.4],
+        [53, headY, 5.4],
+      ];
+      for (const [cx, cy, radius] of curls) g.fillCircle(cx, cy, radius);
+      g.lineStyle(1.7, hairDark, 0.85);
+      for (const [cx, cy, radius] of curls) g.strokeCircle(cx, cy, radius);
+      g.fillStyle(hairDark, 0.32);
+      for (const [cx, cy] of [[20, headY - 12.5], [32, headY - 15.5], [44, headY - 12.5]]) {
+        g.fillCircle(cx, cy, 2);
+      }
+      g.fillStyle(hairLight, 0.28);
+      g.fillCircle(24.5, headY - 17, 2.4);
+      g.fillCircle(40, headY - 17.2, 2.2);
     } else {
       // Trenzas a los lados con ligas.
       g.fillStyle(hair, 1);

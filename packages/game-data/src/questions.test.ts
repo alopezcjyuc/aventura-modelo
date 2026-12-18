@@ -710,12 +710,12 @@ describe('generador de preguntas', () => {
         expect(question.speechEs).toContain(question.display.caption);
         const visible = question.display.items.flatMap((item) => (item ? [item.image] : []));
         const correct = question.options.find((option) => option.id === question.correctOptionId);
-        expect(correct?.image).toBe(`assets/story/${question.correctOptionId}.webp`);
+        expect(correct?.image).toBe(`packs/cuentos/story/${question.correctOptionId}.webp`);
         expect(visible).not.toContain(correct?.image);
         const ids = question.options.map((option) => option.id);
         expect(new Set(ids).size).toBe(ids.length);
         for (const option of question.options) {
-          expect(option.image).toMatch(/^assets\/story\/[a-z0-9-]+\.webp$/);
+          expect(option.image).toMatch(/^packs\/cuentos\/story\/[a-z0-9-]+\.webp$/);
           expect(existsSync(new URL(option.image ?? '', storyRoot))).toBe(true);
           expect(option.label?.length).toBeGreaterThan(0);
         }
