@@ -1407,6 +1407,129 @@
   accent-color: var(--blue);
 }
 
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.time-card {
+  display: grid;
+  gap: 12px;
+}
+
+.time-card > p {
+  margin-top: 0;
+}
+
+.time-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 10px;
+}
+
+.time-preset {
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.time-preset:hover {
+  transform: translateY(-1px);
+  border-color: var(--blue);
+}
+
+.time-preset.active {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(29, 111, 209, 0.24);
+}
+
+.time-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.time-custom label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 180px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.time-custom input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.time-custom input:focus-visible {
+  border-color: var(--blue);
+}
+
+.time-status {
+  align-content: start;
+}
+
+.time-clock {
+  font-family: var(--am-font-display);
+  font-size: 2.7rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--blue-dark);
+}
+
+.time-status.locked .time-clock {
+  color: var(--danger);
+}
+
+.time-status.soon .time-clock {
+  color: var(--yellow-deep);
+}
+
+.time-state {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.time-limit-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.time-notes {
+  margin: 2px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
 .pack-row {
   display: flex;
   align-items: center;

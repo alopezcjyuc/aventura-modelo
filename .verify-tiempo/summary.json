@@ -1,0 +1,226 @@
+{
+  "checks": {
+    "panel-pestana-tiempo": {
+      "ok": true
+    },
+    "panel-presets": {
+      "ok": true
+    },
+    "panel-sin-limite-deshabilitado": {
+      "ok": true
+    },
+    "preset-5": {
+      "ok": true,
+      "detail": {
+        "limitMinutes": 5,
+        "remainingMs": 300000,
+        "locked": false,
+        "updatedAt": 1797634965532
+      }
+    },
+    "preset-10": {
+      "ok": true,
+      "detail": {
+        "limitMinutes": 10,
+        "remainingMs": 600000,
+        "locked": false,
+        "updatedAt": 1797634968589
+      }
+    },
+    "preset-30": {
+      "ok": true,
+      "detail": {
+        "limitMinutes": 30,
+        "remainingMs": 1800000,
+        "locked": false,
+        "updatedAt": 1797634971634
+      }
+    },
+    "personalizado-7": {
+      "ok": true,
+      "detail": {
+        "limitMinutes": 7,
+        "remainingMs": 420000,
+        "locked": false,
+        "updatedAt": 1797634974811
+      }
+    },
+    "personalizado-activo": {
+      "ok": true
+    },
+    "personalizado-invalido": {
+      "ok": true
+    },
+    "personalizado-invalido-conserva": {
+      "ok": true
+    },
+    "contador-no-corre-en-titulo": {
+      "ok": true,
+      "detail": {
+        "beforePlay": 60000,
+        "after": 60000
+      }
+    },
+    "contador-corre-al-jugar": {
+      "ok": true,
+      "detail": 57771.39999999851
+    },
+    "aviso-1-minuto": {
+      "ok": true,
+      "detail": "Queda 1 minuto de juego. Pide a un adulto si necesitas más tiempo."
+    },
+    "bloqueo-titulo": {
+      "ok": true,
+      "detail": "Tiempo de juego terminado"
+    },
+    "bloqueo-enlace-panel": {
+      "ok": true,
+      "detail": "http://127.0.0.1:5173/parent.html"
+    },
+    "bloqueo-icono": {
+      "ok": true
+    },
+    "bloqueo-app-inerte": {
+      "ok": true,
+      "detail": {
+        "inert": true,
+        "hidden": "true"
+      }
+    },
+    "bloqueo-loop-dormido": {
+      "ok": true,
+      "detail": false
+    },
+    "bloqueo-estado": {
+      "ok": true,
+      "detail": {
+        "limitMinutes": 1,
+        "remainingMs": 0,
+        "locked": true,
+        "updatedAt": 1797634996200
+      }
+    },
+    "bloqueo-persistido": {
+      "ok": true,
+      "detail": {
+        "limitMinutes": 1,
+        "remainingMs": 0,
+        "locked": true,
+        "updatedAt": 1797634996200
+      }
+    },
+    "panel-ve-bloqueo": {
+      "ok": true,
+      "detail": {
+        "tone": "card time-card time-status locked",
+        "state": "Tiempo agotado. El juego está bloqueado en este dispositivo.",
+        "button": "Reiniciar tiempo y desbloquear"
+      }
+    },
+    "bloqueo-tras-recargar": {
+      "ok": true,
+      "detail": {
+        "locked": true,
+        "loopRunning": false,
+        "overlay": true,
+        "appInert": true
+      }
+    },
+    "loop-dormido-tras-recargar": {
+      "ok": true,
+      "detail": false
+    },
+    "bloqueo-movil-cabe": {
+      "ok": true,
+      "detail": {
+        "viewport": {
+          "w": 844,
+          "h": 390
+        },
+        "card": {
+          "x": 192,
+          "y": 51,
+          "w": 460,
+          "h": 288,
+          "bottom": 339,
+          "right": 652
+        },
+        "button": {
+          "x": 317,
+          "y": 251,
+          "w": 211,
+          "h": 46,
+          "bottom": 297,
+          "right": 527
+        },
+        "overflowX": false
+      }
+    },
+    "panel-reinicia": {
+      "ok": true,
+      "detail": {
+        "limitMinutes": 1,
+        "remainingMs": 60000,
+        "locked": false,
+        "updatedAt": 1797635000266
+      }
+    },
+    "desbloqueo-quita-capa": {
+      "ok": true,
+      "detail": {
+        "state": {
+          "limitMinutes": 1,
+          "remainingMs": 60000,
+          "locked": false,
+          "updatedAt": 1797635000266
+        },
+        "loopRunning": true,
+        "inert": false,
+        "titleActive": true
+      }
+    },
+    "desbloqueo-no-inicia-solo": {
+      "ok": true,
+      "detail": {
+        "limitMinutes": 1,
+        "remainingMs": 60000,
+        "locked": false,
+        "updatedAt": 1797635000266
+      }
+    },
+    "jugar-reinicia-contador": {
+      "ok": true,
+      "detail": 58938.60000000149
+    },
+    "quitar-limite-panel": {
+      "ok": true
+    },
+    "quitar-limite-juego": {
+      "ok": true,
+      "detail": {
+        "state": null,
+        "overlay": false,
+        "loopRunning": true
+      }
+    },
+    "sin-errores-consola": {
+      "ok": true,
+      "detail": []
+    }
+  },
+  "failures": [],
+  "problems": [],
+  "screenshots": [
+    "01-panel-sin-limite.png",
+    "02-panel-30min.png",
+    "03-panel-1min.png",
+    "04-juego-titulo.png",
+    "05-juego-aviso-1min.png",
+    "06-juego-bloqueado.png",
+    "07-panel-bloqueado.png",
+    "08-bloqueado-tras-recargar.png",
+    "09-bloqueado-horizontal.png",
+    "10-juego-desbloqueado.png",
+    "11-panel-sin-limite-final.png"
+  ]
+}

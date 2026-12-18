@@ -72,9 +72,18 @@ import {
 import { iconUrl } from '../icons';
 import { ensurePack } from '../packs';
 import { markStoryPackReady, storySceneUrl } from '../story/sceneAssets';
+import {
+  formatRemainingMs,
+  normalizePlayLimitMinutes,
+  PLAY_LIMIT_PRESETS,
+  PLAY_LIMIT_STORAGE_KEY,
+  readPlayLimitState,
+  resetPlayLimitState,
+  type PlayLimitState,
+} from '../game/playLimitState';
 
 type AuthState = 'loading' | 'setup' | 'locked' | 'unlocked';
-type Tab = 'players' | 'progress' | 'activity' | 'stories' | 'sync' | 'settings';
+type Tab = 'players' | 'time' | 'progress' | 'activity' | 'stories' | 'sync' | 'settings';
 type NoticeKind = 'success' | 'error' | 'info';
 
 interface Notice {
@@ -106,6 +115,7 @@ const AREAS: Area[] = ['lectura', 'matematicas', 'ingles'];
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'players', label: 'Jugadores' },
+  { id: 'time', label: 'Tiempo' },
   { id: 'progress', label: 'Progreso' },
   { id: 'activity', label: 'Actividad' },
   { id: 'stories', label: 'Cuentos' },
@@ -364,6 +374,8 @@ export function App() {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [packStates, setPackStates] = useState<PackState[]>([]);
   const [packBusy, setPackBusy] = useState<string | null>(null);
+  const [playLimitState, setPlayLimitState] = useState<PlayLimitState | null>(null);
+  const [customMinutes, setCustomMinutes] = useState('');
 
   const settingsTimer = useRef<number | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
@@ -476,6 +488,26 @@ export function App() {
     const timer = window.setTimeout(() => setNotice(null), 7000);
     return () => window.clearTimeout(timer);
   }, [notice]);
+
+  useEffect(() => {
+    if (auth !== 'unlocked') return;
+    const refresh = () => setPlayLimitState(readPlayLimitState());
+    refresh();
+    const timer = window.setInterval(refresh, 500);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === PLAY_LIMIT_STORAGE_KEY) refresh();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [auth]);
+
+  useEffect(() => {
+    const limit = settings.playLimitMinutes;
+    if (limit !== null) setCustomMinutes(String(limit));
+  }, [settings.playLimitMinutes]);
 
   useEffect(() => {
     if (!confirm) return;
@@ -813,6 +845,9 @@ export function App() {
       danger: true,
       action: async () => {
         await clearAllData();
+        resetPlayLimitState(null);
+        setPlayLimitState(null);
+        setCustomMinutes('');
         setPlayers([]);
         setSelectedId(null);
         setPlayerData(null);
@@ -862,6 +897,48 @@ export function App() {
     void updateSettings(patch).catch((error) => {
       setNotice({ kind: 'error', text: errorMessage(error) });
     });
+  };
+
+  const applyPlayLimit = async (minutes: number | null) => {
+    const normalized = normalizePlayLimitMinutes(minutes);
+    try {
+      const next = await updateSettings({ playLimitMinutes: normalized });
+      setSettings(next);
+      const state = resetPlayLimitState(normalized);
+      setPlayLimitState(state);
+      if (normalized === null) setCustomMinutes('');
+      else setCustomMinutes(String(normalized));
+      setNotice({
+        kind: 'success',
+        text:
+          normalized === null
+            ? 'Límite de tiempo desactivado. El juego ya no se bloqueará por tiempo.'
+            : `Límite guardado: ${normalized} ${normalized === 1 ? 'minuto' : 'minutos'}. El contador se reinició.`,
+      });
+    } catch (error) {
+      setNotice({ kind: 'error', text: errorMessage(error) });
+    }
+  };
+
+  const handleResetPlayLimit = () => {
+    const limit = settings.playLimitMinutes;
+    if (limit === null) return;
+    const state = resetPlayLimitState(limit);
+    setPlayLimitState(state);
+    setNotice({
+      kind: 'success',
+      text: 'Contador reiniciado. El juego se desbloqueó y volverá a correr al pulsar «Jugar».',
+    });
+  };
+
+  const handleCustomPlayLimit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const parsed = Number.parseInt(customMinutes, 10);
+    if (!Number.isFinite(parsed) || parsed < 1 || parsed > 240) {
+      setNotice({ kind: 'error', text: 'Escribe un límite entre 1 y 240 minutos.' });
+      return;
+    }
+    void applyPlayLimit(parsed);
   };
 
   const handleDownloadPack = async (id: string) => {
@@ -922,9 +999,14 @@ export function App() {
         message: `Se reemplazarán los datos actuales con el archivo "${file.name}". El PIN actual se conserva.`,
         confirmLabel: 'Restaurar respaldo',
         action: async () => {
+          const previousLimit = (await getSettings()).playLimitMinutes;
           const summary = await importBackup(raw);
           await loadPlayers();
           await loadSettings();
+          const nextSettings = await getSettings();
+          if (nextSettings.playLimitMinutes !== previousLimit) {
+            setPlayLimitState(resetPlayLimitState(nextSettings.playLimitMinutes));
+          }
           setRefreshKey((value) => value + 1);
           setNotice({ kind: 'success', text: summaryText(summary) });
         },
@@ -1747,6 +1829,131 @@ export function App() {
     );
   };
 
+  const renderTimeTab = () => {
+    const limit = settings.playLimitMinutes;
+    const state =
+      playLimitState && limit !== null && playLimitState.limitMinutes === limit
+        ? playLimitState
+        : null;
+    const isPreset = limit !== null && PLAY_LIMIT_PRESETS.some((value) => value === limit);
+    let clock = 'Sin límite';
+    let status = 'El juego no tiene límite de tiempo configurado.';
+    let tone = 'idle';
+    if (limit !== null) {
+      if (state?.locked) {
+        clock = '0:00';
+        status = 'Tiempo agotado. El juego está bloqueado en este dispositivo.';
+        tone = 'locked';
+      } else if (state) {
+        clock = formatRemainingMs(state.remainingMs);
+        status =
+          state.remainingMs >= limit * 60_000
+            ? 'Listo. El contador empezará cuando el niño pulse «Jugar».'
+            : 'Tiempo restante de la sesión. El contador corre solo mientras el juego está abierto y visible.';
+        tone = state.remainingMs <= 60_000 ? 'soon' : 'running';
+      } else {
+        clock = formatRemainingMs(limit * 60_000);
+        status = 'Sin iniciar. El contador empezará cuando el niño pulse «Jugar».';
+      }
+    }
+
+    return (
+      <section className="tab-panel">
+        <div className="section-heading">
+          <div>
+            <h2>Tiempo de juego</h2>
+            <p>
+              Controla cuánto tiempo puede jugar tu hij@ en cada sesión. El contador empieza al
+              pulsar «Jugar» y el juego se bloquea al llegar a cero.
+            </p>
+          </div>
+        </div>
+
+        <div className="time-grid">
+          <section className="card time-card">
+            <h3>Límite de tiempo</h3>
+            <p>
+              Elige un límite rápido o escribe tus propios minutos. Cambiar el límite reinicia el
+              contador.
+            </p>
+            <div className="time-presets" role="group" aria-label="Límites rápidos">
+              {PLAY_LIMIT_PRESETS.map((minutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  className={`time-preset${limit === minutes ? ' active' : ''}`}
+                  aria-pressed={limit === minutes}
+                  onClick={() => void applyPlayLimit(minutes)}
+                >
+                  {minutes} min
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`time-preset${limit !== null && !isPreset ? ' active' : ''}`}
+                aria-pressed={limit !== null && !isPreset}
+                onClick={() => document.getElementById('play-limit-custom')?.focus()}
+              >
+                Personalizado
+              </button>
+            </div>
+            <form className="time-custom" onSubmit={handleCustomPlayLimit} noValidate>
+              <label htmlFor="play-limit-custom">
+                <span>Minutos personalizados (1 a 240)</span>
+                <input
+                  id="play-limit-custom"
+                  type="number"
+                  min={1}
+                  max={240}
+                  step={1}
+                  inputMode="numeric"
+                  value={customMinutes}
+                  placeholder="Ej. 15"
+                  onChange={(event) =>
+                    setCustomMinutes(event.target.value.replace(/\D/g, '').slice(0, 3))
+                  }
+                />
+              </label>
+              <button className="button primary" type="submit">
+                Guardar límite
+              </button>
+            </form>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => void applyPlayLimit(null)}
+              disabled={limit === null}
+            >
+              Quitar límite (sin bloqueo)
+            </button>
+          </section>
+
+          <section className={`card time-card time-status ${tone}`}>
+            <h3>Contador</h3>
+            <p className="time-clock">{clock}</p>
+            <p className="time-state">{status}</p>
+            <p className="time-limit-label">
+              {limit === null
+                ? 'Sin límite configurado'
+                : `Límite actual: ${limit} ${limit === 1 ? 'minuto' : 'minutos'}`}
+            </p>
+            {limit !== null && (
+              <button type="button" className="button primary" onClick={handleResetPlayLimit}>
+                {state?.locked ? 'Reiniciar tiempo y desbloquear' : 'Reiniciar contador'}
+              </button>
+            )}
+            <ul className="time-notes">
+              <li>El contador solo corre mientras el juego está abierto y visible.</li>
+              <li>Al llegar a cero se muestra un aviso y el juego queda bloqueado.</li>
+              <li>Para volver a jugar, un adulto reinicia el contador desde este panel.</li>
+              <li>El límite es para este dispositivo y aplica a todos los perfiles.</li>
+            </ul>
+          </section>
+        </div>
+      </section>
+    );
+  };
+
   const renderSettingsTab = () => (
     <section className="tab-panel">
       <div className="section-heading">
@@ -2021,6 +2228,7 @@ export function App() {
       </nav>
 
       {tab === 'players' && renderPlayersTab()}
+      {tab === 'time' && renderTimeTab()}
       {tab === 'progress' && renderProgressTab()}
       {tab === 'activity' && renderActivityTab()}
       {tab === 'stories' && renderStoriesTab()}

@@ -44,6 +44,17 @@ describe('identidad de los personajes base', () => {
     expect(DEFAULT_SETTINGS.browserVoiceFallback).toBe(true);
     expect(legacy.reducedMotion).toBe(false);
     expect(DEFAULT_SETTINGS.reducedMotion).toBe(false);
+    expect(legacy.playLimitMinutes).toBeNull();
+    expect(DEFAULT_SETTINGS.playLimitMinutes).toBeNull();
+  });
+
+  it('valida el límite de tiempo de juego de 1 a 240 minutos', () => {
+    const base = { ...DEFAULT_SETTINGS };
+    expect(SettingsSchema.parse({ ...base, playLimitMinutes: 5 }).playLimitMinutes).toBe(5);
+    expect(SettingsSchema.parse({ ...base, playLimitMinutes: 240 }).playLimitMinutes).toBe(240);
+    expect(SettingsSchema.safeParse({ ...base, playLimitMinutes: 0 }).success).toBe(false);
+    expect(SettingsSchema.safeParse({ ...base, playLimitMinutes: 241 }).success).toBe(false);
+    expect(SettingsSchema.safeParse({ ...base, playLimitMinutes: 2.5 }).success).toBe(false);
   });
 
   it('valida un perfil migrado sin perder la personalización', () => {

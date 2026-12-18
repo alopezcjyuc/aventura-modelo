@@ -3,18 +3,21 @@ import { COLOR, COLOR_HEX, MOTION } from '@aventura/design-tokens';
 import { getSettings, updateSettings } from '@aventura/data-store';
 import type { Settings } from '@aventura/shared-types';
 import { audio } from '../audio';
+import { playLimit } from '../playLimit';
 import { configureMotion, FADE, motionDuration, shouldAnimate } from '../motion';
 import { addPanel, addText, FONT, uiButton, uiIconButton, UI, UI_HEX } from '../ui';
 
 export class TitleScene extends Phaser.Scene {
   private settings: Settings | null = null;
   private soundButton!: ReturnType<typeof uiIconButton>;
+  private starting = false;
 
   constructor() {
     super('Title');
   }
 
   create(): void {
+    this.starting = false;
     this.cameras.main.fadeIn(motionDuration(MOTION.duration.enter), FADE.r, FADE.g, FADE.b);
     this.drawSchool();
     this.buildTitle();
@@ -146,7 +149,7 @@ export class TitleScene extends Phaser.Scene {
       textColor: UI.ink,
       fontSize: 34,
       stroke: COLOR_HEX.yellowSoft,
-      onClick: () => this.startGame(),
+      onClick: () => void this.startGame(),
     });
     if (shouldAnimate()) {
       this.tweens.add({
@@ -230,10 +233,21 @@ export class TitleScene extends Phaser.Scene {
     this.refreshSoundButton();
   }
 
-  private startGame(): void {
-    audio.unlock();
-    audio.startMusic();
-    this.cameras.main.fadeOut(motionDuration(MOTION.duration.exit), FADE.r, FADE.g, FADE.b);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Profiles'));
+  private async startGame(): Promise<void> {
+    if (this.starting) return;
+    this.starting = true;
+    try {
+      const allowed = await playLimit.beginSession();
+      if (!allowed) {
+        this.starting = false;
+        return;
+      }
+      audio.unlock();
+      audio.startMusic();
+      this.cameras.main.fadeOut(motionDuration(MOTION.duration.exit), FADE.r, FADE.g, FADE.b);
+      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Profiles'));
+    } catch {
+      this.starting = false;
+    }
   }
 }

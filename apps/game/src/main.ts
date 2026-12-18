@@ -16,7 +16,8 @@ import { PelotaScene } from './game/scenes/PelotaScene';
 import { RayuelaScene } from './game/scenes/RayuelaScene';
 import { TorreScene } from './game/scenes/TorreScene';
 import { registerServiceWorker } from './pwa';
-import { autoSync } from '@aventura/data-store';
+import { autoSync, getSettings } from '@aventura/data-store';
+import { playLimit } from './game/playLimit';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -50,9 +51,15 @@ const config: Phaser.Types.Core.GameConfig = {
 
 function startGame(): void {
   const game = new Phaser.Game(config);
+  playLimit.attachGame(game);
+  void getSettings()
+    .then((settings) => playLimit.configureFromSettings(settings))
+    .catch(() => undefined);
 
   if (import.meta.env.DEV) {
     (window as unknown as { __aventuraGame?: Phaser.Game }).__aventuraGame = game;
+    (window as unknown as { __aventuraPlayLimit?: typeof playLimit }).__aventuraPlayLimit =
+      playLimit;
     (window as unknown as { __aventuraAudioService?: typeof audioModule }).__aventuraAudioService =
       audioModule;
     (window as unknown as {

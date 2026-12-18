@@ -287,6 +287,8 @@ export const SettingsSchema = z.object({
   // cuando no existe clip grabado para una frase.
   browserVoiceFallback: z.boolean().default(true),
   reducedMotion: z.boolean().default(false),
+  // Límite de juego en minutos configurado por padres; null = sin límite.
+  playLimitMinutes: z.number().int().min(1).max(240).nullable().default(null),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
@@ -298,6 +300,7 @@ export const DEFAULT_SETTINGS: Settings = {
   speechEnabled: true,
   browserVoiceFallback: true,
   reducedMotion: false,
+  playLimitMinutes: null,
 };
 
 export const ParentAuthSchema = z.object({
