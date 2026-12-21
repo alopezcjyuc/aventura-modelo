@@ -50,18 +50,26 @@ await page.waitForTimeout(900);
 
 summary.steps.textures = await page.evaluate(() => {
   const game = window.__aventuraGame;
+  const ids = [
+    ...['gal-coletas', 'gal-trenzas', 'gal-lentes', 'gal-corona', 'gal-rizos',
+      'gal-coletas-doradas', 'gal-coletas-negras', 'gal-trenzas-claras', 'gal-trenzas-blancas',
+      'gal-bucles-rubios', 'gal-bucles-violeta', 'gal-princesa', 'gal-corona-roja',
+      'gal-rizos-dorados', 'gal-rizos-azules'],
+    ...['gal-fleco', 'gal-gorra', 'gal-coleta', 'gal-oscuro', 'gal-crespo',
+      'gal-fleco-rubio', 'gal-fleco-rojo', 'gal-gorra-roja', 'gal-gorra-amarilla',
+      'gal-coleta-azul', 'gal-coleta-clara', 'gal-oscuro-claro', 'gal-oscuro-moreno',
+      'gal-crespo-rubio', 'gal-crespo-oscuro'],
+  ];
   return {
-    galRizos: game.textures.exists('pixelab-gal-rizos-down-0'),
-    galCrespo: game.textures.exists('pixelab-gal-crespo-down-0'),
-    girls: ['gal-coletas', 'gal-trenzas', 'gal-lentes', 'gal-corona', 'gal-rizos'].filter((id) =>
-      game.textures.exists(`pixelab-${id}-down-0`),
-    ).length,
-    boys: ['gal-fleco', 'gal-gorra', 'gal-coleta', 'gal-oscuro', 'gal-crespo'].filter((id) =>
-      game.textures.exists(`pixelab-${id}-down-0`),
-    ).length,
+    girls: ids.slice(0, 15).filter((id) => game.textures.exists(`pixelab-${id}-down-0`)).length,
+    boys: ids.slice(15).filter((id) => game.textures.exists(`pixelab-${id}-down-0`)).length,
+    newTextures: ['gal-coletas-doradas', 'gal-fleco-rubio', 'gal-rizos-azules', 'gal-crespo-oscuro'].every(
+      (id) => game.textures.exists(`pixelab-${id}-down-0`),
+    ),
   };
 });
 
+// Pestaña Niñas, página 1 (5 diseños originales + oficial) y página 2 (variantes nuevas).
 await clickScene(811, 46, 450);
 summary.steps.galleryOpen = await page.evaluate(() => {
   const scene = window.__aventuraGame.scene.getScene('Customize');
@@ -69,14 +77,22 @@ summary.steps.galleryOpen = await page.evaluate(() => {
     open: Boolean(scene.galleryContainer),
     tab: scene.galleryTab,
     page: scene.galleryPage,
-    tiles: scene.galleryContainer?.list?.length ?? 0,
+    children: scene.galleryContainer?.list?.length ?? 0,
   };
 });
 await page.screenshot({ path: `${ARTIFACTS}/01-galeria-ninas.png` });
 summary.screenshots.push('01-galeria-ninas.png');
 
-// Selecciona el quinto look de niña (gal-rizos): índice 5 de las fichas.
-await clickScene(114 + 5 * 124 + 56, 172 + 109, 500);
+await clickScene(610, 422, 450);
+summary.steps.girlsPage2 = await page.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Customize');
+  return { tab: scene.galleryTab, page: scene.galleryPage, open: Boolean(scene.galleryContainer) };
+});
+await page.screenshot({ path: `${ARTIFACTS}/02-galeria-ninas-pagina2.png` });
+summary.screenshots.push('02-galeria-ninas-pagina2.png');
+
+// Selecciona la primera variante nueva (gal-coletas-doradas) en la página 2.
+await clickScene(176 + 56, 172 + 109, 500);
 summary.steps.afterSelectGirl = await page.evaluate(() => {
   const scene = window.__aventuraGame.scene.getScene('Customize');
   return {
@@ -84,30 +100,33 @@ summary.steps.afterSelectGirl = await page.evaluate(() => {
     hairStyle: scene.customization.hairStyle,
     hairColor: scene.customization.hairColor,
     skinTone: scene.customization.skinTone,
-    accessory: scene.customization.accessory,
     galleryClosed: !scene.galleryContainer,
     previewTexture: scene.preview?.texture?.key ?? null,
   };
 });
-await page.screenshot({ path: `${ARTIFACTS}/02-gal-rizos-seleccionado.png` });
-summary.screenshots.push('02-gal-rizos-seleccionado.png');
+await page.screenshot({ path: `${ARTIFACTS}/03-gal-coletas-doradas.png` });
+summary.screenshots.push('03-gal-coletas-doradas.png');
 
-// Reabre la galería y cambia a la pestaña de niños.
+// Reabre, cambia a Niños y pasa a la página 2 para elegir una variante nueva.
 await clickScene(811, 46, 450);
 await clickScene(540, 144, 450);
 summary.steps.galleryBoysTab = await page.evaluate(() => {
   const scene = window.__aventuraGame.scene.getScene('Customize');
-  return {
-    open: Boolean(scene.galleryContainer),
-    tab: scene.galleryTab,
-    page: scene.galleryPage,
-  };
+  return { open: Boolean(scene.galleryContainer), tab: scene.galleryTab, page: scene.galleryPage };
 });
-await page.screenshot({ path: `${ARTIFACTS}/03-galeria-ninos.png` });
-summary.screenshots.push('03-galeria-ninos.png');
+await page.screenshot({ path: `${ARTIFACTS}/04-galeria-ninos.png` });
+summary.screenshots.push('04-galeria-ninos.png');
 
-// Selecciona el primer look de niño (gal-fleco): índice 1 de las fichas.
-await clickScene(114 + 1 * 124 + 56, 172 + 109, 500);
+await clickScene(610, 422, 450);
+summary.steps.boysPage2 = await page.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Customize');
+  return { tab: scene.galleryTab, page: scene.galleryPage, open: Boolean(scene.galleryContainer) };
+});
+await page.screenshot({ path: `${ARTIFACTS}/05-galeria-ninos-pagina2.png` });
+summary.screenshots.push('05-galeria-ninos-pagina2.png');
+
+// Selecciona el primer niño nuevo (gal-fleco-rubio) en la página 2.
+await clickScene(176 + 56, 172 + 109, 500);
 summary.steps.afterSelectBoy = await page.evaluate(() => {
   const scene = window.__aventuraGame.scene.getScene('Customize');
   return {
@@ -119,8 +138,8 @@ summary.steps.afterSelectBoy = await page.evaluate(() => {
     previewTexture: scene.preview?.texture?.key ?? null,
   };
 });
-await page.screenshot({ path: `${ARTIFACTS}/04-gal-fleco-seleccionado.png` });
-summary.screenshots.push('04-gal-fleco-seleccionado.png');
+await page.screenshot({ path: `${ARTIFACTS}/06-gal-fleco-rubio.png` });
+summary.screenshots.push('06-gal-fleco-rubio.png');
 summary.problems = problems;
 
 await fs.writeFile(`${ARTIFACTS}/summary.json`, JSON.stringify(summary, null, 2));
@@ -129,16 +148,22 @@ console.log(JSON.stringify(summary, null, 2));
 
 const failures = [];
 if (summary.problems.length > 0) failures.push(`console: ${summary.problems.join('; ')}`);
+if (summary.steps.textures.girls !== 15 || summary.steps.textures.boys !== 15) {
+  failures.push(`texturas de galería incompletas: ${JSON.stringify(summary.steps.textures)}`);
+}
+if (!summary.steps.textures.newTextures) failures.push('faltan texturas de variantes nuevas');
 if (!summary.steps.galleryOpen.open || summary.steps.galleryOpen.tab !== 'nina') {
   failures.push('la galería no abrió en la pestaña de niñas');
 }
-if (summary.steps.afterSelectGirl.previewTexture !== 'pixelab-gal-rizos-down-0') {
-  failures.push('gal-rizos no se aplicó');
+if (summary.steps.girlsPage2.page !== 1) failures.push('no avanzó la página de niñas');
+if (summary.steps.afterSelectGirl.previewTexture !== 'pixelab-gal-coletas-doradas-down-0') {
+  failures.push('gal-coletas-doradas no se aplicó');
 }
 if (summary.steps.galleryBoysTab.tab !== 'nino') failures.push('la pestaña de niños no cambió');
+if (summary.steps.boysPage2.page !== 1) failures.push('no avanzó la página de niños');
 if (
   summary.steps.afterSelectBoy.characterId !== 'nino' ||
-  summary.steps.afterSelectBoy.previewTexture !== 'pixelab-gal-fleco-down-0'
+  summary.steps.afterSelectBoy.previewTexture !== 'pixelab-gal-fleco-rubio-down-0'
 ) {
   failures.push('el diseño de niño no cambió el personaje');
 }

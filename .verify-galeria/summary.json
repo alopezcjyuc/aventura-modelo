@@ -1,44 +1,54 @@
 {
   "screenshots": [
     "01-galeria-ninas.png",
-    "02-gal-rizos-seleccionado.png",
-    "03-galeria-ninos.png",
-    "04-gal-fleco-seleccionado.png"
+    "02-galeria-ninas-pagina2.png",
+    "03-gal-coletas-doradas.png",
+    "04-galeria-ninos.png",
+    "05-galeria-ninos-pagina2.png",
+    "06-gal-fleco-rubio.png"
   ],
   "steps": {
     "textures": {
-      "galRizos": true,
-      "galCrespo": true,
-      "girls": 5,
-      "boys": 5
+      "girls": 15,
+      "boys": 15,
+      "newTextures": true
     },
     "galleryOpen": {
       "open": true,
       "tab": "nina",
       "page": 0,
-      "tiles": 32
+      "children": 34
+    },
+    "girlsPage2": {
+      "tab": "nina",
+      "page": 1,
+      "open": true
     },
     "afterSelectGirl": {
       "characterId": "nina",
-      "hairStyle": "rizos",
-      "hairColor": "negro",
-      "skinTone": "bronce",
-      "accessory": "mono",
+      "hairStyle": "dos-coletas",
+      "hairColor": "rubio",
+      "skinTone": "media",
       "galleryClosed": true,
-      "previewTexture": "pixelab-gal-rizos-down-0"
+      "previewTexture": "pixelab-gal-coletas-doradas-down-0"
     },
     "galleryBoysTab": {
       "open": true,
       "tab": "nino",
       "page": 0
     },
+    "boysPage2": {
+      "tab": "nino",
+      "page": 1,
+      "open": true
+    },
     "afterSelectBoy": {
       "characterId": "nino",
       "hairStyle": "fleco",
-      "hairColor": "castano",
+      "hairColor": "rubio",
       "skinTone": "media",
       "galleryClosed": true,
-      "previewTexture": "pixelab-gal-fleco-down-0"
+      "previewTexture": "pixelab-gal-fleco-rubio-down-0"
     }
   },
   "problems": []
