@@ -53,23 +53,34 @@ summary.steps.textures = await page.evaluate(() => {
   return {
     galRizos: game.textures.exists('pixelab-gal-rizos-down-0'),
     galCrespo: game.textures.exists('pixelab-gal-crespo-down-0'),
-    galleryAvatars: Array.from({ length: 10 }, (_, i) => i).length,
+    girls: ['gal-coletas', 'gal-trenzas', 'gal-lentes', 'gal-corona', 'gal-rizos'].filter((id) =>
+      game.textures.exists(`pixelab-${id}-down-0`),
+    ).length,
+    boys: ['gal-fleco', 'gal-gorra', 'gal-coleta', 'gal-oscuro', 'gal-crespo'].filter((id) =>
+      game.textures.exists(`pixelab-${id}-down-0`),
+    ).length,
   };
 });
 
 await clickScene(811, 46, 450);
 summary.steps.galleryOpen = await page.evaluate(() => {
   const scene = window.__aventuraGame.scene.getScene('Customize');
-  return { open: Boolean(scene.galleryContainer), tiles: scene.galleryContainer?.list?.length ?? 0 };
+  return {
+    open: Boolean(scene.galleryContainer),
+    tab: scene.galleryTab,
+    page: scene.galleryPage,
+    tiles: scene.galleryContainer?.list?.length ?? 0,
+  };
 });
-await page.screenshot({ path: `${ARTIFACTS}/01-galeria-6-tiles.png` });
-summary.screenshots.push('01-galeria-6-tiles.png');
+await page.screenshot({ path: `${ARTIFACTS}/01-galeria-ninas.png` });
+summary.screenshots.push('01-galeria-ninas.png');
 
 // Selecciona el quinto look de niña (gal-rizos): índice 5 de las fichas.
-await clickScene(114 + 5 * 124 + 56, 148 + 109, 500);
-summary.steps.afterSelect = await page.evaluate(() => {
+await clickScene(114 + 5 * 124 + 56, 172 + 109, 500);
+summary.steps.afterSelectGirl = await page.evaluate(() => {
   const scene = window.__aventuraGame.scene.getScene('Customize');
   return {
+    characterId: scene.characterId,
     hairStyle: scene.customization.hairStyle,
     hairColor: scene.customization.hairColor,
     skinTone: scene.customization.skinTone,
@@ -80,8 +91,58 @@ summary.steps.afterSelect = await page.evaluate(() => {
 });
 await page.screenshot({ path: `${ARTIFACTS}/02-gal-rizos-seleccionado.png` });
 summary.screenshots.push('02-gal-rizos-seleccionado.png');
+
+// Reabre la galería y cambia a la pestaña de niños.
+await clickScene(811, 46, 450);
+await clickScene(540, 144, 450);
+summary.steps.galleryBoysTab = await page.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Customize');
+  return {
+    open: Boolean(scene.galleryContainer),
+    tab: scene.galleryTab,
+    page: scene.galleryPage,
+  };
+});
+await page.screenshot({ path: `${ARTIFACTS}/03-galeria-ninos.png` });
+summary.screenshots.push('03-galeria-ninos.png');
+
+// Selecciona el primer look de niño (gal-fleco): índice 1 de las fichas.
+await clickScene(114 + 1 * 124 + 56, 172 + 109, 500);
+summary.steps.afterSelectBoy = await page.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Customize');
+  return {
+    characterId: scene.characterId,
+    hairStyle: scene.customization.hairStyle,
+    hairColor: scene.customization.hairColor,
+    skinTone: scene.customization.skinTone,
+    galleryClosed: !scene.galleryContainer,
+    previewTexture: scene.preview?.texture?.key ?? null,
+  };
+});
+await page.screenshot({ path: `${ARTIFACTS}/04-gal-fleco-seleccionado.png` });
+summary.screenshots.push('04-gal-fleco-seleccionado.png');
 summary.problems = problems;
 
 await fs.writeFile(`${ARTIFACTS}/summary.json`, JSON.stringify(summary, null, 2));
 await browser.close();
 console.log(JSON.stringify(summary, null, 2));
+
+const failures = [];
+if (summary.problems.length > 0) failures.push(`console: ${summary.problems.join('; ')}`);
+if (!summary.steps.galleryOpen.open || summary.steps.galleryOpen.tab !== 'nina') {
+  failures.push('la galería no abrió en la pestaña de niñas');
+}
+if (summary.steps.afterSelectGirl.previewTexture !== 'pixelab-gal-rizos-down-0') {
+  failures.push('gal-rizos no se aplicó');
+}
+if (summary.steps.galleryBoysTab.tab !== 'nino') failures.push('la pestaña de niños no cambió');
+if (
+  summary.steps.afterSelectBoy.characterId !== 'nino' ||
+  summary.steps.afterSelectBoy.previewTexture !== 'pixelab-gal-fleco-down-0'
+) {
+  failures.push('el diseño de niño no cambió el personaje');
+}
+if (failures.length > 0) {
+  console.error(failures.join('\n'));
+  process.exit(1);
+}

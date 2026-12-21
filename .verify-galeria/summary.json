@@ -1,25 +1,44 @@
 {
   "screenshots": [
-    "01-galeria-6-tiles.png",
-    "02-gal-rizos-seleccionado.png"
+    "01-galeria-ninas.png",
+    "02-gal-rizos-seleccionado.png",
+    "03-galeria-ninos.png",
+    "04-gal-fleco-seleccionado.png"
   ],
   "steps": {
     "textures": {
       "galRizos": true,
       "galCrespo": true,
-      "galleryAvatars": 10
+      "girls": 5,
+      "boys": 5
     },
     "galleryOpen": {
       "open": true,
-      "tiles": 29
+      "tab": "nina",
+      "page": 0,
+      "tiles": 32
     },
-    "afterSelect": {
+    "afterSelectGirl": {
+      "characterId": "nina",
       "hairStyle": "rizos",
       "hairColor": "negro",
       "skinTone": "bronce",
       "accessory": "mono",
       "galleryClosed": true,
       "previewTexture": "pixelab-gal-rizos-down-0"
+    },
+    "galleryBoysTab": {
+      "open": true,
+      "tab": "nino",
+      "page": 0
+    },
+    "afterSelectBoy": {
+      "characterId": "nino",
+      "hairStyle": "fleco",
+      "hairColor": "castano",
+      "skinTone": "media",
+      "galleryClosed": true,
+      "previewTexture": "pixelab-gal-fleco-down-0"
     }
   },
   "problems": []

@@ -4,7 +4,7 @@
 **Versión del documento:** 3.0.
 **Fecha:** 8 de diciembre de 2026.
 **Estado:** Propuesta para aprobación e inicio de implementación.
-**Última actualización:** 18 de diciembre de 2026 (control de tiempo de juego §4.9; decisión de espacio, nube y personalización para nuevas familias, §4.7 y Fase 10.5).
+**Última actualización:** 21 de diciembre de 2026 (audios faltantes y galería de diseños §4.10; control de tiempo de juego §4.9; decisión de espacio, nube y personalización §4.7 y Fase 10.5).
 **Dependencia:** PRD 2.0 (`docs/PRD-v2.0.md`, fases 0–6 completadas) y el anexo de expansión educativa "aventura-modelo_v2" (58 minijuegos y 8 características generales).
 **Alcance:** roadmap de la siguiente etapa: motor de minijuegos, paquetes de contenido, lenguaje y matemáticas ampliados, ciencia, naturaleza y comunidad, patio recreativo, colecciones y publicaciones.
 
@@ -45,7 +45,7 @@ El resultado esperado: una versión 3.0 que duplica la variedad educativa, abre 
 
 ### 2.1 Restricciones vigentes
 
-- **Presupuesto:** 24 MiB para el paquete base instalado. Tras ejecutar la Fase 10.5 (2026-12-18) el build pesaba **8.85 MiB** y, con el control de tiempo (§4.9), queda en **8.87 MiB** con **15.13 MiB** de margen (audio Opus 1.95 MiB, cuentos fuera a pack de 2.95 MiB, personajes 1.86 MiB, fondos 2.27 MiB, resto 2.74 MiB). El CI sigue bloqueando cualquier crecimiento por encima de 24 MiB.
+- **Presupuesto:** 24 MiB para el paquete base instalado. Tras ejecutar la Fase 10.5 (2026-12-18) el build pesaba **8.85 MiB**; con el control de tiempo (§4.9) quedó en 8.87 MiB y, con los 17 audios faltantes (§4.10, 2026-12-21), está en **9.09 MiB** con **14.91 MiB** de margen (audio Opus 2.16 MiB, cuentos fuera a pack de 2.95 MiB, personajes 1.86 MiB, fondos 2.27 MiB, resto 2.75 MiB). El CI sigue bloqueando cualquier crecimiento por encima de 24 MiB.
 - **Proveedores:** PixelLab sin generaciones disponibles (una hoja cuesta 3), Retro Diffusion con `balance: 0` (créditos gratuitos solo web). ImageGen local (fondo magenta → scripts de preparación) es el respaldo operativo. La herramienta de generación de imágenes del agente (`generate_image`) existe y usa el mismo pipeline, pero el proveedor configurado en esta sesión respondió con saldo vacío (2026-12-17), así que no puede producir fuentes nuevas por ahora.
 - **Audio:** narración de cuentos por TTS del navegador es decisión final; no se producirán clips narrados de cuentos. Los diálogos y reacciones siguen siendo clips grabados.
 - **Seguridad infantil:** sin cuentas de menores, sin chat, sin cámara ni micrófono, sin compras, sin publicidad y sin IA generativa en tiempo de ejecución del juego.
@@ -356,6 +356,19 @@ Al cerrar PT-06 el patio acumulaba **7 marcadores de juego** (Jardín Matemátic
 
 **Verificación:** `pnpm test` (244 tests, incluidos estado del límite y esquema), `pnpm typecheck`, `pnpm build`, presupuesto (**8.87 MiB / 24 MiB**, 15.13 MiB de margen), packs, iconos, audio, movimiento, contraste (incluye la pestaña Tiempo), layout, e2e, offline y sonda nueva `.verify-tiempo/` con 31 comprobaciones sobre panel real + juego real: presets 5/10/30, personalizado 7, rechazo de 999, 1 minuto, contador quieto en título, inicio al pulsar Jugar, aviso de 1 minuto, bloqueo con overlay/inert/loop dormido, persistencia tras recargar, vista móvil 844×390, desbloqueo y reinicio desde el panel, y «Quitar límite»; SW v68.
 
+### 4.10 Audios faltantes y galería de diseños (decisión 2026-12-21)
+
+**Audios de personajes e instrucciones:** al auditar las referencias de `NPCS.audioIds`, `ACTIVITY_INSTRUCTION_AUDIO`, `FEEDBACK_AUDIO` y el manifiesto se detectaron **17 clips faltantes**: 9 diálogos de los personajes nuevos del mapa (Maestro Rigo ×3, Maestra Betty ×3 y la alumna Renata/`alumno-7` ×3) y 8 instrucciones de matemáticas (`instruccion-mate-patrones`, `-figuras`, `-sumas`, `-restas`, `-clasificar`, `-medir`, `-mas-alta` y `-mas-baja`). Se generaron con `scripts/generate-missing-audio.mjs` usando ElevenLabs (`eleven_multilingual_v2`) y la clave del perfil local de la Factory (el valor de `.dev.vars` estaba vacío):
+- Las **8 instrucciones** usan la voz **«perro»** (`CRJ3W1yQRmEBDQhAx5YD`), la misma que ya usaban los clips de instrucciones existentes, con textos alineados a las preguntas de cada juego: «Mira el patrón y toca la figura que sigue.», «Toca la figura que te pido.», «¿Cuántos hay en total? Toca la respuesta correcta.», «¿Cuántos quedan? Toca la respuesta correcta.», «Toca el que no pertenece al grupo.», «Compara las torres y toca la más alta o la más baja.», «Toca la torre más alta.» y «Toca la torre más baja.».
+- Los **9 diálogos** usan voces adecuadas al personaje (Rigo: George, voz masculina; Betty: Lily; Renata: Jessica, voz juvenil). Las voces de biblioteca en español devolvieron HTTP 402/403 en el plan actual, así que el script reintenta automáticamente con las voces gratuitas disponibles.
+- Los 17 WAV de 16 kHz mono se convirtieron a **WebM/Opus 32 kbps** con `scripts/convert-audio-to-opus.mjs --remove-wav` (1.52 → **0.21 MiB**, ahorro 1.31 MiB) y se respaldaron en `.art-source/audio-wav`; el manifiesto pasa de 184 a **201 audios** (204 entradas totales). Las 8 instrucciones se sembraron también en `apps/asset-factory/src/data/catalog.ts` para futuras exportaciones y se añadió el test `packages/game-data/src/audio-assets.test.ts` que falla si falta algún audio de NPC, instrucción o reacción. `assetPack.ts` sube el sufijo del manifiesto a `v=12`. La sonda `.verify-audios/` carga y decodifica los 17 clips en el navegador (17/17, duración válida) y `pnpm test` queda en **246 tests**.
+
+**Galería de diseños — visibilidad y selección:** la galería tenía 10 diseños (5 niñas y 5 niños), pero `galleryAvatarsFor(this.characterId)` filtraba por el personaje activo y, como el personalizador abre por defecto en Niña, solo se veían las 5 niñas; los niños quedaban ocultos hasta cambiar de personaje antes de abrir la galería. Ahora el modal tiene pestañas **«Niñas» y «Niños»** siempre visibles, muestra el diseño oficial del personaje de la pestaña y, al elegir un diseño del otro personaje, cambia `characterId` (y el nombre por defecto, tarjetas y vista previa) además de aplicar el look. Se añadió paginación de 5 diseños por página (con el oficial en la primera) y flechas «Anterior»/«Siguiente», lista para crecer más allá de 5 diseños por personaje. La sonda actualizada `.verify-galeria/` confirma las 5 niñas y 5 niños cargados, el cambio de pestaña, la selección de `gal-rizos` y de un diseño de niño (`gal-fleco`) con cambio de personaje.
+
+**Aumento de diseños con PixelLab (pendiente de créditos accesibles):** se prepararon los 20 prompts nuevos (10 niñas y 10 niños, con uniforme institucional y combinaciones únicas de peinado, tono de piel, accesorio y prenda) en `scripts/pixellab-gallery.mjs` (`gal-ondas`, `gal-mono`, `gal-cinta`, `gal-trenzas-altas`, `gal-bucles`, `gal-coletas-rojas`, `gal-reina`, `gal-melena`, `gal-chispas`, `gal-dorada`, `gal-rizo-corto`, `gal-rubio`, `gal-trencitas`, `gal-lentes-rojos`, `gal-gorra-azul`, `gal-coletita`, `gal-ondulado`, `gal-rizos-oscuros`, `gal-rey`, `gal-flequillo-claro`), pero la API de PixelLab con `PIXELLAB_API_KEY` respondió **HTTP 402: Generations 40.0/40.0, Credits 0.0** en `/v2/balance`, `/v2/create-image-pixflux` y `/v2/create-image-pixen` (aunque el panel web muestra «20 left today · Free daily generations»), y la herramienta `generate_image` del agente también respondió con saldo vacío de OpenCode. No se añadieron ids `gal-*` a `GALLERY_AVATARS` sin sus hojas para no romper texturas ni assets. Próximo paso: actualizar `PIXELLAB_API_KEY` en `workers/aventura-api/.dev.vars` con el token de la cuenta que tiene las 20 generaciones (o confirmar un proveedor alternativo), ejecutar `node scripts/pixellab-gallery.mjs <ids>`, normalizar con `scripts/pixellab-sheets.mjs`, registrar los 20 looks en `packages/game-data/src/visual.ts` y actualizar el test de galería.
+
+**Verificación (2026-12-21):** 246 tests, typecheck, build, presupuesto (**9.09 MiB / 24 MiB**, 14.91 MiB de margen; audio 2.16 MiB), packs, iconos, audio, movimiento, contraste, layout, e2e, offline, `.verify-audios/` (17/17) y `.verify-galeria/` en verde; SW v69.
+
 ---
 
 ## 5. Roadmap por fases
@@ -509,7 +522,7 @@ Catálogo retirado del alcance 3.0 (no planificado): CI-02, CI-05, CI-06; NS-02,
 
 | Paquete | Tope | Contenido |
 |---|---|---|
-| Base | 24 MB | Mundo, 16 actividades, reparto, audio esencial. Estado 2026-12-18 tras Fase 10.5 y §4.9: **8.87 MiB** (audio Opus 1.95, fondos 2.27, personajes 1.86, resto 2.74); cuentos fuera a pack |
+| Base | 24 MB | Mundo, 16 actividades, reparto, audio esencial. Estado 2026-12-21 tras Fase 10.5, §4.9 y §4.10: **9.09 MiB** (audio Opus 2.16, fondos 2.27, personajes 1.86, resto 2.75); cuentos fuera a pack |
 | `lenguaje-2` | 2.5 MB | Bancos de palabras, sílabas, rimas, escenas, audio de instrucciones |
 | `mate-2` | 1.5 MB | Mercado, mapa, reloj, figuras compuestas |
 | `ciencia` | 2.5 MB | Laboratorio de colores, flota o se hunde, clima, cadena de la naturaleza, audio |

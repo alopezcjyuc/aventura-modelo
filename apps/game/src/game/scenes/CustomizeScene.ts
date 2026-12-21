@@ -79,6 +79,8 @@ export class CustomizeScene extends Phaser.Scene {
   private generatingMascot = false;
   private galleryContainer: Phaser.GameObjects.Container | null = null;
   private galleryEscHandler: (() => void) | null = null;
+  private galleryTab: CharacterId = 'nina';
+  private galleryPage = 0;
 
   constructor() {
     super('Customize');
@@ -248,6 +250,15 @@ export class CustomizeScene extends Phaser.Scene {
     const character = characterById(id);
     this.characterId = id;
     this.customization = { ...character.defaultCustomization };
+    this.syncNameForCharacter();
+    this.refreshCharacterCards();
+    this.invalidateMascot();
+    this.buildOptionRows();
+    this.refreshPreview();
+  }
+
+  private syncNameForCharacter(): void {
+    const character = characterById(this.characterId);
     if (this.nameInput) {
       const current = this.nameInput.getValue();
       if (!current || (!this.editing && current === this.lastDefaultName)) {
@@ -255,10 +266,6 @@ export class CustomizeScene extends Phaser.Scene {
       }
     }
     if (!this.editing) this.lastDefaultName = character.name;
-    this.refreshCharacterCards();
-    this.invalidateMascot();
-    this.buildOptionRows();
-    this.refreshPreview();
   }
 
   private buildPreview(): void {
@@ -550,36 +557,65 @@ export class CustomizeScene extends Phaser.Scene {
   private openGallery(): void {
     if (this.galleryContainer) return;
     this.nameInput?.setVisible(false);
+    const active = matchGalleryAvatar({
+      customization: this.customization,
+      outfit: 'uniform',
+      adult: false,
+    });
+    this.galleryTab = active?.characterId ?? this.characterId;
+    this.galleryPage = 0;
+    this.buildGallery();
+    this.galleryEscHandler = () => this.closeGallery();
+    this.input.keyboard?.on('keydown-ESC', this.galleryEscHandler);
+  }
+
+  private rebuildGallery(tab: CharacterId, page: number): void {
+    audio.playSfx('click');
+    this.galleryTab = tab;
+    this.galleryPage = page;
+    if (this.galleryContainer) {
+      this.galleryContainer.destroy();
+      this.galleryContainer = null;
+    }
+    this.buildGallery();
+  }
+
+  private buildGallery(): void {
     const activeId =
       matchGalleryAvatar({
         customization: this.customization,
         outfit: 'uniform',
         adult: false,
       })?.id ?? null;
-    const official = this.isOfficialLook();
-    const options = galleryAvatarsFor(this.characterId);
+    const official = this.characterId === this.galleryTab && this.isOfficialLook();
+    const allOptions = galleryAvatarsFor(this.galleryTab);
+    const pageSize = 5;
+    const pageCount = Math.max(1, Math.ceil(allOptions.length / pageSize));
+    const page = Math.min(Math.max(this.galleryPage, 0), pageCount - 1);
+    this.galleryPage = page;
+    const options = allOptions.slice(page * pageSize, page * pageSize + pageSize);
 
     const container = this.add.container(0, 0).setDepth(120);
     const backdrop = this.add
       .rectangle(480, 270, 960, 540, COLOR_HEX.navy, 0.82)
       .setInteractive();
     backdrop.on('pointerup', () => this.closeGallery());
-    const panel = addPanel(this, 80, 66, 800, 368, {
+    const panel = addPanel(this, 80, 52, 800, 408, {
       fill: UI_HEX.cream,
       radius: 26,
       stroke: COLOR_HEX.yellow,
     });
-    panel.setInteractive(new Phaser.Geom.Rectangle(0, 0, 800, 368), Phaser.Geom.Rectangle.Contains);
-    const title = addText(this, 480, 100, 'Galería de diseños', 26, UI.ink);
+    panel.setInteractive(new Phaser.Geom.Rectangle(0, 0, 800, 408), Phaser.Geom.Rectangle.Contains);
+    const title = addText(this, 480, 84, 'Galería de diseños', 26, UI.ink);
     const subtitle = addText(
       this,
       480,
-      130,
+      112,
       'Looks completos ya dibujados. Elige uno y ajusta lo que quieras después.',
-      14,
+      13,
       COLOR.muted,
     );
-    const close = uiButton(this, 838, 100, {
+    const close = uiButton(this, 838, 84, {
       width: 44,
       height: 44,
       label: '',
@@ -592,12 +628,34 @@ export class CustomizeScene extends Phaser.Scene {
     });
     container.add([backdrop, panel, title, subtitle, close.container]);
 
-    const tiles: Array<GalleryAvatar | null> = [null, ...options];
+    const tabs: Array<{ id: CharacterId; label: string }> = [
+      { id: 'nina', label: 'Niñas' },
+      { id: 'nino', label: 'Niños' },
+    ];
+    tabs.forEach((entry, index) => {
+      const active = entry.id === this.galleryTab;
+      const tab = uiButton(this, 420 + index * 120, 144, {
+        width: 112,
+        height: 38,
+        label: entry.label,
+        fill: active ? COLOR_HEX.blue : COLOR_HEX.white,
+        textColor: active ? UI.cream : UI.ink,
+        fontSize: 15,
+        onClick: () => this.rebuildGallery(entry.id, 0),
+      });
+      container.add(tab.container);
+    });
+
+    const tiles: Array<GalleryAvatar | null> =
+      page === 0 ? [null, ...options] : [...options];
+    const width = 112;
+    const height = 218;
+    const gap = 12;
+    const totalWidth = tiles.length * width + Math.max(0, tiles.length - 1) * gap;
+    const startX = 480 - totalWidth / 2;
+    const y = 172;
     tiles.forEach((avatar, index) => {
-      const width = 112;
-      const height = 218;
-      const x = 114 + index * 124;
-      const y = 148;
+      const x = startX + index * (width + gap);
       const selected = avatar ? avatar.id === activeId : official;
       const tile = addPanel(this, x, y, width, height, {
         fill: selected ? UI_HEX.yellowSoft : UI_HEX.white,
@@ -608,11 +666,11 @@ export class CustomizeScene extends Phaser.Scene {
       const tileLook = avatar
         ? galleryLook(avatar)
         : {
-            customization: characterById(this.characterId).defaultCustomization,
+            customization: characterById(this.galleryTab).defaultCustomization,
             outfit: 'uniform' as const,
             adult: false,
           };
-      const set = ensureCharacterTextures(this, tileLook, this.characterId);
+      const set = ensureCharacterTextures(this, tileLook, this.galleryTab);
       const portrait = this.add
         .image(x + width / 2, y + 186, idleTexture(set, 'down'))
         .setOrigin(0.5, 1)
@@ -634,16 +692,53 @@ export class CustomizeScene extends Phaser.Scene {
         if (avatar) {
           this.applyGalleryAvatar(avatar);
         } else {
-          this.resetToOfficial();
+          this.resetToOfficialFor(this.galleryTab);
           this.closeGallery(true);
         }
       });
       container.add([tile, portrait, name, zone]);
     });
 
+    if (pageCount > 1) {
+      const prev = uiButton(this, 350, 422, {
+        width: 46,
+        height: 38,
+        label: '',
+        iconTexture: 'icon-back',
+        iconSize: 16,
+        fill: COLOR_HEX.blue,
+        textColor: UI.cream,
+        fontSize: 14,
+        onClick: () => {
+          if (this.galleryPage > 0) this.rebuildGallery(this.galleryTab, this.galleryPage - 1);
+        },
+      });
+      prev.setEnabled(page > 0);
+      const next = uiButton(this, 610, 422, {
+        width: 46,
+        height: 38,
+        label: '',
+        iconTexture: 'icon-forward',
+        iconSize: 16,
+        fill: COLOR_HEX.blue,
+        textColor: UI.cream,
+        fontSize: 14,
+        onClick: () => {
+          if (this.galleryPage < pageCount - 1) {
+            this.rebuildGallery(this.galleryTab, this.galleryPage + 1);
+          }
+        },
+      });
+      next.setEnabled(page < pageCount - 1);
+      const counter = addText(this, 480, 422, `Página ${page + 1} de ${pageCount}`, 14, COLOR.muted);
+      container.add([prev.container, next.container, counter]);
+    } else {
+      container.add(
+        addText(this, 480, 422, 'Toca un diseño para aplicarlo a tu personaje.', 13, COLOR.muted),
+      );
+    }
+
     this.galleryContainer = container;
-    this.galleryEscHandler = () => this.closeGallery();
-    this.input.keyboard?.on('keydown-ESC', this.galleryEscHandler);
   }
 
   private closeGallery(silent = false): void {
@@ -660,20 +755,36 @@ export class CustomizeScene extends Phaser.Scene {
 
   private applyGalleryAvatar(avatar: GalleryAvatar): void {
     audio.playSfx('click');
+    const changedCharacter = avatar.characterId !== this.characterId;
+    this.characterId = avatar.characterId;
     this.customization = { ...avatar.customization };
+    if (changedCharacter) {
+      this.syncNameForCharacter();
+      this.refreshCharacterCards();
+    }
     this.invalidateMascot();
     this.refreshPreview();
     this.buildOptionRows();
     this.closeGallery(true);
   }
 
-  private resetToOfficial(): void {
-    if (this.isOfficialLook()) return;
+  private resetToOfficialFor(characterId: CharacterId): void {
     audio.playSfx('click');
-    this.customization = { ...characterById(this.characterId).defaultCustomization };
+    const changedCharacter = characterId !== this.characterId;
+    this.characterId = characterId;
+    this.customization = { ...characterById(characterId).defaultCustomization };
+    if (changedCharacter) {
+      this.syncNameForCharacter();
+      this.refreshCharacterCards();
+    }
     this.invalidateMascot();
     this.refreshPreview();
     this.buildOptionRows();
+  }
+
+  private resetToOfficial(): void {
+    if (this.isOfficialLook()) return;
+    this.resetToOfficialFor(this.characterId);
   }
 
   private buildOptionRows(): void {

@@ -1,0 +1,159 @@
+{
+  "checks": [
+    {
+      "id": "dialogo-rigo-saludo",
+      "ok": true,
+      "file": "assets/audio/voices/rigo/greeting.webm",
+      "kind": "dialogo",
+      "text": "¡Hola! Soy el maestro Rigo, tu maestro de educación física.",
+      "bytes": 15960,
+      "duration": 3.81
+    },
+    {
+      "id": "dialogo-rigo-cancha",
+      "ok": true,
+      "file": "assets/audio/voices/rigo/court.webm",
+      "kind": "dialogo",
+      "text": "En la cancha corremos, saltamos y seguimos caminos con flechas.",
+      "bytes": 16325,
+      "duration": 3.85
+    },
+    {
+      "id": "dialogo-rigo-mapa",
+      "ok": true,
+      "file": "assets/audio/voices/rigo/map.webm",
+      "kind": "dialogo",
+      "text": "Toca la estrella del Mapa matemático para descubrir a dónde lleva el recorrido.",
+      "bytes": 19738,
+      "duration": 4.78
+    },
+    {
+      "id": "dialogo-betty-saludo",
+      "ok": true,
+      "file": "assets/audio/voices/betty/greeting.webm",
+      "kind": "dialogo",
+      "text": "¡Hola! Soy la maestra Betty. Te doy la bienvenida a la escuela.",
+      "bytes": 14830,
+      "duration": 3.76
+    },
+    {
+      "id": "dialogo-betty-entrada",
+      "ok": true,
+      "file": "assets/audio/voices/betty/entrance.webm",
+      "kind": "dialogo",
+      "text": "La entrada principal es la puerta azul; a la izquierda está la cancha de deportes.",
+      "bytes": 18957,
+      "duration": 4.64
+    },
+    {
+      "id": "dialogo-betty-ayuda",
+      "ok": true,
+      "file": "assets/audio/voices/betty/help.webm",
+      "kind": "dialogo",
+      "text": "Si buscas a alguien o necesitas ayuda, pregúntame con confianza.",
+      "bytes": 16550,
+      "duration": 3.81
+    },
+    {
+      "id": "dialogo-alumno-7-saludo",
+      "ok": true,
+      "file": "assets/audio/voices/students/renata-greeting.webm",
+      "kind": "dialogo",
+      "text": "¡Hola! Soy Renata. Estoy practicando tiros a la portería.",
+      "bytes": 15432,
+      "duration": 3.34
+    },
+    {
+      "id": "dialogo-alumno-7-cancha",
+      "ok": true,
+      "file": "assets/audio/voices/students/renata-court.webm",
+      "kind": "dialogo",
+      "text": "La cancha es mi lugar favorito para correr y saltar.",
+      "bytes": 11405,
+      "duration": 2.79
+    },
+    {
+      "id": "dialogo-alumno-7-mapa",
+      "ok": true,
+      "file": "assets/audio/voices/students/renata-map.webm",
+      "kind": "dialogo",
+      "text": "¿Me ayudas a seguir el mapa hasta la meta?",
+      "bytes": 9379,
+      "duration": 2.32
+    },
+    {
+      "id": "instruccion-mate-patrones",
+      "ok": true,
+      "file": "assets/audio/instructions/math-patterns.webm",
+      "kind": "instruccion",
+      "text": "Mira el patrón y toca la figura que sigue.",
+      "bytes": 8952,
+      "duration": 2.09
+    },
+    {
+      "id": "instruccion-mate-figuras",
+      "ok": true,
+      "file": "assets/audio/instructions/math-shapes.webm",
+      "kind": "instruccion",
+      "text": "Toca la figura que te pido.",
+      "bytes": 6687,
+      "duration": 1.39
+    },
+    {
+      "id": "instruccion-mate-sumas",
+      "ok": true,
+      "file": "assets/audio/instructions/math-sums.webm",
+      "kind": "instruccion",
+      "text": "¿Cuántos hay en total? Toca la respuesta correcta.",
+      "bytes": 14621,
+      "duration": 2.83
+    },
+    {
+      "id": "instruccion-mate-restas",
+      "ok": true,
+      "file": "assets/audio/instructions/math-subtractions.webm",
+      "kind": "instruccion",
+      "text": "¿Cuántos quedan? Toca la respuesta correcta.",
+      "bytes": 13329,
+      "duration": 2.55
+    },
+    {
+      "id": "instruccion-mate-clasificar",
+      "ok": true,
+      "file": "assets/audio/instructions/math-classify.webm",
+      "kind": "instruccion",
+      "text": "Toca el que no pertenece al grupo.",
+      "bytes": 10069,
+      "duration": 2
+    },
+    {
+      "id": "instruccion-mate-medir",
+      "ok": true,
+      "file": "assets/audio/instructions/math-measure.webm",
+      "kind": "instruccion",
+      "text": "Compara las torres y toca la más alta o la más baja.",
+      "bytes": 15300,
+      "duration": 3.02
+    },
+    {
+      "id": "instruccion-mate-mas-alta",
+      "ok": true,
+      "file": "assets/audio/instructions/math-tallest.webm",
+      "kind": "instruccion",
+      "text": "Toca la torre más alta.",
+      "bytes": 6545,
+      "duration": 1.35
+    },
+    {
+      "id": "instruccion-mate-mas-baja",
+      "ok": true,
+      "file": "assets/audio/instructions/math-shortest.webm",
+      "kind": "instruccion",
+      "text": "Toca la torre más baja.",
+      "bytes": 5649,
+      "duration": 1.39
+    }
+  ],
+  "problems": [],
+  "failures": []
+}

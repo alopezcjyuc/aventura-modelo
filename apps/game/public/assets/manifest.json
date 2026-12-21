@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "game": "aventura-modelo",
-  "generatedAt": "2026-12-18T19:51:53.963Z",
+  "generatedAt": "2026-12-21T22:40:32.717Z",
   "totals": {
-    "assets": 187
+    "assets": 204
   },
   "entries": [
     {
@@ -3369,6 +3369,312 @@
       "spec": {
         "format": "wav",
         "durationSeconds": 2,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-rigo-saludo",
+      "name": "Maestro Rigo · saludo",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/rigo/greeting.webm",
+      "gameLocation": "assets/audio/voices/rigo/greeting.wav",
+      "text": "¡Hola! Soy el maestro Rigo, tu maestro de educación física.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "6fd62d4d",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-rigo-cancha",
+      "name": "Maestro Rigo · cancha",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/rigo/court.webm",
+      "gameLocation": "assets/audio/voices/rigo/court.wav",
+      "text": "En la cancha corremos, saltamos y seguimos caminos con flechas.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "d2fec7d9",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-rigo-mapa",
+      "name": "Maestro Rigo · mapa matemático",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/rigo/map.webm",
+      "gameLocation": "assets/audio/voices/rigo/map.wav",
+      "text": "Toca la estrella del Mapa matemático para descubrir a dónde lleva el recorrido.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "bf08603c",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 5,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-betty-saludo",
+      "name": "Maestra Betty · saludo",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/betty/greeting.webm",
+      "gameLocation": "assets/audio/voices/betty/greeting.wav",
+      "text": "¡Hola! Soy la maestra Betty. Te doy la bienvenida a la escuela.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "886f0d98",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-betty-entrada",
+      "name": "Maestra Betty · entrada principal",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/betty/entrance.webm",
+      "gameLocation": "assets/audio/voices/betty/entrance.wav",
+      "text": "La entrada principal es la puerta azul; a la izquierda está la cancha de deportes.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "66e3eb19",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 5,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-betty-ayuda",
+      "name": "Maestra Betty · ayuda",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/betty/help.webm",
+      "gameLocation": "assets/audio/voices/betty/help.wav",
+      "text": "Si buscas a alguien o necesitas ayuda, pregúntame con confianza.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "e5e5e1dc",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 4,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-7-saludo",
+      "name": "Renata · saludo",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/renata-greeting.webm",
+      "gameLocation": "assets/audio/voices/students/renata-greeting.wav",
+      "text": "¡Hola! Soy Renata. Estoy practicando tiros a la portería.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "02c48918",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-7-cancha",
+      "name": "Renata · cancha",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/renata-court.webm",
+      "gameLocation": "assets/audio/voices/students/renata-court.wav",
+      "text": "La cancha es mi lugar favorito para correr y saltar.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "4387d01e",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "dialogo-alumno-7-mapa",
+      "name": "Renata · seguir el mapa",
+      "kind": "dialogo",
+      "media": "audio",
+      "file": "assets/audio/voices/students/renata-map.webm",
+      "gameLocation": "assets/audio/voices/students/renata-map.wav",
+      "text": "¿Me ayudas a seguir el mapa hasta la meta?",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "bf7d57df",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 2,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "instruccion-mate-patrones",
+      "name": "Instrucción · secuencia mágica",
+      "kind": "instruccion",
+      "media": "audio",
+      "file": "assets/audio/instructions/math-patterns.webm",
+      "gameLocation": "assets/audio/instructions/math-patterns.wav",
+      "text": "Mira el patrón y toca la figura que sigue.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "b4662322",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 2,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "instruccion-mate-figuras",
+      "name": "Instrucción · figuras escondidas",
+      "kind": "instruccion",
+      "media": "audio",
+      "file": "assets/audio/instructions/math-shapes.webm",
+      "gameLocation": "assets/audio/instructions/math-shapes.wav",
+      "text": "Toca la figura que te pido.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "deac927f",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 1,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "instruccion-mate-sumas",
+      "name": "Instrucción · sumas en el patio",
+      "kind": "instruccion",
+      "media": "audio",
+      "file": "assets/audio/instructions/math-sums.webm",
+      "gameLocation": "assets/audio/instructions/math-sums.wav",
+      "text": "¿Cuántos hay en total? Toca la respuesta correcta.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "a8634125",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "instruccion-mate-restas",
+      "name": "Instrucción · cuántos quedan",
+      "kind": "instruccion",
+      "media": "audio",
+      "file": "assets/audio/instructions/math-subtractions.webm",
+      "gameLocation": "assets/audio/instructions/math-subtractions.wav",
+      "text": "¿Cuántos quedan? Toca la respuesta correcta.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "1af79f72",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "instruccion-mate-clasificar",
+      "name": "Instrucción · el que no pertenece",
+      "kind": "instruccion",
+      "media": "audio",
+      "file": "assets/audio/instructions/math-classify.webm",
+      "gameLocation": "assets/audio/instructions/math-classify.wav",
+      "text": "Toca el que no pertenece al grupo.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "87982c17",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 2,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "instruccion-mate-medir",
+      "name": "Instrucción · torres y tamaños",
+      "kind": "instruccion",
+      "media": "audio",
+      "file": "assets/audio/instructions/math-measure.webm",
+      "gameLocation": "assets/audio/instructions/math-measure.wav",
+      "text": "Compara las torres y toca la más alta o la más baja.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "0a87d65f",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 3,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "instruccion-mate-mas-alta",
+      "name": "Instrucción · torre más alta",
+      "kind": "instruccion",
+      "media": "audio",
+      "file": "assets/audio/instructions/math-tallest.webm",
+      "gameLocation": "assets/audio/instructions/math-tallest.wav",
+      "text": "Toca la torre más alta.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "3894d7f2",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 1,
+        "language": "es-MX"
+      }
+    },
+    {
+      "id": "instruccion-mate-mas-baja",
+      "name": "Instrucción · torre más baja",
+      "kind": "instruccion",
+      "media": "audio",
+      "file": "assets/audio/instructions/math-shortest.webm",
+      "gameLocation": "assets/audio/instructions/math-shortest.wav",
+      "text": "Toca la torre más baja.",
+      "version": 1,
+      "license": "CC0-1.0",
+      "provenance": "Producción interna · Escuela Modelo de Mérida",
+      "checksum": "c156fe9f",
+      "spec": {
+        "format": "wav",
+        "durationSeconds": 1,
         "language": "es-MX"
       }
     }
