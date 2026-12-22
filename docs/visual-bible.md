@@ -133,8 +133,10 @@ paneles a mano en las escenas.
   Los datos de actividades, misiones, habilidades, insignias, puntos del mapa y
   personajes usan ids semánticos (`UiIconId`), nunca emoji. Los emoji de las
   preguntas siguen siendo contenido didáctico (abeja, casa, etc.).
-- **Detalles de la portada**: halo cálido animado detrás de la mascota y un
-  brillo que recorre el botón Jugar. Ambos respetan «Menos movimiento».
+- **Portada**: fondo ilustrado `assets/backgrounds/titulo-escuela.webp`
+  (entrada de la escuela en azul institucional `#052148`, sin rojos), título y
+  subtítulo con contorno crema, y botón Jugar con pulso y un brillo que lo
+  recorre. El pulso y el brillo respetan «Menos movimiento».
 - **Movimiento** (`MOTION` en design tokens y `motion.ts`): duraciones
   (`fast 120`, `enter/exit 220`, `banner 700`, `bob 1400`, `ambient 9000` ms) y
   curvas `Sine`/`Quad`. Las transiciones usan el color `navy`. El ajuste
@@ -189,9 +191,9 @@ antiguos se reparan a `azul` mediante `repairCustomization()`.
 
 El paquete actual ya se regeneró: `personaje-nina` (blusa blanca, cuello y moño
 azul, falda short azul), `personaje-nino` (playera y short azules) y
-`animacion-nina-caminar` (playera azul). El retrato de la niña es el que aparece
-como mascota en la pantalla de título. `pnpm assets:uniform` reproduce el
-proceso de forma idempotente y deja vistas previas en `.verify-visual/`.
+`animacion-nina-caminar` (playera azul). Los retratos de avatar se usan en las
+tarjetas del personalizador. `pnpm assets:uniform` reproduce el proceso de
+forma idempotente y deja vistas previas en `.verify-visual/`.
 
 Los dos personajes base se llaman **Niña** y **Niño** de forma provisional:
 son marcadores genéricos que se personalizan (nombre, rostro y uniforme) cuando
@@ -232,6 +234,11 @@ CSS:
 ```
 
 ## 8. Fondos pintados y retratos
+
+La portada usa `apps/game/public/assets/backgrounds/titulo-escuela.webp`
+(1280×720, WebP, 0.24 MiB, 960×540 en pantalla): la entrada de la escuela
+repintada en cartoon HD con el azul institucional `#052148` del logo, sin
+rojos, cargada en `BootScene`.
 
 Cada zona tiene una pintura gouache en `apps/game/public/assets/backgrounds/`
 (WebP, 0.9 de calidad, 2.93 MB en total), repintada a partir de las fotos reales

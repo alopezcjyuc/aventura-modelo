@@ -36,107 +36,21 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private drawSchool(): void {
-    const sky = this.add.graphics();
-    const bands = [0x8ed0ff, 0x9fd8ff, 0xb2e1ff, 0xc8ebff, 0xdff3ff];
-    bands.forEach((color, index) => {
-      sky.fillStyle(color, 1);
-      sky.fillRect(0, index * 62, 960, 64);
-    });
-
-    const sun = this.add.graphics();
-    sun.fillStyle(0xffe08a, 0.28);
-    sun.fillCircle(820, 86, 62);
-    sun.fillStyle(COLOR_HEX.yellow, 1);
-    sun.fillCircle(820, 86, 36);
-
-    const cloudA = this.add.graphics();
-    cloudA.fillStyle(COLOR_HEX.white, 0.92);
-    cloudA.fillCircle(140, 92, 26);
-    cloudA.fillCircle(176, 82, 34);
-    cloudA.fillCircle(214, 94, 24);
-    cloudA.fillRoundedRect(116, 90, 120, 26, 13);
-
-    const cloudB = this.add.graphics();
-    cloudB.fillStyle(COLOR_HEX.white, 0.8);
-    cloudB.fillCircle(640, 62, 18);
-    cloudB.fillCircle(668, 54, 26);
-    cloudB.fillCircle(700, 64, 18);
-    cloudB.fillRoundedRect(622, 60, 96, 22, 11);
-
-    if (shouldAnimate()) {
-      this.tweens.add({
-        targets: cloudA,
-        x: 28,
-        duration: MOTION.duration.ambient,
-        yoyo: true,
-        repeat: -1,
-        ease: MOTION.ease.standard,
-      });
-      this.tweens.add({
-        targets: cloudB,
-        x: -22,
-        duration: MOTION.duration.ambient * 1.2,
-        yoyo: true,
-        repeat: -1,
-        ease: MOTION.ease.standard,
-      });
+    if (this.textures.exists('title-escuela')) {
+      const background = this.add.image(480, 270, 'title-escuela');
+      background.setDisplaySize(960, 540);
+      background.setDepth(-10);
+      return;
     }
-
-    const ground = this.add.graphics();
-    ground.fillStyle(0x8fc97a, 1);
-    ground.fillRect(0, 452, 960, 88);
-    ground.fillStyle(0x7bb767, 1);
-    ground.fillRect(0, 500, 960, 40);
-
-    const building = this.add.graphics();
-    building.fillStyle(COLOR_HEX.white, 1);
-    building.fillRoundedRect(28, 288, 904, 190, 26);
-    building.fillStyle(0xeef2f6, 1);
-    building.fillRoundedRect(52, 306, 856, 160, 20);
-
-    building.fillStyle(0xd8dee6, 1);
-    building.fillRect(28, 366, 904, 10);
-    building.fillRect(28, 436, 904, 8);
-
-    building.fillStyle(0xf7f9fb, 1);
-    building.fillRoundedRect(320, 216, 320, 90, 22);
-    building.fillStyle(0xdc143c, 1);
-    for (let i = 0; i < 7; i += 1) {
-      building.fillRect(340 + i * 40, 236, 10, 62);
-      building.fillStyle(0xdc143c, 0.2);
-      building.fillRect(343 + i * 40, 236, 4, 62);
-      building.fillStyle(0xdc143c, 1);
-    }
-
-    building.fillStyle(COLOR_HEX.yellow, 1);
-    for (let i = 0; i < 5; i += 1) {
-      building.fillRoundedRect(76 + i * 44, 390, 30, 34, 4);
-      building.fillRoundedRect(748 + i * 44, 390, 30, 34, 4);
-    }
-
-    building.fillStyle(COLOR_HEX.blue, 1);
-    building.fillRoundedRect(446, 336, 68, 142, 12);
-    building.fillStyle(COLOR_HEX.blueDark, 1);
-    building.fillRoundedRect(456, 348, 48, 118, 8);
-    building.fillStyle(COLOR_HEX.yellow, 1);
-    building.fillCircle(494, 406, 4);
-    building.fillStyle(0x9fd8ff, 0.9);
-    building.fillRoundedRect(320, 236, 120, 26, 8);
-    building.fillRoundedRect(520, 236, 120, 26, 8);
-
-    const bushes = this.add.graphics();
-    const bushPositions = [46, 124, 214, 714, 814, 910];
-    for (const x of bushPositions) {
-      bushes.fillStyle(0x3d995c, 1);
-      bushes.fillCircle(x, 484, 26);
-      bushes.fillStyle(0x54b274, 1);
-      bushes.fillCircle(x + 12, 476, 18);
-    }
+    this.add.rectangle(480, 270, 960, 540, COLOR_HEX.page).setDepth(-10);
   }
 
   private buildTitle(): void {
     addText(this, 480, 132, 'Aventura Modelo', 64, COLOR.blueDark, { stroke: COLOR.page, strokeThickness: 8 });
-    addText(this, 480, 192, 'Explora, juega y aprende', 24, COLOR.blueDeep);
+    addText(this, 480, 192, 'Explora, juega y aprende', 24, COLOR.blueDeep, {
+      stroke: COLOR.page,
+      strokeThickness: 4,
+    });
   }
 
   private buildButtons(): void {
