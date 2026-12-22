@@ -2,10 +2,10 @@
   "screenshots": [
     "01-galeria-ninas.png",
     "02-galeria-ninas-pagina2.png",
-    "03-gal-coletas-doradas.png",
+    "03-gal-coletas-negras.png",
     "04-galeria-ninos.png",
     "05-galeria-ninos-pagina2.png",
-    "06-gal-fleco-rubio.png"
+    "06-gal-fleco-rojo.png"
   ],
   "steps": {
     "textures": {
@@ -27,10 +27,10 @@
     "afterSelectGirl": {
       "characterId": "nina",
       "hairStyle": "dos-coletas",
-      "hairColor": "rubio",
-      "skinTone": "media",
+      "hairColor": "negro",
+      "skinTone": "morena",
       "galleryClosed": true,
-      "previewTexture": "pixelab-gal-coletas-doradas-down-0"
+      "previewTexture": "pixelab-gal-coletas-negras-down-0"
     },
     "galleryBoysTab": {
       "open": true,
@@ -45,10 +45,31 @@
     "afterSelectBoy": {
       "characterId": "nino",
       "hairStyle": "fleco",
-      "hairColor": "rubio",
-      "skinTone": "media",
+      "hairColor": "rojo",
+      "skinTone": "clara",
+      "shirtColor": "blanco",
+      "bottomStyle": "pantalon",
       "galleryClosed": true,
-      "previewTexture": "pixelab-gal-fleco-rubio-down-0"
+      "previewTexture": "pixelab-gal-fleco-rojo-down-0"
+    },
+    "customizerRules": {
+      "pantsColorLocked": "blanco",
+      "shortWithBlueShirt": {
+        "bottom": "short",
+        "shirt": "azul"
+      },
+      "pantsForcesWhite": {
+        "bottom": "pantalon",
+        "shirt": "blanco"
+      },
+      "hairSeen": [
+        "rizos",
+        "corto",
+        "fleco",
+        "rizos",
+        "corto",
+        "fleco"
+      ]
     }
   },
   "problems": []

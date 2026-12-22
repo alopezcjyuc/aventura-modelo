@@ -110,6 +110,75 @@ export function characterById(id: CharacterId): CharacterDefinition {
   return CHARACTERS.find((character) => character.id === id) ?? CHARACTERS[0];
 }
 
+export const BOY_HAIR_STYLES: ReadonlyArray<HairStyle> = ['corto', 'fleco', 'rizos'];
+
+export function hairStylesFor(characterId: CharacterId): HairStyle[] {
+  return characterId === 'nino' ? [...BOY_HAIR_STYLES] : HAIR_STYLES.map((style) => style.id);
+}
+
+export function topStylesFor(characterId: CharacterId): TopStyle[] {
+  return characterId === 'nino' ? ['playera'] : TOP_STYLES.map((style) => style.id);
+}
+
+export function bottomStylesFor(characterId: CharacterId): BottomStyle[] {
+  return characterId === 'nino' ? ['short', 'pantalon'] : ['falda', 'short'];
+}
+
+export function shirtColorsFor(characterId: CharacterId, bottomStyle: BottomStyle): ShirtColorId[] {
+  if (characterId === 'nino' && bottomStyle === 'pantalon') return ['blanco'];
+  return ['blanco', 'azul'];
+}
+
+/** Corrige combinaciones fuera de las reglas de uniforme del personaje. */
+export function normalizeUniformCustomization(
+  characterId: CharacterId,
+  customization: Customization,
+): Customization {
+  const next = { ...customization };
+  if (characterId === 'nino') {
+    if (!BOY_HAIR_STYLES.includes(next.hairStyle)) next.hairStyle = 'corto';
+    next.topStyle = 'playera';
+    if (next.bottomStyle === 'falda') next.bottomStyle = 'short';
+    if (next.bottomStyle === 'pantalon' && next.shirtColor !== 'blanco') next.shirtColor = 'blanco';
+  } else if (next.bottomStyle === 'pantalon') {
+    next.bottomStyle = 'falda';
+  }
+  return next;
+}
+
+export function uniformRuleViolations(
+  characterId: CharacterId,
+  customization: Customization,
+): string[] {
+  const violations: string[] = [];
+  if (!['blanco', 'azul'].includes(customization.shirtColor)) {
+    violations.push('color de ropa fuera de blanco o azul');
+  }
+  if (characterId === 'nino') {
+    if (!BOY_HAIR_STYLES.includes(customization.hairStyle)) {
+      violations.push('niño sin coletas: solo corto, flequillo o rizos');
+    }
+    if (customization.topStyle !== 'playera') violations.push('niño solo con playera');
+    if (!['short', 'pantalon'].includes(customization.bottomStyle)) {
+      violations.push('niño solo con short o pantalón azul');
+    }
+    if (customization.bottomStyle === 'pantalon' && customization.shirtColor !== 'blanco') {
+      violations.push('pantalón azul requiere playera blanca');
+    }
+  } else {
+    if (customization.bottomStyle === 'pantalon') {
+      violations.push('niñas solo falda o short azul');
+    } else if (!['falda', 'short'].includes(customization.bottomStyle)) {
+      violations.push('niñas solo falda o short azul');
+    }
+    if (!['blusa', 'playera'].includes(customization.topStyle)) {
+      violations.push('prenda superior no permitida');
+    }
+  }
+  return violations;
+}
+
+/** Reglas de uniforme para la galería y el personalizador (2026-12-21). */
 export interface CharacterLook {
   customization: Customization;
   outfit: 'uniform' | 'dress';
@@ -134,34 +203,34 @@ export function sameLook(left: CharacterLook, right: CharacterLook): boolean {
 export const GALLERY_AVATAR_IDS = [
   'gal-coletas',
   'gal-trenzas',
-  'gal-lentes',
   'gal-corona',
-  'gal-fleco',
-  'gal-gorra',
-  'gal-coleta',
-  'gal-oscuro',
   'gal-rizos',
-  'gal-crespo',
   'gal-coletas-doradas',
   'gal-coletas-negras',
+  'gal-coletas-azules',
   'gal-trenzas-claras',
   'gal-trenzas-blancas',
-  'gal-bucles-rubios',
-  'gal-bucles-violeta',
   'gal-princesa',
   'gal-corona-roja',
+  'gal-reina',
   'gal-rizos-dorados',
   'gal-rizos-azules',
+  'gal-rizos-castanos',
+  'gal-fleco',
+  'gal-gorra',
+  'gal-oscuro',
+  'gal-crespo',
   'gal-fleco-rubio',
   'gal-fleco-rojo',
+  'gal-fleco-oscuro',
   'gal-gorra-roja',
   'gal-gorra-amarilla',
-  'gal-coleta-azul',
-  'gal-coleta-clara',
   'gal-oscuro-claro',
   'gal-oscuro-moreno',
   'gal-crespo-rubio',
   'gal-crespo-oscuro',
+  'gal-crespo-rojo',
+  'gal-crespo-azul',
 ] as const;
 export type GalleryAvatarId = (typeof GALLERY_AVATAR_IDS)[number];
 
@@ -208,20 +277,6 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
     },
   },
   {
-    id: 'gal-lentes',
-    name: 'Lentes',
-    characterId: 'nina',
-    customization: {
-      hairStyle: 'fleco',
-      hairColor: 'rojo',
-      shirtColor: 'blanco',
-      skinTone: 'morena',
-      accessory: 'lentes',
-      topStyle: 'blusa',
-      bottomStyle: 'pantalon',
-    },
-  },
-  {
     id: 'gal-corona',
     name: 'Corona',
     characterId: 'nina',
@@ -236,62 +291,6 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
     },
   },
   {
-    id: 'gal-fleco',
-    name: 'Flequillo',
-    characterId: 'nino',
-    customization: {
-      hairStyle: 'fleco',
-      hairColor: 'castano',
-      shirtColor: 'azul',
-      skinTone: 'media',
-      accessory: 'ninguno',
-      topStyle: 'playera',
-      bottomStyle: 'pantalon',
-    },
-  },
-  {
-    id: 'gal-gorra',
-    name: 'Gorra',
-    characterId: 'nino',
-    customization: {
-      hairStyle: 'corto',
-      hairColor: 'azul',
-      shirtColor: 'blanco',
-      skinTone: 'clara',
-      accessory: 'gorra',
-      topStyle: 'playera',
-      bottomStyle: 'short',
-    },
-  },
-  {
-    id: 'gal-coleta',
-    name: 'Coleta',
-    characterId: 'nino',
-    customization: {
-      hairStyle: 'coleta',
-      hairColor: 'negro',
-      shirtColor: 'blanco',
-      skinTone: 'morena',
-      accessory: 'ninguno',
-      topStyle: 'playera',
-      bottomStyle: 'short',
-    },
-  },
-  {
-    id: 'gal-oscuro',
-    name: 'Lentes negros',
-    characterId: 'nino',
-    customization: {
-      hairStyle: 'corto',
-      hairColor: 'negro',
-      shirtColor: 'azul',
-      skinTone: 'clara',
-      accessory: 'lentes',
-      topStyle: 'playera',
-      bottomStyle: 'pantalon',
-    },
-  },
-  {
     id: 'gal-rizos',
     name: 'Rizos',
     characterId: 'nina',
@@ -303,20 +302,6 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
       accessory: 'mono',
       topStyle: 'blusa',
       bottomStyle: 'falda',
-    },
-  },
-  {
-    id: 'gal-crespo',
-    name: 'Crespo',
-    characterId: 'nino',
-    customization: {
-      hairStyle: 'rizos',
-      hairColor: 'castano',
-      shirtColor: 'blanco',
-      skinTone: 'bronce',
-      accessory: 'ninguno',
-      topStyle: 'playera',
-      bottomStyle: 'short',
     },
   },
   {
@@ -342,6 +327,20 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
       hairColor: 'negro',
       shirtColor: 'blanco',
       skinTone: 'morena',
+      accessory: 'ninguno',
+      topStyle: 'blusa',
+      bottomStyle: 'falda',
+    },
+  },
+  {
+    id: 'gal-coletas-azules',
+    name: 'Coletas azules',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'dos-coletas',
+      hairColor: 'castano',
+      shirtColor: 'azul',
+      skinTone: 'media',
       accessory: 'ninguno',
       topStyle: 'blusa',
       bottomStyle: 'falda',
@@ -376,34 +375,6 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
     },
   },
   {
-    id: 'gal-bucles-rubios',
-    name: 'Bucles rubios',
-    characterId: 'nina',
-    customization: {
-      hairStyle: 'fleco',
-      hairColor: 'rubio',
-      shirtColor: 'blanco',
-      skinTone: 'clara',
-      accessory: 'lentes',
-      topStyle: 'blusa',
-      bottomStyle: 'pantalon',
-    },
-  },
-  {
-    id: 'gal-bucles-violeta',
-    name: 'Bucles violeta',
-    characterId: 'nina',
-    customization: {
-      hairStyle: 'fleco',
-      hairColor: 'violeta',
-      shirtColor: 'blanco',
-      skinTone: 'media',
-      accessory: 'lentes',
-      topStyle: 'blusa',
-      bottomStyle: 'pantalon',
-    },
-  },
-  {
     id: 'gal-princesa',
     name: 'Princesa',
     characterId: 'nina',
@@ -426,6 +397,20 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
       hairColor: 'rojo',
       shirtColor: 'azul',
       skinTone: 'media',
+      accessory: 'corona',
+      topStyle: 'playera',
+      bottomStyle: 'falda',
+    },
+  },
+  {
+    id: 'gal-reina',
+    name: 'Reina',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'coleta',
+      hairColor: 'negro',
+      shirtColor: 'blanco',
+      skinTone: 'morena',
       accessory: 'corona',
       topStyle: 'playera',
       bottomStyle: 'falda',
@@ -460,13 +445,83 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
     },
   },
   {
+    id: 'gal-rizos-castanos',
+    name: 'Rizos castaños',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'rizos',
+      hairColor: 'castano',
+      shirtColor: 'blanco',
+      skinTone: 'morena',
+      accessory: 'mono',
+      topStyle: 'blusa',
+      bottomStyle: 'falda',
+    },
+  },
+  {
+    id: 'gal-fleco',
+    name: 'Flequillo',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'fleco',
+      hairColor: 'castano',
+      shirtColor: 'blanco',
+      skinTone: 'media',
+      accessory: 'ninguno',
+      topStyle: 'playera',
+      bottomStyle: 'pantalon',
+    },
+  },
+  {
+    id: 'gal-gorra',
+    name: 'Gorra',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'corto',
+      hairColor: 'azul',
+      shirtColor: 'blanco',
+      skinTone: 'clara',
+      accessory: 'gorra',
+      topStyle: 'playera',
+      bottomStyle: 'short',
+    },
+  },
+  {
+    id: 'gal-oscuro',
+    name: 'Lentes negros',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'corto',
+      hairColor: 'negro',
+      shirtColor: 'blanco',
+      skinTone: 'clara',
+      accessory: 'lentes',
+      topStyle: 'playera',
+      bottomStyle: 'pantalon',
+    },
+  },
+  {
+    id: 'gal-crespo',
+    name: 'Crespo',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'rizos',
+      hairColor: 'castano',
+      shirtColor: 'blanco',
+      skinTone: 'bronce',
+      accessory: 'ninguno',
+      topStyle: 'playera',
+      bottomStyle: 'short',
+    },
+  },
+  {
     id: 'gal-fleco-rubio',
     name: 'Flequillo rubio',
     characterId: 'nino',
     customization: {
       hairStyle: 'fleco',
       hairColor: 'rubio',
-      shirtColor: 'azul',
+      shirtColor: 'blanco',
       skinTone: 'media',
       accessory: 'ninguno',
       topStyle: 'playera',
@@ -480,8 +535,22 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
     customization: {
       hairStyle: 'fleco',
       hairColor: 'rojo',
-      shirtColor: 'azul',
+      shirtColor: 'blanco',
       skinTone: 'clara',
+      accessory: 'ninguno',
+      topStyle: 'playera',
+      bottomStyle: 'pantalon',
+    },
+  },
+  {
+    id: 'gal-fleco-oscuro',
+    name: 'Flequillo oscuro',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'fleco',
+      hairColor: 'negro',
+      shirtColor: 'blanco',
+      skinTone: 'morena',
       accessory: 'ninguno',
       topStyle: 'playera',
       bottomStyle: 'pantalon',
@@ -516,34 +585,6 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
     },
   },
   {
-    id: 'gal-coleta-azul',
-    name: 'Coleta azul',
-    characterId: 'nino',
-    customization: {
-      hairStyle: 'coleta',
-      hairColor: 'negro',
-      shirtColor: 'azul',
-      skinTone: 'bronce',
-      accessory: 'ninguno',
-      topStyle: 'playera',
-      bottomStyle: 'short',
-    },
-  },
-  {
-    id: 'gal-coleta-clara',
-    name: 'Coleta clara',
-    characterId: 'nino',
-    customization: {
-      hairStyle: 'coleta',
-      hairColor: 'negro',
-      shirtColor: 'blanco',
-      skinTone: 'clara',
-      accessory: 'ninguno',
-      topStyle: 'playera',
-      bottomStyle: 'short',
-    },
-  },
-  {
     id: 'gal-oscuro-claro',
     name: 'Lentes claros',
     characterId: 'nino',
@@ -564,7 +605,7 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
     customization: {
       hairStyle: 'corto',
       hairColor: 'negro',
-      shirtColor: 'azul',
+      shirtColor: 'blanco',
       skinTone: 'morena',
       accessory: 'lentes',
       topStyle: 'playera',
@@ -594,6 +635,34 @@ export const GALLERY_AVATARS: GalleryAvatar[] = [
       hairColor: 'negro',
       shirtColor: 'blanco',
       skinTone: 'morena',
+      accessory: 'ninguno',
+      topStyle: 'playera',
+      bottomStyle: 'short',
+    },
+  },
+  {
+    id: 'gal-crespo-rojo',
+    name: 'Crespo rojo',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'rizos',
+      hairColor: 'rojo',
+      shirtColor: 'blanco',
+      skinTone: 'media',
+      accessory: 'ninguno',
+      topStyle: 'playera',
+      bottomStyle: 'short',
+    },
+  },
+  {
+    id: 'gal-crespo-azul',
+    name: 'Crespo azul',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'rizos',
+      hairColor: 'castano',
+      shirtColor: 'azul',
+      skinTone: 'bronce',
       accessory: 'ninguno',
       topStyle: 'playera',
       bottomStyle: 'short',

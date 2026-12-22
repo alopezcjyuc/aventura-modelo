@@ -9,13 +9,19 @@ import {
   CHARACTERS,
   GALLERY_AVATARS,
   GALLERY_AVATAR_IDS,
+  bottomStylesFor,
   galleryAvatarsFor,
   galleryLook,
   HAIR_STYLES,
+  hairStylesFor,
   matchGalleryAvatar,
+  normalizeUniformCustomization,
   NPCS,
   sameLook,
   SHIRT_COLORS,
+  shirtColorsFor,
+  topStylesFor,
+  uniformRuleViolations,
 } from './visual';
 import { EDUCATIONAL_MINIGAMES, MINIGAMES, RECREATIONAL_MINIGAMES, assertMinigameCatalog, minigameById } from './minigames';
 import { PATIO_GAMES } from './patio';
@@ -218,6 +224,48 @@ describe('galería de avatares', () => {
     for (const avatar of GALLERY_AVATARS) {
       expect(reserved.some((look) => sameLook(galleryLook(avatar), look)), avatar.id).toBe(false);
     }
+  });
+
+  it('cumple las reglas de uniforme y calzado en todos los diseños', () => {
+    for (const avatar of GALLERY_AVATARS) {
+      expect(uniformRuleViolations(avatar.characterId, avatar.customization), avatar.id).toEqual([]);
+    }
+    for (const style of hairStylesFor('nino')) {
+      expect(['corto', 'fleco', 'rizos']).toContain(style);
+    }
+    expect(hairStylesFor('nino')).not.toContain('coleta');
+    expect(hairStylesFor('nino')).not.toContain('dos-coletas');
+    expect(hairStylesFor('nina')).toEqual(HAIR_STYLES.map((style) => style.id));
+    expect(topStylesFor('nino')).toEqual(['playera']);
+    expect(bottomStylesFor('nino')).toEqual(['short', 'pantalon']);
+    expect(bottomStylesFor('nina')).toEqual(['falda', 'short']);
+    expect(shirtColorsFor('nino', 'pantalon')).toEqual(['blanco']);
+    expect(shirtColorsFor('nino', 'short')).toEqual(['blanco', 'azul']);
+    expect(shirtColorsFor('nina', 'falda')).toEqual(['blanco', 'azul']);
+  });
+
+  it('normaliza combinaciones antiguas fuera de las reglas', () => {
+    const legacyBoy = {
+      hairStyle: 'coleta' as const,
+      hairColor: 'negro' as const,
+      shirtColor: 'azul' as const,
+      skinTone: 'media' as const,
+      accessory: 'ninguno' as const,
+      topStyle: 'blusa' as const,
+      bottomStyle: 'pantalon' as const,
+    };
+    expect(normalizeUniformCustomization('nino', legacyBoy)).toMatchObject({
+      hairStyle: 'corto',
+      topStyle: 'playera',
+      shirtColor: 'blanco',
+      bottomStyle: 'pantalon',
+    });
+    const legacyGirl = {
+      ...legacyBoy,
+      hairStyle: 'fleco' as const,
+      accessory: 'lentes' as const,
+    };
+    expect(normalizeUniformCustomization('nina', legacyGirl).bottomStyle).toBe('falda');
   });
 });
 

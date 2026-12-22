@@ -1,6 +1,12 @@
-// Genera 20 variantes de la galería a partir de las hojas pixel art existentes,
-// recoloreando cabello, piel y uniforme sin depender de proveedores externos.
+// Genera variantes de la galería a partir de las hojas pixel art existentes y
+// aplica las reglas de uniforme escolar (sin depender de proveedores externos).
 // Uso: node scripts/generate-gallery-variants.mjs
+//
+// Reglas:
+// - Niños: short o pantalón azul; con pantalón solo playera blanca; con short
+//   playera blanca o azul; nunca coletas (solo corto, flequillo o rizos).
+// - Niñas: falda o short azul (nunca pantalón); blusa o playera blanca o azul.
+// - Ambos: tenis azules o zapatos negros.
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
@@ -16,6 +22,7 @@ const HAIR = {
   rojo: '#c94f2d',
   violeta: '#8a5bc8',
   azul: '#3a63a8',
+  castano: '#6b4226',
 };
 const SKIN = {
   clara: '#ffdbc1',
@@ -28,9 +35,36 @@ const SHIRT_BLUE = '#3f7edb';
 const CAP_ROJA = '#c94f2d';
 const CAP_AMARILLA = '#e6c169';
 
-// `rect` es [y0, y1, x0, x1] en coordenadas de una celda de 128x176.
+// Correcciones a las hojas base para cumplir las reglas de uniforme y calzado.
+// `rect` es [y0, y1, x0, x1] dentro de cada celda de 128x176.
+const BASE_FIXES = {
+  'gal-fleco': [
+    // playera azul -> playera blanca (usa pantalón)
+    { from: '#4399ee', to: SHIRT_WHITE, tol: 60, rect: [52, 108, 0, 128] },
+    // zapatos gris azulado -> zapatos negros
+    { from: '#2f3145', to: '#1a1b1e', tol: 52, rect: [156, 176, 0, 128] },
+    { from: '#79777f', to: '#3a3a3c', tol: 28, rect: [156, 176, 0, 128] },
+  ],
+  'gal-oscuro': [
+    // playera azul -> playera blanca (usa pantalón)
+    { from: '#0771dd', to: SHIRT_WHITE, tol: 52, rect: [52, 108, 0, 128] },
+    // zapatos grises -> zapatos negros
+    { from: '#383836', to: '#1a1b1e', tol: 48, rect: [156, 176, 0, 128] },
+  ],
+  'gal-crespo': [
+    // tenis blancos/grises -> tenis azules (sin tocar calcetines)
+    { from: '#fbfcfc', to: '#cfe6fb', tol: 32, rect: [154, 176, 0, 128] },
+    { from: '#c1c1cc', to: '#9ec0ef', tol: 32, rect: [154, 176, 0, 128] },
+    { from: '#9c9ca1', to: '#6fa0e2', tol: 32, rect: [154, 176, 0, 128] },
+    { from: '#8b8b8e', to: '#5b8fd6', tol: 32, rect: [154, 176, 0, 128] },
+    { from: '#7a787a', to: '#3f7edb', tol: 32, rect: [154, 176, 0, 128] },
+    { from: '#525254', to: '#2b4a80', tol: 32, rect: [154, 176, 0, 128] },
+    { from: '#454344', to: '#2b4a80', tol: 32, rect: [154, 176, 0, 128] },
+  ],
+};
+
 const VARIANTS = [
-  // Niñas
+  // Niñas (11 variantes sobre 4 hojas base conformes: coletas, trenzas, corona, rizos)
   {
     id: 'gal-coletas-doradas',
     base: 'gal-coletas',
@@ -60,6 +94,17 @@ const VARIANTS = [
     ],
   },
   {
+    id: 'gal-coletas-azules',
+    base: 'gal-coletas',
+    name: 'Coletas azules',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'dos-coletas', hairColor: 'castano', shirtColor: 'azul', skinTone: 'media',
+      accessory: 'ninguno', topStyle: 'blusa', bottomStyle: 'falda',
+    },
+    rules: [{ from: '#fdfcf9', to: SHIRT_BLUE, tol: 48, rect: [52, 108, 0, 128] }],
+  },
+  {
     id: 'gal-trenzas-claras',
     base: 'gal-trenzas',
     name: 'Trenzas claras',
@@ -82,34 +127,6 @@ const VARIANTS = [
     rules: [
       { from: '#ee9d45', to: SKIN.bronce, tol: 72 },
       { from: '#1662ca', to: SHIRT_WHITE, tol: 48, rect: [52, 108, 0, 128] },
-    ],
-  },
-  {
-    id: 'gal-bucles-rubios',
-    base: 'gal-lentes',
-    name: 'Bucles rubios',
-    characterId: 'nina',
-    customization: {
-      hairStyle: 'fleco', hairColor: 'rubio', shirtColor: 'blanco', skinTone: 'clara',
-      accessory: 'lentes', topStyle: 'blusa', bottomStyle: 'pantalon',
-    },
-    rules: [
-      { from: '#bb2813', to: HAIR.rubio, tol: 95, rect: [0, 82, 0, 128] },
-      { from: '#e1823c', to: SKIN.clara, tol: 68 },
-    ],
-  },
-  {
-    id: 'gal-bucles-violeta',
-    base: 'gal-lentes',
-    name: 'Bucles violeta',
-    characterId: 'nina',
-    customization: {
-      hairStyle: 'fleco', hairColor: 'violeta', shirtColor: 'blanco', skinTone: 'media',
-      accessory: 'lentes', topStyle: 'blusa', bottomStyle: 'pantalon',
-    },
-    rules: [
-      { from: '#bb2813', to: HAIR.violeta, tol: 95, rect: [0, 82, 0, 128] },
-      { from: '#e1823c', to: SKIN.media, tol: 68 },
     ],
   },
   {
@@ -141,6 +158,21 @@ const VARIANTS = [
     ],
   },
   {
+    id: 'gal-reina',
+    base: 'gal-corona',
+    name: 'Reina',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'coleta', hairColor: 'negro', shirtColor: 'blanco', skinTone: 'morena',
+      accessory: 'corona', topStyle: 'playera', bottomStyle: 'falda',
+    },
+    rules: [
+      { from: '#742a8a', to: HAIR.negro, tol: 96 },
+      { from: '#f39d59', to: SKIN.morena, tol: 68 },
+      { from: '#63acf9', to: SHIRT_WHITE, tol: 55, rect: [50, 108, 0, 128] },
+    ],
+  },
+  {
     id: 'gal-rizos-dorados',
     base: 'gal-rizos',
     name: 'Rizos dorados',
@@ -168,14 +200,28 @@ const VARIANTS = [
       { from: '#ab6943', to: SKIN.media, tol: 24 },
     ],
   },
-  // Niños
+  {
+    id: 'gal-rizos-castanos',
+    base: 'gal-rizos',
+    name: 'Rizos castaños',
+    characterId: 'nina',
+    customization: {
+      hairStyle: 'rizos', hairColor: 'castano', shirtColor: 'blanco', skinTone: 'morena',
+      accessory: 'mono', topStyle: 'blusa', bottomStyle: 'falda',
+    },
+    rules: [
+      { from: '#251d24', to: HAIR.castano, tol: 18 },
+      { from: '#ab6943', to: SKIN.morena, tol: 24 },
+    ],
+  },
+  // Niños (11 variantes sobre 4 hojas base conformes: fleco, gorra, oscuro, crespo)
   {
     id: 'gal-fleco-rubio',
     base: 'gal-fleco',
     name: 'Flequillo rubio',
     characterId: 'nino',
     customization: {
-      hairStyle: 'fleco', hairColor: 'rubio', shirtColor: 'azul', skinTone: 'media',
+      hairStyle: 'fleco', hairColor: 'rubio', shirtColor: 'blanco', skinTone: 'media',
       accessory: 'ninguno', topStyle: 'playera', bottomStyle: 'pantalon',
     },
     rules: [
@@ -189,12 +235,26 @@ const VARIANTS = [
     name: 'Flequillo rojo',
     characterId: 'nino',
     customization: {
-      hairStyle: 'fleco', hairColor: 'rojo', shirtColor: 'azul', skinTone: 'clara',
+      hairStyle: 'fleco', hairColor: 'rojo', shirtColor: 'blanco', skinTone: 'clara',
       accessory: 'ninguno', topStyle: 'playera', bottomStyle: 'pantalon',
     },
     rules: [
       { from: '#683714', to: HAIR.rojo, tol: 92, rect: [0, 78, 0, 128] },
       { from: '#fbad59', to: SKIN.clara, tol: 68 },
+    ],
+  },
+  {
+    id: 'gal-fleco-oscuro',
+    base: 'gal-fleco',
+    name: 'Flequillo oscuro',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'fleco', hairColor: 'negro', shirtColor: 'blanco', skinTone: 'morena',
+      accessory: 'ninguno', topStyle: 'playera', bottomStyle: 'pantalon',
+    },
+    rules: [
+      { from: '#683714', to: HAIR.negro, tol: 92, rect: [0, 78, 0, 128] },
+      { from: '#fbad59', to: SKIN.morena, tol: 68 },
     ],
   },
   {
@@ -226,31 +286,6 @@ const VARIANTS = [
     ],
   },
   {
-    id: 'gal-coleta-azul',
-    base: 'gal-coleta',
-    name: 'Coleta azul',
-    characterId: 'nino',
-    customization: {
-      hairStyle: 'coleta', hairColor: 'negro', shirtColor: 'azul', skinTone: 'bronce',
-      accessory: 'ninguno', topStyle: 'playera', bottomStyle: 'short',
-    },
-    rules: [
-      { from: '#ed9647', to: SKIN.bronce, tol: 70 },
-      { from: '#f9f2e7', to: SHIRT_BLUE, tol: 45, rect: [52, 108, 0, 128] },
-    ],
-  },
-  {
-    id: 'gal-coleta-clara',
-    base: 'gal-coleta',
-    name: 'Coleta clara',
-    characterId: 'nino',
-    customization: {
-      hairStyle: 'coleta', hairColor: 'negro', shirtColor: 'blanco', skinTone: 'clara',
-      accessory: 'ninguno', topStyle: 'playera', bottomStyle: 'short',
-    },
-    rules: [{ from: '#ed9647', to: SKIN.clara, tol: 70 }],
-  },
-  {
     id: 'gal-oscuro-claro',
     base: 'gal-oscuro',
     name: 'Lentes claros',
@@ -259,10 +294,7 @@ const VARIANTS = [
       hairStyle: 'corto', hairColor: 'negro', shirtColor: 'blanco', skinTone: 'media',
       accessory: 'lentes', topStyle: 'playera', bottomStyle: 'pantalon',
     },
-    rules: [
-      { from: '#fcd4a9', to: SKIN.media, tol: 70 },
-      { from: '#0771dd', to: SHIRT_WHITE, tol: 48, rect: [52, 108, 0, 128] },
-    ],
+    rules: [{ from: '#fcd4a9', to: SKIN.media, tol: 70 }],
   },
   {
     id: 'gal-oscuro-moreno',
@@ -270,7 +302,7 @@ const VARIANTS = [
     name: 'Lentes morenos',
     characterId: 'nino',
     customization: {
-      hairStyle: 'corto', hairColor: 'negro', shirtColor: 'azul', skinTone: 'morena',
+      hairStyle: 'corto', hairColor: 'negro', shirtColor: 'blanco', skinTone: 'morena',
       accessory: 'lentes', topStyle: 'playera', bottomStyle: 'pantalon',
     },
     rules: [{ from: '#fcd4a9', to: SKIN.morena, tol: 70 }],
@@ -303,6 +335,31 @@ const VARIANTS = [
       { from: '#c47655', to: SKIN.morena, tol: 95 },
     ],
   },
+  {
+    id: 'gal-crespo-rojo',
+    base: 'gal-crespo',
+    name: 'Crespo rojo',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'rizos', hairColor: 'rojo', shirtColor: 'blanco', skinTone: 'media',
+      accessory: 'ninguno', topStyle: 'playera', bottomStyle: 'short',
+    },
+    rules: [
+      { from: '#29150b', to: HAIR.rojo, tol: 82 },
+      { from: '#c47655', to: SKIN.media, tol: 95 },
+    ],
+  },
+  {
+    id: 'gal-crespo-azul',
+    base: 'gal-crespo',
+    name: 'Crespo azul',
+    characterId: 'nino',
+    customization: {
+      hairStyle: 'rizos', hairColor: 'castano', shirtColor: 'azul', skinTone: 'bronce',
+      accessory: 'ninguno', topStyle: 'playera', bottomStyle: 'short',
+    },
+    rules: [{ from: '#fbfcfc', to: SHIRT_BLUE, tol: 45, rect: [52, 112, 0, 128] }],
+  },
 ];
 
 const browser = await chromium.launch({
@@ -317,11 +374,8 @@ const browser = await chromium.launch({
 const page = await browser.newPage();
 fs.mkdirSync(PREVIEW_DIR, { recursive: true });
 
-const previews = [];
-for (const variant of VARIANTS) {
-  const baseFile = path.join(PUBLIC, `${variant.base}.png`);
-  const baseBytes = fs.readFileSync(baseFile);
-  const out = await page.evaluate(
+async function processSheet(src, rules) {
+  return page.evaluate(
     async ({ src, rules, cellW, cellH }) => {
       const img = await new Promise((resolve, reject) => {
         const node = new Image();
@@ -434,8 +488,33 @@ for (const variant of VARIANTS) {
       };
       return { sheet: await toBase64(canvas), preview: await toBase64(preview) };
     },
-    { src: `data:image/png;base64,${baseBytes.toString('base64')}`, rules: variant.rules, cellW: CELL_W, cellH: CELL_H },
+    { src, rules, cellW: CELL_W, cellH: CELL_H },
   );
+}
+
+// Procesa y guarda las hojas base que necesitan correcciones de uniforme.
+const baseCache = new Map();
+for (const [base, fixes] of Object.entries(BASE_FIXES)) {
+  const file = path.join(PUBLIC, `${base}.png`);
+  const bytes = fs.readFileSync(file);
+  const result = await processSheet(`data:image/png;base64,${bytes.toString('base64')}`, fixes);
+  const fixed = Buffer.from(result.sheet, 'base64');
+  fs.writeFileSync(file, fixed);
+  baseCache.set(base, `data:image/png;base64,${result.sheet}`);
+  console.log(`${base}: hoja base corregida (${fixed.length} bytes)`);
+}
+
+const baseData = (base) => {
+  if (!baseCache.has(base)) {
+    const bytes = fs.readFileSync(path.join(PUBLIC, `${base}.png`));
+    baseCache.set(base, `data:image/png;base64,${bytes.toString('base64')}`);
+  }
+  return baseCache.get(base);
+};
+
+const previews = [];
+for (const variant of VARIANTS) {
+  const out = await processSheet(baseData(variant.base), variant.rules);
   fs.writeFileSync(path.join(PUBLIC, `${variant.id}.png`), Buffer.from(out.sheet, 'base64'));
   fs.writeFileSync(path.join(PREVIEW_DIR, `preview-${variant.id}.png`), Buffer.from(out.preview, 'base64'));
   previews.push({ id: variant.id, name: variant.name, preview: out.preview });
@@ -462,7 +541,6 @@ const contact = await page.evaluate(async (items) => {
     });
     const col = index % cols;
     const row = Math.floor(index / cols);
-    // El preview tiene 6 copias idénticas; se toma la primera celda (128x176) y se centra.
     ctx.drawImage(img, 0, 0, 128, 176, col * cellW + 11, row * (cellH + 28), 128, 176);
     ctx.fillStyle = '#14324e';
     ctx.font = 'bold 13px sans-serif';

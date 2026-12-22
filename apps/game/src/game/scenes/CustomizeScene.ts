@@ -11,10 +11,15 @@ import {
   SHIRT_COLORS,
   SKIN_TONES,
   TOP_STYLES,
+  bottomStylesFor,
   characterById,
   galleryAvatarsFor,
   galleryLook,
+  hairStylesFor,
   matchGalleryAvatar,
+  normalizeUniformCustomization,
+  shirtColorsFor,
+  topStylesFor,
 } from '@aventura/game-data';
 import {
   MascotResponseSchema,
@@ -106,7 +111,7 @@ export class CustomizeScene extends Phaser.Scene {
     const profile = this.editing ? appState.profile : null;
     if (profile) {
       this.characterId = profile.characterId;
-      this.customization = { ...profile.customization };
+      this.customization = normalizeUniformCustomization(profile.characterId, profile.customization);
       this.lastDefaultName = profile.nickname;
       this.pendingMascotImage = profile.mascotImage ?? null;
     } else {
@@ -790,11 +795,11 @@ export class CustomizeScene extends Phaser.Scene {
   private buildOptionRows(): void {
     this.rowsContainer.removeAll(true);
 
-    const hairStyleIds = HAIR_STYLES.map((style) => style.id);
+    const hairStyleIds = hairStylesFor(this.characterId);
     const hairColorIds = Object.keys(HAIR_COLORS) as HairColorId[];
-    const topStyleIds = TOP_STYLES.map((style) => style.id);
-    const shirtColorIds = Object.keys(SHIRT_COLORS) as ShirtColorId[];
-    const bottomStyleIds = BOTTOM_STYLES.map((style) => style.id);
+    const topStyleIds = topStylesFor(this.characterId);
+    const shirtColorIds = shirtColorsFor(this.characterId, this.customization.bottomStyle);
+    const bottomStyleIds = bottomStylesFor(this.characterId);
     const skinToneIds = Object.keys(SKIN_TONES) as SkinTone[];
     const accessoryIds = ACCESSORIES.map((accessory) => accessory.id);
     const accessoryNames = new Map(ACCESSORIES.map((accessory) => [accessory.id, accessory.name]));
@@ -958,6 +963,7 @@ export class CustomizeScene extends Phaser.Scene {
   }
 
   private afterOptionChange(): void {
+    this.customization = normalizeUniformCustomization(this.characterId, this.customization);
     this.invalidateMascot();
     this.refreshPreview();
     this.buildOptionRows();
@@ -965,6 +971,7 @@ export class CustomizeScene extends Phaser.Scene {
 
   private async confirm(): Promise<void> {
     if (this.saving) return;
+    this.customization = normalizeUniformCustomization(this.characterId, this.customization);
     this.saving = true;
     this.confirmButton.setEnabled(false);
     this.confirmButton.setLabel('Guardando…');

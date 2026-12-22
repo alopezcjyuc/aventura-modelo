@@ -51,19 +51,21 @@ await page.waitForTimeout(900);
 summary.steps.textures = await page.evaluate(() => {
   const game = window.__aventuraGame;
   const ids = [
-    ...['gal-coletas', 'gal-trenzas', 'gal-lentes', 'gal-corona', 'gal-rizos',
-      'gal-coletas-doradas', 'gal-coletas-negras', 'gal-trenzas-claras', 'gal-trenzas-blancas',
-      'gal-bucles-rubios', 'gal-bucles-violeta', 'gal-princesa', 'gal-corona-roja',
-      'gal-rizos-dorados', 'gal-rizos-azules'],
-    ...['gal-fleco', 'gal-gorra', 'gal-coleta', 'gal-oscuro', 'gal-crespo',
-      'gal-fleco-rubio', 'gal-fleco-rojo', 'gal-gorra-roja', 'gal-gorra-amarilla',
-      'gal-coleta-azul', 'gal-coleta-clara', 'gal-oscuro-claro', 'gal-oscuro-moreno',
-      'gal-crespo-rubio', 'gal-crespo-oscuro'],
+    ...['gal-coletas', 'gal-trenzas', 'gal-corona', 'gal-rizos',
+      'gal-coletas-doradas', 'gal-coletas-negras', 'gal-coletas-azules',
+      'gal-trenzas-claras', 'gal-trenzas-blancas', 'gal-princesa',
+      'gal-corona-roja', 'gal-reina', 'gal-rizos-dorados',
+      'gal-rizos-azules', 'gal-rizos-castanos'],
+    ...['gal-fleco', 'gal-gorra', 'gal-oscuro', 'gal-crespo',
+      'gal-fleco-rubio', 'gal-fleco-rojo', 'gal-fleco-oscuro',
+      'gal-gorra-roja', 'gal-gorra-amarilla', 'gal-oscuro-claro',
+      'gal-oscuro-moreno', 'gal-crespo-rubio', 'gal-crespo-oscuro',
+      'gal-crespo-rojo', 'gal-crespo-azul'],
   ];
   return {
     girls: ids.slice(0, 15).filter((id) => game.textures.exists(`pixelab-${id}-down-0`)).length,
     boys: ids.slice(15).filter((id) => game.textures.exists(`pixelab-${id}-down-0`)).length,
-    newTextures: ['gal-coletas-doradas', 'gal-fleco-rubio', 'gal-rizos-azules', 'gal-crespo-oscuro'].every(
+    newTextures: ['gal-coletas-negras', 'gal-reina', 'gal-fleco-rojo', 'gal-crespo-azul'].every(
       (id) => game.textures.exists(`pixelab-${id}-down-0`),
     ),
   };
@@ -91,7 +93,7 @@ summary.steps.girlsPage2 = await page.evaluate(() => {
 await page.screenshot({ path: `${ARTIFACTS}/02-galeria-ninas-pagina2.png` });
 summary.screenshots.push('02-galeria-ninas-pagina2.png');
 
-// Selecciona la primera variante nueva (gal-coletas-doradas) en la página 2.
+// Selecciona la primera variante nueva de la página 2 (gal-coletas-negras).
 await clickScene(176 + 56, 172 + 109, 500);
 summary.steps.afterSelectGirl = await page.evaluate(() => {
   const scene = window.__aventuraGame.scene.getScene('Customize');
@@ -104,8 +106,8 @@ summary.steps.afterSelectGirl = await page.evaluate(() => {
     previewTexture: scene.preview?.texture?.key ?? null,
   };
 });
-await page.screenshot({ path: `${ARTIFACTS}/03-gal-coletas-doradas.png` });
-summary.screenshots.push('03-gal-coletas-doradas.png');
+await page.screenshot({ path: `${ARTIFACTS}/03-gal-coletas-negras.png` });
+summary.screenshots.push('03-gal-coletas-negras.png');
 
 // Reabre, cambia a Niños y pasa a la página 2 para elegir una variante nueva.
 await clickScene(811, 46, 450);
@@ -125,7 +127,7 @@ summary.steps.boysPage2 = await page.evaluate(() => {
 await page.screenshot({ path: `${ARTIFACTS}/05-galeria-ninos-pagina2.png` });
 summary.screenshots.push('05-galeria-ninos-pagina2.png');
 
-// Selecciona el primer niño nuevo (gal-fleco-rubio) en la página 2.
+// Selecciona el primer niño nuevo de la página 2 (gal-fleco-rojo) en la página 2.
 await clickScene(176 + 56, 172 + 109, 500);
 summary.steps.afterSelectBoy = await page.evaluate(() => {
   const scene = window.__aventuraGame.scene.getScene('Customize');
@@ -134,12 +136,40 @@ summary.steps.afterSelectBoy = await page.evaluate(() => {
     hairStyle: scene.customization.hairStyle,
     hairColor: scene.customization.hairColor,
     skinTone: scene.customization.skinTone,
+    shirtColor: scene.customization.shirtColor,
+    bottomStyle: scene.customization.bottomStyle,
     galleryClosed: !scene.galleryContainer,
     previewTexture: scene.preview?.texture?.key ?? null,
   };
 });
-await page.screenshot({ path: `${ARTIFACTS}/06-gal-fleco-rubio.png` });
-summary.screenshots.push('06-gal-fleco-rubio.png');
+await page.screenshot({ path: `${ARTIFACTS}/06-gal-fleco-rojo.png` });
+summary.screenshots.push('06-gal-fleco-rojo.png');
+
+// Reglas de uniforme en el personalizador (filas: 0 peinado, 3 color de ropa, 4 parte de abajo).
+const clickOptionNext = async (row) => clickScene(930, 108 + row * 54 + 23, 220);
+const readCustomization = () =>
+  page.evaluate(() => {
+    const scene = window.__aventuraGame.scene.getScene('Customize');
+    return { ...scene.customization };
+  });
+await clickOptionNext(3);
+const lockedColor = await readCustomization();
+await clickOptionNext(4);
+await clickOptionNext(3);
+const shortBlue = await readCustomization();
+await clickOptionNext(4);
+const pantsNormalized = await readCustomization();
+const hairSeen = [];
+for (let i = 0; i < 6; i += 1) {
+  await clickOptionNext(0);
+  hairSeen.push((await readCustomization()).hairStyle);
+}
+summary.steps.customizerRules = {
+  pantsColorLocked: lockedColor.shirtColor,
+  shortWithBlueShirt: { bottom: shortBlue.bottomStyle, shirt: shortBlue.shirtColor },
+  pantsForcesWhite: { bottom: pantsNormalized.bottomStyle, shirt: pantsNormalized.shirtColor },
+  hairSeen,
+};
 summary.problems = problems;
 
 await fs.writeFile(`${ARTIFACTS}/summary.json`, JSON.stringify(summary, null, 2));
@@ -156,16 +186,29 @@ if (!summary.steps.galleryOpen.open || summary.steps.galleryOpen.tab !== 'nina')
   failures.push('la galería no abrió en la pestaña de niñas');
 }
 if (summary.steps.girlsPage2.page !== 1) failures.push('no avanzó la página de niñas');
-if (summary.steps.afterSelectGirl.previewTexture !== 'pixelab-gal-coletas-doradas-down-0') {
-  failures.push('gal-coletas-doradas no se aplicó');
+if (summary.steps.afterSelectGirl.previewTexture !== 'pixelab-gal-coletas-negras-down-0') {
+  failures.push('gal-coletas-negras no se aplicó');
 }
 if (summary.steps.galleryBoysTab.tab !== 'nino') failures.push('la pestaña de niños no cambió');
 if (summary.steps.boysPage2.page !== 1) failures.push('no avanzó la página de niños');
 if (
   summary.steps.afterSelectBoy.characterId !== 'nino' ||
-  summary.steps.afterSelectBoy.previewTexture !== 'pixelab-gal-fleco-rubio-down-0'
+  summary.steps.afterSelectBoy.previewTexture !== 'pixelab-gal-fleco-rojo-down-0' ||
+  summary.steps.afterSelectBoy.shirtColor !== 'blanco' ||
+  summary.steps.afterSelectBoy.bottomStyle !== 'pantalon'
 ) {
-  failures.push('el diseño de niño no cambió el personaje');
+  failures.push('el diseño de niño no cambió el personaje con uniforme válido');
+}
+const rules = summary.steps.customizerRules;
+if (rules.pantsColorLocked !== 'blanco') failures.push('pantalón permitió cambiar a playera azul');
+if (rules.shortWithBlueShirt.bottom !== 'short' || rules.shortWithBlueShirt.shirt !== 'azul') {
+  failures.push('short azul no permitió playera azul');
+}
+if (rules.pantsForcesWhite.bottom !== 'pantalon' || rules.pantsForcesWhite.shirt !== 'blanco') {
+  failures.push('al volver a pantalón no se forzó playera blanca');
+}
+if (rules.hairSeen.some((style) => style === 'coleta' || style === 'dos-coletas' || style === 'trenzas')) {
+  failures.push(`peinado no permitido para niño: ${rules.hairSeen.join(', ')}`);
 }
 if (failures.length > 0) {
   console.error(failures.join('\n'));
