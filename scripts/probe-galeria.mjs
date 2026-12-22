@@ -9,6 +9,25 @@ const CHROME =
   (os.platform() === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined);
 const WORLD = { width: 960, height: 540 };
 
+const GIRL_IDS = [
+  'gal-coletas', 'gal-trenzas', 'gal-corona', 'gal-rizos',
+  'gal-coletas-doradas', 'gal-coletas-negras', 'gal-coletas-azules',
+  'gal-trenzas-claras', 'gal-trenzas-blancas', 'gal-princesa',
+  'gal-corona-roja', 'gal-reina', 'gal-rizos-dorados',
+  'gal-rizos-azules', 'gal-rizos-castanos',
+  'gal-ondas', 'gal-mono', 'gal-cinta', 'gal-trenzas-altas', 'gal-bucles',
+  'gal-coletas-rojas', 'gal-reina-azul', 'gal-melena', 'gal-chispas', 'gal-dorada',
+];
+const BOY_IDS = [
+  'gal-fleco', 'gal-gorra', 'gal-oscuro', 'gal-crespo',
+  'gal-fleco-rubio', 'gal-fleco-rojo', 'gal-fleco-oscuro',
+  'gal-gorra-roja', 'gal-gorra-amarilla', 'gal-oscuro-claro',
+  'gal-oscuro-moreno', 'gal-crespo-rubio', 'gal-crespo-oscuro',
+  'gal-crespo-rojo', 'gal-crespo-azul',
+  'gal-rizo-corto', 'gal-rubio', 'gal-rizos-cortos', 'gal-lentes-rojos', 'gal-gorra-azul',
+  'gal-corto-azul', 'gal-ondulado', 'gal-rizos-oscuros', 'gal-rey', 'gal-flequillo-claro',
+];
+
 await fs.mkdir(ARTIFACTS, { recursive: true });
 const browser = await chromium.launch({
   executablePath: CHROME,
@@ -48,28 +67,17 @@ await clickScene(480, 450, 400);
 await page.waitForFunction(() => window.__aventuraGame?.scene.isActive('Customize'), null, { timeout: 15000 });
 await page.waitForTimeout(900);
 
-summary.steps.textures = await page.evaluate(() => {
+summary.steps.textures = await page.evaluate(({ girlIds, boyIds }) => {
   const game = window.__aventuraGame;
-  const ids = [
-    ...['gal-coletas', 'gal-trenzas', 'gal-corona', 'gal-rizos',
-      'gal-coletas-doradas', 'gal-coletas-negras', 'gal-coletas-azules',
-      'gal-trenzas-claras', 'gal-trenzas-blancas', 'gal-princesa',
-      'gal-corona-roja', 'gal-reina', 'gal-rizos-dorados',
-      'gal-rizos-azules', 'gal-rizos-castanos'],
-    ...['gal-fleco', 'gal-gorra', 'gal-oscuro', 'gal-crespo',
-      'gal-fleco-rubio', 'gal-fleco-rojo', 'gal-fleco-oscuro',
-      'gal-gorra-roja', 'gal-gorra-amarilla', 'gal-oscuro-claro',
-      'gal-oscuro-moreno', 'gal-crespo-rubio', 'gal-crespo-oscuro',
-      'gal-crespo-rojo', 'gal-crespo-azul'],
-  ];
   return {
-    girls: ids.slice(0, 15).filter((id) => game.textures.exists(`pixelab-${id}-down-0`)).length,
-    boys: ids.slice(15).filter((id) => game.textures.exists(`pixelab-${id}-down-0`)).length,
-    newTextures: ['gal-coletas-negras', 'gal-reina', 'gal-fleco-rojo', 'gal-crespo-azul'].every(
-      (id) => game.textures.exists(`pixelab-${id}-down-0`),
-    ),
+    girls: girlIds.filter((id) => game.textures.exists(`pixelab-${id}-down-0`)).length,
+    boys: boyIds.filter((id) => game.textures.exists(`pixelab-${id}-down-0`)).length,
+    newTextures: [
+      'gal-coletas-negras', 'gal-reina', 'gal-fleco-rojo', 'gal-crespo-azul',
+      'gal-ondas', 'gal-rizo-corto', 'gal-rey',
+    ].every((id) => game.textures.exists(`pixelab-${id}-down-0`)),
   };
-});
+}, { girlIds: GIRL_IDS, boyIds: BOY_IDS });
 
 // Pestaña Niñas, página 1 (5 diseños originales + oficial) y página 2 (variantes nuevas).
 await clickScene(811, 46, 450);
@@ -170,6 +178,54 @@ summary.steps.customizerRules = {
   pantsForcesWhite: { bottom: pantsNormalized.bottomStyle, shirt: pantsNormalized.shirtColor },
   hairSeen,
 };
+
+// Última página de Niños (página 5): variantes nuevas de Pollinations.
+await clickScene(811, 46, 450);
+for (let i = 0; i < 4; i += 1) await clickScene(610, 422, 300);
+summary.steps.boysLastPage = await page.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Customize');
+  return { tab: scene.galleryTab, page: scene.galleryPage, open: Boolean(scene.galleryContainer) };
+});
+await page.screenshot({ path: `${ARTIFACTS}/07-galeria-ninos-pagina5.png` });
+summary.screenshots.push('07-galeria-ninos-pagina5.png');
+await clickScene(176 + 56, 172 + 109, 500);
+summary.steps.afterSelectBoyNew = await page.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Customize');
+  return {
+    characterId: scene.characterId,
+    shirtColor: scene.customization.shirtColor,
+    bottomStyle: scene.customization.bottomStyle,
+    galleryClosed: !scene.galleryContainer,
+    previewTexture: scene.preview?.texture?.key ?? null,
+  };
+});
+await page.screenshot({ path: `${ARTIFACTS}/08-gal-corto-azul.png` });
+summary.screenshots.push('08-gal-corto-azul.png');
+
+// Última página de Niñas (página 5): variantes nuevas de Pollinations.
+await clickScene(811, 46, 450);
+await clickScene(420, 144, 450);
+for (let i = 0; i < 4; i += 1) await clickScene(610, 422, 300);
+summary.steps.girlsLastPage = await page.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Customize');
+  return { tab: scene.galleryTab, page: scene.galleryPage, open: Boolean(scene.galleryContainer) };
+});
+await page.screenshot({ path: `${ARTIFACTS}/09-galeria-ninas-pagina5.png` });
+summary.screenshots.push('09-galeria-ninas-pagina5.png');
+await clickScene(176 + 56, 172 + 109, 500);
+summary.steps.afterSelectGirlNew = await page.evaluate(() => {
+  const scene = window.__aventuraGame.scene.getScene('Customize');
+  return {
+    characterId: scene.characterId,
+    shirtColor: scene.customization.shirtColor,
+    bottomStyle: scene.customization.bottomStyle,
+    galleryClosed: !scene.galleryContainer,
+    previewTexture: scene.preview?.texture?.key ?? null,
+  };
+});
+await page.screenshot({ path: `${ARTIFACTS}/10-gal-coletas-rojas.png` });
+summary.screenshots.push('10-gal-coletas-rojas.png');
+
 summary.problems = problems;
 
 await fs.writeFile(`${ARTIFACTS}/summary.json`, JSON.stringify(summary, null, 2));
@@ -178,7 +234,7 @@ console.log(JSON.stringify(summary, null, 2));
 
 const failures = [];
 if (summary.problems.length > 0) failures.push(`console: ${summary.problems.join('; ')}`);
-if (summary.steps.textures.girls !== 15 || summary.steps.textures.boys !== 15) {
+if (summary.steps.textures.girls !== 25 || summary.steps.textures.boys !== 25) {
   failures.push(`texturas de galería incompletas: ${JSON.stringify(summary.steps.textures)}`);
 }
 if (!summary.steps.textures.newTextures) failures.push('faltan texturas de variantes nuevas');
@@ -209,6 +265,26 @@ if (rules.pantsForcesWhite.bottom !== 'pantalon' || rules.pantsForcesWhite.shirt
 }
 if (rules.hairSeen.some((style) => style === 'coleta' || style === 'dos-coletas' || style === 'trenzas')) {
   failures.push(`peinado no permitido para niño: ${rules.hairSeen.join(', ')}`);
+}
+if (summary.steps.boysLastPage.page !== 4 || summary.steps.boysLastPage.tab !== 'nino') {
+  failures.push(`no llegó a la página 5 de niños: ${JSON.stringify(summary.steps.boysLastPage)}`);
+}
+if (
+  summary.steps.afterSelectBoyNew.previewTexture !== 'pixelab-gal-corto-azul-down-0' ||
+  summary.steps.afterSelectBoyNew.shirtColor !== 'azul' ||
+  summary.steps.afterSelectBoyNew.bottomStyle !== 'short'
+) {
+  failures.push(`gal-corto-azul no se aplicó: ${JSON.stringify(summary.steps.afterSelectBoyNew)}`);
+}
+if (summary.steps.girlsLastPage.page !== 4 || summary.steps.girlsLastPage.tab !== 'nina') {
+  failures.push(`no llegó a la página 5 de niñas: ${JSON.stringify(summary.steps.girlsLastPage)}`);
+}
+if (
+  summary.steps.afterSelectGirlNew.previewTexture !== 'pixelab-gal-coletas-rojas-down-0' ||
+  summary.steps.afterSelectGirlNew.shirtColor !== 'blanco' ||
+  summary.steps.afterSelectGirlNew.bottomStyle !== 'short'
+) {
+  failures.push(`gal-coletas-rojas no se aplicó: ${JSON.stringify(summary.steps.afterSelectGirlNew)}`);
 }
 if (failures.length > 0) {
   console.error(failures.join('\n'));

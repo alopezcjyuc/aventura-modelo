@@ -204,8 +204,8 @@ describe('galería de avatares', () => {
   it('ofrece diseños únicos por personaje con uniforme institucional', () => {
     expect(GALLERY_AVATARS.map((avatar) => avatar.id).sort()).toEqual([...GALLERY_AVATAR_IDS].sort());
     expect(new Set(GALLERY_AVATARS.map((avatar) => avatar.id)).size).toBe(GALLERY_AVATARS.length);
-    expect(galleryAvatarsFor('nina')).toHaveLength(15);
-    expect(galleryAvatarsFor('nino')).toHaveLength(15);
+    expect(galleryAvatarsFor('nina')).toHaveLength(25);
+    expect(galleryAvatarsFor('nino')).toHaveLength(25);
     for (const avatar of GALLERY_AVATARS) {
       expect(['azul', 'blanco']).toContain(avatar.customization.shirtColor);
       expect(matchGalleryAvatar(galleryLook(avatar))?.id).toBe(avatar.id);

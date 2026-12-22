@@ -5,12 +5,16 @@
     "03-gal-coletas-negras.png",
     "04-galeria-ninos.png",
     "05-galeria-ninos-pagina2.png",
-    "06-gal-fleco-rojo.png"
+    "06-gal-fleco-rojo.png",
+    "07-galeria-ninos-pagina5.png",
+    "08-gal-corto-azul.png",
+    "09-galeria-ninas-pagina5.png",
+    "10-gal-coletas-rojas.png"
   ],
   "steps": {
     "textures": {
-      "girls": 15,
-      "boys": 15,
+      "girls": 25,
+      "boys": 25,
       "newTextures": true
     },
     "galleryOpen": {
@@ -70,6 +74,30 @@
         "corto",
         "fleco"
       ]
+    },
+    "boysLastPage": {
+      "tab": "nino",
+      "page": 4,
+      "open": true
+    },
+    "afterSelectBoyNew": {
+      "characterId": "nino",
+      "shirtColor": "azul",
+      "bottomStyle": "short",
+      "galleryClosed": true,
+      "previewTexture": "pixelab-gal-corto-azul-down-0"
+    },
+    "girlsLastPage": {
+      "tab": "nina",
+      "page": 4,
+      "open": true
+    },
+    "afterSelectGirlNew": {
+      "characterId": "nina",
+      "shirtColor": "blanco",
+      "bottomStyle": "short",
+      "galleryClosed": true,
+      "previewTexture": "pixelab-gal-coletas-rojas-down-0"
     }
   },
   "problems": []
