@@ -8,7 +8,7 @@
   "scope": "./",
   "display": "standalone",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#fff8ec",
   "theme_color": "#fff8ec",
   "categories": ["education", "games", "kids"],

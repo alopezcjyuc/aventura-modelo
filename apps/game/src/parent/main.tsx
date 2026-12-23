@@ -4,6 +4,7 @@ import { App } from './App';
 import '@aventura/design-tokens/tokens.css';
 import '../fonts.css';
 import { registerServiceWorker } from '../pwa';
+import { preferParentPortrait } from '../orientation';
 import './parent.css';
 
 const container = document.getElementById('parent-root');
@@ -16,3 +17,4 @@ if (container) {
 }
 
 registerServiceWorker();
+preferParentPortrait();

@@ -16,6 +16,7 @@ import { PelotaScene } from './game/scenes/PelotaScene';
 import { RayuelaScene } from './game/scenes/RayuelaScene';
 import { TorreScene } from './game/scenes/TorreScene';
 import { registerServiceWorker } from './pwa';
+import { preferGameLandscape } from './orientation';
 import { autoSync, getSettings } from '@aventura/data-store';
 import { playLimit } from './game/playLimit';
 
@@ -50,6 +51,7 @@ const config: Phaser.Types.Core.GameConfig = {
 };
 
 function startGame(): void {
+  preferGameLandscape();
   const game = new Phaser.Game(config);
   playLimit.attachGame(game);
   void getSettings()

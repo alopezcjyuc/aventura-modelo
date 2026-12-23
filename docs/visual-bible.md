@@ -157,6 +157,13 @@ izquierda para no tapar el título ni los controles del lienzo.
   de interacción, aunque su dibujo sea más pequeño (por ejemplo las flechas de
   personalización). `verify-layout` lo audita junto con la superposición de
   textos.
+- **Panel de adultos en teléfono/PWA**: el juego se disfruta en horizontal, pero
+  el panel de adultos se abre en vertical (`orientation: any` en el manifiesto y
+  preferencia `portrait` con Screen Orientation API en `parent.html`). En
+  pantallas de hasta 640 px de ancho o 520 px de alto, las pestañas son una barra
+  horizontal desplazable fija arriba, los textos informativos no bajan de
+  12 px, los controles táctiles miden al menos 40 px y las tarjetas respetan
+  las safe areas sin desbordar a 360 px.
 
 ## 6. Uniforme escolar (regla obligatoria)
 
