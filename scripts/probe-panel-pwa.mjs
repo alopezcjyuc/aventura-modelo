@@ -204,7 +204,15 @@ try {
   const gamePage = await gameContext.newPage();
   await gamePage.addInitScript(orientationStub);
   await gamePage.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await gamePage.waitForFunction(() => window.__aventuraGame?.scene.isActive('Title'), null, { timeout: 30000 });
+  // El canvas y el aviso no dependen de globals de desarrollo, así que la sonda
+  // también sirve contra el despliegue de producción.
+  await gamePage.waitForFunction(
+    () =>
+      Boolean(document.querySelector('#game-root canvas')) &&
+      getComputedStyle(document.querySelector('#rotate-hint')).display === 'flex',
+    null,
+    { timeout: 60000 },
+  );
   await gamePage.waitForTimeout(500);
   const gameState = await gamePage.evaluate(() => ({
     locks: window.__orientationLocks,
